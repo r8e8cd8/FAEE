@@ -1,0 +1,195 @@
+{
+  "experiment": "E2-B ELF layout audit",
+  "file": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\elf\\libapp.so",
+  "elf": {
+    "type": "ET_DYN",
+    "machine": "EM_AARCH64",
+    "entry": "0x0",
+    "phnum": 7,
+    "shnum": 11
+  },
+  "pt_load": [
+    {
+      "type": 1,
+      "flags": 4,
+      "offset": "0x0",
+      "vaddr": "0x0",
+      "filesz": 6908402,
+      "memsz": 6908402,
+      "align": 65536,
+      "perms": "R--"
+    },
+    {
+      "type": 1,
+      "flags": 5,
+      "offset": "0x6a0000",
+      "vaddr": "0x6a0000",
+      "filesz": 7854768,
+      "memsz": 7854768,
+      "align": 65536,
+      "perms": "R-X"
+    },
+    {
+      "type": 1,
+      "flags": 6,
+      "offset": "0xe20000",
+      "vaddr": "0xe20000",
+      "filesz": 144,
+      "memsz": 144,
+      "align": 65536,
+      "perms": "RW-"
+    }
+  ],
+  "sections": [
+    {
+      "name": ".note.gnu.build-id",
+      "type": "NOTE",
+      "addr": "0x1c8",
+      "offset": "0x1c8",
+      "size": 32,
+      "align": 4,
+      "flags": "0x2"
+    },
+    {
+      "name": ".dynstr",
+      "type": "STRTAB",
+      "addr": "0x1e8",
+      "offset": "0x1e8",
+      "size": 133,
+      "align": 8,
+      "flags": "0x2"
+    },
+    {
+      "name": ".dynsym",
+      "type": "DYNSYM",
+      "addr": "0x270",
+      "offset": "0x270",
+      "size": 144,
+      "align": 8,
+      "flags": "0x2"
+    },
+    {
+      "name": ".hash",
+      "type": "HASH",
+      "addr": "0x300",
+      "offset": "0x300",
+      "size": 56,
+      "align": 8,
+      "flags": "0x2"
+    },
+    {
+      "name": ".rodata",
+      "type": "PROGBITS",
+      "addr": "0x340",
+      "offset": "0x340",
+      "size": 6907504,
+      "align": 64,
+      "flags": "0x2"
+    },
+    {
+      "name": ".eh_frame",
+      "type": "PROGBITS",
+      "addr": "0x6969b0",
+      "offset": "0x6969b0",
+      "size": 66,
+      "align": 1,
+      "flags": "0x2"
+    },
+    {
+      "name": ".text",
+      "type": "PROGBITS",
+      "addr": "0x6a0000",
+      "offset": "0x6a0000",
+      "size": 7854768,
+      "align": 64,
+      "flags": "0x6"
+    },
+    {
+      "name": ".dynamic",
+      "type": "DYNAMIC",
+      "addr": "0xe20000",
+      "offset": "0xe20000",
+      "size": 96,
+      "align": 8,
+      "flags": "0x3"
+    },
+    {
+      "name": ".bss",
+      "type": "PROGBITS",
+      "addr": "0xe20060",
+      "offset": "0xe20060",
+      "size": 48,
+      "align": 8,
+      "flags": "0x3"
+    },
+    {
+      "name": ".shstrtab",
+      "type": "STRTAB",
+      "addr": "0x0",
+      "offset": "0xe20090",
+      "size": 90,
+      "align": 8,
+      "flags": "0x0"
+    }
+  ],
+  "symbol_tables": {
+    ".dynsym": 6
+  },
+  "snapshot_symbols": {
+    "_kDartVmSnapshotData": {
+      ".dynsym": {
+        "name": "_kDartVmSnapshotData",
+        "bind": "GLOBAL",
+        "type": "OBJECT",
+        "visibility": "DEFAULT",
+        "shndx": 5,
+        "value": 832,
+        "size": 18384,
+        "segment_perms": "R--",
+        "segment_vaddr": "0x0"
+      }
+    },
+    "_kDartVmSnapshotInstructions": {
+      ".dynsym": {
+        "name": "_kDartVmSnapshotInstructions",
+        "bind": "GLOBAL",
+        "type": "OBJECT",
+        "visibility": "DEFAULT",
+        "shndx": 7,
+        "value": 6946816,
+        "size": 92704,
+        "segment_perms": "R-X",
+        "segment_vaddr": "0x6a0000"
+      }
+    },
+    "_kDartIsolateSnapshotData": {
+      ".dynsym": {
+        "name": "_kDartIsolateSnapshotData",
+        "bind": "GLOBAL",
+        "type": "OBJECT",
+        "visibility": "DEFAULT",
+        "shndx": 5,
+        "value": 19264,
+        "size": 6889072,
+        "segment_perms": "R--",
+        "segment_vaddr": "0x0"
+      }
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      ".dynsym": {
+        "name": "_kDartIsolateSnapshotInstructions",
+        "bind": "GLOBAL",
+        "type": "OBJECT",
+        "visibility": "DEFAULT",
+        "shndx": 7,
+        "value": 7039552,
+        "size": 7762032,
+        "segment_perms": "R-X",
+        "segment_vaddr": "0x6a0000"
+      }
+    },
+    "_kDartVmSnapshotBss": {},
+    "_kDartIsolateSnapshotBss": {}
+  },
+  "dynamic_relocation_sections": []
+}

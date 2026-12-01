@@ -1,0 +1,169 @@
+{
+  "experiment": "FAEE P0 / E3 symbol extraction",
+  "engine_revision": "42d3d75a56efe1a2e9902f52dc8006099c45d937",
+  "unstripped_lib": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\host\\ref\\libflutter_symbols.so",
+  "apis": {
+    "Dart_Initialize": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa1a72c",
+      "size": 7820,
+      "first32": ""
+    },
+    "Dart_CreateIsolateGroup": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa1de38",
+      "size": 1912,
+      "first32": ""
+    },
+    "Dart_EnterIsolate": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa1ebf8",
+      "size": 340,
+      "first32": ""
+    },
+    "Dart_ExitIsolate": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa1ed4c",
+      "size": 276,
+      "first32": ""
+    },
+    "Dart_ShutdownIsolate": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa1e694",
+      "size": 1080,
+      "first32": ""
+    },
+    "Dart_Invoke": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa2c430",
+      "size": 1736,
+      "first32": ""
+    },
+    "Dart_NewStringFromCString": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa24634",
+      "size": 1056,
+      "first32": ""
+    },
+    "Dart_NewInteger": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa232cc",
+      "size": 1108,
+      "first32": ""
+    },
+    "Dart_NewBoolean": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa24278",
+      "size": 132,
+      "first32": ""
+    },
+    "Dart_IsolateFlagsInitialize": {
+      "found": false
+    },
+    "Dart_CurrentIsolate": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa1eacc",
+      "size": 48,
+      "first32": ""
+    },
+    "Dart_EnterScope": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa2057c",
+      "size": 608,
+      "first32": ""
+    },
+    "Dart_ExitScope": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa207dc",
+      "size": 452,
+      "first32": ""
+    },
+    "Dart_IsolateMakeRunnable": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa1ee60",
+      "size": 340,
+      "first32": ""
+    },
+    "Dart_SetLibraryTagHandler": {
+      "found": false
+    },
+    "Dart_SetDeferredLoadHandler": {
+      "found": false
+    },
+    "Dart_GetError": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa16948",
+      "size": 716,
+      "first32": ""
+    },
+    "Dart_IsError": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa15e7c",
+      "size": 444,
+      "first32": ""
+    },
+    "Dart_LookupLibrary": {
+      "found": true,
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "value": "0xa3212c",
+      "size": 1120,
+      "first32": ""
+    },
+    "Dart_ClassGetClassLibrary": {
+      "found": false
+    },
+    "Dart_LibraryGetClassNames": {
+      "found": false
+    },
+    "Dart_GetClassLibrary": {
+      "found": false
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "experiment": "E2",
+  "date": "2026-12-01",
+  "device": {
+    "model": "Seeker",
+    "serial": "SM02G40619126048",
+    "android_version": "16",
+    "api_level": 36,
+    "abi": "arm64-v8a"
+  },
+  "host": {
+    "source": "host/e2_host/e2_host.c",
+    "compiler": "NDK r28.2 clang, --target=aarch64-linux-android24, -O2",
+    "binary_size": 9672,
+    "deploy_path": "/data/local/tmp/faee/"
+  },
+  "api_calls": [
+    {"step": "dlopen libflutter.so (standalone, no engine, no app)", "result": "PASS"},
+    {"step": "dlopen libapp.so (AOT snapshot ELF, loader maps 3 PT_LOAD)", "result": "PASS"},
+    {"step": "load_bias via dl_iterate_phdr dlpi_addr", "result": "PASS",
+     "values": {"libflutter": "run-varying", "libapp": "run-varying"}},
+    {"step": "code fingerprint check: Dart_Initialize first 32 bytes == symbols.zip bytes", "result": "PASS"},
+    {"step": "Flags::initialized_ preset to 1 (see workaround)", "result": "PASS"},
+    {"step": "Dart_Initialize(params.version=0x9, vm_snapshot_data/instructions = load_bias_app + dynsym st_value)", "result": "PASS: returned NULL"}
+  ],
+  "runs": [
+    {"run": 1, "result": "FAIL", "error": "VM initialization failed-VM Flags not initialized.",
+     "root_cause": "Dart_SetVMFlags and Flags::ProcessCommandLineFlags eliminated by LTO (no standalone symbols); Dart::DartInit (dart.cc:313) requires Flags::Initialized()==true"},
+    {"run": 2, "result": "PASS", "workaround_applied": true},
+    {"run": 3, "result": "PASS", "workaround_applied": true, "note": "rerun for log capture; PASS reproducible"}
+  ],
+  "flags_workaround": {
+    "symbol": "_ZN4dart5Flags12initialized_E",
+    "st_value": "0xaf70ec",
+    "section": ".bss",
+    "size": 1,
+    "action": "write 1 before Dart_Initialize",
+    "semantics": "equivalent to having called Dart_SetVMFlags with no flags; VM-global flags are instead taken from the snapshot header (dart.cc comment: 'We will take the VM-global flags used during snapshot generation time also at runtime')",
+    "side_effect": "flags_ array not qsorted; only affects runtime Flags::Lookup (Dart_IsVMFlagSet/Dart_SetFlag), not snapshot header flag reading",
+    "source_evidence": ["vm_dart2.cc:313-315 (check)", "vm_flags.cc:482-523 (ProcessCommandLineFlags sets initialized_)"]
+  },
+  "new_symbol_findings": [
+    {"name": "Dart_Cleanup", "status": "eliminated (no symtab symbol; string only in .rodata/.debug_str)", "implication": "E2 PASS criterion 'VM cleanup' adjusted: cleanup is inlined into engine side; VM lifetime = process lifetime in our host"},
+    {"name": "_ZN4dart5Flags16CompareFlagNamesEPKvS2_", "st_value": "0x8ef048", "status": "survives"},
+    {"name": "_ZN4dart5Flags13Register_boolEPbPKcbS3_", "st_value": "0x8ee8fc", "status": "survives"},
+    {"name": "_ZN4dart5Flags12initialized_E", "st_value": "0xaf70ec", "status": "survives (used by workaround)"}
+  ],
+  "pass_criteria_check": {
+    "arm64 standalone host runs": true,
+    "LocalSend app not started / not installed on device": true,
+    "no dependency on app process": true,
+    "Dart_Initialize returns NULL": true,
+    "no version or ABI error": true,
+    "VM cleanup normally": "ADJUSTED: Dart_Cleanup eliminated; cleanup skipped, documented"
+  },
+  "verdict": "E2 PASS. Dart VM can be initialized in a standalone ARM64 process against a real Flutter release app snapshot, without the Flutter engine and without the app. Remaining stages: E3 (isolate creation/runnable), E4 (invoke internal function).",
+  "conclusion_levels": {
+    "已证实": ["dlopen of libflutter.so/libapp.so standalone works on bionic", "load_bias + st_value addressing correct", "Dart_Initialize returns NULL with version=0x9"],
+    "ELF证实": ["Flags::initialized_ symbol location 0xaf70ec in .bss"],
+    "合理推断": ["flags_ unsorted side effect limited to Lookup path"],
+    "尚待实验": ["E3 isolate creation with 6 lifecycle callbacks", "dart:io/dart:ui stub scope", "E4 internal function invocation"]
+  }
+}

@@ -1,0 +1,671 @@
+{
+  "experiment": "FAEE P0 / E3 all Dart_* APIs in .symtab",
+  "engine_revision": "42d3d75a56efe1a2e9902f52dc8006099c45d937",
+  "total_dart_funcs": 115,
+  "groups": {
+    "isolate_lifecycle": {
+      "Dart_CreateIsolateGroup": {
+        "value": "0xa1de38",
+        "size": 1912
+      },
+      "Dart_CreateIsolateInGroup": {
+        "value": "0xa1e5b0",
+        "size": 228
+      },
+      "Dart_CurrentIsolate": {
+        "value": "0xa1eacc",
+        "size": 48
+      },
+      "Dart_EnterIsolate": {
+        "value": "0xa1ebf8",
+        "size": 340
+      },
+      "Dart_ExitIsolate": {
+        "value": "0xa1ed4c",
+        "size": 276
+      },
+      "Dart_IsolateMakeRunnable": {
+        "value": "0xa1ee60",
+        "size": 340
+      },
+      "Dart_ShutdownIsolate": {
+        "value": "0xa1e694",
+        "size": 1080
+      },
+      "Dart_EnterScope": {
+        "value": "0xa2057c",
+        "size": 608
+      },
+      "Dart_ExitScope": {
+        "value": "0xa207dc",
+        "size": 452
+      },
+      "Dart_IsolateFlagsInitialize": null,
+      "Dart_IsolateGroupData": {
+        "value": "0xa1ebac",
+        "size": 76
+      },
+      "Dart_IsolateData": {
+        "value": "0xa1eafc",
+        "size": 72
+      }
+    },
+    "tag_deferred": {
+      "Dart_SetLibraryTagHandler": null,
+      "Dart_SetDeferredLoadHandler": null,
+      "Dart_DeferredLoadComplete": null,
+      "Dart_DeferredLoadCompleteError": null,
+      "Dart_SetMessageNotifyCallback": {
+        "value": "0xa1efb4",
+        "size": 232
+      }
+    },
+    "library_class_fn": {
+      "Dart_LookupLibrary": {
+        "value": "0xa3212c",
+        "size": 1120
+      },
+      "Dart_GetClassLibrary": null,
+      "Dart_ClassGetClassLibrary": null,
+      "Dart_LibraryGetClassNames": null,
+      "Dart_LibraryGetName": null,
+      "Dart_GetLoadedLibraries": null,
+      "Dart_ClassGetFunctionNames": null,
+      "Dart_GetFunctionNames": null,
+      "Dart_GetFieldNames": null,
+      "Dart_ClassGetFieldNames": null,
+      "Dart_LibraryGetDependencies": null,
+      "Dart_GetLibrary": null,
+      "Dart_ClassGetSuperClass": null,
+      "Dart_ClassGetClassName": null
+    },
+    "invoke": {
+      "Dart_Invoke": {
+        "value": "0xa2c430",
+        "size": 1736
+      },
+      "Dart_InvokeClosure": {
+        "value": "0xa2cd7c",
+        "size": 1668
+      },
+      "Dart_InvokeField": null,
+      "Dart_DartInvoke": null,
+      "Dart_DartInvokeField": null,
+      "Dart_DartInvokeClosure": null
+    },
+    "handles_value": {
+      "Dart_NewStringFromCString": {
+        "value": "0xa24634",
+        "size": 1056
+      },
+      "Dart_NewStringFromUTF8": {
+        "value": "0xa24a54",
+        "size": 1368
+      },
+      "Dart_NewInteger": {
+        "value": "0xa232cc",
+        "size": 1108
+      },
+      "Dart_NewBoolean": {
+        "value": "0xa24278",
+        "size": 132
+      },
+      "Dart_NewNull": null,
+      "Dart_NewList": {
+        "value": "0xa25a24",
+        "size": 912
+      },
+      "Dart_NewMap": null,
+      "Dart_StringToCString": {
+        "value": "0xa24fac",
+        "size": 1300
+      },
+      "Dart_IntegerToInt64": {
+        "value": "0xa23b50",
+        "size": 944
+      },
+      "Dart_BooleanValue": {
+        "value": "0xa242fc",
+        "size": 824
+      },
+      "Dart_IsError": {
+        "value": "0xa15e7c",
+        "size": 444
+      },
+      "Dart_GetError": {
+        "value": "0xa16948",
+        "size": 716
+      },
+      "Dart_IsNull": {
+        "value": "0xa20ae0",
+        "size": 448
+      },
+      "Dart_IsString": {
+        "value": "0xa2168c",
+        "size": 496
+      },
+      "Dart_IsInteger": {
+        "value": "0xa212b0",
+        "size": 496
+      },
+      "Dart_ListLength": {
+        "value": "0xa2618c",
+        "size": 1052
+      },
+      "Dart_ListGetAt": {
+        "value": "0xa26c84",
+        "size": 1204
+      },
+      "Dart_GetType": null,
+      "Dart_TypeToString": null
+    },
+    "init": {
+      "Dart_Initialize": {
+        "value": "0xa1a72c",
+        "size": 7820
+      },
+      "Dart_SetVMFlags": null,
+      "Dart_Cleanup": null
+    }
+  },
+  "all": {
+    "Dart_TimelineGetMicros": {
+      "value": "0xa3316c",
+      "size": 120
+    },
+    "Dart_SetCurrentThreadOwnsIsolate": {
+      "value": "0xa20418",
+      "size": 168
+    },
+    "Dart_NewStringFromCString": {
+      "value": "0xa24634",
+      "size": 1056
+    },
+    "Dart_LookupLibrary": {
+      "value": "0xa3212c",
+      "size": 1120
+    },
+    "Dart_RootLibrary": {
+      "value": "0xa308a8",
+      "size": 752
+    },
+    "Dart_GetField": {
+      "value": "0xa2d400",
+      "size": 2904
+    },
+    "Dart_NewInteger": {
+      "value": "0xa232cc",
+      "size": 1108
+    },
+    "Dart_Initialize": {
+      "value": "0xa1a72c",
+      "size": 7820
+    },
+    "Dart_RecordTimelineEvent": {
+      "value": "0xa331e4",
+      "size": 692
+    },
+    "Dart_NewTypedData": {
+      "value": "0xa29cd8",
+      "size": 784
+    },
+    "Dart_TypedDataAcquireData": {
+      "value": "0xa2abfc",
+      "size": 2084
+    },
+    "Dart_IsError": {
+      "value": "0xa15e7c",
+      "size": 444
+    },
+    "Dart_TypedDataReleaseData": {
+      "value": "0xa2b420",
+      "size": 1372
+    },
+    "Dart_EnterIsolate": {
+      "value": "0xa1ebf8",
+      "size": 340
+    },
+    "Dart_ShutdownIsolate": {
+      "value": "0xa1e694",
+      "size": 1080
+    },
+    "Dart_GetError": {
+      "value": "0xa16948",
+      "size": 716
+    },
+    "Dart_NewDouble": {
+      "value": "0xa23f00",
+      "size": 888
+    },
+    "Dart_IsNull": {
+      "value": "0xa20ae0",
+      "size": 448
+    },
+    "Dart_StringToUTF8": {
+      "value": "0xa254c0",
+      "size": 1292
+    },
+    "Dart_IsolateData": {
+      "value": "0xa1eafc",
+      "size": 72
+    },
+    "Dart_EnterScope": {
+      "value": "0xa2057c",
+      "size": 608
+    },
+    "Dart_IsFatalError": {
+      "value": "0xa16790",
+      "size": 440
+    },
+    "Dart_SetMessageNotifyCallback": {
+      "value": "0xa1efb4",
+      "size": 232
+    },
+    "Dart_ExitScope": {
+      "value": "0xa207dc",
+      "size": 452
+    },
+    "Dart_InvokeClosure": {
+      "value": "0xa2cd7c",
+      "size": 1668
+    },
+    "Dart_NewPersistentHandle": {
+      "value": "0xa19004",
+      "size": 812
+    },
+    "Dart_DeletePersistentHandle": {
+      "value": "0xa19d00",
+      "size": 572
+    },
+    "Dart_HandleFromPersistent": {
+      "value": "0xa18a1c",
+      "size": 752
+    },
+    "Dart_IsLibrary": {
+      "value": "0xa21c18",
+      "size": 492
+    },
+    "Dart_IsString": {
+      "value": "0xa2168c",
+      "size": 496
+    },
+    "Dart_LibraryUrl": {
+      "value": "0xa31cf8",
+      "size": 1076
+    },
+    "Dart_NewExternalTypedData": {
+      "value": "0xa2a340",
+      "size": 20
+    },
+    "Dart_NewFinalizableHandle": {
+      "value": "0xa19a68",
+      "size": 664
+    },
+    "Dart_NewApiError": {
+      "value": "0xa17710",
+      "size": 936
+    },
+    "Dart_DeleteWeakPersistentHandle": {
+      "value": "0xa19f3c",
+      "size": 568
+    },
+    "Dart_NewWeakPersistentHandle": {
+      "value": "0xa195ac",
+      "size": 664
+    },
+    "Dart_HandleFromWeakPersistent": {
+      "value": "0xa18d0c",
+      "size": 748
+    },
+    "Dart_GetNonNullableType": {
+      "value": "0xa31228",
+      "size": 1932
+    },
+    "Dart_New": {
+      "value": "0xa2b97c",
+      "size": 2740
+    },
+    "Dart_SetNativeInstanceField": {
+      "value": "0xa2f0f4",
+      "size": 1212
+    },
+    "Dart_GetNativeInstanceField": {
+      "value": "0xa2ed34",
+      "size": 960
+    },
+    "Dart_NewUnhandledExceptionError": {
+      "value": "0xa17e74",
+      "size": 1308
+    },
+    "Dart_NewStringFromUTF8": {
+      "value": "0xa24a54",
+      "size": 1368
+    },
+    "Dart_IsUnhandledExceptionError": {
+      "value": "0xa161f0",
+      "size": 440
+    },
+    "Dart_ErrorGetException": {
+      "value": "0xa16ff8",
+      "size": 908
+    },
+    "Dart_ErrorGetStackTrace": {
+      "value": "0xa17384",
+      "size": 908
+    },
+    "Dart_IsCompilationError": {
+      "value": "0xa163a8",
+      "size": 1000
+    },
+    "Dart_IsApiError": {
+      "value": "0xa16038",
+      "size": 440
+    },
+    "Dart_Invoke": {
+      "value": "0xa2c430",
+      "size": 1736
+    },
+    "Dart_ExitIsolate": {
+      "value": "0xa1ed4c",
+      "size": 276
+    },
+    "Dart_NewExternalTypedDataWithFinalizer": {
+      "value": "0xa2abf4",
+      "size": 8
+    },
+    "Dart_ThrowException": {
+      "value": "0xa2ea24",
+      "size": 784
+    },
+    "Dart_PropagateError": {
+      "value": "0xa18390",
+      "size": 476
+    },
+    "Dart_IsClosure": {
+      "value": "0xa21ff0",
+      "size": 492
+    },
+    "Dart_TypeVoid": {
+      "value": "0xa20ca0",
+      "size": 984
+    },
+    "Dart_NewSendPortEx": {
+      "value": "0xa1f7dc",
+      "size": 928
+    },
+    "Dart_SendPortGetIdEx": {
+      "value": "0xa1ff90",
+      "size": 1056
+    },
+    "Dart_CurrentIsolateGroupData": {
+      "value": "0xa1eb44",
+      "size": 104
+    },
+    "Dart_IsFunction": {
+      "value": "0xa21e04",
+      "size": 492
+    },
+    "Dart_FunctionOwner": {
+      "value": "0xa22478",
+      "size": 1748
+    },
+    "Dart_IsInstance": {
+      "value": "0xa21078",
+      "size": 568
+    },
+    "Dart_GetClass": {
+      "value": "0xa30b98",
+      "size": 1680
+    },
+    "Dart_NewBoolean": {
+      "value": "0xa24278",
+      "size": 132
+    },
+    "Dart_IsInteger": {
+      "value": "0xa212b0",
+      "size": 496
+    },
+    "Dart_IntegerToInt64": {
+      "value": "0xa23b50",
+      "size": 944
+    },
+    "Dart_ListLength": {
+      "value": "0xa2618c",
+      "size": 1052
+    },
+    "Dart_ListGetRange": {
+      "value": "0xa272a8",
+      "size": 2228
+    },
+    "Dart_NewList": {
+      "value": "0xa25a24",
+      "size": 912
+    },
+    "Dart_ListSetAt": {
+      "value": "0xa27c08",
+      "size": 1404
+    },
+    "Dart_NewIntegerFromUint64": {
+      "value": "0xa23720",
+      "size": 1072
+    },
+    "Dart_IsList": {
+      "value": "0xa2187c",
+      "size": 660
+    },
+    "Dart_SetField": {
+      "value": "0xa2df58",
+      "size": 2764
+    },
+    "Dart_NewListOfType": {
+      "value": "0xa25db4",
+      "size": 984
+    },
+    "Dart_NewListOfTypeFilled": {
+      "value": "0xa26750",
+      "size": 1256
+    },
+    "Dart_GetMainPortId": {
+      "value": "0xa203b0",
+      "size": 104
+    },
+    "Dart_GetNativeArgument": {
+      "value": "0xa2f5b0",
+      "size": 772
+    },
+    "Dart_SendPortGetId": {
+      "value": "0xa1fb7c",
+      "size": 1044
+    },
+    "Dart_SetReturnValue": {
+      "value": "0xa2fcf8",
+      "size": 556
+    },
+    "Dart_SetBooleanReturnValue": {
+      "value": "0xa3051c",
+      "size": 436
+    },
+    "Dart_StringToCString": {
+      "value": "0xa24fac",
+      "size": 1300
+    },
+    "Dart_BooleanValue": {
+      "value": "0xa242fc",
+      "size": 824
+    },
+    "Dart_ScopeAllocate": {
+      "value": "0xa209a0",
+      "size": 320
+    },
+    "Dart_SetIntegerReturnValue": {
+      "value": "0xa306d0",
+      "size": 472
+    },
+    "Dart_GetNativeBooleanArgument": {
+      "value": "0xa2fc48",
+      "size": 176
+    },
+    "Dart_ListGetAsBytes": {
+      "value": "0xa28304",
+      "size": 2860
+    },
+    "Dart_NewConcurrentNativePort": {
+      "value": "0xa33654",
+      "size": 444
+    },
+    "Dart_CloseNativePort": {
+      "value": "0xa33810",
+      "size": 744
+    },
+    "Dart_NewSendPort": {
+      "value": "0xa1f3a4",
+      "size": 1080
+    },
+    "Dart_ListGetAt": {
+      "value": "0xa26c84",
+      "size": 1204
+    },
+    "Dart_IsBoolean": {
+      "value": "0xa214a0",
+      "size": 492
+    },
+    "Dart_IsTypedData": {
+      "value": "0xa221dc",
+      "size": 588
+    },
+    "Dart_ListSetAsBytes": {
+      "value": "0xa294f0",
+      "size": 2024
+    },
+    "Dart_GetNativeStringArgument": {
+      "value": "0xa2f8b4",
+      "size": 916
+    },
+    "Dart_DeleteFinalizableHandle": {
+      "value": "0xa1a174",
+      "size": 1464
+    },
+    "Dart_SetNativeResolver": {
+      "value": "0xa32af0",
+      "size": 840
+    },
+    "Dart_SetFfiNativeResolver": {
+      "value": "0xa32e38",
+      "size": 820
+    },
+    "Dart_IsolateGroupData": {
+      "value": "0xa1ebac",
+      "size": 76
+    },
+    "Dart_CreateIsolateInGroup": {
+      "value": "0xa1e5b0",
+      "size": 228
+    },
+    "Dart_IsolateMakeRunnable": {
+      "value": "0xa1ee60",
+      "size": 340
+    },
+    "Dart_SetThreadName": {
+      "value": "0xa33498",
+      "size": 72
+    },
+    "Dart_ToString": {
+      "value": "0xa1856c",
+      "size": 1200
+    },
+    "Dart_PostCObject": {
+      "value": "0xa334e0",
+      "size": 4
+    },
+    "Dart_PostInteger": {
+      "value": "0xa335b4",
+      "size": 152
+    },
+    "Dart_NewNativePort": {
+      "value": "0xa3364c",
+      "size": 8
+    },
+    "Dart_ErrorHasException": {
+      "value": "0xa16dbc",
+      "size": 572
+    },
+    "Dart_NewCompilationError": {
+      "value": "0xa17ab8",
+      "size": 956
+    },
+    "Dart_Null": {
+      "value": "0xa18ff8",
+      "size": 12
+    },
+    "Dart_SetPersistentHandle": {
+      "value": "0xa19330",
+      "size": 636
+    },
+    "Dart_CreateIsolateGroup": {
+      "value": "0xa1de38",
+      "size": 1912
+    },
+    "Dart_CurrentIsolate": {
+      "value": "0xa1eacc",
+      "size": 48
+    },
+    "Dart_Post": {
+      "value": "0xa1f09c",
+      "size": 776
+    },
+    "Dart_GetCurrentThreadOwnsIsolate": {
+      "value": "0xa204c0",
+      "size": 188
+    },
+    "Dart_FunctionIsStatic": {
+      "value": "0xa22b4c",
+      "size": 828
+    },
+    "Dart_ClosureFunction": {
+      "value": "0xa22e88",
+      "size": 1092
+    },
+    "Dart_IsNullableType": {
+      "value": "0xa319b4",
+      "size": 836
+    }
+  },
+  "fuzzy_library_class_function": {
+    "Dart_ClosureFunction": {
+      "value": "0xa22e88",
+      "size": 1092
+    },
+    "Dart_FunctionIsStatic": {
+      "value": "0xa22b4c",
+      "size": 828
+    },
+    "Dart_FunctionOwner": {
+      "value": "0xa22478",
+      "size": 1748
+    },
+    "Dart_GetClass": {
+      "value": "0xa30b98",
+      "size": 1680
+    },
+    "Dart_IsFunction": {
+      "value": "0xa21e04",
+      "size": 492
+    },
+    "Dart_IsLibrary": {
+      "value": "0xa21c18",
+      "size": 492
+    },
+    "Dart_LibraryUrl": {
+      "value": "0xa31cf8",
+      "size": 1076
+    },
+    "Dart_LookupLibrary": {
+      "value": "0xa3212c",
+      "size": 1120
+    },
+    "Dart_RootLibrary": {
+      "value": "0xa308a8",
+      "size": 752
+    }
+  }
+}

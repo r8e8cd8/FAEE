@@ -1,0 +1,359 @@
+{
+  "step": "E2-0 step1: symbol availability",
+  "engine_revision": "42d3d75a56efe1a2e9902f52dc8006099c45d937",
+  "symbols_zip": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\host\\ref\\symbols_android-arm64-release.zip",
+  "unstripped_lib": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\host\\ref\\libflutter_symbols.so",
+  "unstripped_size": 146802064,
+  "elf": {
+    "e_type": 3,
+    "e_machine": 183
+  },
+  "symtabs": [
+    {
+      "table": ".dynsym",
+      "type": "dynsym",
+      "count": 532
+    },
+    {
+      "table": ".symtab",
+      "type": "symtab",
+      "count": 118117
+    }
+  ],
+  "all_Dart_names_in_dynsym": [],
+  "all_Dart_names_in_symtab": [
+    "Dart_BooleanValue",
+    "Dart_CloseNativePort",
+    "Dart_ClosureFunction",
+    "Dart_CreateIsolateGroup",
+    "Dart_CreateIsolateInGroup",
+    "Dart_CurrentIsolate",
+    "Dart_CurrentIsolateGroupData",
+    "Dart_DeleteFinalizableHandle",
+    "Dart_DeletePersistentHandle",
+    "Dart_DeleteWeakPersistentHandle",
+    "Dart_EnterIsolate",
+    "Dart_EnterScope",
+    "Dart_ErrorGetException",
+    "Dart_ErrorGetStackTrace",
+    "Dart_ErrorHasException",
+    "Dart_ExitIsolate",
+    "Dart_ExitScope",
+    "Dart_FunctionIsStatic",
+    "Dart_FunctionOwner",
+    "Dart_GetClass",
+    "Dart_GetCurrentThreadOwnsIsolate",
+    "Dart_GetError",
+    "Dart_GetField",
+    "Dart_GetMainPortId",
+    "Dart_GetNativeArgument",
+    "Dart_GetNativeBooleanArgument",
+    "Dart_GetNativeInstanceField",
+    "Dart_GetNativeStringArgument",
+    "Dart_GetNonNullableType",
+    "Dart_HandleFromPersistent",
+    "Dart_HandleFromWeakPersistent",
+    "Dart_Initialize",
+    "Dart_IntegerToInt64",
+    "Dart_Invoke",
+    "Dart_InvokeClosure",
+    "Dart_IsApiError",
+    "Dart_IsBoolean",
+    "Dart_IsClosure",
+    "Dart_IsCompilationError",
+    "Dart_IsError",
+    "Dart_IsFatalError",
+    "Dart_IsFunction",
+    "Dart_IsInstance",
+    "Dart_IsInteger",
+    "Dart_IsLibrary",
+    "Dart_IsList",
+    "Dart_IsNull",
+    "Dart_IsNullableType",
+    "Dart_IsString",
+    "Dart_IsTypedData",
+    "Dart_IsUnhandledExceptionError",
+    "Dart_IsolateData",
+    "Dart_IsolateGroupData",
+    "Dart_IsolateMakeRunnable",
+    "Dart_LibraryUrl",
+    "Dart_ListGetAsBytes",
+    "Dart_ListGetAt",
+    "Dart_ListGetRange",
+    "Dart_ListLength",
+    "Dart_ListSetAsBytes",
+    "Dart_ListSetAt",
+    "Dart_LookupLibrary",
+    "Dart_New",
+    "Dart_NewApiError",
+    "Dart_NewBoolean",
+    "Dart_NewCompilationError",
+    "Dart_NewConcurrentNativePort",
+    "Dart_NewDouble",
+    "Dart_NewExternalTypedData",
+    "Dart_NewExternalTypedDataWithFinalizer",
+    "Dart_NewFinalizableHandle",
+    "Dart_NewInteger",
+    "Dart_NewIntegerFromUint64",
+    "Dart_NewList",
+    "Dart_NewListOfType",
+    "Dart_NewListOfTypeFilled",
+    "Dart_NewNativePort",
+    "Dart_NewPersistentHandle",
+    "Dart_NewSendPort",
+    "Dart_NewSendPortEx",
+    "Dart_NewStringFromCString",
+    "Dart_NewStringFromUTF8",
+    "Dart_NewTypedData",
+    "Dart_NewUnhandledExceptionError",
+    "Dart_NewWeakPersistentHandle",
+    "Dart_Null",
+    "Dart_Post",
+    "Dart_PostCObject",
+    "Dart_PostInteger",
+    "Dart_PropagateError",
+    "Dart_RecordTimelineEvent",
+    "Dart_RootLibrary",
+    "Dart_ScopeAllocate",
+    "Dart_SendPortGetId",
+    "Dart_SendPortGetIdEx",
+    "Dart_SetBooleanReturnValue",
+    "Dart_SetCurrentThreadOwnsIsolate",
+    "Dart_SetFfiNativeResolver",
+    "Dart_SetField",
+    "Dart_SetIntegerReturnValue",
+    "Dart_SetMessageNotifyCallback",
+    "Dart_SetNativeInstanceField",
+    "Dart_SetNativeResolver",
+    "Dart_SetPersistentHandle",
+    "Dart_SetReturnValue",
+    "Dart_SetThreadName",
+    "Dart_ShutdownIsolate",
+    "Dart_StringToCString",
+    "Dart_StringToUTF8",
+    "Dart_ThrowException",
+    "Dart_TimelineGetMicros",
+    "Dart_ToString",
+    "Dart_TypeVoid",
+    "Dart_TypedDataAcquireData",
+    "Dart_TypedDataReleaseData"
+  ],
+  "apis": {
+    "Dart_Initialize": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 73372,
+          "name": "Dart_Initialize",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa1a72c",
+          "size": 7820,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    },
+    "Dart_SetVMFlags": {
+      "in_dynsym": false,
+      "in_symtab": false,
+      "dynsym_entries": [],
+      "symtab_entries": [],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "符号未找到"
+    },
+    "Dart_CreateIsolateGroup": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 92484,
+          "name": "Dart_CreateIsolateGroup",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa1de38",
+          "size": 1912,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    },
+    "Dart_EnterIsolate": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 74560,
+          "name": "Dart_EnterIsolate",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa1ebf8",
+          "size": 340,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    },
+    "Dart_ExitIsolate": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 75839,
+          "name": "Dart_ExitIsolate",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa1ed4c",
+          "size": 276,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    },
+    "Dart_ShutdownIsolate": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 74561,
+          "name": "Dart_ShutdownIsolate",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa1e694",
+          "size": 1080,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    },
+    "Dart_Invoke": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 75834,
+          "name": "Dart_Invoke",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa2c430",
+          "size": 1736,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    },
+    "Dart_NewStringFromCString": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 72740,
+          "name": "Dart_NewStringFromCString",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa24634",
+          "size": 1056,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    },
+    "Dart_NewInteger": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 72773,
+          "name": "Dart_NewInteger",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa232cc",
+          "size": 1108,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    },
+    "Dart_NewBoolean": {
+      "in_dynsym": false,
+      "in_symtab": true,
+      "dynsym_entries": [],
+      "symtab_entries": [
+        {
+          "index": 76798,
+          "name": "Dart_NewBoolean",
+          "bind": "LOCAL",
+          "vis": "DEFAULT",
+          "type": "FUNC",
+          "shndx": 13,
+          "section": ".text",
+          "value": "0xa24278",
+          "size": 132,
+          "defined": true,
+          "version_index": null
+        }
+      ],
+      "dynamic_relocations": null,
+      "dlsym_callable": false,
+      "dlsym_reason": "未出现在 .dynsym，或 bind/visibility/type 不满足动态解析条件"
+    }
+  }
+}

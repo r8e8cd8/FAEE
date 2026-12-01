@@ -1,0 +1,337 @@
+{
+  "step": "E2-0 step3: cross validation of symbol addresses",
+  "prerequisite": {
+    "build_id_match": true,
+    "pt_load_match": true,
+    "text_sha256_match": true
+  },
+  "apis": {
+    "Dart_Initialize": {
+      "found": true,
+      "value": "0xa1a72c",
+      "size": 7820,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa1a72c",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "fd7bbaa9fc6f01a9fa6702a9f85f03a9",
+        "full_body_sha256": "4a09ca30de026efc4c2ed2f01bac23a09028eeb779a6b8399a3587ba8cfc0bb2",
+        "full_body_size": 7820
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa1a72c",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "fd7bbaa9fc6f01a9fa6702a9f85f03a9",
+        "full_body_sha256": "4a09ca30de026efc4c2ed2f01bac23a09028eeb779a6b8399a3587ba8cfc0bb2",
+        "full_body_size": 7820
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    },
+    "Dart_SetVMFlags": {
+      "found": false,
+      "note": "无符号，无法静态定位"
+    },
+    "Dart_CreateIsolateGroup": {
+      "found": true,
+      "value": "0xa1de38",
+      "size": 1912,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa1de38",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ff4303d1fd7b07a9fc6f08a9fa6709a9",
+        "full_body_sha256": "f0d5ec28c209f94f61197d4edc6916333a421a27e366f69bd1dac41fe606a76e",
+        "full_body_size": 1912
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa1de38",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ff4303d1fd7b07a9fc6f08a9fa6709a9",
+        "full_body_sha256": "f0d5ec28c209f94f61197d4edc6916333a421a27e366f69bd1dac41fe606a76e",
+        "full_body_size": 1912
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    },
+    "Dart_EnterIsolate": {
+      "found": true,
+      "value": "0xa1ebf8",
+      "size": 340,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa1ebf8",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ffc300d1fe5701a9f44f02a9f30300aa",
+        "full_body_sha256": "cadb5cc3d52d1953dac6680caecc4f888345e4150fd2e6ec47afc188e1e5d400",
+        "full_body_size": 340
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa1ebf8",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ffc300d1fe5701a9f44f02a9f30300aa",
+        "full_body_sha256": "cadb5cc3d52d1953dac6680caecc4f888345e4150fd2e6ec47afc188e1e5d400",
+        "full_body_size": 340
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    },
+    "Dart_ExitIsolate": {
+      "found": true,
+      "value": "0xa1ed4c",
+      "size": 276,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa1ed4c",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ffc300d1fe0b00f9f44f02a91f2003d5",
+        "full_body_sha256": "6df23eb79294199fd19f649848814815c027517ffab4ab061b9a2dad0ff2a023",
+        "full_body_size": 276
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa1ed4c",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ffc300d1fe0b00f9f44f02a91f2003d5",
+        "full_body_sha256": "6df23eb79294199fd19f649848814815c027517ffab4ab061b9a2dad0ff2a023",
+        "full_body_size": 276
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    },
+    "Dart_ShutdownIsolate": {
+      "found": true,
+      "value": "0xa1e694",
+      "size": 1080,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa1e694",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "fd7bbaa9fc6f01a9fa6702a9f85f03a9",
+        "full_body_sha256": "3168b15f8347aac24be5cc4593bb1e1995fab2dda1049b1b2be28f9ca01b5ff8",
+        "full_body_size": 1080
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa1e694",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "fd7bbaa9fc6f01a9fa6702a9f85f03a9",
+        "full_body_sha256": "3168b15f8347aac24be5cc4593bb1e1995fab2dda1049b1b2be28f9ca01b5ff8",
+        "full_body_size": 1080
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    },
+    "Dart_Invoke": {
+      "found": true,
+      "value": "0xa2c430",
+      "size": 1736,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa2c430",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ffc303d1fd7b09a9fc6f0aa9fa670ba9",
+        "full_body_sha256": "ef426c44998a390161c98f8ff7fca5026a5b6efa878e0be44221aa9bb0381950",
+        "full_body_size": 1736
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa2c430",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ffc303d1fd7b09a9fc6f0aa9fa670ba9",
+        "full_body_sha256": "ef426c44998a390161c98f8ff7fca5026a5b6efa878e0be44221aa9bb0381950",
+        "full_body_size": 1736
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    },
+    "Dart_NewStringFromCString": {
+      "found": true,
+      "value": "0xa24634",
+      "size": 1056,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa24634",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ff0303d1fe5f09a9f6570aa9f44f0ba9",
+        "full_body_sha256": "5ba273241594a8780bacc8922ed44367c9793152817dd89ae9043f88f951174b",
+        "full_body_size": 1056
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa24634",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ff0303d1fe5f09a9f6570aa9f44f0ba9",
+        "full_body_sha256": "5ba273241594a8780bacc8922ed44367c9793152817dd89ae9043f88f951174b",
+        "full_body_size": 1056
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    },
+    "Dart_NewInteger": {
+      "found": true,
+      "value": "0xa232cc",
+      "size": 1108,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa232cc",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ff0303d1fe4b00f9f6570aa9f44f0ba9",
+        "full_body_sha256": "aa4c1ba92ddbe55bfa9a326b047e3a176dd0213993386fdd80fa92e97ecdb3ea",
+        "full_body_size": 1108
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa232cc",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ff0303d1fe4b00f9f6570aa9f44f0ba9",
+        "full_body_sha256": "aa4c1ba92ddbe55bfa9a326b047e3a176dd0213993386fdd80fa92e97ecdb3ea",
+        "full_body_size": 1108
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    },
+    "Dart_NewBoolean": {
+      "found": true,
+      "value": "0xa24278",
+      "size": 132,
+      "section": ".text",
+      "bind": "LOCAL",
+      "vis": "DEFAULT",
+      "type": "FUNC",
+      "apk_stripped": {
+        "file_offset": "0xa24278",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ff8300d1fe4f01a9f303002a1f2003d5",
+        "full_body_sha256": "9270d1fabb3a67da86414a3e40ebeded4850c05ff58b42726320ff4ea3667705",
+        "full_body_size": 132
+      },
+      "symbols_unstripped": {
+        "file_offset": "0xa24278",
+        "in_exec_pt_load": true,
+        "exec_segment": {
+          "vaddr": "0x0",
+          "filesz": 10946432,
+          "offset": "0x0"
+        },
+        "first_16_bytes": "ff8300d1fe4f01a9f303002a1f2003d5",
+        "full_body_sha256": "9270d1fabb3a67da86414a3e40ebeded4850c05ff58b42726320ff4ea3667705",
+        "full_body_size": 132
+      },
+      "machine_code_identical": true,
+      "conclusion": "ELF证实：同一构建产物中，符号版记录的虚拟地址在剥离版对应文件偏移处存在字节完全一致的完整函数体，可据此静态定位该函数"
+    }
+  },
+  "Dart_SetVMFlags": {
+    "in_symtab": false,
+    "in_dynsym": false,
+    "raw_name_only_in_debug": true,
+    "source_has_function": "dart_api_impl.cc:1188 DART_EXPORT char* Dart_SetVMFlags",
+    "engine_callsite": "dart_vm.cc:431 char* flags_error = Dart_SetVMFlags(...)",
+    "inference": "合理推断：LTO/ICF/--gc-sections 将其内联进调用点后消除独立符号，仅在 DWARF 中残留名字。无法按符号地址定位；是否能在调用点或Dart_Initialize 内替代设置 flags 尚待实验。"
+  }
+}

@@ -1,0 +1,18 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+[E2] dlopen libflutter.so ...
+[E2] libflutter.so loaded, handle=0x14214c319a3d2b65
+[E2] dlopen libapp.so ...
+[E2] libapp.so loaded, handle=0xd0aea72cd52f6273
+[E2] load_bias(libflutter)=0x765e6b7000, load_bias(libapp)=0x765a8ca000
+[E2] Dart_Initialize runtime addr = 0x765f0d172c
+[E2] Dart_Initialize 代码指纹校验通过
+[E2] params.version=0x9
+[E2] vm_snapshot_data = 0x765a8ca340 (bias_app + 0x340)
+[E2] vm_snapshot_instructions = 0x765af6a000 (bias_app + 0x6a0000)
+[E2] Flags::initialized_ @ 0x765f1ae0ec 当前值=0 -> 置 1
+[E2] calling Dart_Initialize ...
+
+[E2-PASS] Dart_Initialize 返回 NULL —— VM 初始化成功
+[E2] VM 现在持有 LocalSend 的 VM 快照（数据+指令）。
+[E2] E3（Isolate 创建与 runnable）为下一阶段，宿主先不退出 VM。

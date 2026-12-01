@@ -1,0 +1,230 @@
+{
+  "step": "E2-0 step2: binary identity",
+  "apk_stripped": {
+    "path": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\elf\\libflutter.so",
+    "size": 11317744,
+    "sha256": "0c56c4a468224beb2336c7bacaee6d5885047a0075d613fe421871b4dceafdce",
+    "e_type": 3,
+    "e_machine": 183,
+    "ei_class": 2,
+    "ei_data": 1,
+    "build_id": "0d216f3f630e1105257f8a3f74e22c9b43c22a51",
+    "soname": "libflutter.so",
+    "pt_load": [
+      {
+        "index": 1,
+        "flags": 5,
+        "offset": 0,
+        "vaddr": 0,
+        "filesz": 10946432,
+        "memsz": 10946432,
+        "perm": "R-X"
+      },
+      {
+        "index": 2,
+        "flags": 6,
+        "offset": 10946432,
+        "vaddr": 11011968,
+        "filesz": 360456,
+        "memsz": 362624,
+        "perm": "RW-"
+      },
+      {
+        "index": 3,
+        "flags": 6,
+        "offset": 11306888,
+        "vaddr": 11437960,
+        "filesz": 8480,
+        "memsz": 89896,
+        "perm": "RW-"
+      }
+    ],
+    "dynsym_count": 532,
+    "dynsym_names_sha256": "8df2a5ce44ef69f0d28e8dd3ad0afe718a29cecf5e1256462af2f4b72d5be6df",
+    "key_sections": {
+      ".dynsym": {
+        "addr": "0x2f8",
+        "offset": "0x2f8",
+        "size": 12768,
+        "flags": "0x2",
+        "type": 11,
+        "sha256": "7f69361ebe8b64c17376e79aabd875c3bad3c31c9e6112aba05564565798b717"
+      },
+      ".gnu.hash": {
+        "addr": "0x3970",
+        "offset": "0x3970",
+        "size": 392,
+        "flags": "0x2",
+        "type": 1879048182,
+        "sha256": "9afe52bc735af275f74144ffcb3f10d6a6d5c0682a8c26763b1890a8d1b4e5ef"
+      },
+      ".dynstr": {
+        "addr": "0x3af8",
+        "offset": "0x3af8",
+        "size": 8252,
+        "flags": "0x2",
+        "type": 3,
+        "sha256": "2a7029266ec60e1e71cafca218b32364b07c2f28a39befabd91c8ec26f77b317"
+      },
+      ".rodata": {
+        "addr": "0xc4500",
+        "offset": "0xc4500",
+        "size": 2552672,
+        "flags": "0x32",
+        "type": 1,
+        "sha256": "6bff0b040bcf8656c4442a8b2e5c0c47045d79f1556d5a95ea4095dbda81d85b"
+      },
+      ".eh_frame": {
+        "addr": "0x388a40",
+        "offset": "0x388a40",
+        "size": 1114800,
+        "flags": "0x2",
+        "type": 1,
+        "sha256": "f542dd529b7c74c89476e8ccd242d03361606b9aa12bafd0b4da786e7f8aec0a"
+      },
+      ".text": {
+        "addr": "0x498d00",
+        "offset": "0x498d00",
+        "size": 6119972,
+        "flags": "0x6",
+        "type": 1,
+        "sha256": "7ed852db0862aef3130baca9eaef624f490b4513463210da46604da143521970"
+      },
+      ".data": {
+        "addr": "0xae8788",
+        "offset": "0xac8788",
+        "size": 8480,
+        "flags": "0x3",
+        "type": 1,
+        "sha256": "c826fd46988a4219ca332dd6f62c2e462db2f4991c898d81716114282dec30d8"
+      },
+      ".bss": {
+        "addr": "0xaea8c0",
+        "offset": "0xaca8a8",
+        "size": 81392,
+        "flags": "0x3",
+        "type": 8,
+        "sha256": null
+      }
+    }
+  },
+  "symbols_unstripped": {
+    "path": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\host\\ref\\libflutter_symbols.so",
+    "size": 146802064,
+    "sha256": "1f787ff65c921d3aafe5e17a97ba3baaa5c38a4a7027014dda4770f6d5fa26ce",
+    "e_type": 3,
+    "e_machine": 183,
+    "ei_class": 2,
+    "ei_data": 1,
+    "build_id": "0d216f3f630e1105257f8a3f74e22c9b43c22a51",
+    "soname": "libflutter.so",
+    "pt_load": [
+      {
+        "index": 1,
+        "flags": 5,
+        "offset": 0,
+        "vaddr": 0,
+        "filesz": 10946432,
+        "memsz": 10946432,
+        "perm": "R-X"
+      },
+      {
+        "index": 2,
+        "flags": 6,
+        "offset": 10946432,
+        "vaddr": 11011968,
+        "filesz": 360456,
+        "memsz": 362624,
+        "perm": "RW-"
+      },
+      {
+        "index": 3,
+        "flags": 6,
+        "offset": 11306888,
+        "vaddr": 11437960,
+        "filesz": 8480,
+        "memsz": 89896,
+        "perm": "RW-"
+      }
+    ],
+    "dynsym_count": 532,
+    "dynsym_names_sha256": "8df2a5ce44ef69f0d28e8dd3ad0afe718a29cecf5e1256462af2f4b72d5be6df",
+    "key_sections": {
+      ".dynsym": {
+        "addr": "0x2f8",
+        "offset": "0x2f8",
+        "size": 12768,
+        "flags": "0x2",
+        "type": 11,
+        "sha256": "7f69361ebe8b64c17376e79aabd875c3bad3c31c9e6112aba05564565798b717"
+      },
+      ".gnu.hash": {
+        "addr": "0x3970",
+        "offset": "0x3970",
+        "size": 392,
+        "flags": "0x2",
+        "type": 1879048182,
+        "sha256": "9afe52bc735af275f74144ffcb3f10d6a6d5c0682a8c26763b1890a8d1b4e5ef"
+      },
+      ".dynstr": {
+        "addr": "0x3af8",
+        "offset": "0x3af8",
+        "size": 8252,
+        "flags": "0x2",
+        "type": 3,
+        "sha256": "2a7029266ec60e1e71cafca218b32364b07c2f28a39befabd91c8ec26f77b317"
+      },
+      ".rodata": {
+        "addr": "0xc4500",
+        "offset": "0xc4500",
+        "size": 2552672,
+        "flags": "0x32",
+        "type": 1,
+        "sha256": "6bff0b040bcf8656c4442a8b2e5c0c47045d79f1556d5a95ea4095dbda81d85b"
+      },
+      ".eh_frame": {
+        "addr": "0x388a40",
+        "offset": "0x388a40",
+        "size": 1114800,
+        "flags": "0x2",
+        "type": 1,
+        "sha256": "f542dd529b7c74c89476e8ccd242d03361606b9aa12bafd0b4da786e7f8aec0a"
+      },
+      ".text": {
+        "addr": "0x498d00",
+        "offset": "0x498d00",
+        "size": 6119972,
+        "flags": "0x6",
+        "type": 1,
+        "sha256": "7ed852db0862aef3130baca9eaef624f490b4513463210da46604da143521970"
+      },
+      ".data": {
+        "addr": "0xae8788",
+        "offset": "0xac8788",
+        "size": 8480,
+        "flags": "0x3",
+        "type": 1,
+        "sha256": "c826fd46988a4219ca332dd6f62c2e462db2f4991c898d81716114282dec30d8"
+      },
+      ".bss": {
+        "addr": "0xaea8c0",
+        "offset": "0xaca8a8",
+        "size": 81392,
+        "flags": "0x3",
+        "type": 8,
+        "sha256": null
+      }
+    }
+  },
+  "comparison": {
+    "build_id_match": true,
+    "e_type_match": true,
+    "e_machine_match": true,
+    "pt_load_match": true,
+    "dynsym_names_match": true,
+    "text_sha256_match": true,
+    "rodata_sha256_match": true,
+    "file_sha256_match": false,
+    "note": "file SHA256 必然不同（剥离版删除 .symtab/.debug）；若 Build ID + PT_LOAD + .text/.rodata 全一致，则两文件是同一链接产物的剥离版与符号版，符号版 .symtab 地址可直接映射到剥离版。"
+  }
+}

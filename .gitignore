@@ -1,0 +1,31 @@
+# FAEE P0 —— 大二进制排除规则
+# 原则：源码/脚本/报告/记录入库；可从官方源重新获取或由脚本再生的二进制不入库。
+
+# 样本 APK 与官方符号包（可从上游下载，见 README）
+*.apk
+*.zip
+
+# 所有共享库 / ELF（从 APK 或 symbols.zip 提取，或部署拷贝）
+*.so
+
+# E1 切出的 AOT 快照工件（由 scripts/e1_inspect.py 从 libapp.so 再生）
+extract/artifacts/
+extract/elf/
+
+# 交叉编译产物（由 host/faee_host/build.sh 再生）
+host/e2_host/e2_host
+host/e3_host/e3_host
+host/faee_host/faee_host
+
+# 部署包（由 build.sh / deploy_and_run.sh 现场组装）
+host/deploy/
+host/deploy_final/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+*.swp

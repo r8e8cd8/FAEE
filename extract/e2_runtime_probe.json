@@ -1,0 +1,13 @@
+{
+ "dart_initialize_first32": "fd7bbaa9fc6f01a9fa6702a9f85f03a9f65704a9f44f05a9ff4318d15bd03bd5",
+ "needed": [
+  "libc.so",
+  "libdl.so",
+  "libm.so",
+  "libandroid.so",
+  "libEGL.so",
+  "libGLESv2.so",
+  "liblog.so",
+  "libjnigraphics.so"
+ ]
+}

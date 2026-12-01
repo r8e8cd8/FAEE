@@ -1,0 +1,993 @@
+{
+  "experiment": "E1",
+  "apk": {
+    "path": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\apk\\LocalSend-1.19.0-android-arm64v8.apk",
+    "name": "LocalSend-1.19.0-android-arm64v8.apk",
+    "size_bytes": 46760593,
+    "sha256": "bdc69f794ef493dbcf437f2ba8d959ece1712eff50f3f6274970f11c5bdb1bce",
+    "source": "https://github.com/localsend/localsend/releases/tag/v1.19.0",
+    "asset": "LocalSend-1.19.0-android-arm64v8.apk",
+    "repo": "https://github.com/localsend/localsend",
+    "pubspec_constraints": {
+      "flutter": "^3.41.0",
+      "dart_sdk": "^3.11.0",
+      "source": "app/pubspec.yaml @ tag v1.19.0"
+    },
+    "zip_entries": 600,
+    "zip_test": "OK"
+  },
+  "abi_dirs": {
+    "arm64-v8a": [
+      {
+        "name": "libapp.so",
+        "size": 14812080
+      },
+      {
+        "name": "libdartjni.so",
+        "size": 131128
+      },
+      {
+        "name": "libdatastore_shared_counter.so",
+        "size": 7112
+      },
+      {
+        "name": "libflutter.so",
+        "size": 11317744
+      },
+      {
+        "name": "librust_lib_localsend_app.so",
+        "size": 16663224
+      }
+    ]
+  },
+  "elf_files": [
+    {
+      "name": "libapp.so",
+      "member": "lib/arm64-v8a/libapp.so",
+      "size_bytes": 14812080,
+      "sha256": "294d24fcfaf3dc5f9ad4b625d3029b6c7cd6749fe38e376bfc6eeb4f886cdb78",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\elf\\libapp.so",
+      "elf": {
+        "is_elf": true,
+        "ei_class": 2,
+        "ei_data": 1,
+        "e_type": 3,
+        "e_machine": 183,
+        "machine_name": "AARCH64",
+        "build_id": "7a3ef930faa5cb8d21a2e1cc66c1f6c0",
+        "snapshot_magic_offsets": [
+          {
+            "offset": 832,
+            "next_64bytes_hex": "f5f5dcdccc410000000000000300000000000000373864613337666564366266313438393336316133313235363832343966336670726f64756374206e6f2d63",
+            "section": ".rodata"
+          },
+          {
+            "offset": 19264,
+            "next_64bytes_hex": "f5f5dcdc19485a00000000000300000000000000373864613337666564366266313438393336316133313235363832343966336670726f64756374206e6f2d63",
+            "section": ".rodata"
+          }
+        ],
+        "version_strings": [
+          "Dart SDK"
+        ]
+      },
+      "segments": [
+        {
+          "index": 1,
+          "flags": 4,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 6908402,
+          "memsz": 6908402,
+          "perm": "R--"
+        },
+        {
+          "index": 2,
+          "flags": 5,
+          "offset": 6946816,
+          "vaddr": 6946816,
+          "filesz": 7854768,
+          "memsz": 7854768,
+          "perm": "R-X"
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 14811136,
+          "vaddr": 14811136,
+          "filesz": 144,
+          "memsz": 144,
+          "perm": "RW-"
+        }
+      ],
+      "dart_symbols": [
+        {
+          "name": "_kDartVmSnapshotInstructions",
+          "value": 6946816,
+          "size": 92704,
+          "section": ".text",
+          "section_index": 7,
+          "section_flags": "0x6",
+          "file_offset": 6946816,
+          "perm": "-X",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "_kDartIsolateSnapshotInstructions",
+          "value": 7039552,
+          "size": 7762032,
+          "section": ".text",
+          "section_index": 7,
+          "section_flags": "0x6",
+          "file_offset": 7039552,
+          "perm": "-X",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "_kDartVmSnapshotData",
+          "value": 832,
+          "size": 18384,
+          "section": ".rodata",
+          "section_index": 5,
+          "section_flags": "0x2",
+          "file_offset": 832,
+          "perm": "--",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "_kDartIsolateSnapshotData",
+          "value": 19264,
+          "size": 6889072,
+          "section": ".rodata",
+          "section_index": 5,
+          "section_flags": "0x2",
+          "file_offset": 19264,
+          "perm": "--",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "_kDartSnapshotBuildId",
+          "value": 456,
+          "size": 32,
+          "section": ".note.gnu.build-id",
+          "section_index": 1,
+          "section_flags": "0x2",
+          "file_offset": 456,
+          "perm": "--",
+          "symtab": ".dynsym"
+        }
+      ]
+    },
+    {
+      "name": "libdartjni.so",
+      "member": "lib/arm64-v8a/libdartjni.so",
+      "size_bytes": 131128,
+      "sha256": "58843a785e39e3375a7345f9eec43e3cd2ad88b4db42f7c43c2629f3cef1ebfa",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\elf\\libdartjni.so",
+      "elf": {
+        "is_elf": true,
+        "ei_class": 2,
+        "ei_data": 1,
+        "e_type": 3,
+        "e_machine": 183,
+        "machine_name": "AARCH64",
+        "build_id": null,
+        "snapshot_magic_offsets": [],
+        "version_strings": []
+      },
+      "segments": [
+        {
+          "index": 1,
+          "flags": 5,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 125936,
+          "memsz": 125936,
+          "perm": "R-X"
+        },
+        {
+          "index": 2,
+          "flags": 6,
+          "offset": 125936,
+          "vaddr": 142320,
+          "filesz": 1376,
+          "memsz": 5136,
+          "perm": "RW-"
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 127312,
+          "vaddr": 160080,
+          "filesz": 1784,
+          "memsz": 2424,
+          "perm": "RW-"
+        }
+      ],
+      "dart_symbols": [
+        {
+          "name": "Dart_DeleteFinalizableHandle_DL",
+          "value": 162304,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewNativePort_DL",
+          "value": 162120,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_GetMainPortId_DL",
+          "value": 162336,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_IsUnhandledExceptionError_DL",
+          "value": 162152,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_UpdateExternalSize_DL",
+          "value": 162424,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewApiError_DL",
+          "value": 162208,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_SendPortGetIdEx_DL",
+          "value": 162376,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_IsError_DL",
+          "value": 162136,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_PropagateError_DL",
+          "value": 162232,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_CurrentIsolate_DL",
+          "value": 162312,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_SetPersistentHandle_DL",
+          "value": 162264,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_IsNull_DL",
+          "value": 162408,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_PostCObject_DL",
+          "value": 162104,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_IsApiError_DL",
+          "value": 162144,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_GetCurrentThreadOwnsIsolate_DL",
+          "value": 162384,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_ErrorGetStackTrace_DL",
+          "value": 162200,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_ErrorHasException_DL",
+          "value": 162184,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewPersistentHandle_DL",
+          "value": 162256,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewUnhandledExceptionError_DL",
+          "value": 162224,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_DeletePersistentHandle_DL",
+          "value": 162272,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_UpdateExternalSize_Deprecated",
+          "value": 121740,
+          "size": 12,
+          "section": ".text",
+          "section_index": 13,
+          "section_flags": "0x6",
+          "file_offset": 121740,
+          "perm": "-X",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_ExitIsolate_DL",
+          "value": 162320,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_PostInteger_DL",
+          "value": 162112,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_SendPortGetId_DL",
+          "value": 162368,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_HandleFromWeakPersistent_DL",
+          "value": 162248,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_CloseNativePort_DL",
+          "value": 162128,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_GetError_DL",
+          "value": 162176,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewFinalizableHandle_DL",
+          "value": 162296,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewSendPort_DL",
+          "value": 162352,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_ExitScope_DL",
+          "value": 162400,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewWeakPersistentHandle_DL",
+          "value": 162280,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_UpdateFinalizableExternalSize_Deprecated",
+          "value": 121752,
+          "size": 12,
+          "section": ".text",
+          "section_index": 13,
+          "section_flags": "0x6",
+          "file_offset": 121752,
+          "perm": "-X",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewCompilationError_DL",
+          "value": 162216,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_Post_DL",
+          "value": 162344,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_EnterIsolate_DL",
+          "value": 162328,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_IsFatalError_DL",
+          "value": 162168,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_DeleteWeakPersistentHandle_DL",
+          "value": 162288,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_IsCompilationError_DL",
+          "value": 162160,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_ErrorGetException_DL",
+          "value": 162192,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_HandleFromPersistent_DL",
+          "value": 162240,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_EnterScope_DL",
+          "value": 162392,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_Null_DL",
+          "value": 162416,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_InitializeApiDL",
+          "value": 121764,
+          "size": 2660,
+          "section": ".text",
+          "section_index": 13,
+          "section_flags": "0x6",
+          "file_offset": 121764,
+          "perm": "-X",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_NewSendPortEx_DL",
+          "value": 162360,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        },
+        {
+          "name": "Dart_UpdateFinalizableExternalSize_DL",
+          "value": 162432,
+          "size": 8,
+          "section": ".bss",
+          "section_index": 22,
+          "section_flags": "0x3",
+          "file_offset": null,
+          "perm": "W-",
+          "symtab": ".dynsym"
+        }
+      ]
+    },
+    {
+      "name": "libdatastore_shared_counter.so",
+      "member": "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "size_bytes": 7112,
+      "sha256": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\elf\\libdatastore_shared_counter.so",
+      "elf": {
+        "is_elf": true,
+        "ei_class": 2,
+        "ei_data": 1,
+        "e_type": 3,
+        "e_machine": 183,
+        "machine_name": "AARCH64",
+        "build_id": "17db37bd6770ac00dd2d1d2828839fd23a7959a3",
+        "snapshot_magic_offsets": [],
+        "version_strings": []
+      },
+      "segments": [
+        {
+          "index": 1,
+          "flags": 5,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 4544,
+          "memsz": 4544,
+          "perm": "R-X"
+        },
+        {
+          "index": 2,
+          "flags": 6,
+          "offset": 4544,
+          "vaddr": 20928,
+          "filesz": 616,
+          "memsz": 616,
+          "perm": "RW-"
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 5160,
+          "vaddr": 37928,
+          "filesz": 0,
+          "memsz": 1,
+          "perm": "RW-"
+        }
+      ],
+      "dart_symbols": []
+    },
+    {
+      "name": "libflutter.so",
+      "member": "lib/arm64-v8a/libflutter.so",
+      "size_bytes": 11317744,
+      "sha256": "0c56c4a468224beb2336c7bacaee6d5885047a0075d613fe421871b4dceafdce",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\elf\\libflutter.so",
+      "elf": {
+        "is_elf": true,
+        "ei_class": 2,
+        "ei_data": 1,
+        "e_type": 3,
+        "e_machine": 183,
+        "machine_name": "AARCH64",
+        "build_id": "0d216f3f630e1105257f8a3f74e22c9b43c22a51",
+        "snapshot_magic_offsets": [],
+        "version_strings": [
+          "Dart_RunLoopAsync() failed: %s. Please file a Dart VM bug report.",
+          "A custom Dart VM Service port. The default is to pick a randomly available open port.",
+          "Bind to the IPv6 localhost address for the Dart VM Service. Ignored if --vm-service-host is set.",
+          "Send Dart VM logs to stdout and stderr instead of the Android system logs.",
+          "Disable mDNS Dart VM Service publication.",
+          "Flags passed directly to the Dart VM without being interpreted by the Flutter shell.",
+          "Callbacks into the Dart VM are currently prohibited. Either there are outstanding pointers from Dart_TypedDataAcquireData that have not been released with Dart_",
+          "Disable the Dart VM Service. The Dart VM Service is never available in release mode.",
+          "Could not create Dart VM instance.",
+          "The size limit in megabytes for the Dart VM old gen heap space.",
+          "The hostname/IP address on which the Dart VM Service should be served. If not set, defaults to 127.0.0.1 or ::1 depending on whether --ipv6 is specified.",
+          "3.11.5 (stable) (Wed Apr 15 00:36:32 2026 -0700) on \"android_arm64\"",
+          "Error while setting Dart VM flags: ",
+          "Encountered disallowed Dart VM flag: ",
+          "Error while cleaning up the Dart VM: ",
+          "Error while initializing the Dart VM: ",
+          "Warning: the --systrace-timeline flag is deprecated and will be removed in Dart SDK v3.4. Please use --timeline-recorder=systrace instead."
+        ]
+      },
+      "segments": [
+        {
+          "index": 1,
+          "flags": 5,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 10946432,
+          "memsz": 10946432,
+          "perm": "R-X"
+        },
+        {
+          "index": 2,
+          "flags": 6,
+          "offset": 10946432,
+          "vaddr": 11011968,
+          "filesz": 360456,
+          "memsz": 362624,
+          "perm": "RW-"
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 11306888,
+          "vaddr": 11437960,
+          "filesz": 8480,
+          "memsz": 89896,
+          "perm": "RW-"
+        }
+      ],
+      "dart_symbols": []
+    },
+    {
+      "name": "librust_lib_localsend_app.so",
+      "member": "lib/arm64-v8a/librust_lib_localsend_app.so",
+      "size_bytes": 16663224,
+      "sha256": "4d3d984784df81133682a6224a42f4addd39b0af20490bc35e4f21ecdc294a8a",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\elf\\librust_lib_localsend_app.so",
+      "elf": {
+        "is_elf": true,
+        "ei_class": 2,
+        "ei_data": 1,
+        "e_type": 3,
+        "e_machine": 183,
+        "machine_name": "AARCH64",
+        "build_id": null,
+        "snapshot_magic_offsets": [],
+        "version_strings": [
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/dart_opaque/boxes/guarded_box.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/platform_types/io.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/misc/panic_backtrace.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/handler/implementation/executor.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/handler/implementation/handler.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/dart_fn/handler.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/for_generated/pointer.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/lockable/implementor/rust_auto_opaque.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/dart_opaque/boxes/dart_isolate_box.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/dart_opaque/auto_drop_dart_persistent_handle.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/rust_auto_opaque/dart2rust_implicit.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/handler/implementation/error_listener.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/rust_async/io.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/dart_opaque/non_clone.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/lockable/order_computer.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/codec/sse.rs",
+          "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/flutter_rust_bridge-2.12.0/src/misc/logs.rs"
+        ]
+      },
+      "segments": [
+        {
+          "index": 1,
+          "flags": 4,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 5053176,
+          "memsz": 5053176,
+          "perm": "R--"
+        },
+        {
+          "index": 2,
+          "flags": 5,
+          "offset": 5053184,
+          "vaddr": 5069568,
+          "filesz": 11113184,
+          "memsz": 11113184,
+          "perm": "R-X"
+        },
+        {
+          "index": 3,
+          "flags": 6,
+          "offset": 16166368,
+          "vaddr": 16199136,
+          "filesz": 477608,
+          "memsz": 479776,
+          "perm": "RW-"
+        },
+        {
+          "index": 4,
+          "flags": 6,
+          "offset": 16643976,
+          "vaddr": 16693128,
+          "filesz": 17152,
+          "memsz": 21480,
+          "perm": "RW-"
+        }
+      ],
+      "dart_symbols": []
+    }
+  ],
+  "artifacts": {
+    "_kDartVmSnapshotData": {
+      "found": true,
+      "address": "0x340",
+      "size": 18384,
+      "file_offset": 832,
+      "section": ".rodata",
+      "section_flags": "0x2",
+      "perm": "--",
+      "sha256": "1191fc13ef4dcfa54b88e18215c6b27429b457b257ce3fcb8d4ab317e786155e",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\artifacts\\kDartVmSnapshotData.bin"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "found": true,
+      "address": "0x6a0000",
+      "size": 92704,
+      "file_offset": 6946816,
+      "section": ".text",
+      "section_flags": "0x6",
+      "perm": "-X",
+      "sha256": "29f5a2eb6018ddfb344cdb0a3940226e4186a1320a6becadeca73250bf57b684",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\artifacts\\kDartVmSnapshotInstructions.bin"
+    },
+    "_kDartIsolateSnapshotData": {
+      "found": true,
+      "address": "0x4b40",
+      "size": 6889072,
+      "file_offset": 19264,
+      "section": ".rodata",
+      "section_flags": "0x2",
+      "perm": "--",
+      "sha256": "826650412a97037a87062732d91e4f917225eeda390ffceb983dfcd172ae6155",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\artifacts\\kDartIsolateSnapshotData.bin"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "found": true,
+      "address": "0x6b6a40",
+      "size": 7762032,
+      "file_offset": 7039552,
+      "section": ".text",
+      "section_flags": "0x6",
+      "perm": "-X",
+      "sha256": "2572b62bd65de1a5d9f5ff46b046d950a12d8a08358a3f2154b1f8222d82d199",
+      "saved_to": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\extract\\artifacts\\kDartIsolateSnapshotInstructions.bin"
+    }
+  },
+  "protection_hints": [],
+  "version_info": {
+    "snapshot_headers": [
+      {
+        "file_offset": "0x340",
+        "section": ".rodata",
+        "snapshot_hash": "78da37fed6bf1489361a312568249f3f",
+        "features": "product no-code_comments no-dwarf_stack_traces_mode dedup_instructions no-asan no-msan no-tsan no-shared_data arm64 android compressed-pointers"
+      },
+      {
+        "file_offset": "0x4b40",
+        "section": ".rodata",
+        "snapshot_hash": "78da37fed6bf1489361a312568249f3f",
+        "features": "product no-code_comments no-dwarf_stack_traces_mode dedup_instructions no-asan no-msan no-tsan no-shared_data arm64 android compressed-pointers"
+      }
+    ],
+    "snapshot_hash": "78da37fed6bf1489361a312568249f3f",
+    "snapshot_hash_in_libflutter": true,
+    "dart_vm_version_string": "3.11.5 (stable) (Wed Apr 15 00:36:32 2026 -0700) on \"android_arm64\"",
+    "engine_commit_candidates": [
+      "42d3d75a56efe1a2e9902f52dc8006099c45d937",
+      "a183ded9ad67d998a5b0fe4cd86d3ef5402ffb45",
+      "8c7a2ce01a77c96028fe2c8566f65c45ad9408d3",
+      "97a699bf4812a18fb657c2779f5296a4ab2694d2"
+    ],
+    "note": "四份工件不存在同名独立文件，均由 libapp.so 的 ELF 符号定位；snapshot hash 同时出现在 libapp.so 与 libflutter.so，说明版本匹配。"
+  },
+  "e2_notes": [
+    "release 版 libflutter.so 只有 .dynsym（532 项），未导出任何 Dart_* API 符号，符号表已被剥离；E2 需要用同版本引擎符号文件/签名表定位，或直接编译匹配版本的 Dart VM（blutter 的做法）。",
+    "snapshot features 含 compressed-pointers，E2 构造 VM 参数与对象时必须开启指针压缩。",
+    "APK 含 librust_lib_localsend_app.so（16.6MB），E4 目标函数须避开 Rust FFI 与平台通道。"
+  ],
+  "checks": {
+    "libapp_so_present": true,
+    "libflutter_so_present": true,
+    "single_abi_arm64": true,
+    "arm64_elf": true,
+    "zip_ok": true,
+    "no_obvious_packer": true,
+    "snapshot_hash_parsed": true,
+    "snapshot_hash_in_both_libs": true,
+    "dart_vm_version_string_found": true,
+    "features_arch_arm64": true,
+    "four_artifacts_located": true,
+    "instructions_in_exec_section": true,
+    "data_in_nonwritable_section": true,
+    "snapshot_magic_found": true,
+    "build_id_present": true,
+    "dart_api_symbols_in_libflutter": false
+  },
+  "status": "PASS",
+  "reasons": []
+}
