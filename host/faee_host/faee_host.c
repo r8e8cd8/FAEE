@@ -31,6 +31,7 @@
 #include <time.h>
 #include <signal.h>
 #include <ucontext.h>
+#include <setjmp.h>
 #include <unistd.h>
 
 #include "dart_api_3.11.5.h"
@@ -91,6 +92,11 @@ static const uint8_t DART_INIT_FIRST32[32] = {
     0xff,0x43,0x18,0xd1,0x5b,0xd0,0x3b,0xd5,
 };
 static const uintptr_t FLAGS_INITIALIZED_ADDR = 0x0af70ec;
+/* FLAG_precompiled_mode（runtime/vm/flags.cc 全局，bool）：
+ * 引擎 DartVM 初始化时置 1；FAEE 手动置 1。E4 根因（LLDB 实证）：
+ * 值为 0 时 NativeEntry::LinkNativeCall 走非 AOT 分支，不跳过 stub 帧，
+ * 拿到 stub 的 Code（function_=null）→ Function::Owner() 解引用 null → SIGSEGV */
+static const uintptr_t FLAG_PRECOMPILED_MODE_ADDR = 0x0af10b8;
 
 static uintptr_t g_bias_flutter=0, g_bias_app=0;
 static void* g_fn[VM_SYMS_N];
@@ -374,6 +380,148 @@ static void dump_table_hit(const char* kind, uintptr_t p) {
  * ObjectStore+0x800 -> instructions_tables_(GrowableObjectArray) */
 static uintptr_t untag(uintptr_t p) { return p & 0x00FFFFFFFFFFFFFFULL; }
 
+/* ===== 判别实验：vm isolate group 的 OS+0x800 是否有合法表 =====
+ * Dart::vm_isolate_ @ BSS bias+0xaf8868（反汇编 0x955f4c 回退路径已证实）
+ * [vm_isolate+0x38]=group, [group+0x20]=os, [os+0x800]=instructions_tables
+ * 若 vm 表合法且 app 表垃圾 → EndInstructions 注册到了 vm group（TLS 未切换）
+ * 若两边都垃圾 → EndInstructions 未执行或 instructions_table_ 为 null 早退
+ */
+/* ===== ITSCAN v2: 从 vm 表提取 InstructionsTable 特征, 再按 cid 扫 app 堆 =====
+ * UntaggedInstructionsTable (raw_object_3115.h:2435):
+ *   @0 tags(u32) @8 code_objects(完整8B指针) @0x10 length(intptr)
+ *   @0x18 rodata(const Data*) @0x20 start_pc @0x28 end_pc
+ * cid = (tags >> 12) & 0xFFFFF
+ */
+static sigjmp_buf g_scan_jmp;
+static volatile int g_scan_active = 0;
+static void scan_for_itable(void) {
+    parse_maps();
+    /* ---- 1. vm group 的 InstructionsTable ---- */
+    uintptr_t pvm = g_bias_flutter + 0xaf8868;
+    if (!is_readable(pvm + 8)) { printf("[ITSCAN] BSS 不可读\n"); return; }
+    uintptr_t vm_iso = *(uintptr_t*)pvm;
+    if (!vm_iso || !is_readable(untag(vm_iso) + 0x40)) return;
+    uintptr_t vg = untag(*(uintptr_t*)(untag(vm_iso) + 0x38));
+    if (!vg || !is_readable(vg + 0x40)) return;
+    uintptr_t vs = untag(*(uintptr_t*)(vg + 0x20));
+    if (!vs || !is_readable(vs + 0x810)) return;
+    uintptr_t vt = *(uintptr_t*)(vs + 0x800);
+    if (!vt || !is_readable(untag(vt))) { printf("[ITSCAN] vm 表不可读\n"); return; }
+    uintptr_t t0 = untag(vt) - 1;
+    uintptr_t hb = t0 & 0xFFFFFFFF00000000ULL;
+    uint32_t tdata = *(uint32_t*)(t0 + 0x10);
+    uintptr_t arr = untag(hb | (uintptr_t)tdata) - 1;
+    if (!is_readable(arr + 0x14)) { printf("[ITSCAN] vm data Array 不可读\n"); return; }
+    uint32_t alen = *(uint32_t*)(arr + 0xc);
+    uint32_t e0 = *(uint32_t*)(arr + 0x10);
+    printf("[ITSCAN] vm tables data Array@0x%lx len(Smi)=0x%x, elem0=0x%x\n",
+           (unsigned long)arr, alen, e0);
+    if (((alen >> 1) < 1) || (e0 & 1) != 1) { printf("[ITSCAN] vm 表为空\n"); return; }
+    uintptr_t vit = untag(hb | (uintptr_t)e0) - 1;
+    if (!is_readable(vit + 0x30)) { printf("[ITSCAN] vm IT 对象不可读\n"); return; }
+    uint32_t vtags = *(uint32_t*)vit;
+    uint32_t vcid = (vtags >> 12) & 0xFFFFFu;
+    uintptr_t vit_code_objects = *(uintptr_t*)(vit + 8);
+    printf("[ITSCAN] vm IT @0x%lx tags=0x%08x cid=%u\n",
+           (unsigned long)vit, vtags, vcid);
+    printf("[ITSCAN] vm IT: code_objects=0x%lx length=%ld start_pc=0x%lx end_pc=0x%lx rodata=0x%lx\n",
+           (unsigned long)*(uintptr_t*)(vit + 8),
+           (long)*(intptr_t*)(vit + 0x10),
+           (unsigned long)*(uintptr_t*)(vit + 0x20),
+           (unsigned long)*(uintptr_t*)(vit + 0x28),
+           (unsigned long)*(uintptr_t*)(vit + 0x18));
+    dump_mem("VM_CO", vit_code_objects - 1, 0x20);
+    dump_mem("VM_ARR", arr, 0x20);
+    printf("[ITSCAN] 对照数组在 g_regs? %d\n", is_readable(vit_code_objects));
+    /* ---- 2+3 合并扫描: 所有可读区域（vm isolate 堆是 r-- 只读! 不能按 w 筛） ---- */
+    {
+        const uint32_t want173 = (uint32_t)(173u << 1);
+        const uintptr_t vmco = vit_code_objects & ~1ULL;
+        int hit173 = 0, vmhit = 0, found = 0;
+        long scanned_mb = 0;
+        for (int r = 0; r < g_nregs; r++) {
+            uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+            if (en - st > 768u*1024*1024) continue;
+            scanned_mb += (long)((en - st) >> 20);
+            g_scan_active = 1;
+            if (sigsetjmp(g_scan_jmp, 1) != 0) {
+                /* 该区域有未提交页，跳过 */
+                printf("[ITSCAN] 区域 0x%lx-0x%lx 读保护，跳过剩余部分\n",
+                       (unsigned long)st, (unsigned long)en);
+                g_scan_active = 0;
+                continue;
+            }
+            for (uintptr_t obj = (st + 7) & ~7ULL; obj + 0x30 <= en; obj += 8) {
+                uint32_t tg = *(volatile uint32_t*)obj;
+                uint32_t ln = *(volatile uint32_t*)(obj + 0xc);
+                if (ln == want173) {
+                    hit173++;
+                    if (obj == vmco) vmhit = 1;
+                    if (hit173 <= 5)
+                        printf("[ITSCAN] Smi(173) Array @0x%lx %s\n", (unsigned long)obj,
+                               obj == vmco ? "<<< vm code_objects!" : "");
+                }
+                if (((tg >> 12) & 0xFFFFFu) == vcid &&
+                    *(volatile intptr_t*)(obj + 0x10) == 61069) {
+                    printf("[ITSCAN] app IT 确认 @0x%lx code_objects=0x%lx length=61069 "
+                           "start_pc=0x%lx end_pc=0x%lx\n",
+                           (unsigned long)obj,
+                           (unsigned long)*(volatile uintptr_t*)(obj + 8),
+                           (unsigned long)*(volatile uintptr_t*)(obj + 0x20),
+                           (unsigned long)*(volatile uintptr_t*)(obj + 0x28));
+                    found++;
+                }
+            }
+            g_scan_active = 0;
+        }
+        printf("[ITSCAN] 扫描 %ldMB 全部可读区域\n", scanned_mb);
+        printf("[ITSCAN] 对照: Smi(173) 命中 %d 处, vm code_objects 覆盖=%s\n",
+               hit173, vmhit ? "YES(方法有效)" : "NO(仍无效)");
+        if (!found)
+            printf("[ITSCAN] 全内存无 length=61069 的 cid=%u 对象 —— InstructionsTable::New 未执行/失败\n", vcid);
+    }
+}
+
+static void inspect_vm_group(void) {
+    parse_maps();
+    uintptr_t pvm = g_bias_flutter + 0xaf8868;
+    if (!is_readable(pvm + 8)) { printf("[VMG] vm_isolate_ BSS 不可读 @0x%lx\n", (unsigned long)pvm); return; }
+    uintptr_t vm_iso = *(uintptr_t*)pvm;
+    printf("[VMG] Dart::vm_isolate_ = 0x%lx\n", (unsigned long)vm_iso);
+    if (!vm_iso || !is_readable(untag(vm_iso) + 0x40)) { printf("[VMG] vm isolate 无效\n"); return; }
+    uintptr_t vg = untag(*(uintptr_t*)(untag(vm_iso) + 0x38));
+    printf("[VMG] vm group = 0x%lx\n", (unsigned long)vg);
+    if (!vg || !is_readable(vg + 0x40)) { printf("[VMG] vm group 无效\n"); return; }
+    uintptr_t vs = untag(*(uintptr_t*)(vg + 0x20));
+    printf("[VMG] vm ObjectStore = 0x%lx (read=%d)\n", (unsigned long)vs, is_readable(vs + 0x810));
+    if (!vs || !is_readable(vs + 0x810)) return;
+    uintptr_t vt = *(uintptr_t*)(vs + 0x800);
+    printf("[VMG] vm OS+0x800 = 0x%lx readable=%d\n", (unsigned long)vt, is_readable(untag(vt)));
+    if (is_readable(untag(vt))) {
+        dump_mem("VMG_TABLE", untag(vt), 0x40);
+        /* tables->length()：Smi 在对象 +0xc（u32 压缩） */
+        uint32_t vlen = *(uint32_t*)(untag(vt) + 0xc);
+        printf("[VMG] vm tables length(Smi u32)=0x%x -> %d\n", vlen, (int32_t)vlen >> 1);
+        /* tables->data()：+0x10 处压缩指针 */
+        uint32_t vdata = *(uint32_t*)(untag(vt) + 0x10);
+        uintptr_t dptr = (untag(vt) & 0xFFFFFFFF00000000ULL) | vdata;
+        printf("[VMG] vm tables data = 0x%lx readable=%d\n", (unsigned long)dptr, is_readable(untag(dptr)));
+    }
+    Dart_Isolate iso = FN(S_CUR_ISO, Dart_CurrentIsolate_fn)();
+    if (iso) {
+        uintptr_t ag = untag(*(uintptr_t*)(untag((uintptr_t)iso) + 0x38));
+        uintptr_t as = untag(*(uintptr_t*)(ag + 0x20));
+        uintptr_t at = *(uintptr_t*)(as + 0x800);
+        printf("[VMG] app OS+0x800 = 0x%lx readable=%d\n", (unsigned long)at, is_readable(untag(at)));
+        printf("[VMG] ===判别=== vm表%s / app表%s -> %s\n",
+               is_readable(untag(vt)) ? "合法" : "垃圾",
+               is_readable(untag(at)) ? "合法" : "垃圾",
+               (is_readable(untag(vt)) && !is_readable(untag(at)))
+                   ? "注册写到了 vm group（TLS 未切换）"
+                   : (!is_readable(untag(vt)) ? "EndInstructions 未执行或早退" : "两边都合法?"));
+    }
+}
+
 static void inspect_objectstore(void) {
     parse_maps();
     Dart_Isolate iso = FN(S_CUR_ISO, Dart_CurrentIsolate_fn)();
@@ -477,9 +625,11 @@ static void code_forensics(void) {
     uintptr_t head_hit[6]={0}, pc_hit[6]={0};
     int nhead=0, npc=0;
     for (int r=0; r<g_nregs; r++) {
-        if (!g_regs[r].w) continue;
+        /* vm isolate 堆为 r-- 只读(mprotect)，不能按 w 筛——扫描所有可读区域 */
         uintptr_t st=g_regs[r].start, en=g_regs[r].end;
         if (en - st > 512u*1024*1024) continue;
+        g_scan_active = 1;
+        if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; continue; }
         for (uintptr_t p=(st+7)&~(uintptr_t)7; p+0x20<=en; p+=8) {
             uint64_t v = *(uint64_t*)p;
             if ((v & CODE_MASK) == (CODE_TAGS & CODE_MASK)) {
@@ -492,6 +642,7 @@ static void code_forensics(void) {
             if (v>=ii0 && v<ii1) { n_pc++; n_pc_iso++; if(npc<6) pc_hit[npc++]=p; }
             else if (v>=vi0 && v<vi1) { n_pc++; n_pc_vm++; if(npc<6) pc_hit[npc++]=p; }
         }
+        g_scan_active = 0;
     }
     printf("[CODE] ===== Code 对象存在性判定 =====\n");
     printf("[CODE] CODE_TAGS=0x12834 kCodeCid=18 | ISO_INSTR=[0x%lx,0x%lx) VM_INSTR=[0x%lx,0x%lx)\n",
@@ -503,6 +654,29 @@ static void code_forensics(void) {
            n_pair>0 ? ">>> Code 对象已加载进堆 <<<" :
            (n_head>0 ? ">>> 有 Code 头但无双入口（需看 dump）<<<" :
                        ">>> Code 对象未加载（0 命中）<<<"));
+    /* head 命中的 heap-base 分布直方图（区分 vm 堆 / app 堆 / 其他） */
+    {
+        #define MAXHB 16
+        struct { uint64_t hb; long n; } hbs[MAXHB]; int nhb=0;
+        for (int r2=0; r2<g_nregs; r2++) {
+            uintptr_t st2=g_regs[r2].start, en2=g_regs[r2].end;
+            if (en2 - st2 > 512u*1024*1024) continue;
+            g_scan_active = 1;
+            if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; continue; }
+            for (uintptr_t p2=(st2+7)&~(uintptr_t)7; p2+0x20<=en2; p2+=8) {
+                uint64_t v2 = *(uint64_t*)p2;
+                if ((v2 & CODE_MASK) != (CODE_TAGS & CODE_MASK)) continue;
+                uint64_t hb2 = p2 & 0xFFFFFFFF00000000ULL;
+                int k2; for (k2=0; k2<nhb; k2++) if (hbs[k2].hb==hb2) break;
+                if (k2==nhb && nhb<MAXHB) { hbs[nhb].hb=hb2; hbs[nhb].n=0; nhb++; }
+                if (k2<MAXHB) hbs[k2].n++;
+            }
+            g_scan_active = 0;
+        }
+        printf("[CODE] Code头命中按 heap-base 分布:\n");
+        for (int k2=0; k2<nhb; k2++)
+            printf("[CODE]   hb=0x%lx: %ld 个\n", (unsigned long)hbs[k2].hb, hbs[k2].n);
+    }
     for (int i=0;i<nhead;i++) {
         printf("[CODE] head#%d @0x%lx\n", i+1, (unsigned long)head_hit[i]);
         dump_mem("CODE_OBJ", head_hit[i], 0x40);
@@ -756,6 +930,11 @@ static void patch_bss(void) {
 
 
 static void segv_handler(int sig, siginfo_t* si, void* uc) {
+    /* 扫描期间的 SEGV（未提交页等）：跳过当前区域继续 */
+    if (g_scan_active) {
+        g_scan_active = 0;
+        siglongjmp(g_scan_jmp, 1);
+    }
     ucontext_t* c = (ucontext_t*)uc;
     char buf[256];
     int n = snprintf(buf, sizeof(buf),
@@ -839,6 +1018,17 @@ int main(int argc, char** argv) {
     dl_iterate_phdr(phdr_cb,NULL);
     if (!g_bias_flutter||!g_bias_app){fail("load bias 未找到");return 1;}
     printf("[FAEE] bias(flutter)=0x%lx bias(app)=0x%lx\n",(unsigned long)g_bias_flutter,(unsigned long)g_bias_app);
+
+    /* ---- LLDB 协作模式：FAEE_LLD=1 时，写 bias 文件并停在 SIGTRAP ----
+     * 供 lldb_e4.py 读取 bias、加载符号模块、按绝对地址下断点。 */
+    if (getenv("FAEE_LLD")) {
+        FILE* lf=fopen("/data/local/tmp/faee/lld_bias.txt","w");
+        if(lf){fprintf(lf,"0x%lx\n",(unsigned long)g_bias_flutter);fclose(lf);}
+        printf("[FAEE][LLD] READY bias=0x%lx (waiting SIGTRAP)\n",(unsigned long)g_bias_flutter);
+        fflush(stdout);
+        raise(SIGTRAP);
+    }
+
     g_vm_data  = g_bias_app + APP_SYMS[A_VM_DATA].value;
     g_vm_instr = g_bias_app + APP_SYMS[A_VM_INSTR].value;
     g_iso_data = g_bias_app + APP_SYMS[A_ISO_DATA].value;
@@ -855,6 +1045,9 @@ int main(int argc, char** argv) {
     uint8_t* fi=(uint8_t*)(g_bias_flutter+FLAGS_INITIALIZED_ADDR);
     printf("[FAEE] Flags::initialized_ %d -> 1\n",*fi);
     *fi=1;
+    uint8_t* fp=(uint8_t*)(g_bias_flutter+FLAG_PRECOMPILED_MODE_ADDR);
+    printf("[FAEE] FLAG_precompiled_mode %d -> 1\n",*fp);
+    *fp=1;
 
     /* ---- Dart_Initialize ---- */
     Dart_InitializeParams p; memset(&p,0,sizeof(p));
@@ -945,6 +1138,8 @@ int main(int argc, char** argv) {
                      61069);
         printf("\n----- ISO_INSTR 头部 0x00-0x80 -----\n");
         dump_mem("ISO_INSTR", g_iso_instr, 0x80);
+        inspect_vm_group();
+        scan_for_itable();
         inspect_objectstore();
         code_forensics();
         reverse_pc_probe();

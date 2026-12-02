@@ -1,0 +1,124 @@
+(lldb) command source -s 0 'C:/Users/yfh/Desktop/FAEE_P0/host/lldb/run_e4.lldb'
+Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e4.lldb'.
+(lldb) # Run B：e4 崩溃会话 —— 捕获反序列化轨迹 + SIGSEGV 现场
+(lldb) # 用法: lldb -b --source run_e4.lldb
+(lldb) platform select remote-android
+  Platform: remote-android
+ Connected: no
+(lldb) platform connect connect://localhost:5039
+  Platform: remote-android
+    Triple: aarch64-unknown-linux-android
+OS Version: 36 (6.1.172-android14-11-g5b6e3d242716-ab15726104)
+  Hostname: localhost
+ Connected: yes
+WorkingDir: /
+    Kernel: #1 SMP PREEMPT Thu Jun 25 02:09:38 UTC 2026
+(lldb) platform settings -w /data/local/tmp/faee
+(lldb) settings set target.process.stop-on-sharedlibrary-events true
+(lldb) settings set target.process.stop-on-exec false
+(lldb) target create /data/local/tmp/faee/faee_host
+Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
+(lldb) process launch -s -- /data/local/tmp/faee e4
+Process 5173 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\82A1C677\faee_host' (aarch64)
+(lldb) continue
+Process 5173 resuming
+Process 5173 stopped
+* thread #1, name = 'faee_host', stop reason = shared-library-event
+    frame #0: 0x0000007ff7e980c0 linker64`__dl_rtld_db_dlactivity
+linker64`__dl_rtld_db_dlactivity:
+->  0x7ff7e980c0 <+0>: ret    
+    0x7ff7e980c4:      udf    #0x0
+    0x7ff7e980c8:      udf    #0x0
+    0x7ff7e980cc:      udf    #0x0
+(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e4.py
+[LLDB] lldb_e4.py loaded (callbacks: cig/ei/goa/lookup + install/inspect_crash)
+(lldb) script lldb_e4.install("")
+Traceback (most recent call last):
+  File "<input>", line 1, in <module>
+TypeError: install() missing 3 required positional arguments: 'args', 'result', and 'internal_dict'
+(lldb) continue
+Process 5173 resuming
+Process 5173 stopped
+* thread #1, name = 'faee_host', stop reason = shared-library-event
+    frame #0: 0x0000007ff7e980c0 linker64`__dl_rtld_db_dlactivity
+linker64`__dl_rtld_db_dlactivity:
+->  0x7ff7e980c0 <+0>: ret    
+    0x7ff7e980c4:      udf    #0x0
+    0x7ff7e980c8:      udf    #0x0
+    0x7ff7e980cc:      udf    #0x0
+(lldb) settings set target.process.stop-on-sharedlibrary-events false
+(lldb) process handle SIGSEGV -p true -s true -n true
+NAME         PASS   STOP   NOTIFY
+===========  =====  =====  ======
+SIGSEGV      true   true   true 
+(lldb) continue
+[FAEE] stage=e4 dir=/data/local/tmp/faee
+(lldb) [FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7d23a1b000 bias(app)=0x7d1d247000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] Dart_Initialize ...
+(lldb) [FAEE] Dart_Initialize 返回 NULL
+(lldb) [FAEE] BSS(VM): bss_offset=0x780060 bss=0x7d1e067060
+[FAEE]   slot[0] 0x7d24381794 -> 0x7d24381794
+[FAEE]   slot[1] 0x7d24381cc4 -> 0x7d24381cc4
+[FAEE]   slot[2] 0x7d24381c24 -> 0x7d24381c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7d1e067078
+[FAEE]   slot[0] 0x0 -> 0x7d24381794
+[FAEE]   slot[1] 0x0 -> 0x7d24381cc4
+[FAEE]   slot[2] 0x0 -> 0x7d24381c24
+[FAEE] Dart_CreateIsolateGroup ...
+(lldb) [FAEE] isolate=0xb400007ee2ebda70
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+----- E4 主动调用验证 -----
+[FAEE] E4: EnterScope ...
+[FAEE] E4: EnterScope OK
+[FAEE] E4: NewStringFromCString(libname) ...
+[FAEE] E4: LookupLibrary ...
+[FAEE] E4: LookupLibrary returned
+[FAEE] E4 target library=dart:core
+[FAEE] E4 try Invoke identical ...
+(lldb) Process 5173 resuming
+Process 5173 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGSEGV: address not mapped to object (fault address: 0x1b)
+    frame #0: 0x0000007d2432231c libflutter.so`___lldb_unnamed_symbol25444 + 596
+libflutter.so`___lldb_unnamed_symbol25444:
+->  0x7d2432231c <+596>: ldur   w9, [x9, #0x1b]
+    0x7d24322320 <+600>: and    x8, x8, #0xffffffff00000000
+    0x7d24322324 <+604>: orr    x1, x8, x9
+    0x7d24322328 <+608>: sub    x8, x1, #0x1
+(lldb) script lldb_e4.inspect_crash("")
+Traceback (most recent call last):
+  File "<input>", line 1, in <module>
+TypeError: inspect_crash() missing 3 required positional arguments: 'args', 'result', and 'internal_dict'
+(lldb) disassemble -c 16
+libflutter.so`___lldb_unnamed_symbol25444:
+    0x7d243220c8 <+0>:  stp    x29, x30, [sp, #-0x60]!
+    0x7d243220cc <+4>:  stp    x28, x27, [sp, #0x10]
+    0x7d243220d0 <+8>:  stp    x26, x25, [sp, #0x20]
+    0x7d243220d4 <+12>: stp    x24, x23, [sp, #0x30]
+    0x7d243220d8 <+16>: stp    x22, x21, [sp, #0x40]
+    0x7d243220dc <+20>: stp    x20, x19, [sp, #0x50]
+    0x7d243220e0 <+24>: sub    sp, sp, #0x630
+    0x7d243220e4 <+28>: mrs    x27, TPIDR_EL0
+    0x7d243220e8 <+32>: mov    x29, x0
+    0x7d243220ec <+36>: ldr    x8, [x27, #0x28]
+    0x7d243220f0 <+40>: str    x8, [sp, #0x628]
+    0x7d243220f4 <+44>: mov    w8, #0x1                  ; =1 
+    0x7d243220f8 <+48>: ldr    x0, [x0]
+    0x7d243220fc <+52>: strb   w8, [sp, #0x104]
+    0x7d24322100 <+56>: stp    xzr, xzr, [sp, #0xf0]
+    0x7d24322104 <+60>: cbz    x0, 0x7d24322118          ; <+80>
+(lldb) detach
+Process 5173 detached
+(lldb) (lldb) quit

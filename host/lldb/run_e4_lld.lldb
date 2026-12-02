@@ -1,0 +1,18 @@
+# Run C：FAEE_LLD 协作模式 —— host 停 SIGTRAP 后挂符号+断点，跑到崩溃取现场
+# 用法: lldb -b --source run_e4_lld.lldb
+platform select remote-android
+platform connect connect://localhost:5039
+platform settings -w /data/local/tmp/faee
+settings set target.env-vars FAEE_LLD=1
+process handle SIGTRAP -p false -s true -n true
+process handle SIGSEGV -p true -s true -n true
+target create /data/local/tmp/faee/faee_host
+process launch -s -- /data/local/tmp/faee e4
+command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e4.py
+continue
+script lldb_e4.attach_after_dlopen()
+continue
+script lldb_e4.inspect_crash()
+disassemble -c 12
+detach
+quit

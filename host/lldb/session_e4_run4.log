@@ -1,0 +1,174 @@
+(lldb) command source -s 0 'C:/Users/yfh/Desktop/FAEE_P0/host/lldb/run_e4.lldb'
+Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e4.lldb'.
+(lldb) # Run B：e4 崩溃会话 —— 捕获反序列化轨迹 + SIGSEGV 现场
+(lldb) # 用法: lldb -b --source run_e4.lldb
+(lldb) platform select remote-android
+  Platform: remote-android
+ Connected: no
+(lldb) platform connect connect://localhost:5039
+  Platform: remote-android
+    Triple: aarch64-unknown-linux-android
+OS Version: 36 (6.1.172-android14-11-g5b6e3d242716-ab15726104)
+  Hostname: localhost
+ Connected: yes
+WorkingDir: /
+    Kernel: #1 SMP PREEMPT Thu Jun 25 02:09:38 UTC 2026
+(lldb) platform settings -w /data/local/tmp/faee
+(lldb) settings set target.process.stop-on-sharedlibrary-events true
+(lldb) settings set target.process.stop-on-exec false
+(lldb) target create /data/local/tmp/faee/faee_host
+Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
+(lldb) process launch -s -- /data/local/tmp/faee e4
+Process 7365 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\82A1C677\faee_host' (aarch64)
+(lldb) continue
+Process 7365 resuming
+Process 7365 stopped
+* thread #1, name = 'faee_host', stop reason = shared-library-event
+    frame #0: 0x0000007ff7e980c0 linker64`__dl_rtld_db_dlactivity
+linker64`__dl_rtld_db_dlactivity:
+->  0x7ff7e980c0 <+0>: ret    
+    0x7ff7e980c4:      udf    #0x0
+    0x7ff7e980c8:      udf    #0x0
+    0x7ff7e980cc:      udf    #0x0
+(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e4.py
+[LLDB] lldb_e4.py loaded (callbacks: cig/ei/goa/lookup + install/inspect_crash)
+(lldb) script lldb_e4.install()
+[LLDB][INSTALL] FAIL: δ�ҵ� libflutter.so ģ�飨�Ѽ��� 6 ��ģ�飩
+    mod[0] = faee_host
+    mod[1] = libdl.so
+    mod[2] = libc.so
+    mod[3] = ld-android.so
+    mod[4] = linker64
+    mod[5] = [vdso]
+(lldb) continue
+Process 7365 resuming
+Process 7365 stopped
+* thread #1, name = 'faee_host', stop reason = shared-library-event
+    frame #0: 0x0000007ff7e980c0 linker64`__dl_rtld_db_dlactivity
+linker64`__dl_rtld_db_dlactivity:
+->  0x7ff7e980c0 <+0>: ret    
+    0x7ff7e980c4:      udf    #0x0
+    0x7ff7e980c8:      udf    #0x0
+    0x7ff7e980cc:      udf    #0x0
+(lldb) script lldb_e4.install()
+[LLDB][INSTALL] FAIL: δ�ҵ� libflutter.so ģ�飨�Ѽ��� 6 ��ģ�飩
+    mod[0] = faee_host
+    mod[1] = libdl.so
+    mod[2] = libc.so
+    mod[3] = ld-android.so
+    mod[4] = linker64
+    mod[5] = [vdso]
+(lldb) settings set target.process.stop-on-sharedlibrary-events false
+(lldb) process handle SIGSEGV -p true -s true -n true
+NAME         PASS   STOP   NOTIFY
+===========  =====  =====  ======
+SIGSEGV      true   true   true 
+(lldb) continue
+[FAEE] stage=e4 dir=/data/local/tmp/faee
+(lldb) [FAEE] dlopen libflutter.so + libapp.so OK
+(lldb) [FAEE] bias(flutter)=0x7d57ccc000 bias(app)=0x7d2990f000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] Dart_Initialize ...
+(lldb) [FAEE] Dart_Initialize 返回 NULL
+(lldb) [FAEE] BSS(VM): bss_offset=0x780060 bss=0x7d2a72f060
+[FAEE]   slot[0] 0x7d58632794 -> 0x7d58632794
+[FAEE]   slot[1] 0x7d58632cc4 -> 0x7d58632cc4
+[FAEE]   slot[2] 0x7d58632c24 -> 0x7d58632c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7d2a72f078
+[FAEE]   slot[0] 0x0 -> 0x7d58632794
+[FAEE]   slot[1] 0x0 -> 0x7d58632cc4
+[FAEE]   slot[2] 0x0 -> 0x7d58632c24
+[FAEE] Dart_CreateIsolateGroup ...
+(lldb) [FAEE] isolate=0xb400007ea3286c90
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+----- E4 主动调用验证 -----
+[FAEE] E4: EnterScope ...
+[FAEE] E4: EnterScope OK
+[FAEE] E4: NewStringFromCString(libname) ...
+[FAEE] E4: LookupLibrary ...
+[FAEE] E4: LookupLibrary returned
+[FAEE] E4 target library=dart:core
+[FAEE] E4 try Invoke identical ...
+(lldb) Process 7365 resuming
+Process 7365 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGSEGV: address not mapped to object (fault address: 0x1b)
+    frame #0: 0x0000007d585d331c libflutter.so`___lldb_unnamed_symbol25444 + 596
+libflutter.so`___lldb_unnamed_symbol25444:
+->  0x7d585d331c <+596>: ldur   w9, [x9, #0x1b]
+    0x7d585d3320 <+600>: and    x8, x8, #0xffffffff00000000
+    0x7d585d3324 <+604>: orr    x1, x8, x9
+    0x7d585d3328 <+608>: sub    x8, x1, #0x1
+(lldb) script lldb_e4.inspect_crash()
+
+============================================================
+CRASH INSPECTION
+============================================================
+stop reason: signal SIGSEGV: address not mapped to object (fault address: 0x1b)
+backtrace (10 frames):
+  #0 #___lldb_unnamed_symbol25444  [file+0x90731c]  load_pc=0x7d585d331c
+  #1 #_kDartVmSnapshotInstructions  [file+0x6b3fe8]  load_pc=0x7d29fc2fe8
+  #2 #_kDartIsolateSnapshotInstructions  [file+0x6b8914]  load_pc=0x7d29fc7914
+  #3 #_kDartIsolateSnapshotInstructions  [file+0x6b762c]  load_pc=0x7d29fc662c
+  #4 #_kDartIsolateSnapshotInstructions  [file+0x6b75b4]  load_pc=0x7d29fc65b4
+  #5 #_kDartVmSnapshotInstructions  [file+0x6b3cdc]  load_pc=0x7d29fc2cdc
+  #6 #___lldb_unnamed_symbol25072  [file+0x8e7568]  load_pc=0x7d585b3568
+  #7 #___lldb_unnamed_symbol28348  [file+0xa2caa8]  load_pc=0x7d586f8aa8
+  #8 #main  [file+0x87e4]  load_pc=0x555555c7e4
+  #9 #__libc_init  [file+0x6bbbc]  load_pc=0x7ff32dfbbc
+registers:
+  pc   = 0x7d585d331c  (file+0x90731c)
+  lr   = 0x7d585d3308  (file+0x907308)
+  sp   = 0x7fffffee30  (file+0x2a8332e30)
+  fp   = 0x7ffffff4c0  (file+0x2a83334c0)
+  x0   = 0x7fffffeff0  (file+0x2a8332ff0)
+  x1   = 0x0  (file+0x-7d57ccc000)
+  x2   = 0x7  (file+0x-7d57ccbff9)
+  x3   = 0x7ffffff4f0  (file+0x2a83334f0)
+  x8   = 0xffffffffffffffff  (file+0xffffff82a8333fff)
+  x9   = 0x0  (file+0x-7d57ccc000)
+  x10  = 0x7d587c9d40  (file+0xafdd40)
+  x11  = 0x13c  (file+0x-7d57ccbec4)
+  x12  = 0x0  (file+0x-7d57ccc000)
+  x13  = 0x7c0000c500  (file+0x-157cbfb00)
+  x19  = 0x7d587b6000  (file+0xaea000)
+  x20  = 0x7fffffef98  (file+0x2a8332f98)
+  x21  = 0x7fffffeed8  (file+0x2a8332ed8)
+  x22  = 0x7c00008081  (file+0x-157cc3f7f)
+key memory probes:
+  [x0] (0x7fffffeff0) = 0x7d587999a8  |  +8 = 0x0
+  [x10] (0x7d587c9d40) = 0x0  |  +8 = 0x0
+  [x12] (0x0) = UNMAPPED  |  +8 = -
+  [x1] (0x0) = UNMAPPED  |  +8 = -
+============================================================
+(lldb) disassemble -c 16
+libflutter.so`___lldb_unnamed_symbol25444:
+    0x7d585d30c8 <+0>:  stp    x29, x30, [sp, #-0x60]!
+    0x7d585d30cc <+4>:  stp    x28, x27, [sp, #0x10]
+    0x7d585d30d0 <+8>:  stp    x26, x25, [sp, #0x20]
+    0x7d585d30d4 <+12>: stp    x24, x23, [sp, #0x30]
+    0x7d585d30d8 <+16>: stp    x22, x21, [sp, #0x40]
+    0x7d585d30dc <+20>: stp    x20, x19, [sp, #0x50]
+    0x7d585d30e0 <+24>: sub    sp, sp, #0x630
+    0x7d585d30e4 <+28>: mrs    x27, TPIDR_EL0
+    0x7d585d30e8 <+32>: mov    x29, x0
+    0x7d585d30ec <+36>: ldr    x8, [x27, #0x28]
+    0x7d585d30f0 <+40>: str    x8, [sp, #0x628]
+    0x7d585d30f4 <+44>: mov    w8, #0x1                  ; =1 
+    0x7d585d30f8 <+48>: ldr    x0, [x0]
+    0x7d585d30fc <+52>: strb   w8, [sp, #0x104]
+    0x7d585d3100 <+56>: stp    xzr, xzr, [sp, #0xf0]
+    0x7d585d3104 <+60>: cbz    x0, 0x7d585d3118          ; <+80>
+(lldb) detach
+Process 7365 detached
+(lldb) (lldb) quit

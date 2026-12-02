@@ -1,0 +1,203 @@
+(lldb) command source -s 0 'C:/Users/yfh/Desktop/FAEE_P0/host/lldb/run_e4_lld.lldb'
+Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e4_lld.lldb'.
+(lldb) # Run CÔºöFAEE_LLD Âçè‰ΩúÊ®°Âºè ‚Äî‚Äî host ÂÅú SIGTRAP ÂêéÊåÇÁ¨¶Âè∑+Êñ≠ÁÇπÔºåË∑ëÂà∞Â¥©Ê∫ÉÂèñÁé∞Âú∫
+(lldb) # Áî®Ê≥ï: lldb -b --source run_e4_lld.lldb
+(lldb) platform select remote-android
+  Platform: remote-android
+ Connected: no
+(lldb) platform connect connect://localhost:5039
+  Platform: remote-android
+    Triple: aarch64-unknown-linux-android
+OS Version: 36 (6.1.172-android14-11-g5b6e3d242716-ab15726104)
+  Hostname: localhost
+ Connected: yes
+WorkingDir: /
+    Kernel: #1 SMP PREEMPT Thu Jun 25 02:09:38 UTC 2026
+(lldb) platform settings -w /data/local/tmp/faee
+(lldb) settings set target.env-vars FAEE_LLD=1
+(lldb) process handle SIGTRAP -p false -s true -n true
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGTRAP      false    true     true   
+(lldb) process handle SIGSEGV -p true -s true -n true
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGSEGV      true     true     true   
+(lldb) target create /data/local/tmp/faee/faee_host
+Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
+(lldb) process launch -s -- /data/local/tmp/faee e4
+Process 7833 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\E86EA5B0\faee_host' (aarch64)
+(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e4.py
+[LLDB] lldb_e4.py loaded (callbacks: cig/ei/goa/lookup + install/inspect_crash)
+(lldb) continue
+[FAEE] stage=e4 dir=/data/local/tmp/faee
+(lldb) [FAEE] dlopen libflutter.so + libapp.so OK
+(lldb) [FAEE] bias(flutter)=0x7d394e2000 bias(app)=0x7d36825000
+[FAEE][LLD] READY bias=0x7d394e2000 (waiting SIGTRAP)
+(lldb) Process 7833 resuming
+Process 7833 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGTRAP
+    frame #0: 0x0000007ff5ba6148 libc.so`tgkill + 8
+libc.so`tgkill:
+->  0x7ff5ba6148 <+8>:  cmn    x0, #0x1, lsl #12         ; =0x1000 
+    0x7ff5ba614c <+12>: cneg   x0, x0, hi
+    0x7ff5ba6150 <+16>: b.hi   0x7ff5ba5bf0              ; __set_errno_internal
+    0x7ff5ba6154 <+20>: ret
+(lldb) script lldb_e4.attach_after_dlopen()
+successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt (host)
+[LLDB][ATTACH] bias(flutter) = 0x7d394e2000
+[LLDB][ATTACH] symbols module loaded: OK
+[LLDB][ATTACH] BP cig        load=0x7d39effe38 (file+0xa1de38) locations=1
+[LLDB][ATTACH] BP ei         load=0x7d39dbf8a8 (file+0x8dd8a8) locations=1
+[LLDB][ATTACH] BP eiret      load=0x7d39dbf9ac (file+0x8dd9ac) locations=1
+[LLDB][ATTACH] BP eialloc    load=0x7d39dbfa2c (file+0x8dda2c) locations=1
+[LLDB][ATTACH] BP lookup     load=0x7d39e37dbc (file+0x955dbc) locations=1
+[LLDB][ATTACH] BP postlookup load=0x7d39de9274 (file+0x907274) locations=1
+Traceback (most recent call last):
+  File "<input>", line 1, in <module>
+  File "C:\Users/yfh/Desktop/FAEE_P0/host/lldb\lldb_e4.py", line 305, in attach_after_dlopen
+    addr = lldb.SBAddress(OFF_LOOKUP, symmod)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\androidsdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/lib/python3.11/site-packages\lldb\__init__.py", line 1805, in __init__
+    _lldb.SBAddress_swiginit(self, _lldb.new_SBAddress(*args))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Wrong number or type of arguments for overloaded function 'new_SBAddress'.
+  Possible C/C++ prototypes are:
+    lldb::SBAddress::SBAddress()
+    lldb::SBAddress::SBAddress(lldb::SBAddress const &)
+    lldb::SBAddress::SBAddress(lldb::SBSection,lldb::addr_t)
+    lldb::SBAddress::SBAddress(lldb::addr_t,lldb::SBTarget &)
+
+(lldb) continue
+[FAEE] Dart_Initialize ÊåáÁ∫πÊ†°È™åÈÄöËøá
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] Dart_Initialize ...
+(lldb) 
+[LLDB][EI] ===== Deserializer::EndInstructions hit #1 =====
+    this=0x7fffffed58  slot=[this+0xb0]=0xb400007f75acebc0
+    instructions_table_=[slot+8] = 0x7c0000b971
+    null≈–æ› [bias+0xaea1d0] = 0x7c00008081   
+    #0 #dart::Deserializer::EndInstructions()  [file+0x8dd8a8]
+    #1 #dart::CodeDeserializationCluster::PostLoad(dart::Deserializer*, dart::Array const&)  [file+0x8dd860]
+    #2 #dart::Deserializer::Deserialize(dart::DeserializationRoots*)  [file+0x8e391c]
+    #3 #dart::FullSnapshotReader::ReadVMSnapshot()  [file+0x8e3ca8]
+
+[LLDB][EI-RET] EndInstructions ’˝≥£∑µªÿ #1 (this=0x7fffffed58)
+    thread ¡¥¬∑Ω‚Œˆ ß∞‹ thread=0x7ffffff718
+[LLDB][EI-ALLOC] EndInstructions ‘Ωπ˝ null ºÏ≤È£¨∑÷≈‰ GOA #1
+[FAEE] Dart_Initialize ËøîÂõû NULL
+(lldb) [FAEE] BSS(VM): bss_offset=0x780060 bss=0x7d37645060
+[FAEE]   slot[0] 0x7d39e48794 -> 0x7d39e48794
+[FAEE]   slot[1] 0x7d39e48cc4 -> 0x7d39e48cc4
+[FAEE]   slot[2] 0x7d39e48c24 -> 0x7d39e48c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7d37645078
+[FAEE]   slot[0] 0x0 -> 0x7d39e48794
+[FAEE]   slot[1] 0x0 -> 0x7d39e48cc4
+[FAEE]   slot[2] 0x0 -> 0x7d39e48c24
+[FAEE] Dart_CreateIsolateGroup ...
+(lldb) 
+[LLDB][CIG] ===== Dart_CreateIsolateGroup entered =====
+    #0 #::Dart_CreateIsolateGroup(const char *, const char *, const uint8_t *, const uint8_t *, Dart_IsolateFlags *, void *, void *, char **)  [file+0xa1de38]
+    #1 #main  [file+0x814c]
+    #2 #__libc_init  [file+0x6bbbc]
+
+[LLDB][EI] ===== Deserializer::EndInstructions hit #2 =====
+    this=0x7ffffff2c8  slot=[this+0xb0]=0xb400007f75acbe00
+    instructions_table_=[slot+8] = 0x7c0008ad21
+    null≈–æ› [bias+0xaea1d0] = 0x7c00008081   
+    #0 #dart::Deserializer::EndInstructions()  [file+0x8dd8a8]
+    #1 #dart::CodeDeserializationCluster::PostLoad(dart::Deserializer*, dart::Array const&)  [file+0x8dd860]
+    #2 #dart::Deserializer::Deserialize(dart::DeserializationRoots*)  [file+0x8e391c]
+    #3 #dart::FullSnapshotReader::ReadProgramSnapshot()  [file+0xa1dbe0]
+
+[LLDB][EI-RET] EndInstructions ’˝≥£∑µªÿ #2 (this=0x7ffffff2c8)
+    thread ¡¥¬∑Ω‚Œˆ ß∞‹ thread=0xb400007e45ade030
+[LLDB][EI-ALLOC] EndInstructions ‘Ωπ˝ null ºÏ≤È£¨∑÷≈‰ GOA #2
+[FAEE] isolate=0xb400007de5ad8540
+[FAEE] EnterScope OK
+
+----- E3-5 ÂÖÉÊï∞ÊçÆÊé¢Êµã -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable ËøîÂõû NULL
+[FAEE] runnable Âêé EnterIsolate OK
+
+----- E4 ‰∏ªÂä®Ë∞ÉÁî®È™åËØÅ -----
+[FAEE] E4: EnterScope ...
+[FAEE] E4: EnterScope OK
+[FAEE] E4: NewStringFromCString(libname) ...
+[FAEE] E4: LookupLibrary ...
+[FAEE] E4: LookupLibrary returned
+[FAEE] E4 target library=dart:core
+[FAEE] E4 try Invoke identical ...
+(lldb) Process 7833 resuming
+Process 7833 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGSEGV: address not mapped to object (fault address: 0x1b)
+    frame #0: 0x0000007d39de931c libflutter_symbols.so`dart::NativeEntry::LinkNativeCall(_Dart_NativeArguments*) [inlined] dart::ObjectPtr dart::UntaggedObject::LoadCompressedPointer<dart::ObjectPtr, dart::CompressedObjectPtr>(this=0xffffffffffffffff, addr=0x000000000000001b) const at raw_object.h:590:25
+(lldb) script lldb_e4.inspect_crash()
+
+============================================================
+CRASH INSPECTION
+============================================================
+stop reason: signal SIGSEGV: address not mapped to object (fault address: 0x1b)
+backtrace (16 frames):
+  #0 #dart::ObjectPtr dart::UntaggedObject::LoadCompressedPointer<dart::ObjectPtr, dart::CompressedObjectPtr>(dart::CompressedObjectPtr const*) const  [file+0x90731c]  load_pc=0x7d39de931c
+  #1 #dart::UntaggedFunction::owner() const  [file+0x90731c]  load_pc=0x7d39de931c
+  #2 #dart::Function::Owner(dart::FunctionPtr)  [file+0x90731c]  load_pc=0x7d39de931c
+  #3 #dart::Function::Owner() const  [file+0x907318]  load_pc=0x7d39de9318
+  #4 #dart::ResolveNativeFunction(dart::Zone*, dart::Function const&, bool*, bool*)  [file+0x907318]  load_pc=0x7d39de9318
+  #5 #dart::NativeEntry::LinkNativeCall(_Dart_NativeArguments*)  [file+0x907318]  load_pc=0x7d39de9318
+  #6 #_kDartVmSnapshotInstructions  [file+0x6b3fe8]  load_pc=0x7d36ed8fe8
+  #7 #_kDartIsolateSnapshotInstructions  [file+0x6b8914]  load_pc=0x7d36edd914
+  #8 #_kDartIsolateSnapshotInstructions  [file+0x6b762c]  load_pc=0x7d36edc62c
+  #9 #_kDartIsolateSnapshotInstructions  [file+0x6b75b4]  load_pc=0x7d36edc5b4
+  #10 #_kDartVmSnapshotInstructions  [file+0x6b3cdc]  load_pc=0x7d36ed8cdc
+  #11 #dart::InvokeDartCode(unsigned long, dart::Array const&, dart::Array const&, dart::Thread*)  [file+0x8e7568]  load_pc=0x7d39dc9568
+  #12 #dart::DartEntry::InvokeFunction(dart::Function const&, dart::Array const&, dart::Array const&)  [file+0x8e7560]  load_pc=0x7d39dc9560
+  #13 #::Dart_Invoke(Dart_Handle, Dart_Handle, int, Dart_Handle *)  [file+0xa2caa8]  load_pc=0x7d39f0eaa8
+  #14 #main  [file+0x8968]  load_pc=0x555555c968
+registers:
+  pc   = 0x7d39de931c  (file+0x90731c)
+  lr   = 0x7d39de9308  (file+0x907308)
+  sp   = 0x7fffffee10  (file+0x2c6b1ce10)
+  fp   = 0x7ffffff4a0  (file+0x2c6b1d4a0)
+  x0   = 0x7fffffefd0  (file+0x2c6b1cfd0)
+  x1   = 0x0  (file+0x-7d394e2000)
+  x2   = 0x7  (file+0x-7d394e1ff9)
+  x3   = 0x7ffffff4d0  (file+0x2c6b1d4d0)
+  x8   = 0xffffffffffffffff  (file+0xffffff82c6b1dfff)
+  x9   = 0x0  (file+0x-7d394e2000)
+  x10  = 0x7d39fdfd40  (file+0xafdd40)
+  x11  = 0x13c  (file+0x-7d394e1ec4)
+  x12  = 0x0  (file+0x-7d394e2000)
+  x13  = 0x7c0000c500  (file+0x-1394d5b00)
+  x19  = 0x7d39fcc000  (file+0xaea000)
+  x20  = 0x7fffffef78  (file+0x2c6b1cf78)
+  x21  = 0x7fffffeeb8  (file+0x2c6b1ceb8)
+  x22  = 0x7c00008081  (file+0x-1394d9f7f)
+key memory probes:
+  [x0] (0x7fffffefd0) = 0x7d39faf9a8  |  +8 = 0x0
+  [x10] (0x7d39fdfd40) = 0x0  |  +8 = 0x0
+  [x12] (0x0) = UNMAPPED  |  +8 = -
+  [x1] (0x0) = UNMAPPED  |  +8 = -
+============================================================
+(lldb) disassemble -c 12
+libflutter_symbols.so`dart::NativeEntry::LinkNativeCall:
+    0x7d39de90c8 <+0>:  stp    x29, x30, [sp, #-0x60]!
+    0x7d39de90cc <+4>:  stp    x28, x27, [sp, #0x10]
+    0x7d39de90d0 <+8>:  stp    x26, x25, [sp, #0x20]
+    0x7d39de90d4 <+12>: stp    x24, x23, [sp, #0x30]
+    0x7d39de90d8 <+16>: stp    x22, x21, [sp, #0x40]
+    0x7d39de90dc <+20>: stp    x20, x19, [sp, #0x50]
+    0x7d39de90e0 <+24>: sub    sp, sp, #0x630
+    0x7d39de90e4 <+28>: mrs    x27, TPIDR_EL0
+    0x7d39de90e8 <+32>: mov    x29, x0
+    0x7d39de90ec <+36>: ldr    x8, [x27, #0x28]
+    0x7d39de90f0 <+40>: str    x8, [sp, #0x628]
+    0x7d39de90f4 <+44>: mov    w8, #0x1                  ; =1 
+(lldb) detach
+Process 7833 detached
+(lldb) (lldb) quit

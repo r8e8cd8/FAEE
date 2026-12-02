@@ -1,0 +1,21 @@
+# Run B：e4 崩溃会话 —— 捕获反序列化轨迹 + SIGSEGV 现场
+# 用法: lldb -b --source run_e4.lldb
+platform select remote-android
+platform connect connect://localhost:5039
+platform settings -w /data/local/tmp/faee
+settings set target.process.stop-on-sharedlibrary-events true
+settings set target.process.stop-on-exec false
+target create /data/local/tmp/faee/faee_host
+process launch -s -- /data/local/tmp/faee e4
+continue
+command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e4.py
+script lldb_e4.install()
+continue
+script lldb_e4.install()
+settings set target.process.stop-on-sharedlibrary-events false
+process handle SIGSEGV -p true -s true -n true
+continue
+script lldb_e4.inspect_crash()
+disassemble -c 16
+detach
+quit
