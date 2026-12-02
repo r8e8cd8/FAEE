@@ -1,0 +1,96 @@
+[
+  {
+    "dart": "3.0.6",
+    "expect_engine": "cdbeda788a29",
+    "dart_detected": "3.0.6",
+    "verification": "verified",
+    "engine_selected": "cdbeda788a29",
+    "engine_ok": true,
+    "n_candidates": 2,
+    "vm_apis": "31/32",
+    "missing": [
+      "Dart_CurrentIsolate"
+    ],
+    "n_flags": 5,
+    "flag_keys": [
+      "flag_interpret_irregexp",
+      "flag_precompiled_mode",
+      "flags_initialized",
+      "null_sentinel",
+      "vm_isolate"
+    ]
+  },
+  {
+    "dart": "3.7.2",
+    "expect_engine": "cf56914b326e",
+    "dart_detected": "3.7.2",
+    "verification": "verified",
+    "engine_selected": "cf56914b326e",
+    "engine_ok": true,
+    "n_candidates": 2,
+    "vm_apis": "32/32",
+    "missing": [],
+    "n_flags": 5,
+    "flag_keys": [
+      "flag_interpret_irregexp",
+      "flag_precompiled_mode",
+      "flags_initialized",
+      "null_sentinel",
+      "vm_isolate"
+    ]
+  },
+  {
+    "dart": "3.10.8",
+    "expect_engine": "587c18f873b8",
+    "dart_detected": "3.10.8",
+    "verification": "verified",
+    "engine_selected": "587c18f873b8",
+    "engine_ok": true,
+    "n_candidates": 2,
+    "vm_apis": "32/32",
+    "missing": [],
+    "n_flags": 5,
+    "flag_keys": [
+      "flag_interpret_irregexp",
+      "flag_precompiled_mode",
+      "flags_initialized",
+      "null_sentinel",
+      "vm_isolate"
+    ]
+  },
+  {
+    "dart": "3.11.5",
+    "expect_engine": "42d3d75a56ef",
+    "dart_detected": "3.11.5",
+    "verification": "verified",
+    "engine_selected": "42d3d75a56ef",
+    "engine_ok": true,
+    "n_candidates": 2,
+    "vm_apis": "32/32",
+    "missing": [],
+    "n_flags": 5,
+    "flag_keys": [
+      "flag_interpret_irregexp",
+      "flag_precompiled_mode",
+      "flags_initialized",
+      "null_sentinel",
+      "vm_isolate"
+    ]
+  },
+  {
+    "dart": "3.14.0",
+    "expect_engine": "4d35714800b9",
+    "dart_detected": "3.14.0",
+    "verification": "verified",
+    "engine_selected": "4d35714800b9",
+    "engine_ok": true,
+    "n_candidates": 2,
+    "vm_apis": "32/32",
+    "missing": [],
+    "n_flags": 2,
+    "flag_keys": [
+      "flag_precompiled_mode",
+      "flags_initialized"
+    ]
+  }
+]

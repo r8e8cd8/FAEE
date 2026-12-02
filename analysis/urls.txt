@@ -1,0 +1,9 @@
+3.0.6 https://storage.googleapis.com/flutter_infra_release/flutter/cdbeda788a293fa29665dc3fa3d6e63bd221cb0d/android-arm64-release/symbols.zip
+3.3.4 https://storage.googleapis.com/flutter_infra_release/flutter/c4cd48e186460b32d44585ce3c103271ab676355/android-arm64-release/symbols.zip
+3.5.4 https://storage.googleapis.com/flutter_infra_release/flutter/a18df97ca57a249df5d8d68cd0820600223ce262/android-arm64-release/symbols.zip
+3.7.2 https://storage.googleapis.com/flutter_infra_release/flutter/cf56914b326edb0ccb123ffdc60f00060bd513fa/android-arm64-release/symbols.zip
+3.9.2 https://storage.googleapis.com/flutter_infra_release/flutter/035316565ad77281a75305515e4682e6c4c6f7ca/android-arm64-release/symbols.zip
+3.10.8 https://storage.googleapis.com/flutter_infra_release/flutter/587c18f873b8ab57330422bce09047420d9c7f42/android-arm64-release/symbols.zip
+3.11.5 https://storage.googleapis.com/flutter_infra_release/flutter/42d3d75a56efe1a2e9902f52dc8006099c45d937/android-arm64-release/symbols.zip
+3.12.2 https://storage.googleapis.com/flutter_infra_release/flutter/5a2a6a42cce67f965cf540fcecf616faca624aa1/android-arm64-release/symbols.zip
+3.14.0 https://storage.googleapis.com/flutter_infra_release/flutter/4d35714800b9266b6693a58e1225ecd7e9e45ed7/android-arm64-release/symbols.zip

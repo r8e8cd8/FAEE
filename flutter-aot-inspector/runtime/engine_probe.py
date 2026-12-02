@@ -12,6 +12,13 @@
   python engine_probe.py <libflutter.so>
   python engine_probe.py --dir <lib-dir>          # 自动找 libflutter.so
   python engine_probe.py <libflutter.so> --json
+  python engine_probe.py <libflutter.so> --verify # 联网验证 revision（推荐）
+
+E16 P1 修复：早期版本用"取第一个 revision + 硬编码黑名单"选 engine commit，
+在 Dart 3.0.6 上实证失效（误选 0d31aa1f...，正确应为 cdbeda788...）。
+改为"符号包可达性验证"：逐个候选 revision 对官方 GCS 发 HEAD 请求，
+返回 200 的才是真 engine commit（错误的返回 404）。这是对任意版本通用的判据，
+不依赖任何预置 hash 名单。
 """
 
 from __future__ import annotations
@@ -20,6 +27,8 @@ import argparse
 import json
 import re
 import sys
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -54,6 +63,45 @@ SYMBOLS_URL = (
 )
 
 
+def symbols_url_for(rev: str, abi: str) -> str:
+    return SYMBOLS_URL.format(engine_rev=rev, abi=abi)
+
+
+def verify_revision(rev: str, abi: str, timeout: float = 12.0) -> bool:
+    """用官方 GCS HEAD 请求验证 revision 是否对应真实 symbols.zip。
+
+    真 engine commit -> HTTP 200；噪音 hash / 其它 commit -> 404。
+    这是对任意 Dart 版本通用的判据，取代硬编码黑名单（E16 P1）。
+    """
+    req = urllib.request.Request(symbols_url_for(rev, abi), method="HEAD",
+                                 headers={"User-Agent": "faee-engine-probe/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status == 200
+    except urllib.error.HTTPError:
+        return False
+    except Exception:
+        return False  # 网络不可达时保守返回 False
+
+
+def pick_engine_revision(revs: List[str], abi: str,
+                         verify: bool) -> tuple[Optional[str], Dict[str, bool], str]:
+    """从候选 revision 中选出真 engine commit。
+
+    verify=True：逐个 HEAD 探测，返回第一个 200 的（通用判据）。
+    verify=False：降级为启发式"取第一个"，标注 unverified。
+    """
+    checks: Dict[str, bool] = {}
+    if verify:
+        for r in revs:
+            ok = verify_revision(r, abi)
+            checks[r] = ok
+            if ok:
+                return r, checks, "verified"
+        return None, checks, "failed"
+    return (revs[0] if revs else None), checks, "unverified"
+
+
 @dataclass
 class EngineInfo:
     source: str
@@ -65,6 +113,9 @@ class EngineInfo:
     engine_revisions: List[str]
     abi: str
     symbols_url: Optional[str]
+    verified_engine_revision: Optional[str] = None
+    revision_checks: Optional[Dict[str, bool]] = None
+    verification: str = "unverified"  # verified / unverified / failed
 
     def to_dict(self) -> Dict:
         return asdict(self)
@@ -84,7 +135,7 @@ def detect_abi_from_path(path: Path) -> str:
     return "arm64"  # 默认当前主流设备
 
 
-def probe(path: Path) -> EngineInfo:
+def probe(path: Path, verify: bool = False) -> EngineInfo:
     if not path.exists():
         raise FileNotFoundError(path)
     data = path.read_bytes()
@@ -101,10 +152,8 @@ def probe(path: Path) -> EngineInfo:
     })
 
     abi = detect_abi_from_path(path)
-    url = None
-    if revs:
-        # 优先第一个 revision（实测为当前 engine commit）
-        url = SYMBOLS_URL.format(engine_rev=revs[0], abi=abi)
+    chosen, checks, verification = pick_engine_revision(revs, abi, verify)
+    url = symbols_url_for(chosen, abi) if chosen else None
 
     return EngineInfo(
         source=str(path),
@@ -116,6 +165,9 @@ def probe(path: Path) -> EngineInfo:
         engine_revisions=revs,
         abi=abi,
         symbols_url=url,
+        verified_engine_revision=chosen,
+        revision_checks=checks,
+        verification=verification,
     )
 
 
@@ -135,6 +187,8 @@ def main() -> int:
     ap.add_argument("so", nargs="?", help="libflutter.so 路径")
     ap.add_argument("--dir", help="包含 libflutter.so 的目录（自动查找）")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--verify", action="store_true",
+                    help="联网 HEAD 探测各候选 revision 的符号包，选出真 engine commit（推荐）")
     args = ap.parse_args()
 
     if args.dir:
@@ -144,7 +198,7 @@ def main() -> int:
     else:
         ap.error("需要 <libflutter.so> 或 --dir")
 
-    info = probe(path)
+    info = probe(path, verify=args.verify)
 
     if args.json:
         print(json.dumps(info.to_dict(), ensure_ascii=False, indent=2))
@@ -157,8 +211,18 @@ def main() -> int:
     print(f"目标平台: {info.dart_target or '-'}")
     print(f"Engine revisions ({len(info.engine_revisions)}):")
     for r in info.engine_revisions:
-        print(f"  - {r}")
+        mark = ""
+        if r in (info.revision_checks or {}):
+            mark = " [OK]" if info.revision_checks[r] else " [404]"
+        elif r == info.verified_engine_revision:
+            mark = " [selected]"
+        print(f"  - {r}{mark}")
+    print(f"验证状态: {info.verification}")
+    print(f"选定 engine revision: {info.verified_engine_revision or '无'}")
     print(f"符号包 URL: {info.symbols_url or '无法确定'}")
+    if info.verification == "failed":
+        print("警告: 所有候选 revision 均未通过符号包验证，可能是网络不可达或版本过旧。",
+              file=sys.stderr)
     return 0
 
 
