@@ -1,0 +1,59 @@
+[FAEE] stage=e8 dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x774a019000 bias(app)=0x7711cbc000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x7712adc060
+[FAEE]   slot[0] 0x774a97f794 -> 0x774a97f794
+[FAEE]   slot[1] 0x774a97fcc4 -> 0x774a97fcc4
+[FAEE]   slot[2] 0x774a97fc24 -> 0x774a97fc24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7712adc078
+[FAEE]   slot[0] 0x0 -> 0x774a97f794
+[FAEE]   slot[1] 0x0 -> 0x774a97fcc4
+[FAEE]   slot[2] 0x0 -> 0x774a97fc24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb4000077fd1e27c0
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E8] ===== E8: Handle + Function 元数据 + 实际调用 =====
+[E8] target library = package:localsend_app/util/native/platform_check.dart
+[E8] target function = checkPlatformIsDesktop
+[E8.0] Dart_LookupLibrary => ERROR: Dart_LookupLibrary: library 'package:localsend_app/util/native/platform_check.dart' not found.
+[E8.1] heap_base=0x7600000000 null=0x7600008081 开始扫堆...
+[E6] MODBASE libapp.so = 0x7711cbc000
+[E6] MODBASE libflutter.so = 0x774a019000
+[E8.1] 属于该库的 Function 实例 18 个（SEGV 段跳过 0），命中 Library=015610f1
+[E8.1] Dart_Handle: slot=0x7ff9dd9708, ObjectPtr=0x76015610f1 (tagged)
+[E8.1] 说明: 未做 ObjectPtr->Dart_Handle 强转；构造的是 LocalHandle 布局槽
+[E8.1] Dart_IsError(handle)   = 0  (期望 0)
+[E8.1] Dart_IsLibrary(handle) = 1  (期望 1)
+[E8.1] Dart_LibraryUrl(handle) = "package:localsend_app/util/native/platform_check.dart"
+[E8.1] URL 与目标一致 = 1
+[E8.1-PASS] 堆 Library 的 Dart_Handle 构造成功，且被 VM 认作合法 Library
+[E8] Function 压缩指针=00ed8301 地址=0x7600ed8300
+[E8] name=checkPlatformIsDesktop owner(Class)=:: owner.library="package:localsend_app/util/native/platform_check.dart"
+[E8] entry_point=0x771239bee4 unchecked_entry=0x771239bee4
+[E8] kind_tag=80390000 has_pragma(bit26)=0  [只读，不伪造]
+[E8] signature compressed=012a0041 cid=50 (FunctionType)
+[E8] FunctionType: num_fixed=0 num_optional=0 has_named=0 num_implicit=0
+[E8] parameter_types array cid=171
+[E8-META-PASS] 目标 Function 自身真实签名可用；参数个数=0（不做移植）
+[E8] 注: has_pragma=0；若为 0，VM VerifyEntryPoint 会拒绝，本阶段不改写该位。
+[E8] FAEE_DICTPATCH: dict_size=1
+[E8] 已向空槽补入 1 个名字查找项（不改函数元数据）
+[E8] Dart_Invoke(package:localsend_app/util/native/platform_check.dart, checkPlatformIsDesktop, 0 args) ...
+[E8] Invoke returned
+[E8-EXEC-FAIL] ERROR: To invoke 'package:localsend_app/util/native/platform_check.dart::checkPlatformIsDesktop' from native code, it must be annotated.
+ERROR: See https://github.com/dart-lang/sdk/blob/master/runtime/docs/compiler/aot/entry_point_pragma.md

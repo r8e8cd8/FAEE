@@ -33,3 +33,11 @@ Thumbs.db
 
 # LocalSend 开源源码（上游仓库稀疏克隆，不入库）
 host/ref/localsend_src/
+
+# 离线反汇编中间产物 / 大体积临时反汇编文本
+host/ref/_*.o
+host/ref/_*.s
+host/ref/insn*.o
+host/ref/insn*.s
+host/ref/insn*.bin
+host/ref/dl_tmp/

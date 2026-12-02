@@ -63,17 +63,29 @@ static const struct { const char* name; uintptr_t value; } VM_SYMS[] = {
     { "Dart_IsNull",                0x0a20ae0 },
     { "Dart_IsString",              0x0a2168c },
     { "Dart_IsInteger",             0x0a212b0 },
+    /* Dart_IsLibrary @0xa21c18（st_value，由 libflutter.so 离线反汇编定位）：
+     *   a21d10 ldr x8,[x19]           <- Dart_Handle 是"指向单 ObjectPtr 槽的指针"
+     *   a21d20 ldur x8,[x8,#-0x1]     <- 对象头 tags 在 tagged_ptr-1
+     *   a21d24 and  x8,x8,#0xfffff000 <- ClassIdTag bits[12..31]
+     *   a21d28 cmp  x8,#0xd,lsl #12   <- kLibraryCid == 13
+     *   a21d2c cset w19,eq
+     * 其冷路径 a21de4 mov w8,#0x9ad = 源码行 2477
+     *   (dart_api_impl.cc:2475 Dart_IsLibrary / 2477 CHECK_ISOLATE_GROUP)。 */
+    { "Dart_IsLibrary",             0x0a21c18 },
     { "Dart_GetField",              0x0a2d400 },
     { "Dart_InvokeClosure",         0x0a2cd7c },
     { "Dart_NewList",               0x0a25a24 },
+    { "Dart_ToString",              0x0a1856c },
+    { "Dart_IsList",                0x0a2187c },
+    { "Dart_ListLength",            0x0a2618c },
 };
 enum {
     S_INIT=0, S_CREATE_ISO, S_CUR_ISO, S_ENTER_ISO, S_EXIT_ISO, S_SHUTDOWN_ISO,
     S_ENTER_SCOPE, S_EXIT_SCOPE, S_MAKE_RUNNABLE, S_INVOKE, S_LOOKUP_LIB,
     S_ROOT_LIB, S_LIB_URL, S_GET_CLASS, S_NEWSTR, S_NEWINT, S_NEWBOOL,
     S_STR_TO_CSTR, S_INT_TO_I64, S_BOOL_VALUE, S_IS_ERROR, S_GET_ERROR,
-    S_IS_NULL, S_IS_STRING, S_IS_INTEGER, S_GET_FIELD, S_INVOKE_CLOSURE,
-    S_NEW_LIST,
+    S_IS_NULL, S_IS_STRING, S_IS_INTEGER, S_IS_LIB, S_GET_FIELD, S_INVOKE_CLOSURE,
+    S_NEW_LIST, S_TOSTR, S_IS_LIST, S_LIST_LEN,
 };
 #define VM_SYMS_N (sizeof(VM_SYMS)/sizeof(VM_SYMS[0]))
 
@@ -120,6 +132,9 @@ typedef Dart_Handle (*Dart_Invoke_fn)(Dart_Handle,Dart_Handle,int,Dart_Handle*);
 typedef Dart_Handle (*Dart_GetField_fn)(Dart_Handle,Dart_Handle);
 typedef Dart_Handle (*Dart_InvokeClosure_fn)(Dart_Handle,int,Dart_Handle*);
 typedef Dart_Handle (*Dart_NewList_fn)(intptr_t);
+typedef Dart_Handle (*Dart_ToString_fn)(Dart_Handle);
+typedef bool (*Dart_IsList_ft)(Dart_Handle);
+typedef Dart_Handle (*Dart_ListLength_fn)(Dart_Handle);
 typedef bool (*Dart_IsNull_ft)(Dart_Handle);
 typedef Dart_Handle (*Dart_HandleFn)(void);
 typedef Dart_Handle (*Dart_LookupLibrary_fn)(Dart_Handle);
@@ -133,6 +148,7 @@ typedef Dart_Handle (*Dart_BoolValue_fn)(Dart_Handle,bool*);
 typedef bool (*Dart_IsError_fn)(Dart_Handle);
 typedef const char* (*Dart_GetError_fn)(Dart_Handle);
 typedef bool (*Dart_IsX_fn)(Dart_Handle);
+typedef bool (*Dart_IsLib_fn)(Dart_Handle);
 typedef Dart_Handle (*Dart_Unary_fn)(Dart_Handle);
 
 #define FN(i,T) ((T)g_fn[i])
@@ -186,6 +202,20 @@ static void parse_maps(void) {
         g_regs[g_nregs].end = e;
         g_regs[g_nregs].w = (perms[1] == 'w');
         g_nregs++;
+    }
+    fclose(f);
+}
+/* 打印指定模块的加载基址（用于把运行时地址换算成 libapp.so 的文件 vaddr） */
+static void print_module_base(const char* needle) {
+    FILE* f = fopen("/proc/self/maps", "r");
+    if (!f) return;
+    char line[1024];
+    while (fgets(line, sizeof(line), f)) {
+        if (!strstr(line, needle)) continue;
+        uintptr_t s;
+        if (sscanf(line, "%lx", &s) != 1) continue;
+        printf("[E6] MODBASE %s = 0x%lx\n", needle, (unsigned long)s);
+        break;
     }
     fclose(f);
 }
@@ -929,6 +959,47 @@ static void patch_bss(void) {
 }
 
 
+/* ---- 崩溃点归属: ReversePc::Lookup(group, pc) -> CodePtr -> owner Function 名 ---- */
+static uintptr_t g_rpc_group = 0;   /* e6 进入 scope 后由 main 填 */
+static uintptr_t g_rpc_nul = 0;     /* 压缩 null 完整指针 */
+typedef uintptr_t (*ReversePcLookup_fn)(uintptr_t, uintptr_t, bool);
+static int rpc_read_string(uintptr_t base, uint32_t c, char* out, int outsz);
+static void resolve_pc_to_name(uintptr_t pc, const char* tag) {
+    if (!g_rpc_group) return;
+    g_scan_active = 1;
+    if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; return; }
+    ReversePcLookup_fn lookup = (ReversePcLookup_fn)(g_bias_flutter + 0x955dbc);
+    uintptr_t r = lookup(g_rpc_group, pc, false);
+    char buf[320];
+    int n;
+    if (!r) {
+        n = snprintf(buf, sizeof(buf), "[SEGV] %s pc=0x%lx -> Code=NULL\n", tag, (unsigned long)pc);
+        write(1, buf, n);
+        return;
+    }
+    uintptr_t base = g_rpc_nul & 0xFFFFFFFF00000000ULL;
+    uintptr_t cu = (base | r) - 1;   /* Code 对象 */
+    n = snprintf(buf, sizeof(buf), "[SEGV] %s pc=0x%lx -> Code=0x%lx pool=0x%lx\n", tag,
+                 (unsigned long)pc, (unsigned long)r, (unsigned long)*(uintptr_t*)(cu + 0x28));
+    write(1, buf, n);
+    /* Code.owner: 在 +0x30..+0x44 找压缩指针 -> cid=7 Function -> 打名字/入口 */
+    for (int off = 0x30; off <= 0x44; off += 4) {
+        uint32_t v = *(uint32_t*)(cu + off);
+        if (!(v & 1)) continue;
+        uintptr_t ou = (base | v) - 1;
+        if (!is_readable(ou) || !is_readable(ou + 0x40)) continue;
+        if ((((*(uint32_t*)ou >> 12) & 0xFFFFF) != 7)) continue;
+        char nm[128];
+        if (rpc_read_string(base, *(uint32_t*)(ou + 0x18), nm, sizeof(nm)) >= 0) {
+            n = snprintf(buf, sizeof(buf),
+                "[SEGV]   owner(Function)@+%x name=\"%s\" entry=0x%lx\n",
+                off, nm, (unsigned long)*(uintptr_t*)(ou + 8));
+            write(1, buf, n);
+        }
+    }
+    g_scan_active = 0;
+}
+
 static void segv_handler(int sig, siginfo_t* si, void* uc) {
     /* 扫描期间的 SEGV（未提交页等）：跳过当前区域继续 */
     if (g_scan_active) {
@@ -957,6 +1028,44 @@ static void segv_handler(int sig, siginfo_t* si, void* uc) {
     write(1, buf, n);
     dump_mem("[SEGV] Thread.raw", thr, 64);
     dump_mem("[SEGV] fault-ctx", (uintptr_t)si->si_addr & ~(uintptr_t)0xf, 32);
+    dump_mem("[SEGV] code@pc-0x20", c->uc_mcontext.pc - 0x20, 0x30);
+    dump_mem("[SEGV] code@lr-0x70", c->uc_mcontext.regs[30] - 0x70, 0x90);
+    {   /* lr-4 处应为 bl 指令: 解出直接调用目标并解析归属 */
+        uint32_t blw = *(volatile uint32_t*)(c->uc_mcontext.regs[30] - 4);
+        if ((blw & 0xFC000000u) == 0x94000000u) {
+            int32_t imm = (int32_t)(blw << 6) >> 6;   /* 符号扩展 imm26 */
+            uintptr_t callee = c->uc_mcontext.regs[30] - 4 + (uintptr_t)imm * 4;
+            char buf[128]; int n = snprintf(buf, sizeof(buf),
+                "[SEGV] bl@lr-4 -> callee=0x%lx\n", (unsigned long)callee);
+            write(1, buf, n);
+            dump_mem("[SEGV] code@callee-0x10", callee - 0x10, 0x50);
+            resolve_pc_to_name(callee, "callee");
+        }
+        resolve_pc_to_name(c->uc_mcontext.pc, "fault");
+    }
+    {   /* pc/lr 所在 maps 区段（含文件路径） */
+        FILE* mf = fopen("/proc/self/maps", "r");
+        if (mf) {
+            char line[512];
+            uintptr_t want[2] = { c->uc_mcontext.pc, c->uc_mcontext.regs[30] };
+            const char* wn[2] = { "pc", "lr" };
+            for (int k = 0; k < 2; k++) {
+                fseek(mf, 0, SEEK_SET);
+                while (fgets(line, sizeof(line), mf)) {
+                    uintptr_t s, e; char perms[8], path[384]; path[0] = 0;
+                    if (sscanf(line, "%lx-%lx %7s %*s %*s %*s %383s", &s, &e, perms, path) < 3) continue;
+                    if (want[k] >= s && want[k] < e) {
+                        n = snprintf(buf, sizeof(buf), "[SEGV] %s=0x%lx -> %s%s\n", wn[k],
+                            (unsigned long)want[k], path,
+                            (perms[1] == 'x') ? " [exec]" : "");
+                        write(1, buf, n);
+                        break;
+                    }
+                }
+            }
+            fclose(mf);
+        }
+    }
     n = snprintf(buf, sizeof(buf), "[SEGV] exit\n");
     write(1, buf, n);
     _exit(88);
@@ -991,6 +1100,25 @@ static void dump_handle(const char* label, Dart_Handle h) {
     fflush(stdout);
 }
 
+static int rpc_read_string(uintptr_t base, uint32_t c, char* out, int outsz) {
+    if (!(c & 1)) return -1;
+    uintptr_t full = base | (uintptr_t)c;
+    if (full == g_rpc_nul) return -1;
+    uintptr_t u = full - 1;
+    if (!is_readable(u) || !is_readable(u + 0x30)) return -1;
+    uint32_t tags = *(uint32_t*)u;
+    if (((tags >> 12) & 0xFFFFF) != 94) return -1;
+    int32_t sl = (int32_t)(*(uint32_t*)(u + 8)) >> 1;
+    if (sl < 0 || sl > 4096) return -1;
+    int n = (sl < outsz - 1) ? sl : (outsz - 1);
+    for (int k = 0; k < n; k++) {
+        char ch = ((const char*)(u + 0x10))[k];
+        out[k] = (ch >= 32 && ch < 127) ? ch : '?';
+    }
+    out[n] = 0;
+    return n;
+}
+
 /* 解压缩指针指向的 OneByteString(cid=94)，失败返回 -1；成功返回长度 */
 static int e6_read_string(uintptr_t base, uintptr_t nul, uint32_t c, char* out, int outsz) {
     if (!(c & 1)) return -1;
@@ -1011,6 +1139,43 @@ static int e6_read_string(uintptr_t base, uintptr_t nul, uint32_t c, char* out, 
     return sl;
 }
 
+/* ================= E8: ClassId 常量（Dart 3.11.5 class_id_3115.h 展开核对）=================
+ *   cid 5 = Class, 7 = Function, 13 = Library, 16 = WeakSerializationReference,
+ *   18 = Code, 50 = FunctionType, 94 = OneByteString, 171 = Null。
+ * 交叉校验: host 既有扫描用 cid==7 找 Function / cid==5 找 Class，与本表一致；
+ * libflutter.so!Dart_IsLibrary 的机器码 `cmp x,#0xd,lsl #12` 验证 cid==13。 */
+#define FAEE_CID_CLASS          5
+#define FAEE_CID_FUNCTION       7
+#define FAEE_CID_LIBRARY        13
+#define FAEE_CID_WSR            16
+#define FAEE_CID_CODE           18
+#define FAEE_CID_FUNCTIONTYPE   50
+#define FAEE_CID_ONEBYTESTRING  94
+#define FAEE_CID_NULL           171
+
+/* 把堆中 Library 的 ObjectPtr 构造成合法 Dart_Handle。
+ * 源码依据（Dart 3.11.5，见 host/ref/）:
+ *   dart_api_3.11.5.h : typedef struct _Dart_Handle* Dart_Handle;   // 指针，不是裸 ObjectPtr
+ *   d3_handles.h      : class LocalHandle { ObjectPtr ptr_; };      // 单字段，offset 0
+ *   d3_dart_api_impl.h: Api::UnwrapHandle(h)=(LocalHandle*)h->ptr();
+ *   dart_api_impl     : Api::NewHandle(T,obj)=reinterpret_cast<Dart_Handle>(zone->MakeHandle(obj))
+ * 因此"指向仅含 ObjectPtr 的槽的指针"与 VM 自己分配出来的 LocalHandle 逐位等价。
+ * 真机机器码 a21d10 `ldr x8,[x19]`（x19=Dart_Handle）也实证 VM 正是这样解引用。
+ * 限制: 栈槽不在 VM 的 API zone 里，GC 不会扫描；这里只用于 old-space、
+ *       不可移动的 Library 对象，且调用前后都以 Dart_LibraryUrl 复核身份。 */
+static Dart_Handle faee_handle_from_object(uintptr_t tagged_objptr, uintptr_t* slot) {
+    *slot = tagged_objptr;
+    return (Dart_Handle)slot;
+}
+
+/* 读取压缩指针指向对象的 class id；不可读返回 -1 */
+static int faee_cid(uintptr_t base, uint32_t c) {
+    if (!(c & 1)) return -1;
+    uintptr_t u = (base | (uintptr_t)c) - 1;
+    if (!is_readable(u)) return -1;
+    return (int)((*(uint32_t*)u >> 12) & 0xFFFFF);
+}
+
 int main(int argc, char** argv) {
     setvbuf(stdout,NULL,_IONBF,0);
 
@@ -1022,7 +1187,7 @@ int main(int argc, char** argv) {
     setvbuf(stdout, NULL, _IONBF, 0);
     struct sigaction sa; memset(&sa, 0, sizeof(sa));
     sa.sa_sigaction = segv_handler;
-    sa.sa_flags = SA_SIGINFO;
+    sa.sa_flags = SA_SIGINFO | SA_NODEFER;   /* 允许 handler 内嵌套 SEGV（longjmp 逃逸） */
     sigaction(SIGSEGV, &sa, NULL);
     sigaction(SIGBUS, &sa, NULL);
 
@@ -1286,7 +1451,20 @@ int main(int argc, char** argv) {
                             int32_t sn=(sl>=0&&sl<120)?sl:120;
                             for(int32_t k=0;k<sn;k++) buf[k]=((const char*)(nu+0x10))[k];
                             buf[sn]=0;
-                            printf("  dict[%d] %s \"%s\"\n",i,kind,buf);
+                            int nf = -1;
+                            if (cid == 7) {
+                                uint32_t sg = *(uint32_t*)(eu + 0x20);
+                                if ((sg & 1) && (base | sg) != nul) {
+                                    uintptr_t su = (base | sg) - 1;
+                                    uint32_t sc = (*(uint32_t*)su >> 12) & 0xFFFFF;
+                                    if (sc == 16) { uint32_t in = *(uint32_t*)(su + 0xc); su = (base | in) - 1; sc = (*(uint32_t*)su >> 12) & 0xFFFFF; }
+                                    if (sc == 50) { uint32_t pk = *(uint32_t*)(su + 0x30); nf = (pk >> 2) & 0x3FFF; }
+                                }
+                            }
+                            printf("  dict[%d] %s \"%s\"%s\n",i,kind,buf,
+                                   cid == 7 ? (nf >= 0 ? (nf == 2 ? "  <<< 2 ARGS" : "") : "") : "");
+                            if (cid == 7 && nf >= 0 && nf <= 3)
+                                printf("      sig num_fixed=%d\n", nf);
                         } else printf("  dict[%d] %s name=null/smi %08x\n",i,kind,nc);
                     } else printf("  dict[%d] cid=%u @0x%llx\n",i,cid,(unsigned long long)eu);
                     shown++;
@@ -1295,6 +1473,272 @@ int main(int argc, char** argv) {
             }
         }
         FN(S_EXIT_SCOPE,Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ============================================================================
+     * E8.1 —— 独立诊断阶段：只构造堆 Library 的 Dart_Handle，绝不调用任何函数
+     * E8   —— 在 E8.1 通过后，检查目标 Function 元数据，再尝试 Dart_Invoke
+     *
+     * 用法:
+     *   faee_host <dir> e81 <libUrl> [fnName]
+     *   faee_host <dir> e8  <libUrl> <fnName> [arg1] [arg2]
+     * ============================================================================ */
+    if (strcmp(stage, "e81") == 0 || strcmp(stage, "e8") == 0) {
+        static const uintptr_t NULL_SENTINEL = 0x0aea1d0;
+        const char* libname = (argc > 3) ? argv[3]
+                            : "package:localsend_app/util/fingerprint_alphabet.dart";
+        const char* fnname  = (argc > 4) ? argv[4] : "fingerprintToIcons";
+        int do_invoke = (strcmp(stage, "e8") == 0);
+
+        printf("\n[E8] ===== %s =====\n",
+               do_invoke ? "E8: Handle + Function 元数据 + 实际调用" : "E8.1: 仅构造 Handle（不调用任何函数）");
+        printf("[E8] target library = %s\n", libname);
+        printf("[E8] target function = %s\n", fnname);
+
+        FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
+
+        /* --- [0] 对照：官方 LookupLibrary 能否查到该库 --- */
+        {
+            Dart_Handle lh = FN(S_NEWSTR, Dart_NewStr_fn)(libname);
+            Dart_Handle lk = FN(S_LOOKUP_LIB, Dart_LookupLibrary_fn)(lh);
+            if (FN(S_IS_ERROR, Dart_IsError_fn)(lk))
+                printf("[E8.0] Dart_LookupLibrary => ERROR: %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(lk));
+            else
+                printf("[E8.0] Dart_LookupLibrary => OK（本轮无需堆路径）\n");
+        }
+
+        /* --- [1] 扫堆：Function -> owner(Class) -> Class.library -> Library.url --- */
+        g_nregs = 0; parse_maps();
+        uintptr_t nul = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+        uintptr_t hb = nul & 0xFFFFFFFF00000000ULL;
+        uint32_t lc32 = 0, fn_c = 0;
+        int n_fn = 0, n_segv = 0;
+        printf("[E8.1] heap_base=0x%llx null=0x%llx 开始扫堆...\n",
+               (unsigned long long)hb, (unsigned long long)nul);
+        print_module_base("libapp.so");
+        print_module_base("libflutter.so");
+
+        for (int r = 0; r < g_nregs; r++) {
+            uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+            if (hb && (st < hb || st >= hb + 0x100000000ULL)) continue;
+            if (en - st > 512u * 1024 * 1024) continue;
+            g_scan_active = 1;
+            if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; n_segv++; continue; }
+            for (uintptr_t p = (st + 3) & ~(uintptr_t)3; p + 4 <= en; p += 4) {
+                uint32_t v = *(uint32_t*)p;
+                if (!(v & 1)) continue;
+                uintptr_t ob = (hb | (uintptr_t)v) - 1;
+                if (ob + 1 == nul || !is_readable(ob) || !is_readable(ob + 0x40)) continue;
+                if (faee_cid(hb, v) != FAEE_CID_FUNCTION) continue;
+                uint32_t oc = *(uint32_t*)(ob + 0x1c);          /* Function.owner */
+                int ocid = faee_cid(hb, oc);
+                if (ocid != FAEE_CID_CLASS) continue;            /* 顶层 Class 或 patch */
+                uintptr_t ou = (hb | (uintptr_t)oc) - 1;
+                if (!is_readable(ou) || !is_readable(ou + 0x40)) continue;
+                uint32_t lc = *(uint32_t*)(ou + 0x24);           /* Class.library */
+                int lcid = faee_cid(hb, lc);
+                if (lcid != FAEE_CID_LIBRARY) continue;
+                uintptr_t lu = (hb | (uintptr_t)lc) - 1;
+                if (!is_readable(lu) || !is_readable(lu + 0x40)) continue;
+                char lurl[192]; lurl[0] = 0;
+                e6_read_string(hb, nul, *(uint32_t*)(lu + 0xc), lurl, sizeof(lurl));
+                if (strcmp(lurl, libname) != 0) continue;
+                n_fn++;
+                if (!lc32) lc32 = lc;
+                if (!fn_c) {
+                    char nm[128]; nm[0] = 0;
+                    e6_read_string(hb, nul, *(uint32_t*)(ob + 0x18), nm, sizeof(nm));
+                    if (strcmp(nm, fnname) == 0) fn_c = v;
+                }
+            }
+            g_scan_active = 0;
+        }
+        printf("[E8.1] 属于该库的 Function 实例 %d 个（SEGV 段跳过 %d），命中 Library=%08x\n",
+               n_fn, n_segv, lc32);
+        if (!lc32) {
+            printf("[E8.1-FAIL] 堆中找不到 url==%s 的 Library\n", libname);
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+
+        /* --- [2] ObjectPtr -> Dart_Handle（LocalHandle 等价槽，见 faee_handle_from_object 注释）--- */
+        uintptr_t lib_obj = hb | (uintptr_t)lc32;
+        uintptr_t handle_slot = lib_obj;
+        Dart_Handle lib = faee_handle_from_object(lib_obj, &handle_slot);
+        printf("[E8.1] Dart_Handle: slot=%p, ObjectPtr=0x%llx (tagged)\n",
+               (void*)&handle_slot, (unsigned long long)lib_obj);
+        printf("[E8.1] 说明: 未做 ObjectPtr->Dart_Handle 强转；构造的是 LocalHandle 布局槽\n");
+
+        /* --- [3] 用 VM API 验证 handle --- */
+        int h_err = (int)FN(S_IS_ERROR, Dart_IsError_fn)(lib);
+        int h_lib = (int)FN(S_IS_LIB, Dart_IsLib_fn)(lib);
+        printf("[E8.1] Dart_IsError(handle)   = %d  (期望 0)\n", h_err);
+        printf("[E8.1] Dart_IsLibrary(handle) = %d  (期望 1)\n", h_lib);
+        Dart_Handle uh = FN(S_LIB_URL, Dart_Unary_fn)(lib);
+        const char* urlstr = NULL;
+        if (FN(S_IS_ERROR, Dart_IsError_fn)(uh)) {
+            printf("[E8.1] Dart_LibraryUrl(handle) = ERROR: %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(uh));
+        } else {
+            FN(S_STR_TO_CSTR, Dart_StrToC_fn)(uh, &urlstr);
+            printf("[E8.1] Dart_LibraryUrl(handle) = \"%s\"\n", urlstr ? urlstr : "(null)");
+        }
+        int url_ok = (urlstr && strcmp(urlstr, libname) == 0);
+        printf("[E8.1] URL 与目标一致 = %d\n", url_ok);
+        if (h_err || !h_lib || !url_ok) {
+            printf("[E8.1-FAIL] Handle 未通过 VM 身份验证\n");
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        printf("[E8.1-PASS] 堆 Library 的 Dart_Handle 构造成功，且被 VM 认作合法 Library\n");
+
+        /* E8.1 到此为止：不取字段、不取函数、不 Invoke */
+        if (!do_invoke) {
+            printf("[E8.1] 本阶段不调用任何函数，结束。\n");
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 0;
+        }
+
+        /* --- [4] E8: 目标 Function 元数据（只读，先不修改任何东西）--- */
+        if (!fn_c) {
+            printf("[E8-FAIL] 库里没找到名为 %s 的 Function（AOT 可能已剪枝删除对象）\n", fnname);
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        uintptr_t fu = (hb | (uintptr_t)fn_c) - 1;
+        printf("[E8] Function 压缩指针=%08x 地址=0x%llx\n", fn_c, (unsigned long long)fu);
+        char cn[128]; cn[0] = 0;
+        e6_read_string(hb, nul, *(uint32_t*)(fu + 0x18), cn, sizeof(cn));
+        uint32_t fowner = *(uint32_t*)(fu + 0x1c);
+        uintptr_t cou = (hb | (uintptr_t)fowner) - 1;
+        char oclass[128]; oclass[0] = 0;
+        char olib[192]; olib[0] = 0;
+        if (faee_cid(hb, fowner) == FAEE_CID_CLASS) {
+            e6_read_string(hb, nul, *(uint32_t*)(cou + 8), oclass, sizeof(oclass));
+            char ourl[192]; ourl[0] = 0;
+            e6_read_string(hb, nul, *(uint32_t*)((hb | (uintptr_t)*(uint32_t*)(cou + 0x24)) - 1 + 0xc),
+                           ourl, sizeof(ourl));
+            strncpy(olib, ourl, sizeof(olib) - 1);
+        }
+        printf("[E8] name=%s owner(Class)=%s owner.library=\"%s\"\n", cn, oclass, olib);
+        printf("[E8] entry_point=0x%llx unchecked_entry=0x%llx\n",
+               (unsigned long long)*(uintptr_t*)(fu + 8),
+               (unsigned long long)*(uintptr_t*)(fu + 0x10));
+        uint32_t ktag = *(uint32_t*)(fu + 0x30);
+        printf("[E8] kind_tag=%08x has_pragma(bit26)=%d  [只读，不伪造]\n",
+               ktag, (int)((ktag >> 26) & 1));
+
+        /* signature: cid 50=FunctionType, 16=WSR, 171=Null(被剪枝) */
+        uint32_t sc = *(uint32_t*)(fu + 0x20);
+        int scid = faee_cid(hb, sc);
+        uintptr_t su = (hb | (uintptr_t)sc) - 1;
+        printf("[E8] signature compressed=%08x cid=%d (%s)\n", sc, scid,
+               scid == FAEE_CID_FUNCTIONTYPE ? "FunctionType" :
+               scid == FAEE_CID_WSR ? "WeakSerializationReference" :
+               scid == FAEE_CID_NULL ? "Null -> 签名已被 AOT 剪枝" : "未知");
+        uintptr_t ftu = 0; uint32_t ftsig = 0;
+        if (scid == FAEE_CID_FUNCTIONTYPE) {
+            ftu = su; ftsig = sc;
+        } else if (scid == FAEE_CID_WSR) {
+            /* WSR 布局: target@+0x08, replacement@+0x0c。两个都打印，取真正是 FunctionType 的 */
+            uint32_t t = *(uint32_t*)(su + 0x08), r = *(uint32_t*)(su + 0x0c);
+            printf("[E8]   WSR.target@+0x08=%08x cid=%d ; WSR.replacement@+0x0c=%08x cid=%d\n",
+                   t, faee_cid(hb, t), r, faee_cid(hb, r));
+            if (faee_cid(hb, t) == FAEE_CID_FUNCTIONTYPE) { ftsig = t; ftu = (hb | (uintptr_t)t) - 1; }
+            else if (faee_cid(hb, r) == FAEE_CID_FUNCTIONTYPE) { ftsig = r; ftu = (hb | (uintptr_t)r) - 1; }
+        }
+        if (!ftu) {
+            printf("[E8-META-FAIL] 目标 Function 没有可用签名（cid=%d）；按约束不移植、不伪造元数据，停止。\n", scid);
+            printf("[E8-META-FAIL] 因此不执行 Dart_Invoke。\n");
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        {
+            uint32_t packed = *(uint32_t*)(ftu + 0x30);
+            int nfixed = (int)((packed >> 2) & 0x3FFF);
+            int nopt   = (int)((packed >> 16) & 0x3FFF);
+            int nhasnamed = (int)((packed >> 1) & 1);
+            int nimpl = (int)(packed & 1);
+            printf("[E8] FunctionType: num_fixed=%d num_optional=%d has_named=%d num_implicit=%d\n",
+                   nfixed, nopt, nhasnamed, nimpl);
+            uint32_t arr = *(uint32_t*)(ftu + 0x28);            /* parameter_types */
+            int ac = faee_cid(hb, arr);
+            printf("[E8] parameter_types array cid=%d", ac);
+            if (ac == 9 || ac == 10) {                           /* Array / ImmutableArray */
+                uintptr_t au = (hb | (uintptr_t)arr) - 1;
+                int32_t alen = (int32_t)(*(uint32_t*)(au + 0x08)) >> 1;
+                printf(" len=%d\n", alen);
+                for (int k = 0; k < alen && k < 8; k++) {
+                    uint32_t te = *(uint32_t*)(au + 0x10 + 4 * k);
+                    int tc = faee_cid(hb, te);
+                    int tclass = -1;
+                    if (tc == 49) {                              /* Type: type_class_id 在 flags bits[3..] */
+                        uintptr_t tu = (hb | (uintptr_t)te) - 1;
+                        tclass = (int)((*(uint32_t*)(tu + 0x10) >> 3) & 0xFFFFF);
+                    }
+                    printf("[E8]   param[%d] compressed=%08x cid=%d%s\n", k, te, tc,
+                           tclass >= 0 ? (tclass == FAEE_CID_NULL ? " (Null)" :
+                                          tclass == 172 ? " (dynamic)" : " (class-id)") : "");
+                    if (tclass >= 0) printf("[E8]     type_class_id=%d\n", tclass);
+                }
+            } else printf("\n");
+            printf("[E8-META-PASS] 目标 Function 自身真实签名可用；参数个数=%d（不做移植）\n", nfixed);
+            printf("[E8] 注: has_pragma=%d；若为 0，VM VerifyEntryPoint 会拒绝，本阶段不改写该位。\n",
+                   (int)((ktag >> 26) & 1));
+
+            /* --- [5] 只有元数据检查全部通过，才真正 Invoke ---
+             * 对照实验: FAEE_DICTPATCH=1 只把目标 Function 写回 Dictionary 的空槽，
+             * 用于区分"NoSuchMethodError 来自字典被剪枝"还是"来自 Handle 无效"。
+             * 该开关不碰 signature / kind_tag / has_pragma，不是函数元数据伪造。 */
+            if (getenv("FAEE_DICTPATCH")) {
+                uintptr_t lu2 = lib_obj - 1;
+                uint32_t dc = *(uint32_t*)(lu2 + 0x14);
+                uintptr_t du2 = (hb | (uintptr_t)dc) - 1;
+                int32_t dlen = (int32_t)(*(uint32_t*)(du2 + 0xc)) >> 1;
+                int filled = 0;
+                printf("[E8] FAEE_DICTPATCH: dict_size=%d\n", dlen - 1);
+                if (dlen > 1 && dlen <= 65536) {
+                    for (int32_t i = 0; i < dlen - 1; i++) {
+                        uint32_t e = *(uint32_t*)(du2 + 0x10 + 4 * i);
+                        if (!(e & 1) || (hb | (uintptr_t)e) == nul) {
+                            *(uint32_t*)(du2 + 0x10 + 4 * i) = fn_c; filled++;
+                        }
+                    }
+                }
+                printf("[E8] 已向空槽补入 %d 个名字查找项（不改函数元数据）\n", filled);
+            } else {
+                printf("[E8] 未做字典补洞（纯 E8）：预期 AOT 剪枝会让按名查找失败\n");
+            }
+            const char* a1 = (argc > 5) ? argv[5] : "";
+            const char* a2 = (argc > 6) ? argv[6] : "";
+            Dart_Handle fn_h = FN(S_NEWSTR, Dart_NewStr_fn)(fnname);
+            Dart_Handle res;
+            if (nfixed == 0) {
+                printf("[E8] Dart_Invoke(%s, %s, 0 args) ...\n", libname, fnname); fflush(stdout);
+                res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 0, NULL);
+            } else if (nfixed == 1) {
+                Dart_Handle x = (strncmp(a1, "i:", 2) == 0)
+                    ? FN(S_NEWINT, Dart_NewInt_fn)(strtoll(a1 + 2, NULL, 10))
+                    : FN(S_NEWSTR, Dart_NewStr_fn)(a1);
+                Dart_Handle av[1] = { x };
+                printf("[E8] Dart_Invoke(%s, %s, 1 arg) ...\n", libname, fnname); fflush(stdout);
+                res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 1, av);
+            } else {
+                Dart_Handle x = FN(S_NEWSTR, Dart_NewStr_fn)(a1);
+                Dart_Handle y = FN(S_NEWSTR, Dart_NewStr_fn)(a2);
+                Dart_Handle av[2] = { x, y };
+                printf("[E8] Dart_Invoke(%s, %s, 2 args) ...\n", libname, fnname); fflush(stdout);
+                res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 2, av);
+            }
+            printf("[E8] Invoke returned\n"); fflush(stdout);
+            if (FN(S_IS_ERROR, Dart_IsError_fn)(res)) {
+                printf("[E8-EXEC-FAIL] %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(res));
+            } else {
+                dump_handle("E8 result", res);
+                Dart_Handle ts = FN(S_TOSTR, Dart_ToString_fn)(res);
+                if (!FN(S_IS_ERROR, Dart_IsError_fn)(ts)) {
+                    const char* cs = NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(ts, &cs);
+                    printf("[E8] result.ToString()=\"%s\"\n", cs ? cs : "?");
+                }
+                printf("[E8-EXEC-PASS] 函数执行完成（返回非空 handle ≠ 业务逻辑正确，需按值复核）\n");
+            }
+        }
+        FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
         return 0;
     }
 
@@ -1308,12 +1752,159 @@ int main(int argc, char** argv) {
         static const uintptr_t NULL_SENTINEL = 0x0aea1d0;
         const char* libname = (argc > 3) ? argv[3] : "package:localsend_app/main.dart";
         const char* fnname = (argc > 4) ? argv[4] : "main";
+        const char* donorname = (argc > 5) ? argv[5] : "identityHashCode";
+
+        /* @scan 模式: 全局扫所有 cid=7 Function，去重列名字（查 AOT 保留了哪些函数） */
+        if (strcmp(fnname, "@scan") == 0) {
+            g_nregs = 0; parse_maps();
+            uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+            uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
+            printf("[SCAN] heap_base=0x%lx nul=0x%lx 扫描所有 cid=7 Function...\n",
+                   (unsigned long)hb, (unsigned long)nul0);
+            print_module_base("libapp.so");
+            print_module_base("libflutter.so");
+            typedef struct { char nm[128]; uint32_t owner; int n; uintptr_t entry; int sigcid; int nfix; } FNENT;
+            static FNENT tbl[8192]; int ntbl = 0; int total = 0, nsegv = 0;
+            for (int r = 0; r < g_nregs; r++) {
+                uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+                if (hb && (st < hb || st >= hb + 0x100000000ULL)) continue;
+                if (en - st > 512u * 1024 * 1024) continue;
+                g_scan_active = 1;
+                if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; nsegv++; continue; }
+                for (uintptr_t p = (st + 3) & ~(uintptr_t)3; p + 4 <= en; p += 4) {
+                    uint32_t v = *(uint32_t*)p;
+                    if (!(v & 1)) continue;
+                    uintptr_t full = hb | (uintptr_t)v;
+                    uintptr_t ob = full - 1;
+                    if (!is_readable(ob) || !is_readable(ob + 0x40)) continue;
+                    if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 7) continue;   /* Function */
+                    total++;
+                    char nm[128];
+                    int rl = e6_read_string(hb, nul0, *(uint32_t*)(ob + 0x18), nm, sizeof(nm));
+                    if (rl < 0) continue;
+                    uint32_t own = *(uint32_t*)(ob + 0x1c);
+                    /* 签名分析: Function+0x20 = signature (WSR 可能包一层) */
+                    int sigcid = -1, nfix = -1;
+                    {
+                        uint32_t sc = *(uint32_t*)(ob + 0x20);
+                        if (sc & 1) {
+                            uintptr_t su = (hb | sc) - 1;
+                            if (is_readable(su) && is_readable(su + 0x40)) {
+                                sigcid = (*(uint32_t*)su >> 12) & 0xFFFFF;
+                                if (sigcid == 16) {   /* WSR 包一层 -> 解包 */
+                                    uint32_t inner = *(uint32_t*)(su + 0xc);
+                                    if (inner & 1) {
+                                        uintptr_t iu = (hb | inner) - 1;
+                                        if (is_readable(iu) && is_readable(iu + 0x40)) {
+                                            sigcid = (*(uint32_t*)iu >> 12) & 0xFFFFF;
+                                            if (sigcid == 50) nfix = (*(uint32_t*)(iu + 0x30) >> 2) & 0x3FFF;
+                                        }
+                                    }
+                                } else if (sigcid == 50) {
+                                    nfix = (*(uint32_t*)(su + 0x30) >> 2) & 0x3FFF;
+                                }
+                            }
+                        }
+                    }
+                    int found = 0;
+                    for (int k = 0; k < ntbl; k++)
+                        if (tbl[k].owner == own && strcmp(tbl[k].nm, nm) == 0) { tbl[k].n++; found = 1; break; }
+                    if (!found && ntbl < 8192) { strncpy(tbl[ntbl].nm, nm, 127); tbl[ntbl].nm[127]=0; tbl[ntbl].owner=own; tbl[ntbl].n=1; tbl[ntbl].entry=*(uintptr_t*)(ob+8); tbl[ntbl].sigcid=sigcid; tbl[ntbl].nfix=nfix; ntbl++; }
+                }
+                g_scan_active = 0;
+            }
+            printf("[SCAN] Function 实例 %d 个, 去重 %d 个, SEGV段 %d\n", total, ntbl, nsegv);
+            for (int k = 0; k < ntbl; k++)
+                printf("[SCAN]   \"%s\" owner=%08x x%d\n", tbl[k].nm, tbl[k].owner, tbl[k].n);
+            /* 附带: 每个 owner Class 的 name + library url（找目标函数的库） */
+            if (argc > 6 && strcmp(argv[6], "@owners") == 0) {
+                printf("\n[SCAN] ===== owner Class -> Library =====\n");
+                for (int k = 0; k < ntbl; k++) {
+                    uint32_t oc = tbl[k].owner;
+                    if (!(oc & 1)) continue;
+                    uintptr_t ou = (hb | oc) - 1;
+                    if (!is_readable(ou) || !is_readable(ou + 0x40)) continue;
+                    if (((*(uint32_t*)ou >> 12) & 0xFFFFF) != 5) continue;  /* Class */
+                    char cn[96]; int cr = e6_read_string(hb, nul0, *(uint32_t*)(ou + 8), cn, sizeof(cn));
+                    uint32_t lc = *(uint32_t*)(ou + 0x24);                   /* Class.library */
+                    char lurl[160]; lurl[0] = 0;
+                    if ((lc & 1) && is_readable((hb | lc) - 1)) {
+                        uintptr_t lu2 = (hb | lc) - 1;
+                        uint32_t uc = *(uint32_t*)(lu2 + 0xc);               /* Library.url */
+                        e6_read_string(hb, nul0, uc, lurl, sizeof(lurl));
+                    }
+                    printf("[SCAN]   %-40s owner=%08x entry=0x%lx sigcid=%d nfix=%d class=%-30s lib=%s\n",
+                           tbl[k].nm, oc, (unsigned long)tbl[k].entry, tbl[k].sigcid, tbl[k].nfix,
+                           cr >= 0 ? cn : "?", lurl[0] ? lurl : "?");
+                }
+            }
+            return 0;
+        }
+
         FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
+        /* 供 segv_handler 的 ReversePc 解析使用 */
+        {   Dart_Isolate iso = FN(S_CUR_ISO, Dart_CurrentIsolate_fn)();
+            if (iso) g_rpc_group = untag(*(uintptr_t*)(untag((uintptr_t)iso) + 0x38));
+            g_rpc_nul = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+        }
         Dart_Handle lh = FN(S_NEWSTR, Dart_NewStr_fn)(libname);
         Dart_Handle lib = FN(S_LOOKUP_LIB, Dart_LookupLibrary_fn)(lh);
-        if (FN(S_IS_ERROR, Dart_IsError_fn)(lib)) {
-            printf("[E6-FAIL] 查库失败 %s: %s\n", libname, FN(S_GET_ERROR, Dart_GetError_fn)(lib));
-            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        int heap_lib = 0;
+        /* FAEE_HEAPLIB=1: 强制走"堆里的 Library"路径（对照实验用） */
+        int force_heap = getenv("FAEE_HEAPLIB") ? 1 : 0;
+        if (force_heap) printf("[E6] 强制堆库路径 (FAEE_HEAPLIB)\n");
+        if (force_heap || FN(S_IS_ERROR, Dart_IsError_fn)(lib)) {
+            /* AOT 把 App 子库合并掉了: LookupLibrary 查不到，但 Library 对象仍在堆里。
+             * 扫堆找 name==fnname 的 Function，沿 owner(Class).library 取其 Library，
+             * 校验 url 后直接用该 ObjectPtr 当 handle（本 VM 的 Dart_Handle 即裸 ObjectPtr）。 */
+            if (!force_heap)
+                printf("[E6] 查库失败 %s: %s\n", libname, FN(S_GET_ERROR, Dart_GetError_fn)(lib));
+            g_nregs = 0; parse_maps();
+            uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+            uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
+            uint32_t lc32 = 0; int n_cand = 0, n_segv = 0;
+            printf("[E6] 扫堆找 Library %s ...\n", libname);
+            for (int r = 0; r < g_nregs; r++) {
+                uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+                if (hb && (st < hb || st >= hb + 0x100000000ULL)) continue;
+                if (en - st > 512u * 1024 * 1024) continue;
+                g_scan_active = 1;
+                if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; n_segv++; continue; }
+                for (uintptr_t p = (st + 3) & ~(uintptr_t)3; p + 4 <= en; p += 4) {
+                    uint32_t v = *(uint32_t*)p;
+                    if (!(v & 1)) continue;
+                    uintptr_t ob = (hb | (uintptr_t)v) - 1;
+                    if (ob + 1 == nul0 || !is_readable(ob) || !is_readable(ob + 0x40)) continue;
+                    if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 7) continue;      /* Function */
+                    char nm[128];
+                    if (e6_read_string(hb, nul0, *(uint32_t*)(ob + 0x18), nm, sizeof(nm)) < 0) continue;
+                    if (strcmp(nm, fnname) != 0) continue;
+                    uint32_t oc = *(uint32_t*)(ob + 0x1c);
+                    if (!(oc & 1)) continue;
+                    uintptr_t ou = (hb | (uintptr_t)oc) - 1;
+                    if (!is_readable(ou) || !is_readable(ou + 0x40)) continue;
+                    if (((*(uint32_t*)ou >> 12) & 0xFFFFF) != 5) continue;      /* Class */
+                    uint32_t lc = *(uint32_t*)(ou + 0x24);                     /* Class.library */
+                    if (!(lc & 1) || !is_readable((hb | (uintptr_t)lc) - 1)) continue;
+                    uintptr_t lu2 = (hb | (uintptr_t)lc) - 1;
+                    char lurl[160];
+                    e6_read_string(hb, nul0, *(uint32_t*)(lu2 + 0xc), lurl, sizeof(lurl));
+                    n_cand++;
+                    if (lc32 == 0 && strcmp(lurl, libname) == 0) lc32 = lc;
+                    if (n_cand <= 20) printf("[E6] 候选 %s owner=%08x lib=%s\n", nm, oc, lurl);
+                }
+                g_scan_active = 0;
+            }
+            printf("[E6] 候选 %d 个 (region SEGV 跳过 %d)\n", n_cand, n_segv);
+            if (!lc32) {
+                printf("[E6-FAIL] 堆里没有属于 %s 的函数 %s\n", libname, fnname);
+                FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+            }
+            static uintptr_t heap_lib_ptr;
+            heap_lib_ptr = hb | (uintptr_t)lc32;
+            lib = (Dart_Handle)&heap_lib_ptr;
+            heap_lib = 1;
+            printf("[E6] 使用堆里的 Library ObjectPtr=0x%llx\n", (unsigned long long)heap_lib_ptr);
         }
         /* 刷新 maps（堆是启动后分配的，启动时的快照已过期） */
         g_nregs = 0; parse_maps();
@@ -1392,12 +1983,60 @@ int main(int argc, char** argv) {
             fn_c = (uint32_t)(fn_found & 0xFFFFFFFFu);
         }
         printf("[E6] 目标 %s Function 压缩指针 = %08x\n", fnname, fn_c);
+        /* 入口机器码 dump（离线反汇编用：确认参数寄存器约定） */
+        {   uintptr_t feu = (base | (uintptr_t)fn_c) - 1;
+            uintptr_t ep = *(uintptr_t*)(feu + 8);
+            uintptr_t uep = *(uintptr_t*)(feu + 0x10);
+            printf("[E6] entry=0x%llx unchecked_entry=0x%llx\n",
+                   (unsigned long long)ep, (unsigned long long)uep);
+            print_module_base("libapp.so");
+            print_module_base("libflutter.so");
+            printf("[E6] entry=0x%llx code:\n", (unsigned long long)ep);
+            dump_mem("[E6] entry_code", ep, 0x60);
+        }
+        /* kind_tag_@+0x30 (预编译运行时布局: +8 entry, +0x10 unchecked_entry, +0x18 name,
+         * +0x1c owner, +0x20 sig, +0x24 data, +0x28 ic_data, +0x2c code, +0x30 kind_tag) */
+        /* has_pragma: VerifyEntryPointHelper 在预编译运行时只看 has_pragma() && HasCode()。 */
+        uint32_t* ktagp = (uint32_t*)((base | (uintptr_t)fn_c) - 1 + 0x30);
+        uint32_t ktag = *ktagp;
+        printf("[E6] kind_tag = %08x\n", ktag);
+        {   uintptr_t fu = (base | (uintptr_t)fn_c) - 1;
+            printf("[E6] raw:"); for (int o = 0x28; o < 0x48; o += 4) printf(" +%x=%08x", o, *(uint32_t*)(fu + o)); printf("\n"); }
+        uint32_t code_c = *(uint32_t*)((base | (uintptr_t)fn_c) - 1 + 0x2c);
+        /* has_pragma = bit 26: 反汇编 libflutter!VerifyEntryPoint(0x935758) `ldur w9,[x8,#0x2f]; tbz w9,#0x1a,fail`
+         * (Kind 5 位 + Recognized 10 位 + Async 2 位 + 9 个单比特) */
+        if (!(ktag & (1u << 26))) {
+            if (getenv("FAEE_NOPRAGMA")) {
+                printf("[E6] has_pragma=0 -> 不伪造该位（诚实模式，交由 VM VerifyEntryPoint 判定）\n");
+            } else {
+                printf("[E6] has_pragma=0 code=%08x -> 置 bit26\n", code_c);
+                *ktagp = ktag | (1u << 26);
+            }
+        }
+        /* ---- Code 对象的 4 个入口点: entry / monomorphic / unchecked / monomorphic_unchecked
+         *   AOT 里 checked entry (反射用, 参数压栈) 与 direct entry (直接调用, 参数在寄存器) 不同。
+         *   若 Function::entry_point_ 指向的是 direct entry，则反射调用会取不到参数。 */
+        if (code_c & 1) {
+            uintptr_t cou = (base | (uintptr_t)code_c) - 1;
+            uintptr_t ce   = *(uintptr_t*)(cou + 0x08);
+            uintptr_t cme  = *(uintptr_t*)(cou + 0x10);
+            uintptr_t cue  = *(uintptr_t*)(cou + 0x18);
+            uintptr_t cmue = *(uintptr_t*)(cou + 0x20);
+            uintptr_t fe   = *(uintptr_t*)((base | (uintptr_t)fn_c) - 1 + 0x08);
+            printf("[E6] Code entry=0x%lx mono=0x%lx unchecked=0x%lx monounck=0x%lx | Function.entry=0x%lx\n",
+                   (unsigned long)ce, (unsigned long)cme, (unsigned long)cue,
+                   (unsigned long)cmue, (unsigned long)fe);
+            if (ce && ce != fe) {
+                printf("[E6] >>> Function.entry_point_ 指向 direct entry，改指向 Code.entry_point_ (checked entry)\n");
+                *(uintptr_t*)((base | (uintptr_t)fn_c) - 1 + 0x08) = ce;
+            }
+        }
 
         /* 写回字典: 把目标 Function 填入所有空槽。
          * LookupEntry 从 hash%dict_size 开始线性探测，任一探测起点遇到含目标
          * 的槽都会命中（探测仅在 null 处停止，填满后不存在 null 停止点）。
          * 仅对小字典执行（dict_size<=4），避免破坏 dart: 系库的大表。 */
-        if (dict_size <= 4) {
+        if (dict_size <= 4 || heap_lib) {
             int filled = 0;
             for (int32_t i = 0; i < dict_size; i++) {
                 uint32_t e = *(uint32_t*)(du + 0x10 + 4 * i);
@@ -1408,19 +2047,59 @@ int main(int argc, char** argv) {
                 }
             }
             printf("[E6] 已将 %s 填入 %d 个槽位\n", fnname, filled);
+            if (!filled) {
+                printf("[E6-FAIL] 字典无空槽，无法注入 %s\n", fnname);
+                FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+            }
         } else {
             printf("[E6] 大字典(dict_size=%d)暂不填写，直接 Invoke 验证\n", dict_size);
         }
 
-        /* ---- 签名移植: AOT precompiler 把非保留函数的 signature 换成 WSR(null_function_type),
-         *     反序列化后 = null -> AreValidArguments 读 null 对象 +0x30 得垃圾 -> 参数校验必败。
-         *     借用 dart:core identityHashCode(Object?) 的完好签名(num_fixed=1, 参数类型 Object? 接受一切) */
+        int32_t donor_nfix = -1;
+
+        /* ---- 优先使用目标 Function 自身的真实签名（E8 约束：不为通过校验而伪造函数元数据）---- */
+        int32_t own_nfix = -1, own_sigcid = -1; uint32_t own_sig = 0;
+        {
+            uint32_t sc = *(uint32_t*)((base | (uintptr_t)fn_c) - 1 + 0x20);
+            own_sig = sc;
+            own_sigcid = faee_cid(base, sc);
+            if (own_sigcid == FAEE_CID_FUNCTIONTYPE) {
+                uintptr_t su = (base | (uintptr_t)sc) - 1;
+                own_nfix = (int)((*(uint32_t*)(su + 0x30) >> 2) & 0x3FFF);
+            } else if (own_sigcid == FAEE_CID_WSR) {
+                /* WSR: target@+0x08, replacement@+0x0c；两个都看，取真正是 FunctionType 的那个 */
+                uintptr_t su = (base | (uintptr_t)sc) - 1;
+                uint32_t t = *(uint32_t*)(su + 0x08), r = *(uint32_t*)(su + 0x0c);
+                int tc = faee_cid(base, t), rc = faee_cid(base, r);
+                printf("[E6]   WSR target@+8 cid=%d replacement@+c cid=%d\n", tc, rc);
+                if (tc == FAEE_CID_FUNCTIONTYPE) {
+                    own_sig = t; own_sigcid = tc;
+                    own_nfix = (int)((*(uint32_t*)((base | (uintptr_t)t) - 1 + 0x30) >> 2) & 0x3FFF);
+                } else if (rc == FAEE_CID_FUNCTIONTYPE) {
+                    own_sig = r; own_sigcid = rc;
+                    own_nfix = (int)((*(uint32_t*)((base | (uintptr_t)r) - 1 + 0x30) >> 2) & 0x3FFF);
+                }
+            }
+            printf("[E6] 目标自身签名 sig=%08x cid=%d (%s) num_fixed=%d\n",
+                   own_sig, own_sigcid,
+                   own_sigcid == FAEE_CID_FUNCTIONTYPE ? "FunctionType" :
+                   own_sigcid == FAEE_CID_NULL ? "Null->签名已被AOT剪枝" :
+                   own_sigcid == FAEE_CID_WSR ? "WSR(无法解包)" : "未知", own_nfix);
+        }
+        if (own_sigcid == 50 && own_nfix >= 0) {
+            donor_nfix = own_nfix;
+            printf("[E6] 使用目标自身真实签名（不移植、不伪造元数据）\n");
+        } else {
+        /* ---- 签名移植（仅在目标签名被 AOT 剪枝为 null 时启用）----
+         *     AOT precompiler 把非保留函数的 signature 换成 WSR(null_function_type),
+         *     反序列化后 = null -> DoArgumentTypesMatch 直接返回 EntryPointFunctionInvocationError。
+         *     借用 dart:core 中一个有完好签名的函数（donorname，默认 identityHashCode）。
+         *     参数个数 = 捐赠者的 num_fixed，由 argv[6]/argv[7] 提供 String 实参。 */
         {
             Dart_Handle ch = FN(S_NEWSTR, Dart_NewStr_fn)("dart:core");
             Dart_Handle core = FN(S_LOOKUP_LIB, Dart_LookupLibrary_fn)(ch);
             if (!FN(S_IS_ERROR, Dart_IsError_fn)(core)) {
                 uintptr_t corep = *(uintptr_t*)core;
-                uint32_t corec32 = (uint32_t)(corep & 0xFFFFFFFFu);
                 uint32_t cdc = *(uint32_t*)(corep - 1 + 0x14);
                 uintptr_t cdu = (base | (uintptr_t)cdc) - 1;
                 int32_t cdlen = (int32_t)(*(uint32_t*)(cdu + 0xc)) >> 1;
@@ -1432,52 +2111,89 @@ int main(int argc, char** argv) {
                     if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 7) continue;
                     char nm[64];
                     if (e6_read_string(base, nul, *(uint32_t*)(ob + 0x18), nm, sizeof(nm)) >= 0 &&
-                        strcmp(nm, "identityHashCode") == 0) { donor_fn = e; break; }
+                        strcmp(nm, donorname) == 0) { donor_fn = e; break; }
                 }
                 if (donor_fn) {
                     uint32_t dsig = *(uint32_t*)((base | (uintptr_t)donor_fn) - 1 + 0x20);
                     uintptr_t dsig_u = (base | (uintptr_t)dsig) - 1;
                     uint32_t dsig_cid = (*(uint32_t*)dsig_u >> 12) & 0xFFFFF;
-                    /* WSR 解包 (cid=16 -> payload@+0xc) */
                     if (dsig_cid == 16) {
                         uint32_t inner = *(uint32_t*)(dsig_u + 0xc);
                         dsig_u = (base | (uintptr_t)inner) - 1;
                         dsig = inner;
                         dsig_cid = (*(uint32_t*)dsig_u >> 12) & 0xFFFFF;
                     }
-                    int32_t nfix = -1;
+                    donor_nfix = -1;
                     if (dsig_cid == 50) {
                         uint32_t packed = *(uint32_t*)(dsig_u + 0x30);
-                        nfix = (packed >> 2) & 0x3FFF;
+                        donor_nfix = (packed >> 2) & 0x3FFF;
                     }
-                    printf("[E6] 捐赠签名 identityHashCode.sig=%08x cid=%u num_fixed=%d\n",
-                           dsig, dsig_cid, nfix);
-                    if (dsig_cid == 50 && nfix == 1) {
+                    printf("[E6] 捐赠签名 %s.sig=%08x cid=%u num_fixed=%d\n",
+                           donorname, dsig, dsig_cid, donor_nfix);
+                    if (dsig_cid == 50 && donor_nfix >= 0 && donor_nfix <= 2) {
                         *(uint32_t*)((base | (uintptr_t)fn_c) - 1 + 0x20) = dsig;
-                        printf("[E6] 已移植签名到 main Function\n");
+                        printf("[E6] 已移植签名到 %s Function\n", fnname);
                     } else {
                         printf("[E6] 捐赠签名不可用，跳过移植\n");
                     }
-                } else printf("[E6] dart:core 字典未找到 identityHashCode\n");
+                } else printf("[E6] dart:core 字典未找到捐赠者 %s\n", donorname);
             }
         }
+        }   /* end else: 签名被剪枝才移植 */
 
         /* 回读验证写入持久性 */
         printf("[E6] 回读: dict[0]=%08x dict[1]=%08x\n",
                *(uint32_t*)(du + 0x10), *(uint32_t*)(du + 0x14));
 
-        /* Dart_Invoke: main(List<String> args) 需要 1 个空 List 参数 */
+        /* ---- 实参诊断: 确认传给 Dart_Invoke 的 handle 本身不是 null ---- */
+        #define DIAG_ARG(tag, h) do { \
+            Dart_Handle _h = (h); \
+            if (FN(S_IS_ERROR, Dart_IsError_fn)(_h)) { \
+                printf("[E6] %s ERROR: %s\n", (tag), FN(S_GET_ERROR, Dart_GetError_fn)(_h)); \
+            } else { \
+                printf("[E6] %s null=%d raw=%p", (tag), \
+                       (int)FN(S_IS_NULL, Dart_IsX_fn)(_h), (void*)_h); \
+                Dart_Handle _t = FN(S_TOSTR, Dart_ToString_fn)(_h); \
+                if (!FN(S_IS_ERROR, Dart_IsError_fn)(_t)) { \
+                    const char* _cs = NULL; \
+                    FN(S_STR_TO_CSTR, Dart_StrToC_fn)(_t, &_cs); \
+                    printf(" toString=\"%s\"", _cs ? _cs : "?"); \
+                } \
+                printf("\n"); \
+            } \
+        } while (0)
+
+        /* Dart_Invoke: 参数个数由捐赠者 num_fixed 决定；String 实参从 argv[6]/argv[7] */
         Dart_Handle fn_h = FN(S_NEWSTR, Dart_NewStr_fn)(fnname);
-        Dart_Handle arg = FN(S_NEW_LIST, Dart_NewList_fn)(0);
         Dart_Handle res;
-        if (!FN(S_IS_ERROR, Dart_IsError_fn)(arg) && !FN(S_IS_NULL, Dart_IsX_fn)(arg)) {
-            Dart_Handle args[1] = { arg };
-            printf("[E6] Dart_Invoke(%s, %s, [List(0)]) ...\n", libname, fnname); fflush(stdout);
+        int nargs = (donor_nfix >= 0 && donor_nfix <= 2) ? donor_nfix : 1;
+        const char* s1 = (argc > 6) ? argv[6] : "";
+        const char* s2 = (argc > 7) ? argv[7] : "";
+        /* 实参构造: "i:123" -> Dart_NewInteger，否则 String */
+        #define MKARG(sv) ((strncmp(sv, "i:", 2) == 0) \
+                            ? FN(S_NEWINT, Dart_NewInt_fn)(strtoll((sv) + 2, NULL, 10)) \
+                            : FN(S_NEWSTR, Dart_NewStr_fn)(sv))
+        if (nargs == 0) {
+            printf("[E6] Dart_Invoke(%s, %s, 0 args) ...\n", libname, fnname); fflush(stdout);
+            res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 0, NULL);
+        } else if (nargs == 1) {
+            /* 默认: 1 个空 List（兼容 main）；否则按 argv[6] 构造 */
+            Dart_Handle a = (argc > 6 && strcmp(fnname, "main") != 0)
+                            ? MKARG(s1)
+                            : FN(S_NEW_LIST, Dart_NewList_fn)(0);
+            Dart_Handle args[1] = { a };
+            DIAG_ARG("arg0", a);
+            printf("[E6] Dart_Invoke(%s, %s, 1 arg) ...\n", libname, fnname); fflush(stdout);
             res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 1, args);
         } else {
-            printf("[E6] NewList 失败，退回 0 参数调用\n");
-            printf("[E6] Dart_Invoke(%s, %s) ...\n", libname, fnname); fflush(stdout);
-            res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 0, NULL);
+            Dart_Handle a1 = MKARG(s1);
+            Dart_Handle a2 = MKARG(s2);
+            Dart_Handle args[2] = { a1, a2 };
+            DIAG_ARG("arg0", a1);
+            DIAG_ARG("arg1", a2);
+            printf("[E6] Dart_Invoke(%s, %s, 2 args: \"%s\",\"%s\") ...\n",
+                   libname, fnname, s1, s2); fflush(stdout);
+            res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 2, args);
         }
         printf("[E6] Invoke returned\n"); fflush(stdout);
         if (FN(S_IS_ERROR, Dart_IsError_fn)(res)) {
@@ -1485,6 +2201,49 @@ int main(int argc, char** argv) {
         } else {
             dump_handle("E6 result", res);
             printf("\n[E6-PASS] ===== 顶层函数 %s() 执行链打通 =====\n", fnname);
+
+            /* ---- E7: 解剖返回的 Future 状态（验证边界）---- */
+            printf("\n[E7] ===== Future 状态诊断 =====\n");
+            Dart_Handle ts = FN(S_TOSTR, Dart_ToString_fn)(res);
+            if (FN(S_IS_ERROR, Dart_IsError_fn)(ts)) {
+                printf("[E7] ToString ERROR: %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(ts));
+            } else if (FN(S_IS_STRING, Dart_IsX_fn)(ts)) {
+                const char* cs = NULL;
+                FN(S_STR_TO_CSTR, Dart_StrToC_fn)(ts, &cs);
+                printf("[E7] ToString = \"%s\"\n", cs ? cs : "?");
+            }
+            /* _Future._state (Dart 3.11.5 future_impl.dart):
+             *   0=_stateIncomplete  1=_stateIgnoreError  2=_statePendingComplete
+             *   4=_stateChained     8=_stateValue(完成有值)  16=_stateError(完成有错) */
+            Dart_Handle st_name = FN(S_NEWSTR, Dart_NewStr_fn)("_state");
+            Dart_Handle st = FN(S_GET_FIELD, Dart_GetField_fn)(res, st_name);
+            if (FN(S_IS_ERROR, Dart_IsError_fn)(st)) {
+                printf("[E7] _state 读取失败: %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(st));
+            } else if (FN(S_IS_INTEGER, Dart_IsX_fn)(st)) {
+                int64_t sv = 0;
+                FN(S_INT_TO_I64, Dart_IntToI64_fn)(st, &sv);
+                int complete = (sv & (8 | 16)) != 0;
+                int has_error = (sv & 16) != 0;
+                printf("[E7] _state = %lld  (completed=%d hasError=%d :: %s)\n",
+                       (long long)sv, complete, has_error,
+                       (sv & 16) ? "_stateError" : (sv & 8) ? "_stateValue(成功完成)" :
+                       (sv & 4) ? "_stateChained" : (sv & 2) ? "_statePendingComplete" :
+                       (sv & 1) ? "_stateIgnoreError" : "_stateIncomplete(未完成)");
+            } else {
+                printf("[E7] _state = <非整数: %s>\n",
+                       FN(S_IS_NULL, Dart_IsX_fn)(st) ? "null" : "其它对象");
+            }
+            /* _Future._resultOrListeners: null = 无结果无监听器 */
+            Dart_Handle rl_name = FN(S_NEWSTR, Dart_NewStr_fn)("_resultOrListeners");
+            Dart_Handle rl = FN(S_GET_FIELD, Dart_GetField_fn)(res, rl_name);
+            if (FN(S_IS_ERROR, Dart_IsError_fn)(rl)) {
+                printf("[E7] _resultOrListeners 读取失败: %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(rl));
+            } else {
+                printf("[E7] _resultOrListeners = %s\n",
+                       FN(S_IS_NULL, Dart_IsX_fn)(rl) ? "null" : "<非null>");
+            }
+            printf("[E7] 注: host 无 event loop(message notify 回调全 NULL)，"
+                   "async 函数在首个 await 处挂起属预期\n");
         }
         FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
         return 0;

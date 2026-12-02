@@ -1,0 +1,91 @@
+[FAEE] stage=e6 dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7889cee000 bias(app)=0x786d2be000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x786e0de060
+[FAEE]   slot[0] 0x788a654794 -> 0x788a654794
+[FAEE]   slot[1] 0x788a654cc4 -> 0x788a654cc4
+[FAEE]   slot[2] 0x788a654c24 -> 0x788a654c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x786e0de078
+[FAEE]   slot[0] 0x0 -> 0x788a654794
+[FAEE]   slot[1] 0x0 -> 0x788a654cc4
+[FAEE]   slot[2] 0x0 -> 0x788a654c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb4000079725d0ee0
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+[E6] 查库失败 package:localsend_app/util/fingerprint_alphabet.dart: Dart_LookupLibrary: library 'package:localsend_app/util/fingerprint_alphabet.dart' not found.
+[E6] 扫堆找 Library package:localsend_app/util/fingerprint_alphabet.dart ...
+[E6] 候选 fingerprintToIcons owner=013a18b1 lib=package:localsend_app/util/fingerprint_alphabet.dart
+[E6] 候选 fingerprintToIcons owner=013a18b1 lib=package:localsend_app/util/fingerprint_alphabet.dart
+[E6] 候选 fingerprintToIcons owner=013a18b1 lib=package:localsend_app/util/fingerprint_alphabet.dart
+[E6] 候选 3 个 (region SEGV 跳过 0)
+[E6] 使用堆里的 Library ObjectPtr=0x7701560491
+[E6] heap_base=0x7700000000 lib=0x7701560491 dict=0x770179ba00 dict_size=1
+[E6] dict[0] 空
+[E6] 字典无 fingerprintToIcons，扫堆找 owner∈{01560491,013a18b1} 的 Function...
+[E6] top-level Function "fingerprintToIcons" entry=0x786d996894 owner=013a18b1
+[E6] top-level Function "convertFingerprintToAlphabet" entry=0x786d99695c owner=013a18b1
+[E6] top-level Function "<anonymous closure>" entry=0x786d999984 owner=013a18b1
+[E6] top-level Function "fingerprintToIcons" entry=0x786d996894 owner=013a18b1
+[E6] top-level Function "convertFingerprintToAlphabet" entry=0x786d99695c owner=013a18b1
+[E6] top-level Function "<anonymous closure>" entry=0x786d999984 owner=013a18b1
+[E6] top-level Function "fingerprintToIcons" entry=0x786d996894 owner=013a18b1
+[E6] top-level Function "<anonymous closure>" entry=0x786d999984 owner=013a18b1
+[E6] 顶层 Function 共 8 个 (region SEGV 跳过 0)
+[E6] 目标 fingerprintToIcons Function 压缩指针 = 00ed5c41
+[E6] kind_tag = 80390000
+[E6] raw: +28=00008081 +2c=0074e291 +30=80390000 +34=00000000 +38=00000000 +3c=00000000 +40=00007434 +44=00000000
+[E6] has_pragma=0 code=0074e291 -> 置 bit26
+[E6] 已将 fingerprintToIcons 填入 1 个槽位
+[E6] 捐赠签名 identityHashCode.sig=012784a1 cid=50 num_fixed=1
+[E6] 已移植签名到 fingerprintToIcons Function
+[E6] 回读: dict[0]=00ed5c41 dict[1]=00000000
+[E6] Dart_Invoke(package:localsend_app/util/fingerprint_alphabet.dart, fingerprintToIcons, 1 arg) ...
+[SEGV] addr=0x8 pc=0x786dff5a48 sp=0x7feb781000 lr=x30=0x786d9968bc
+[SEGV] x0=0x1 x1=0x4 x2=0x0
+[SEGV] x3=0x77018804a9 x4=0x77012c4dc1 x5=0x1
+[SEGV] x6=0x8 x7=0xa2e2e2e20296772 x8=0x786d971bf8
+[SEGV] x9=0x7700ed5c41 x10=0xb4000079625cc900 x11=0x0
+[SEGV] x12=0x8026 x13=0x7701880488 x14=0x73
+[SEGV] x15=0x7febf5f110 x16=0x7feb782000 x17=0x7b32720130
+[SEGV] x18=0x7b33540000 x19=0xb4000079625ccba8 x20=0xb4000079625ccbc8
+[SEGV] x21=0xb40000789e566970 x22=0x7700008081 x23=0xb4000079625ccb88
+[SEGV] x24=0x0 x25=0x1 x26=0xb400007a325d4090
+[SEGV] x27=0x7701600080 x28=0x800000077 x29=0x7febf5f148
+[SEGV] Thread(x26)=0xb400007a325d4090 heapbase guess: [0x50]=0x8 [0x58]=0x7700000000
+[DIAG] [SEGV] Thread.raw @0xb400007a325d4090: <不可读>
+[DIAG] [SEGV] fault-ctx @0x0: <不可读>
+[DIAG] [SEGV] code@pc-0x20 @0x786dff5a28+00: 7100085fd1001022 7100105f5400006b
+[DIAG] [SEGV] code@pc-0x20 @0x786dff5a28+10: f94027505400002a 54000809eb1001ff
+[DIAG] [SEGV] code@pc-0x20 @0x786dff5a28+20: 93417c24b8407001 f81f83a4aa0403e3
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+00: aa0003e1940cdd58 9400000ff81f83a0
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+10: 9400000af81f03a0 b8007001f85f83a1
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+20: b800b001f85f03a1 a8c179fdaa1d03ef
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+30: 941c9374d65f03c0 d28e238217ffffc1
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+40: 141c8ecdf2a00502 aa0f03fda9bf79fd
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+50: aa0103e2d10061ef eb1001fff9402750
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+60: f947976154000549 94197c56f9412764
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+70: 91409361aa0003e2 941980c0f941c421
+[DIAG] [SEGV] code@lr-0x70 @0x786d99684c+80: 8b1c8021b8407001 d34c7c00f85ff020
+[SEGV] bl@lr-4 -> callee=0x786dff5a10
+[DIAG] [SEGV] code@callee-0x10 @0x786dff5a00+00: d65f03c0a8c179fd 17ffffec94031712
+[DIAG] [SEGV] code@callee-0x10 @0x786dff5a00+10: aa0f03fda9bf79fd aa0203e0d100e1ef
+[DIAG] [SEGV] code@callee-0x10 @0x786dff5a00+20: b8413081f81f03a2 7100085fd1001022
+[DIAG] [SEGV] code@callee-0x10 @0x786dff5a00+30: 7100105f5400006b f94027505400002a
+[DIAG] [SEGV] code@callee-0x10 @0x786dff5a00+40: 54000809eb1001ff 93417c24b8407001
+[SEGV] pc=0x786dff5a48 -> /data/local/tmp/faee/libapp.so
+[SEGV] lr=0x786d9968bc -> /data/local/tmp/faee/libapp.so
+[SEGV] exit
