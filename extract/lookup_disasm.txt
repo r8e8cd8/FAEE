@@ -1,0 +1,55 @@
+
+host/ref/libflutter_symbols.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000955dbc <_ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb>:
+  955dbc: b840b008     	ldur	w8, [x0, #0xb]
+  955dc0: b0000ca9     	adrp	x9, 0xaea000 <InitGetCoeffs.InitGetCoeffs_body_last_cpuinfo_used>
+  955dc4: 93417d0a     	sbfx	x10, x8, #1, #31
+  955dc8: d1000428     	sub	x8, x1, #0x1
+  955dcc: f100015f     	cmp	x10, #0x0
+  955dd0: 54000a4d     	b.le	0x955f18 <_ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb+0x15c>
+  955dd4: d100040c     	sub	x12, x0, #0x1
+  955dd8: f940e929     	ldr	x9, [x9, #0x1d0]
+  955ddc: aa1f03eb     	mov	x11, xzr
+  955de0: b940118d     	ldr	w13, [x12, #0x10]
+  955de4: 92607d8c     	and	x12, x12, #0xffffffff00000000
+  955de8: aa0d018d     	orr	x13, x12, x13
+  955dec: 90000cac     	adrp	x12, 0xae9000 <_ZN8impeller25TextureFillFragmentShader23kMetadataTextureSamplerE+0x28>
+  955df0: d10005ae     	sub	x14, x13, #0x1
+  955df4: f947dd8c     	ldr	x12, [x12, #0xfb8]
+  955df8: 91003dad     	add	x13, x13, #0xf
+  955dfc: 92607dce     	and	x14, x14, #0xffffffff00000000
+  955e00: b86b79af     	ldr	w15, [x13, x11, lsl #2]
+  955e04: aa0903e2     	mov	x2, x9
+  955e08: aa0f01cf     	orr	x15, x14, x15
+  955e0c: f841f1f1     	ldur	x17, [x15, #0x1f]
+  955e10: eb11011f     	cmp	x8, x17
+  955e14: 54000663     	b.lo	0x955ee0 <_ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb+0x124>
+  955e18: f84271f0     	ldur	x16, [x15, #0x27]
+  955e1c: aa0903e2     	mov	x2, x9
+  955e20: eb10011f     	cmp	x8, x16
+  955e24: 540005e2     	b.hs	0x955ee0 <_ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb+0x124>
+  955e28: f84171e2     	ldur	x2, [x15, #0x17]
+  955e2c: b9400850     	ldr	w16, [x2, #0x8]
+  955e30: 91004040     	add	x0, x2, #0x10
+  955e34: d37df201     	lsl	x1, x16, #3
+  955e38: b8616803     	ldr	w3, [x0, x1]
+  955e3c: 4b110101     	sub	w1, w8, w17
+  955e40: 6b01007f     	cmp	w3, w1
+  955e44: 540004c2     	b.hs	0x955edc <_ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb+0x120>
+  955e48: b9400451     	ldr	w17, [x2, #0x4]
+  955e4c: aa0903e2     	mov	x2, x9
+  955e50: 51000631     	sub	w17, w17, #0x1
+  955e54: 6b11021f     	cmp	w16, w17
+  955e58: 54000448     	b.hi	0x955ee0 <_ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb+0x124>
+  955e5c: aa1003e2     	mov	x2, x16
+  955e60: 14000004     	b	0x955e70 <_ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb+0xb4>
+  955e64: d1000471     	sub	x17, x3, #0x1
+  955e68: eb11005f     	cmp	x2, x17
+  955e6c: 5400052c     	b.gt	0x955f10 <_ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb+0x154>
+  955e70: cb020223     	sub	x3, x17, x2
+  955e74: 91000463     	add	x3, x3, #0x1
+  955e78: 8b43fc63     	add	x3, x3, x3, lsr #63
+  955e7c: 8b830443     	add	x3, x2, x3, asr #1

@@ -538,10 +538,11 @@ static void reverse_pc_probe(void) {
         void* wrapper = (void*)(g_bias_flutter + 0xaea888);
         uintptr_t tls_block = (uintptr_t)emu(wrapper);
         printf("[RPC] emutls block=0x%lx\n", (unsigned long)tls_block);
-        if (tls_block && is_readable(tls_block)) {
+        dump_mem("TLSBLK", tls_block, 0x20);
+        if (tls_block) {
             uintptr_t tls_base = *(uintptr_t*)tls_block;
             printf("[RPC] tls_base=0x%lx\n", (unsigned long)tls_base);
-            if (tls_base && is_readable(tls_base + 0x688)) {
+            if (tls_base) {
                 uintptr_t cur_group = untag(*(uintptr_t*)(tls_base + 0x680));
                 printf("[RPC] IsolateGroup::Current()=0x%lx %s\n",
                        (unsigned long)cur_group,
@@ -560,11 +561,33 @@ static void reverse_pc_probe(void) {
     /* dump group 头部 —— ReversePc::Lookup 读 group+0x10 的压缩指针 */
     printf("[RPC] group(raw-1)=0x%lx\n", (unsigned long)(group - 1));
     dump_mem("RPC_GROUP", group - 1, 0x40);
+    dump_mem("GROUP_RAW", group, 0x40);
+    /* 用 group+0x10 的完整 64 位值（去 b4000 tag）直接访问，验证是否可读 */
+    {
+        uintptr_t raw10 = *(uintptr_t*)(group + 0x10);
+        uintptr_t direct10 = untag(raw10);
+        printf("[RPC] group+0x10 raw=0x%lx untag=0x%lx readable=%d\n",
+               (unsigned long)raw10, (unsigned long)direct10, is_readable(direct10));
+        if (is_readable(direct10)) dump_mem("G10_DIRECT", direct10, 0x20);
+    }
     {
         uint32_t g10 = *(uint32_t*)(group - 1 + 0x10);
         printf("[RPC] group+0x10 (u32)=0x%08x  heapbase=0x%lx -> 0x%lx\n",
                g10, (unsigned long)((group-1) & 0xffffffff00000000ULL),
                (unsigned long)((((group-1) & 0xffffffff00000000ULL) | g10) + 0xf));
+    }
+    /* 检查 instructions_tables_ 指向的对象是否可读 */
+    if (getenv("FAEE_TABLE_DUMP")) {
+        uintptr_t store = untag(*(uintptr_t*)(group + 0x20));
+        uintptr_t tbl = untag(*(uintptr_t*)(store + 0x800));
+        printf("[RPC] tables ptr=0x%lx readable=%d\n", (unsigned long)tbl, is_readable(tbl));
+        dump_mem("TABLE", tbl, 0x40);
+        /* 试下一个字段：vm isolate group 的 tables 无法直接取，先看 store 附近有无其他候选 */
+        for (int off = 0x7d0; off <= 0x820; off += 8) {
+            uint32_t v = *(uint32_t*)(store + off);
+            if (is_readable(untag(v)) && (v & 3) == 1)
+                printf("[RPC] OS+0x%03x=0x%08x -> 0x%lx readable\n", off, v, (unsigned long)untag(v));
+        }
     }
     /* 探测 PC：VM instr + 若干偏移、ISO instr + 若干偏移、以及崩溃点 0x6b3fe4 */
     uintptr_t pcs[] = {
