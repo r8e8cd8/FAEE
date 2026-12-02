@@ -1,0 +1,46 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7bf5cec000 bias(app)=0x7be3175000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x7be3f95060
+[FAEE]   slot[0] 0x7bf6652794 -> 0x7bf6652794
+[FAEE]   slot[1] 0x7bf6652cc4 -> 0x7bf6652cc4
+[FAEE]   slot[2] 0x7bf6652c24 -> 0x7bf6652c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7be3f95078
+[FAEE]   slot[0] 0x0 -> 0x7bf6652794
+[FAEE]   slot[1] 0x0 -> 0x7bf6652cc4
+[FAEE]   slot[2] 0x0 -> 0x7bf6652c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007d6f04e4b0
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] want="_print" heap_base=0x7a00000000
+[E9.3b] candidate Closure=0x7a0123eb31 fn=00ed9241 name=_print@34065589 nfix=2
+[E9.3b] selected Closure ObjectPtr=0x7a0123eb31 name=_print@34065589 nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=s:hello
+[E9.3b] Dart_InvokeClosure(_print@34065589, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b-FAIL] Unhandled exception:
+Invalid argument(s): Couldn't resolve native function 'DartRuntimeHooks::Logger_PrintString' in 'dart:ui' : No asset with id 'dart:ui' found. No available native assets. Attempted to fallback to process lookup. undefined symbol: DartRuntimeHooks::Logger_PrintString.
+
+#0      Native._ffi_resolver.#ffiClosure0 (dart:ffi-patch/ffi_patch.dart)
+#1      Native._ffi_resolver_function (dart:ffi-patch/ffi_patch.dart:1943)
+#2      _Logger._printString (dart:ui/natives.dart)
+#3      _print (dart:ui/natives.dart:26)

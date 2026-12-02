@@ -1,0 +1,41 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7a4e0e1000 bias(app)=0x7a2a6b5000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x7a2b4d5060
+[FAEE]   slot[0] 0x7a4ea47794 -> 0x7a4ea47794
+[FAEE]   slot[1] 0x7a4ea47cc4 -> 0x7a4ea47cc4
+[FAEE]   slot[2] 0x7a4ea47c24 -> 0x7a4ea47c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7a2b4d5078
+[FAEE]   slot[0] 0x0 -> 0x7a4ea47794
+[FAEE]   slot[1] 0x0 -> 0x7a4ea47cc4
+[FAEE]   slot[2] 0x0 -> 0x7a4ea47c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007c4c68da70
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] want="typeOf" heap_base=0x7900000000
+[E9.3b] candidate Closure=0x790123e651 fn=00ed3041 name=typeOf nfix=1
+[E9.3b] selected Closure ObjectPtr=0x790123e651 name=typeOf nfix=1
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b] Dart_InvokeClosure(typeOf, 0 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b] result: <other>
+[E9.3b] result.ToString() = "dynamic"
+[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）

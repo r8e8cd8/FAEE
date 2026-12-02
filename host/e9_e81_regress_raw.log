@@ -1,0 +1,45 @@
+[FAEE] stage=e81 dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7b94098000 bias(app)=0x7b70dbc000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x7b71bdc060
+[FAEE]   slot[0] 0x7b949fe794 -> 0x7b949fe794
+[FAEE]   slot[1] 0x7b949fecc4 -> 0x7b949fecc4
+[FAEE]   slot[2] 0x7b949fec24 -> 0x7b949fec24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7b71bdc078
+[FAEE]   slot[0] 0x0 -> 0x7b949fe794
+[FAEE]   slot[1] 0x0 -> 0x7b949fecc4
+[FAEE]   slot[2] 0x0 -> 0x7b949fec24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007dc615f790
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E8] ===== E8.1: 仅构造 Handle（不调用任何函数） =====
+[E8] target library = package:localsend_app/util/fingerprint_alphabet.dart
+[E8] target function = fingerprintToIcons
+[E8.0] Dart_LookupLibrary => ERROR: Dart_LookupLibrary: library 'package:localsend_app/util/fingerprint_alphabet.dart' not found.
+[E8.1] heap_base=0x7a00000000 null=0x7a00008081 开始扫堆...
+[E6] MODBASE libapp.so = 0x7b70dbc000
+[E6] MODBASE libflutter.so = 0x7b94098000
+[E8.1] 属于该库的 Function 实例 8 个（SEGV 段跳过 0），命中 Library=01560491
+[E8.1] Dart_Handle: slot=0x7febae12d8, ObjectPtr=0x7a01560491 (tagged)
+[E8.1] 说明: 未做 ObjectPtr->Dart_Handle 强转；构造的是 LocalHandle 布局槽
+[E8.1] Dart_IsError(handle)   = 0  (期望 0)
+[E8.1] Dart_IsLibrary(handle) = 1  (期望 1)
+[E8.1] Dart_LibraryUrl(handle) = "package:localsend_app/util/fingerprint_alphabet.dart"
+[E8.1] URL 与目标一致 = 1
+[E8.1-PASS] 堆 Library 的 Dart_Handle 构造成功，且被 VM 认作合法 Library
+[E8.1] 本阶段不调用任何函数，结束。

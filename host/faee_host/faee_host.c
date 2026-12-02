@@ -1477,6 +1477,281 @@ int main(int argc, char** argv) {
     }
 
     /* ============================================================================
+     * E9.1 —— 合法调用基准：用官方 Dart_LookupLibrary + Dart_Invoke 调用一个
+     * 已具有 Native Entry Point 资格的真实 Dart 函数（如 dart:core::identityHashCode）。
+     * 全程零堆扫描、零元数据修改、零伪造。
+     *
+     * 用法:
+     *   faee_host <dir> e9base <libUrl> <fnName> [i:<int>|s:<str>|...]
+     * ============================================================================ */
+    if (strcmp(stage, "e9base") == 0) {
+        const char* libname = (argc > 3) ? argv[3] : "dart:core";
+        const char* fnname  = (argc > 4) ? argv[4] : "identityHashCode";
+        printf("\n[E9.1] ===== 合法调用基准（官方 API，零伪造）=====\n");
+        printf("[E9.1] target = %s::%s\n", libname, fnname);
+        FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
+
+        int nargs = 0;
+        Dart_Handle av[4] = {0};
+        char argbuf[8][64];
+        for (int i = 0; i < 4 && (5 + i) < argc; i++) {
+            const char* a = argv[5 + i];
+            if (strncmp(a, "i:", 2) == 0) av[nargs] = FN(S_NEWINT, Dart_NewInt_fn)(strtoll(a + 2, NULL, 10));
+            else if (strncmp(a, "b:", 2) == 0) av[nargs] = FN(S_NEWBOOL, Dart_NewBool_fn)(atoi(a + 2) ? 1 : 0);
+            else av[nargs] = FN(S_NEWSTR, Dart_NewStr_fn)(a + (strncmp(a, "s:", 2) == 0 ? 2 : 0));
+            snprintf(argbuf[nargs], sizeof(argbuf[nargs]), "%s", a);
+            nargs++;
+        }
+        printf("[E9.1] target = %s::%s  nargs=%d\n", libname, fnname, nargs);
+
+        Dart_Handle lh = FN(S_NEWSTR, Dart_NewStr_fn)(libname);
+        Dart_Handle lib = FN(S_LOOKUP_LIB, Dart_LookupLibrary_fn)(lh);
+        if (FN(S_IS_ERROR, Dart_IsError_fn)(lib)) {
+            printf("[E9.1-FAIL] Dart_LookupLibrary: %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(lib));
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        printf("[E9.1] Dart_LookupLibrary(%s) = OK\n", libname);
+        printf("[E9.1] Dart_IsLibrary = %d\n", (int)FN(S_IS_LIB, Dart_IsLib_fn)(lib));
+        Dart_Handle uh = FN(S_LIB_URL, Dart_Unary_fn)(lib);
+        const char* us = NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(uh, &us);
+        printf("[E9.1] Dart_LibraryUrl = \"%s\"\n", us ? us : "?");
+
+        for (int i = 0; i < nargs; i++)
+            printf("[E9.1]   arg[%d] = %s\n", i, argbuf[i]);
+
+        Dart_Handle fh = FN(S_NEWSTR, Dart_NewStr_fn)(fnname);
+        printf("[E9.1] Dart_Invoke(%s, %s, %d) ...\n", libname, fnname, nargs); fflush(stdout);
+        Dart_Handle res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fh, nargs, nargs ? av : NULL);
+        printf("[E9.1] Invoke returned\n"); fflush(stdout);
+        if (FN(S_IS_ERROR, Dart_IsError_fn)(res)) {
+            printf("[E9.1-FAIL] %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(res));
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        /* 按真实类型复核返回值 */
+        if (FN(S_IS_INTEGER, Dart_IsX_fn)(res)) {
+            int64_t v = 0; FN(S_INT_TO_I64, Dart_IntToI64_fn)(res, &v);
+            printf("[E9.1] result: integer = %lld\n", (long long)v);
+        } else if (FN(S_IS_STRING, Dart_IsX_fn)(res)) {
+            const char* cs = NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(res, &cs);
+            printf("[E9.1] result: string = \"%s\"\n", cs ? cs : "?");
+        } else if (FN(S_IS_NULL, Dart_IsX_fn)(res)) {
+            printf("[E9.1] result: null\n");
+        } else {
+            printf("[E9.1] result: <other handle>\n");
+        }
+        Dart_Handle ts = FN(S_TOSTR, Dart_ToString_fn)(res);
+        if (!FN(S_IS_ERROR, Dart_IsError_fn)(ts)) {
+            const char* cs = NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(ts, &cs);
+            printf("[E9.1] result.ToString() = \"%s\"\n", cs ? cs : "?");
+        }
+        printf("[E9.1-PASS] 真实 Library -> 真实 Function -> 合法调用 -> 真实参数 -> 真实返回值 闭环成立\n");
+        FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ============================================================================
+     * E9.3 —— 间接调用取证：扫堆找真实 Closure 对象(cid=57)，
+     * 读其 function@+0x14 -> Function，列出名字/入口/has_pragma/owner library。
+     * 只读取证，不构造 Closure、不改任何对象。argv[3] 可作为名字子串过滤。
+     * 用法: faee_host <dir> e9closure [nameSubstr]
+     * ============================================================================ */
+    if (strcmp(stage, "e9closure") == 0) {
+        const char* filter = (argc > 3) ? argv[3] : "";
+        static const uintptr_t NULL_SENTINEL = 0x0aea1d0;
+        g_nregs = 0; parse_maps();
+        uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+        uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
+        printf("\n[E9.3] ===== Closure 对象取证（只读）=====\n");
+        printf("[E9.3] heap_base=0x%lx filter=\"%s\"\n", (unsigned long)hb, filter);
+        typedef struct { char nm[128]; uintptr_t entry; int hpragma; int hcode;
+                         uint32_t cptr; uint32_t owner; char lib[160]; int n; } CENT;
+        static CENT ctbl[4096]; int ntbl = 0, total = 0, nsegv = 0;
+        for (int r = 0; r < g_nregs; r++) {
+            uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+            if (hb && (st < hb || st >= hb + 0x100000000ULL)) continue;
+            if (en - st > 512u * 1024 * 1024) continue;
+            g_scan_active = 1;
+            if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; nsegv++; continue; }
+            for (uintptr_t p = (st + 3) & ~(uintptr_t)3; p + 4 <= en; p += 4) {
+                uint32_t v = *(uint32_t*)p;
+                if (!(v & 1)) continue;
+                uintptr_t ob = (hb | (uintptr_t)v) - 1;
+                if (!is_readable(ob) || !is_readable(ob + 0x30)) continue;
+                if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 57) continue;   /* Closure */
+                total++;
+                uint32_t fc = *(uint32_t*)(ob + 0x14);                     /* Closure.function */
+                if (!(fc & 1)) continue;
+                uintptr_t fu = (hb | (uintptr_t)fc) - 1;
+                if (!is_readable(fu) || !is_readable(fu + 0x40)) continue;
+                if (((*(uint32_t*)fu >> 12) & 0xFFFFF) != 7) continue;     /* Function */
+                char nm[128]; nm[0] = 0;
+                e6_read_string(hb, nul0, *(uint32_t*)(fu + 0x18), nm, sizeof(nm));
+                if (filter[0] && strstr(nm, filter) == NULL) continue;
+                uint32_t ktag = *(uint32_t*)(fu + 0x30);
+                int hpragma = (int)((ktag >> 26) & 1);
+                uint32_t codc = *(uint32_t*)(fu + 0x2c);
+                int hcode = (codc & 1) && is_readable((hb | (uintptr_t)codc) - 1);
+                /* owner -> Class -> library url */
+                uint32_t own = *(uint32_t*)(fu + 0x1c);
+                char lurl[160]; lurl[0] = 0;
+                if ((own & 1) && is_readable((hb | own) - 1)) {
+                    uintptr_t ou = (hb | own) - 1;
+                    if (((*(uint32_t*)ou >> 12) & 0xFFFFF) == 5) {
+                        uint32_t lc = *(uint32_t*)(ou + 0x24);
+                        if ((lc & 1) && is_readable((hb | lc) - 1) && is_readable((hb | lc) - 1 + 0x40)) {
+                            uint32_t uc = *(uint32_t*)((hb | lc) - 1 + 0xc);
+                            e6_read_string(hb, nul0, uc, lurl, sizeof(lurl));
+                        }
+                    }
+                }
+                int found = 0;
+                for (int k = 0; k < ntbl; k++)
+                    if (ctbl[k].cptr == fc) { ctbl[k].n++; found = 1; break; }
+                if (!found && ntbl < 4096) {
+                    strncpy(ctbl[ntbl].nm, nm, 127); ctbl[ntbl].nm[127] = 0;
+                    ctbl[ntbl].entry = *(uintptr_t*)(fu + 8);
+                    ctbl[ntbl].hpragma = hpragma; ctbl[ntbl].hcode = hcode;
+                    ctbl[ntbl].cptr = fc; ctbl[ntbl].owner = own; ctbl[ntbl].n = 1;
+                    strncpy(ctbl[ntbl].lib, lurl, 159); ctbl[ntbl].lib[159] = 0;
+                    ntbl++;
+                }
+            }
+            g_scan_active = 0;
+        }
+        printf("[E9.3] Closure 实例 %d 个，去重 %d 个（按 function），SEGV段 %d\n", total, ntbl, nsegv);
+        for (int k = 0; k < ntbl; k++)
+            printf("[E9.3]   %-40s fn=%08x entry=0x%lx prag=%d code=%d x%d lib=%s\n",
+                   ctbl[k].nm, ctbl[k].cptr, (unsigned long)ctbl[k].entry,
+                   ctbl[k].hpragma, ctbl[k].hcode, ctbl[k].n,
+                   ctbl[k].lib[0] ? ctbl[k].lib : "?");
+        return 0;
+    }
+
+    /* ============================================================================
+     * E9.3b —— 间接调用验证：取堆中真实 Closure 对象，构造合法 Dart_Handle
+     * (LocalHandle 槽，与 E8 同理)，用官方 Dart_InvokeClosure 调用。
+     * 源码依据: dart_api_impl.cc:4791 Dart_InvokeClosure 不检查 VerifyEntryPoint，
+     * 只 IsCallable + AreValidArguments(DartEntry::ResolveCallable)。
+     * 用法: faee_host <dir> e9invoke <nameSubstr> [i:<n>|s:<str> ...]
+     * ============================================================================ */
+    if (strcmp(stage, "e9invoke") == 0) {
+        static const uintptr_t NULL_SENTINEL = 0x0aea1d0;
+        const char* want = (argc > 3) ? argv[3] : "typeOf";
+        FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
+        g_nregs = 0; parse_maps();
+        uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+        uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
+        printf("\n[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====\n");
+        printf("[E9.3b] want=\"%s\" heap_base=0x%lx\n", want, (unsigned long)hb);
+
+        uint32_t best_cp = 0; uintptr_t best_closure = 0;
+        int best_nfix = -1; char best_nm[128] = {0};
+        int nseen = 0, nsegv = 0;
+        for (int r = 0; r < g_nregs && !best_closure; r++) {
+            uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+            if (hb && (st < hb || st >= hb + 0x100000000ULL)) continue;
+            if (en - st > 512u * 1024 * 1024) continue;
+            g_scan_active = 1;
+            if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; nsegv++; continue; }
+            for (uintptr_t p = (st + 3) & ~(uintptr_t)3; p + 4 <= en && !best_closure; p += 4) {
+                uint32_t v = *(uint32_t*)p;
+                if (!(v & 1)) continue;
+                uintptr_t ob = (hb | (uintptr_t)v) - 1;
+                if (!is_readable(ob) || !is_readable(ob + 0x30)) continue;
+                if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 57) continue;   /* Closure */
+                uint32_t fc = *(uint32_t*)(ob + 0x14);                     /* function */
+                if (!(fc & 1)) continue;
+                uintptr_t fu = (hb | (uintptr_t)fc) - 1;
+                if (!is_readable(fu) || !is_readable(fu + 0x40)) continue;
+                if (((*(uint32_t*)fu >> 12) & 0xFFFFF) != 7) continue;
+                char nm[128]; nm[0] = 0;
+                e6_read_string(hb, nul0, *(uint32_t*)(fu + 0x18), nm, sizeof(nm));
+                if (strstr(nm, want) == NULL) continue;
+                nseen++;
+                /* 真实签名参数个数 */
+                int nfix = -1;
+                uint32_t sc = *(uint32_t*)(fu + 0x20);
+                if ((sc & 1) && faee_cid(hb, sc) == FAEE_CID_FUNCTIONTYPE) {
+                    nfix = (int)((*(uint32_t*)((hb | sc) - 1 + 0x30) >> 2) & 0x3FFF);
+                } else if ((sc & 1) && faee_cid(hb, sc) == FAEE_CID_WSR) {
+                    uint32_t inner = *(uint32_t*)((hb | sc) - 1 + 0xc);
+                    if ((inner & 1) && faee_cid(hb, inner) == FAEE_CID_FUNCTIONTYPE)
+                        nfix = (int)((*(uint32_t*)((hb | inner) - 1 + 0x30) >> 2) & 0x3FFF);
+                }
+                printf("[E9.3b] candidate Closure=0x%llx fn=%08x name=%s nfix=%d\n",
+                       (unsigned long long)hb | (uintptr_t)v, fc, nm, nfix);
+                if (!best_closure) {
+                    best_closure = hb | (uintptr_t)v; best_cp = fc; best_nfix = nfix;
+                    strncpy(best_nm, nm, sizeof(best_nm) - 1);
+                }
+            }
+            g_scan_active = 0;
+        }
+        if (!best_closure) {
+            printf("[E9.3b-FAIL] 堆中找不到名字含 \"%s\" 的真实 Closure（候选 %d）\n", want, nseen);
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        printf("[E9.3b] selected Closure ObjectPtr=0x%llx name=%s nfix=%d\n",
+               (unsigned long long)best_closure, best_nm, best_nfix);
+
+        /* 构造 Closure 的 Dart_Handle（LocalHandle 等价槽） */
+        uintptr_t slot = best_closure;
+        Dart_Handle ch = faee_handle_from_object(best_closure, &slot);
+        printf("[E9.3b] Dart_IsError(closure)=%d\n", (int)FN(S_IS_ERROR, Dart_IsError_fn)(ch));
+
+        /* 实参个数：n:<count> 显式覆盖（VM 报错中的 Found: 才是权威），否则用 nfix。
+         * 说明: 泛型闭包的 FunctionType.num_fixed 可能含类型参数占位，不总是等于值参数个数。 */
+        int arg0 = 4;
+        int nargs = (best_nfix >= 0 && best_nfix <= 4) ? best_nfix : 0;
+        if (argc > 4 && strncmp(argv[4], "n:", 2) == 0) {
+            nargs = atoi(argv[4] + 2); arg0 = 5;
+            if (nargs < 0 || nargs > 4) nargs = 0;
+        }
+        Dart_Handle av[4] = {0};
+        char abuf[4][64];
+        int supplied = 0;
+        for (int i = 0; i < nargs && (arg0 + i) < argc; i++) {
+            const char* a = argv[arg0 + i];
+            if (strncmp(a, "i:", 2) == 0) av[i] = FN(S_NEWINT, Dart_NewInt_fn)(strtoll(a + 2, NULL, 10));
+            else if (strncmp(a, "b:", 2) == 0) av[i] = FN(S_NEWBOOL, Dart_NewBool_fn)(atoi(a + 2) ? 1 : 0);
+            else av[i] = FN(S_NEWSTR, Dart_NewStr_fn)(a + (strncmp(a, "s:", 2) == 0 ? 2 : 0));
+            snprintf(abuf[i], sizeof(abuf[i]), "%s", a);
+            supplied++;
+        }
+        for (int i = supplied; i < nargs; i++) {
+            /* 未提供则用空字符串（Instance），避免非 Instance 类型错误 */
+            av[i] = FN(S_NEWSTR, Dart_NewStr_fn)("");
+            snprintf(abuf[i], sizeof(abuf[i]), "(auto)");
+        }
+        for (int i = 0; i < nargs; i++) printf("[E9.3b]   arg[%d]=%s\n", i, abuf[i]);
+
+        printf("[E9.3b] Dart_InvokeClosure(%s, %d args) ...\n", best_nm, nargs); fflush(stdout);
+        Dart_Handle res = FN(S_INVOKE_CLOSURE, Dart_InvokeClosure_fn)(ch, nargs, nargs ? av : NULL);
+        printf("[E9.3b] InvokeClosure returned\n"); fflush(stdout);
+        if (FN(S_IS_ERROR, Dart_IsError_fn)(res)) {
+            printf("[E9.3b-FAIL] %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(res));
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        if (FN(S_IS_INTEGER, Dart_IsX_fn)(res)) {
+            int64_t v = 0; FN(S_INT_TO_I64, Dart_IntToI64_fn)(res, &v);
+            printf("[E9.3b] result: integer = %lld\n", (long long)v);
+        } else if (FN(S_IS_STRING, Dart_IsX_fn)(res)) {
+            const char* cs = NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(res, &cs);
+            printf("[E9.3b] result: string = \"%s\"\n", cs ? cs : "?");
+        } else if (FN(S_IS_NULL, Dart_IsX_fn)(res)) {
+            printf("[E9.3b] result: null\n");
+        } else printf("[E9.3b] result: <other>\n");
+        Dart_Handle ts = FN(S_TOSTR, Dart_ToString_fn)(res);
+        if (!FN(S_IS_ERROR, Dart_IsError_fn)(ts)) {
+            const char* cs = NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(ts, &cs);
+            printf("[E9.3b] result.ToString() = \"%s\"\n", cs ? cs : "?");
+        }
+        printf("[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）\n");
+        FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ============================================================================
      * E8.1 —— 独立诊断阶段：只构造堆 Library 的 Dart_Handle，绝不调用任何函数
      * E8   —— 在 E8.1 通过后，检查目标 Function 元数据，再尝试 Dart_Invoke
      *
@@ -1763,7 +2038,10 @@ int main(int argc, char** argv) {
                    (unsigned long)hb, (unsigned long)nul0);
             print_module_base("libapp.so");
             print_module_base("libflutter.so");
-            typedef struct { char nm[128]; uint32_t owner; int n; uintptr_t entry; int sigcid; int nfix; } FNENT;
+            /* E9.1 只读诊断: 增加 has_pragma(kind_tag bit26) / has_code(code@+0x2c 非空)。
+             * 仅扩展只读输出，不改任何调用逻辑、不写对象字段。 */
+            typedef struct { char nm[128]; uint32_t owner; int n; uintptr_t entry; int sigcid; int nfix;
+                             int has_pragma; int has_code; uint32_t cptr; } FNENT;
             static FNENT tbl[8192]; int ntbl = 0; int total = 0, nsegv = 0;
             for (int r = 0; r < g_nregs; r++) {
                 uintptr_t st = g_regs[r].start, en = g_regs[r].end;
@@ -1806,16 +2084,22 @@ int main(int argc, char** argv) {
                             }
                         }
                     }
+                    /* E9.1: kind_tag@+0x30 的 bit26 = has_pragma; code@+0x2c 非空 = HasCode */
+                    uint32_t ktag = *(uint32_t*)(ob + 0x30);
+                    int hpragma = (int)((ktag >> 26) & 1);
+                    uint32_t codc = *(uint32_t*)(ob + 0x2c);
+                    int hcode = (codc & 1) && is_readable((hb | (uintptr_t)codc) - 1);
                     int found = 0;
                     for (int k = 0; k < ntbl; k++)
-                        if (tbl[k].owner == own && strcmp(tbl[k].nm, nm) == 0) { tbl[k].n++; found = 1; break; }
-                    if (!found && ntbl < 8192) { strncpy(tbl[ntbl].nm, nm, 127); tbl[ntbl].nm[127]=0; tbl[ntbl].owner=own; tbl[ntbl].n=1; tbl[ntbl].entry=*(uintptr_t*)(ob+8); tbl[ntbl].sigcid=sigcid; tbl[ntbl].nfix=nfix; ntbl++; }
+                        if (tbl[k].owner == own && strcmp(tbl[k].nm, nm) == 0) { tbl[k].n++; if(hpragma)tbl[k].has_pragma=1; if(hcode)tbl[k].has_code=1; found = 1; break; }
+                    if (!found && ntbl < 8192) { strncpy(tbl[ntbl].nm, nm, 127); tbl[ntbl].nm[127]=0; tbl[ntbl].owner=own; tbl[ntbl].n=1; tbl[ntbl].entry=*(uintptr_t*)(ob+8); tbl[ntbl].sigcid=sigcid; tbl[ntbl].nfix=nfix; tbl[ntbl].has_pragma=hpragma; tbl[ntbl].has_code=hcode; tbl[ntbl].cptr=v; ntbl++; }
                 }
                 g_scan_active = 0;
             }
             printf("[SCAN] Function 实例 %d 个, 去重 %d 个, SEGV段 %d\n", total, ntbl, nsegv);
             for (int k = 0; k < ntbl; k++)
-                printf("[SCAN]   \"%s\" owner=%08x x%d\n", tbl[k].nm, tbl[k].owner, tbl[k].n);
+                printf("[SCAN]   \"%s\" owner=%08x x%d prag=%d code=%d\n",
+                       tbl[k].nm, tbl[k].owner, tbl[k].n, tbl[k].has_pragma, tbl[k].has_code);
             /* 附带: 每个 owner Class 的 name + library url（找目标函数的库） */
             if (argc > 6 && strcmp(argv[6], "@owners") == 0) {
                 printf("\n[SCAN] ===== owner Class -> Library =====\n");
@@ -1833,10 +2117,36 @@ int main(int argc, char** argv) {
                         uint32_t uc = *(uint32_t*)(lu2 + 0xc);               /* Library.url */
                         e6_read_string(hb, nul0, uc, lurl, sizeof(lurl));
                     }
-                    printf("[SCAN]   %-40s owner=%08x entry=0x%lx sigcid=%d nfix=%d class=%-30s lib=%s\n",
+                    printf("[SCAN]   %-40s owner=%08x entry=0x%lx sigcid=%d nfix=%d prag=%d code=%d class=%-30s lib=%s\n",
                            tbl[k].nm, oc, (unsigned long)tbl[k].entry, tbl[k].sigcid, tbl[k].nfix,
+                           tbl[k].has_pragma, tbl[k].has_code,
                            cr >= 0 ? cn : "?", lurl[0] ? lurl : "?");
                 }
+            }
+            /* E9.1: @@pragma 只列 has_pragma=1 的候选（合法 Native Entry Point 基准池） */
+            if (argc > 6 && strcmp(argv[6], "@@pragma") == 0) {
+                printf("\n[SCAN] ===== has_pragma=1 候选（Native Entry Point 基准池）=====\n");
+                int npr = 0;
+                for (int k = 0; k < ntbl; k++) {
+                    if (!tbl[k].has_pragma) continue;
+                    uint32_t oc = tbl[k].owner;
+                    char lurl[160]; lurl[0] = 0;
+                    if ((oc & 1) && is_readable((hb | oc) - 1) && is_readable((hb | oc) - 1 + 0x40)) {
+                        uintptr_t ou = (hb | oc) - 1;
+                        if (((*(uint32_t*)ou >> 12) & 0xFFFFF) == 5) {
+                            uint32_t lc = *(uint32_t*)(ou + 0x24);
+                            if ((lc & 1) && is_readable((hb | lc) - 1)) {
+                                uint32_t uc = *(uint32_t*)((hb | lc) - 1 + 0xc);
+                                e6_read_string(hb, nul0, uc, lurl, sizeof(lurl));
+                            }
+                        }
+                    }
+                    printf("[SCAN]   %-44s prag=1 code=%d sigcid=%d nfix=%d fn=%08x owner=%08x lib=%s\n",
+                           tbl[k].nm, tbl[k].has_code, tbl[k].sigcid, tbl[k].nfix, tbl[k].cptr, oc,
+                           lurl[0] ? lurl : "?");
+                    npr++;
+                }
+                printf("[SCAN] has_pragma=1 候选共 %d 个\n", npr);
             }
             return 0;
         }
