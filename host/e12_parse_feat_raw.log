@@ -1,0 +1,69 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7056c52000 bias(app)=0x7043ab3000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] FLAG_interpret_irregexp 0 -> 1 (E12 env)
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x70448d3060
+[FAEE]   slot[0] 0x70575b8794 -> 0x70575b8794
+[FAEE]   slot[1] 0x70575b8cc4 -> 0x70575b8cc4
+[FAEE]   slot[2] 0x70575b8c24 -> 0x70575b8c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x70448d3078
+[FAEE]   slot[0] 0x0 -> 0x70575b8794
+[FAEE]   slot[1] 0x0 -> 0x70575b8cc4
+[FAEE]   slot[2] 0x0 -> 0x70575b8c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb40000719f6a9570
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] want="_parseEntry" heap_base=0x6f00000000
+[E9.3b] candidate Closure=0x6f01243001 fn=0117cf81 name=_parseEntry@1076387549 nfix=2
+[E9.3b]   精确签名: type_params=0 implicit=1 fixed=2 optional=0 named=0 => 值参数=1
+[E9.3b] selected Closure ObjectPtr=0x6f01243001 name=_parseEntry@1076387549 nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=s:feat: add dark mode
+[E9.3b] Dart_InvokeClosure(_parseEntry@1076387549, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b] result: <other>
+[E9.3b] result.ToString() = "Instance of 'ChangelogEntry'"
+[E12] ---- 读取返回对象真实字段（Dart_GetField，只读）----
+[E12] category: GetField ERROR Unhandled exception:
+NoSuchMethodError: Class 'ChangelogEntry' has no instance getter 'category'.
+Receiver: Instance of 'ChangelogEntry'
+Tried calling: category
+#0      Object.noSuchMethod (dart:core-patch/object_patch.dart:38)
+#1      _objectNoSuchMethod (dart:core-patch/object_patch.dart:88)
+[E12] scopes: GetField ERROR Unhandled exception:
+NoSuchMethodError: Class 'ChangelogEntry' has no instance getter 'scopes'.
+Receiver: Instance of 'ChangelogEntry'
+Tried calling: scopes
+#0      Object.noSuchMethod (dart:core-patch/object_patch.dart:38)
+#1      _objectNoSuchMethod (dart:core-patch/object_patch.dart:88)
+[E12] breaking: GetField ERROR Unhandled exception:
+NoSuchMethodError: Class 'ChangelogEntry' has no instance getter 'breaking'.
+Receiver: Instance of 'ChangelogEntry'
+Tried calling: breaking
+#0      Object.noSuchMethod (dart:core-patch/object_patch.dart:38)
+#1      _objectNoSuchMethod (dart:core-patch/object_patch.dart:88)
+[E12] text: GetField ERROR Unhandled exception:
+NoSuchMethodError: Class 'ChangelogEntry' has no instance getter 'text'.
+Receiver: Instance of 'ChangelogEntry'
+Tried calling: text
+#0      Object.noSuchMethod (dart:core-patch/object_patch.dart:38)
+#1      _objectNoSuchMethod (dart:core-patch/object_patch.dart:88)
+[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）

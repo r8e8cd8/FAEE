@@ -1,0 +1,118 @@
+﻿(lldb) command source -s 0 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e12_flag.lldb'
+Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e12_flag.lldb'.
+(lldb) # E12: FLAG_interpret_irregexp=1 瀹為獙锛岄獙璇佽兘鍚﹁ _parseEntry 璺戦€?(lldb) # 鐢ㄦ硶: lldb -b --source run_e12_flag.lldb
+(lldb) platform select remote-android
+  Platform: remote-android
+ Connected: no
+(lldb) platform connect connect://localhost:5039
+  Platform: remote-android
+    Triple: aarch64-unknown-linux-android
+OS Version: 36 (6.1.172-android14-11-g5b6e3d242716-ab15726104)
+  Hostname: localhost
+ Connected: yes
+WorkingDir: /
+    Kernel: #1 SMP PREEMPT Thu Jun 25 02:09:38 UTC 2026
+(lldb) platform settings -w /data/local/tmp/faee
+(lldb) settings set target.env-vars FAEE_LLD=1
+(lldb) process handle SIGABRT -p false -s true -n true
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGABRT      false    true     true   
+(lldb) process handle SIGTRAP -p false -s true -n true
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGTRAP      false    true     true   
+(lldb) target create /data/local/tmp/faee/faee_host
+Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
+(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e12_flag.py
+(lldb) process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
+Process 9129 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\A2984F40\faee_host' (aarch64)
+(lldb) continue
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+(lldb) [FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7d2806c000 bias(app)=0x7d200ab000
+(lldb) [FAEE][LLD] READY bias=0x7d2806c000 (waiting SIGTRAP)
+(lldb) Process 9129 resuming
+Process 9129 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGTRAP
+    frame #0: 0x0000007ff6ae2148 libc.so`tgkill + 8
+libc.so`tgkill:
+->  0x7ff6ae2148 <+8>:  cmn    x0, #0x1, lsl #12         ; =0x1000 
+    0x7ff6ae214c <+12>: cneg   x0, x0, hi
+    0x7ff6ae2150 <+16>: b.hi   0x7ff6ae1bf0              ; __set_errno_internal
+    0x7ff6ae2154 <+20>: ret
+(lldb) script lldb_e12_flag.patch_irregexp()
+Traceback (most recent call last):
+  File "<input>", line 1, in <module>
+  File "C:\Users/yfh/Desktop/FAEE_P0/host/lldb\lldb_e12_flag.py", line 28, in patch_irregexp
+    if err.Fail():
+       ^^^^^^^^
+AttributeError: 'int' object has no attribute 'Fail'
+(lldb) continue
+[FAEE] Dart_Initialize 鎸囩汗鏍￠獙閫氳繃
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+(lldb) [FAEE] Dart_Initialize 杩斿洖 NULL
+(lldb) [FAEE] BSS(VM): bss_offset=0x780060 bss=0x7d20ecb060
+[FAEE]   slot[0] 0x7d289d2794 -> 0x7d289d2794
+[FAEE]   slot[1] 0x7d289d2cc4 -> 0x7d289d2cc4
+[FAEE]   slot[2] 0x7d289d2c24 -> 0x7d289d2c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7d20ecb078
+[FAEE]   slot[0] 0x0 -> 0x7d289d2794
+[FAEE]   slot[1] 0x0 -> 0x7d289d2cc4
+[FAEE]   slot[2] 0x0 -> 0x7d289d2c24
+[FAEE] Dart_CreateIsolateGroup ...
+(lldb) [FAEE] isolate=0xb400007ed6945950
+[FAEE] EnterScope OK
+
+----- E3-5 鍏冩暟鎹帰娴?-----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 杩斿洖 NULL
+[FAEE] runnable 鍚?EnterIsolate OK
+(lldb) 
+[E9.3b] ===== 鐪熷疄 Closure 闂存帴璋冪敤锛圖art_InvokeClosure锛岄浂浼€狅級=====
+[E9.3b] want="_parseEntry" heap_base=0x7c00000000
+(lldb) [E9.3b] candidate Closure=0x7c01243001 fn=0117cf81 name=_parseEntry@1076387549 nfix=2
+[E9.3b]   绮剧‘绛惧悕: type_params=0 implicit=1 fixed=2 optional=0 named=0 => 鍊煎弬鏁?1
+[E9.3b] selected Closure ObjectPtr=0x7c01243001 name=_parseEntry@1076387549 nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=s:feat: add dark mode
+[E9.3b] Dart_InvokeClosure(_parseEntry@1076387549, 1 args) ...
+../../../flutter/third_party/dart/runtime/vm/object.cc: 9223: error: unreachable code
+(lldb) Process 9129 resuming
+Process 9129 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGABRT
+    frame #0: 0x0000007ff6a779bc libc.so`abort + 156
+libc.so`abort:
+->  0x7ff6a779bc <+156>: mov    x1, xzr
+    0x7ff6a779c0 <+160>: mov    w0, #0x6                  ; =6 
+    0x7ff6a779c4 <+164>: bl     0x7ff6af4610              ; symbol stub for: signal
+    0x7ff6a779c8 <+168>: mov    w0, #0xac                 ; =172
+(lldb) thread backtrace all
+* thread #1, name = 'faee_host', stop reason = signal SIGABRT
+  * frame #0: 0x0000007ff6a779bc libc.so`abort + 156
+    frame #1: 0x0000007d28923400 libflutter.so`___lldb_unnamed_symbol24459 + 112
+    frame #2: 0x0000007d289a0348 libflutter.so`___lldb_unnamed_symbol25969 + 44
+    frame #3: 0x0000007d28a119f8 libflutter.so`___lldb_unnamed_symbol26808 + 176
+    frame #4: 0x0000007d28930380 libflutter.so`___lldb_unnamed_symbol24649 + 4980
+    frame #5: 0x0000007d28972ffc libflutter.so`___lldb_unnamed_symbol25443 + 260
+    frame #6: 0x0000007d28973738 libflutter.so`___lldb_unnamed_symbol25444 + 1648
+    frame #7: 0x0000007d2075efe8 libapp.so`_kDartVmSnapshotInstructions + 81896
+    frame #8: 0x0000007d207864f4 libapp.so`_kDartIsolateSnapshotInstructions + 150196
+    frame #9: 0x0000007d20c5ff90 libapp.so`_kDartIsolateSnapshotInstructions + 5236048
+    frame #10: 0x0000007d20ea6624 libapp.so`_kDartIsolateSnapshotInstructions + 7621604
+    frame #11: 0x0000007d20c5fc54 libapp.so`_kDartIsolateSnapshotInstructions + 5235220
+    frame #12: 0x0000007d20c5fc00 libapp.so`_kDartIsolateSnapshotInstructions + 5235136
+    frame #13: 0x0000007d2075ecdc libapp.so`_kDartVmSnapshotInstructions + 81116
+    frame #14: 0x0000007d28953568 libflutter.so`___lldb_unnamed_symbol25072 + 268
+    frame #15: 0x0000007d28a991dc libflutter.so`___lldb_unnamed_symbol28350 + 1120
+    frame #16: 0x0000005555561a54 faee_host`main + 15076
+    frame #17: 0x0000007ff6a70bbc libc.so`__libc_init + 124
+(lldb) detach
+Process 9129 detached
+(lldb) (lldb) quit

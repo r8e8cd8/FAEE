@@ -1,0 +1,17 @@
+# E12: FLAG_interpret_irregexp=1 实验，验证能否让 _parseEntry 跑通
+# 用法: lldb -b --source run_e12_flag.lldb
+platform select remote-android
+platform connect connect://localhost:5039
+platform settings -w /data/local/tmp/faee
+settings set target.env-vars FAEE_LLD=1
+process handle SIGABRT -p false -s true -n true
+process handle SIGTRAP -p false -s true -n true
+target create /data/local/tmp/faee/faee_host
+command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e12_flag.py
+process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
+continue
+script lldb_e12_flag.patch_irregexp()
+continue
+thread backtrace all
+detach
+quit

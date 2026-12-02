@@ -1,0 +1,96 @@
+﻿(lldb) command source -s 0 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e12_flag.lldb'
+Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e12_flag.lldb'.
+(lldb) # E12: FLAG_interpret_irregexp=1 瀹為獙锛岄獙璇佽兘鍚﹁ _parseEntry 璺戦€?(lldb) # 鐢ㄦ硶: lldb -b --source run_e12_flag.lldb
+(lldb) platform select remote-android
+  Platform: remote-android
+ Connected: no
+(lldb) platform connect connect://localhost:5039
+  Platform: remote-android
+    Triple: aarch64-unknown-linux-android
+OS Version: 36 (6.1.172-android14-11-g5b6e3d242716-ab15726104)
+  Hostname: localhost
+ Connected: yes
+WorkingDir: /
+    Kernel: #1 SMP PREEMPT Thu Jun 25 02:09:38 UTC 2026
+(lldb) platform settings -w /data/local/tmp/faee
+(lldb) settings set target.env-vars FAEE_LLD=1
+(lldb) process handle SIGABRT -p false -s true -n true
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGABRT      false    true     true   
+(lldb) process handle SIGTRAP -p false -s true -n true
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGTRAP      false    true     true   
+(lldb) target create /data/local/tmp/faee/faee_host
+Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
+(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e12_flag.py
+(lldb) process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
+Process 9740 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\A2984F40\faee_host' (aarch64)
+(lldb) continue
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+(lldb) [FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7d61248000 bias(app)=0x7d343c4000
+(lldb) [FAEE][LLD] READY bias=0x7d61248000 (waiting SIGTRAP)
+(lldb) Process 9740 resuming
+Process 9740 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGTRAP
+    frame #0: 0x0000007ff599e148 libc.so`tgkill + 8
+libc.so`tgkill:
+->  0x7ff599e148 <+8>:  cmn    x0, #0x1, lsl #12         ; =0x1000 
+    0x7ff599e14c <+12>: cneg   x0, x0, hi
+    0x7ff599e150 <+16>: b.hi   0x7ff599dbf0              ; __set_errno_internal
+    0x7ff599e154 <+20>: ret
+(lldb) script lldb_e12_flag.patch_irregexp()
+successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt (host)
+[E12-FLAG] FLAG_interpret_irregexp @ 0x7d61d3d170: 0 -> 1
+(lldb) continue
+[FAEE] Dart_Initialize 鎸囩汗鏍￠獙閫氳繃
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+(lldb) [FAEE] Dart_Initialize 杩斿洖 NULL
+(lldb) [FAEE] BSS(VM): bss_offset=0x780060 bss=0x7d351e4060
+[FAEE]   slot[0] 0x7d61bae794 -> 0x7d61bae794
+[FAEE]   slot[1] 0x7d61baecc4 -> 0x7d61baecc4
+[FAEE]   slot[2] 0x7d61baec24 -> 0x7d61baec24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7d351e4078
+[FAEE]   slot[0] 0x0 -> 0x7d61bae794
+[FAEE]   slot[1] 0x0 -> 0x7d61baecc4
+[FAEE]   slot[2] 0x0 -> 0x7d61baec24
+[FAEE] Dart_CreateIsolateGroup ...
+(lldb) [FAEE] isolate=0xb400007f558c4c00
+[FAEE] EnterScope OK
+
+----- E3-5 鍏冩暟鎹帰娴?-----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 杩斿洖 NULL
+[FAEE] runnable 鍚?EnterIsolate OK
+(lldb) 
+[E9.3b] ===== 鐪熷疄 Closure 闂存帴璋冪敤锛圖art_InvokeClosure锛岄浂浼€狅級=====
+[E9.3b] want="_parseEntry" heap_base=0x7c00000000
+(lldb) [E9.3b] candidate Closure=0x7c01243001 fn=0117cf81 name=_parseEntry@1076387549 nfix=2
+[E9.3b]   绮剧‘绛惧悕: type_params=0 implicit=1 fixed=2 optional=0 named=0 => 鍊煎弬鏁?1
+[E9.3b] selected Closure ObjectPtr=0x7c01243001 name=_parseEntry@1076387549 nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=s:feat: add dark mode
+[E9.3b] Dart_InvokeClosure(_parseEntry@1076387549, 1 args) ...
+(lldb) [E9.3b] InvokeClosure returned
+[E9.3b] result: <other>
+[E9.3b] result.ToString() = "Instance of 'ChangelogEntry'"
+[E9.3b-PASS] 鐪熷疄 Closure -> Dart_InvokeClosure -> 鐪熷疄杩斿洖鍊硷紙鏈敼浠讳綍鍏冩暟鎹級
+(lldb) Process 9740 resuming
+Process 9740 exited with status = 0 (0x00000000)
+(lldb) thread backtrace all
+lldb.exe : error: Command requires a process which is currently stopped.
+所在位置 行:513 字符: 290
++ ... _run3.log"; & "$root\bin\lldb.exe" -b --source "C:\Users\yfh\Desktop\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: Command ...rently stopped. 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

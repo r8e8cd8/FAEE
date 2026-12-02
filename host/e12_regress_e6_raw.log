@@ -1,0 +1,63 @@
+[FAEE] stage=e6 dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x77ff847000 bias(app)=0x77d0bc1000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x77d19e1060
+[FAEE]   slot[0] 0x78001ad794 -> 0x78001ad794
+[FAEE]   slot[1] 0x78001adcc4 -> 0x78001adcc4
+[FAEE]   slot[2] 0x78001adc24 -> 0x78001adc24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x77d19e1078
+[FAEE]   slot[0] 0x0 -> 0x78001ad794
+[FAEE]   slot[1] 0x0 -> 0x78001adcc4
+[FAEE]   slot[2] 0x0 -> 0x78001adc24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007a8ede3570
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+[E6] heap_base=0x7600000000 lib=0x7601581701 dict=0x7601814ae0 dict_size=2
+[E6] dict[0] 空
+[E6] dict[1] cid=7 owner=014a7bc1 name=main entry=0x77d19c19fc
+[E6] 目标 main Function 压缩指针 = 0123aec1
+[E6] entry=0x77d19c19fc unchecked_entry=0x77d19c19fc
+[E6] MODBASE libapp.so = 0x77d0bc1000
+[E6] MODBASE libflutter.so = 0x77ff847000
+[E6] entry=0x77d19c19fc code:
+[DIAG] [E6] entry_code @0x77d19c19fc+00: aa0f03fda9bf79fd f81f83b6d101a1ef
+[DIAG] [E6] entry_code @0x77d19c19fc+10: f9402750f81a03a1 54000529eb1001ff
+[DIAG] [E6] entry_code @0x77d19c19fc+20: 97e2f645f940d360 97f57bd1f85a03a1
+[DIAG] [E6] entry_code @0x77d19c19fc+30: f81983a1aa0003e1 f81a03a097e2f5af
+[DIAG] [E6] entry_code @0x77d19c19fc+40: f944bc00f9403f40 6b10001ff9404b50
+[DIAG] [E6] entry_code @0x77d19c19fc+50: f954576254000061 f9545b6197ffeaed
+[E6] kind_tag = 00394000
+[E6] raw: +28=00008081 +2c=00ec3801 +30=00394000 +34=00000000 +38=00000000 +3c=00000000 +40=00007434 +44=00000000
+[E6] has_pragma=0 code=00ec3801 -> 置 bit26
+[E6] Code entry=0x77d19c19fc mono=0x77d19c19fc unchecked=0x77d19c19fc monounck=0x77d19c19fc | Function.entry=0x77d19c19fc
+[E6] 已将 main 填入 2 个槽位
+[E6] 目标自身签名 sig=00008081 cid=171 (Null->签名已被AOT剪枝) num_fixed=-1
+[E6] 捐赠签名 identityHashCode.sig=012784a1 cid=50 num_fixed=1
+[E6] 已移植签名到 main Function
+[E6] 回读: dict[0]=0123aec1 dict[1]=0123aec1
+[E6] arg0 null=0 raw=0xb4000078aeddb120 toString="[]"
+[E6] Dart_Invoke(package:localsend_app/main.dart, main, 1 arg) ...
+[E6] Invoke returned
+[FAEE] E6 result = <non-null handle, type not classified>
+
+[E6-PASS] ===== 顶层函数 main() 执行链打通 =====
+
+[E7] ===== Future 状态诊断 =====
+[E7] ToString = "Instance of 'Future<void>'"
+[E7] _state = 8  (completed=1 hasError=0 :: _stateValue(成功完成))
+[E7] _resultOrListeners = null
+[E7] 注: host 无 event loop(message notify 回调全 NULL)，async 函数在首个 await 处挂起属预期

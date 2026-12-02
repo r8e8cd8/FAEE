@@ -109,6 +109,12 @@ static const uintptr_t FLAGS_INITIALIZED_ADDR = 0x0af70ec;
  * 值为 0 时 NativeEntry::LinkNativeCall 走非 AOT 分支，不跳过 stub 帧，
  * 拿到 stub 的 Code（function_=null）→ Function::Owner() 解引用 null → SIGSEGV */
 static const uintptr_t FLAG_PRECOMPILED_MODE_ADDR = 0x0af10b8;
+/* E12: FLAG_interpret_irregexp（BSS +0xaf5170，llvm-nm 于 libflutter_symbols.so 定位）
+ * 源码 object.cc:27610：if (!FLAG_interpret_irregexp) 才走 CreateSpecializedFunction 循环。
+ * 置 1 后 RegExp 走解释执行路径，规避 AOT 下
+ *   regexp.cc:5549 CreateSpecializedFunction -> object.cc:9223 CreateNameArray UNREACHABLE。
+ * 通过环境变量 FAEE_IRREGEXP=1 显式开启，默认不改，保持 E6/E8/E9/E11 既有行为。 */
+static const uintptr_t FLAG_INTERPRET_IRREGEXP_ADDR = 0x0af5170;
 
 static uintptr_t g_bias_flutter=0, g_bias_app=0;
 static void* g_fn[VM_SYMS_N];
@@ -1354,6 +1360,13 @@ int main(int argc, char** argv) {
     uint8_t* fp=(uint8_t*)(g_bias_flutter+FLAG_PRECOMPILED_MODE_ADDR);
     printf("[FAEE] FLAG_precompiled_mode %d -> 1\n",*fp);
     *fp=1;
+    /* E12: 可选 RegExp 解释模式（仅 FAEE_IRREGEXP=1 时生效）。
+     * 这是修正 VM 运行时引擎配置，不伪造任何对象/签名/元数据。 */
+    if (getenv("FAEE_IRREGEXP")) {
+        uint8_t* fr=(uint8_t*)(g_bias_flutter+FLAG_INTERPRET_IRREGEXP_ADDR);
+        printf("[FAEE] FLAG_interpret_irregexp %d -> 1 (E12 env)\n",*fr);
+        *fr=1;
+    }
 
     /* ---- Dart_Initialize ---- */
     Dart_InitializeParams p; memset(&p,0,sizeof(p));
@@ -1877,6 +1890,65 @@ int main(int argc, char** argv) {
         if (!FN(S_IS_ERROR, Dart_IsError_fn)(ts)) {
             const char* cs = NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(ts, &cs);
             printf("[E9.3b] result.ToString() = \"%s\"\n", cs ? cs : "?");
+        }
+        /* E12: dump 返回对象原始布局（FAEE_DUMP=1），用于确定 AOT 字段偏移。纯只读。 */
+        if (getenv("FAEE_DUMP")) {
+            uintptr_t op = *(uintptr_t*)res;   /* LocalHandle->ptr() = tagged ObjectPtr */
+            uintptr_t u  = op - 1;
+            printf("[E12] result tagged=0x%llx untagged=0x%llx cid=%d\n",
+                   (unsigned long long)op, (unsigned long long)u,
+                   (int)((*(uint32_t*)u >> 12) & 0xFFFFF));
+            for (int i=0;i<12;i++)
+                printf("[E12]   +0x%02x = 0x%08x\n", i*4, *(uint32_t*)(u+i*4));
+            /* 对前 8 个槽尝试解码：压缩指针 -> 真实对象 -> ToString（纯只读） */
+            for (int off=4; off<=0x20; off+=4) {
+                uint32_t c = *(uint32_t*)(u+off);
+                if (c & 1) {
+                    uintptr_t fo = (hb | (uintptr_t)c) - 1;
+                    if (!is_readable(fo) || !is_readable(fo+0x10)) {
+                        printf("[E12]   +0x%02x -> ptr 0x%08x unreadable\n", off, c);
+                        continue;
+                    }
+                    uintptr_t fslot = fo;
+                    Dart_Handle fh = faee_handle_from_object(fo, &fslot);
+                    Dart_Handle ft = FN(S_TOSTR, Dart_ToString_fn)(fh);
+                    if (FN(S_IS_ERROR, Dart_IsError_fn)(ft)) {
+                        printf("[E12]   +0x%02x -> ptr 0x%08x cid=%d ToString ERR\n", off, c,
+                               (int)((*(uint32_t*)fo >> 12) & 0xFFFFF));
+                    } else {
+                        const char* cs=NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(ft,&cs);
+                        printf("[E12]   +0x%02x -> ptr 0x%08x cid=%d ToString=\"%s\"\n", off, c,
+                               (int)((*(uint32_t*)fo >> 12) & 0xFFFFF), cs?cs:"?");
+                    }
+                } else {
+                    printf("[E12]   +0x%02x -> SmI %d\n", off, (int)(c>>1));
+                }
+            }
+        }
+        /* E12: 可选读取返回对象的真实字段（FAEE_FIELDS=1），用于业务结果逐字段对比。
+         * 只读 Dart_GetField + Dart_ToString，不改对象、不伪造元数据。 */
+        if (getenv("FAEE_FIELDS")) {
+            static const char* kFields[] = {"category","scopes","breaking","text"};
+            printf("[E12] ---- 读取返回对象真实字段（Dart_GetField，只读）----\n");
+            for (unsigned k=0;k<sizeof(kFields)/sizeof(kFields[0]);k++) {
+                Dart_Handle fnh = FN(S_NEWSTR, Dart_NewStr_fn)(kFields[k]);
+                if (FN(S_IS_ERROR, Dart_IsError_fn)(fnh)) {
+                    printf("[E12] %s: name handle ERROR %s\n", kFields[k], FN(S_GET_ERROR, Dart_GetError_fn)(fnh));
+                    continue;
+                }
+                Dart_Handle fv = FN(S_GET_FIELD, Dart_GetField_fn)(res, fnh);
+                if (FN(S_IS_ERROR, Dart_IsError_fn)(fv)) {
+                    printf("[E12] %s: GetField ERROR %s\n", kFields[k], FN(S_GET_ERROR, Dart_GetError_fn)(fv));
+                    continue;
+                }
+                Dart_Handle fts = FN(S_TOSTR, Dart_ToString_fn)(fv);
+                if (FN(S_IS_ERROR, Dart_IsError_fn)(fts)) {
+                    printf("[E12] %s: ToString ERROR %s\n", kFields[k], FN(S_GET_ERROR, Dart_GetError_fn)(fts));
+                    continue;
+                }
+                const char* cs=NULL; FN(S_STR_TO_CSTR, Dart_StrToC_fn)(fts,&cs);
+                printf("[E12] %s = %s\n", kFields[k], cs?cs:"?");
+            }
         }
         printf("[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）\n");
         FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();

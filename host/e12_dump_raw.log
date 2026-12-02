@@ -1,0 +1,55 @@
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7bce0f4000 bias(app)=0x7bbb90a000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] FLAG_interpret_irregexp 0 -> 1 (E12 env)
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x7bbc72a060
+[FAEE]   slot[0] 0x7bcea5a794 -> 0x7bcea5a794
+[FAEE]   slot[1] 0x7bcea5acc4 -> 0x7bcea5acc4
+[FAEE]   slot[2] 0x7bcea5ac24 -> 0x7bcea5ac24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7bbc72a078
+[FAEE]   slot[0] 0x0 -> 0x7bcea5a794
+[FAEE]   slot[1] 0x0 -> 0x7bcea5acc4
+[FAEE]   slot[2] 0x0 -> 0x7bcea5ac24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007d8facd790
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] want="_parseEntry" heap_base=0x7a00000000
+[E9.3b] candidate Closure=0x7a01243001 fn=0117cf81 name=_parseEntry@1076387549 nfix=2
+[E9.3b]   精确签名: type_params=0 implicit=1 fixed=2 optional=0 named=0 => 值参数=1
+[E9.3b] selected Closure ObjectPtr=0x7a01243001 name=_parseEntry@1076387549 nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=s:feat: add dark mode
+[E9.3b] Dart_InvokeClosure(_parseEntry@1076387549, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b] result: <other>
+[E9.3b] result.ToString() = "Instance of 'ChangelogEntry'"
+[E12] result tagged=0x7a018808d9 untagged=0x7a018808d8 cid=669
+[E12]   +0x00 = 0x0029d21c
+[E12]   +0x04 = 0x00000000
+[E12]   +0x08 = 0x01395d91
+[E12]   +0x0c = 0x01880899
+[E12]   +0x10 = 0x000080b1
+[E12]   +0x14 = 0x018808b9
+[E12]   +0x18 = 0x00008081
+[E12]   +0x1c = 0x00008081
+[E12]   +0x20 = 0x0005a21c
+[E12]   +0x24 = 0x00000000
+[E12]   +0x28 = 0x00008081
+[E12]   +0x2c = 0x00000002
+[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）
