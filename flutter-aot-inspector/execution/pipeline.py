@@ -82,11 +82,14 @@ class ExecutionPipeline:
     # 阶段 04 Capability Check（真正查 Registry + Profile）
     # ------------------------------------------------------------------
     def stage_capability(self, signature: dict, want_regexp_flag: bool) -> ExecutionResult:
-        """输入: Signature + Registry + Profile；输出: 可调用/原因；错误: 不可调用。"""
+        """输入: Signature + Registry + Profile；输出: 可调用/原因 + 分类错误；错误: 不可调用。"""
+        from validation.error_taxonomy import classify
+
         r = ExecutionResult(stage="capability")
         caps = self._registry()
         checks: Dict[str, object] = {}
         blockers: List[str] = []
+        classified: List[dict] = []
 
         # 1) 命名参数能力：API 无 arg_names，含命名参数即不可达（P1 未解决）
         named_status = caps.get("named_arguments", {}).get("status", "untested")
@@ -95,10 +98,10 @@ class ExecutionPipeline:
         checks["positional_arguments"] = cond.get("positional_arguments", "untested")
         checks["named_arguments_api"] = named_status
         if named_count > 0 and named_status == "unsupported":
-            blockers.append(
-                f"函数含 {named_count} 个命名参数，named_arguments={named_status}："
-                + caps["named_arguments"].get("reason", "API 不可达")
-            )
+            detail = (f"函数含 {named_count} 个命名参数，named_arguments={named_status}："
+                      + caps["named_arguments"].get("reason", "API 不可达"))
+            blockers.append(detail)
+            classified.append(classify("NAMED_ARGUMENTS_UNSUPPORTED", detail).to_dict())
 
         # 2) RegExp flag 能力：请求开启但环境未授权则不可调用
         flag_status = caps.get("regexp_interpret_config", {}).get("status", "untested")
@@ -106,20 +109,22 @@ class ExecutionPipeline:
         checks["regexp_interpret_config"] = flag_status
         checks["profile_regexp_interpret_config"] = profile_flag
         if want_regexp_flag and flag_status not in ("verified", "limited"):
-            blockers.append(
-                f"请求 FAEE_IRREGEXP=1，但 regexp_interpret_config={flag_status}"
-                "（当前环境未授权该 VM flag）"
-            )
+            detail = (f"请求 FAEE_IRREGEXP=1，但 regexp_interpret_config={flag_status}"
+                      "（当前环境未授权该 VM flag）")
+            blockers.append(detail)
+            classified.append(classify("REGEXP_FLAG_UNAUTHORIZED", detail).to_dict())
         if want_regexp_flag and profile_flag not in ("verified", "limited"):
-            blockers.append(
-                f"profile 声明 regexp_interpret_config={profile_flag}，不允许开启该 flag"
-            )
+            detail = f"profile 声明 regexp_interpret_config={profile_flag}，不允许开启该 flag"
+            blockers.append(detail)
+            classified.append(classify("REGEXP_FLAG_UNAUTHORIZED", detail).to_dict())
 
         # 3) stage 登记检查（与 bridge 的保护一致，不重复硬编码偏移）
         registered = self.profile.data.get("agent", {}).get("stages", {})
         checks["e9invoke_registered"] = "e9invoke" in registered
         if not checks["e9invoke_registered"]:
-            blockers.append("profile.agent.stages 未登记 e9invoke")
+            detail = "profile.agent.stages 未登记 e9invoke"
+            blockers.append(detail)
+            classified.append(classify("STAGE_NOT_REGISTERED", detail).to_dict())
 
         # 4) 只读字段解码能力（供 decode/validate 阶段参考）
         checks["readonly_field_decode"] = caps.get("readonly_field_decode", {}).get("status", "untested")
@@ -129,6 +134,7 @@ class ExecutionPipeline:
             "signature_name": signature.get("name"),
             "checks": checks,
             "blockers": blockers,
+            "classified_blockers": classified,  # E14.2: 分类 + remediation
         }
         # 证据引用到具体能力条目（V4）
         for cap_name in ("named_arguments", "regexp_interpret_config",
@@ -153,9 +159,21 @@ class ExecutionPipeline:
             raw = self.bridge.run_stage("e9invoke", name, *args, env_flags=env_flags)
         else:
             raw = self.bridge.run_stage("e13multi", str(rounds), *args, env_flags=env_flags)
-        return ExecutionResult(stage="execute", status=raw.status,
-                               errors=list(raw.errors), evidence=list(raw.evidence),
-                               data=dict(raw.data), duration_ms=raw.duration_ms)
+        r = ExecutionResult(stage="execute", status=raw.status,
+                            errors=list(raw.errors), evidence=list(raw.evidence),
+                            data=dict(raw.data), duration_ms=raw.duration_ms)
+        # E14.2: agent 失败时给出分类错误码 + remediation
+        if not raw.ok:
+            from validation.error_taxonomy import classify
+            abort = raw.data.get("abort_reason", "")
+            if "9223" in abort or "UNREACHABLE" in abort:
+                ce = classify("AGENT_ABORT_AOT_REGEXP",
+                              abort or (raw.errors[0] if raw.errors else "agent abort"))
+            else:
+                ce = classify("AGENT_NONZERO",
+                              raw.errors[0] if raw.errors else f"agent 退出码 {raw.data.get('returncode')}")
+            r.data["classified_error"] = ce.to_dict()
+        return r
 
     # ------------------------------------------------------------------
     # 阶段 06 Result Decoding（独立，从阶段 05 原始输出解码字段）
@@ -170,8 +188,11 @@ class ExecutionPipeline:
         missing = [k for k in ("category", "scopes", "breaking", "text")
                    if fields.get(k) is None]
         if missing:
+            from validation.error_taxonomy import classify
+            detail = f"字段未解码: {missing}（可能缺 FAEE_DUMP 或被 AOT 剪枝阻断）"
             r.status = STATUS_FAILED
-            r.errors.append(f"字段未解码: {missing}（可能缺 FAEE_DUMP 或被 AOT 剪枝阻断）")
+            r.errors.append(detail)
+            r.data["classified_error"] = classify("FIELD_UNDECODED", detail).to_dict()
         return r
 
     # ------------------------------------------------------------------

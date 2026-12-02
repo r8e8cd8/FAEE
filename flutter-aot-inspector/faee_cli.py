@@ -89,6 +89,10 @@ def cmd_run(args, logger):
     pipe = ExecutionPipeline(p, AgentBridge(host, p, logger), host, logger)
     report = pipe.run(args.function, args.arg, rounds=args.rounds,
                       use_regexp_flag=args.irregexp, validate=args.validate)
+    if args.report:
+        from validation.evidence_report import write_report
+        path = write_report(report, args.report)
+        print(f"证据报告已生成: {path}", file=sys.stderr)
     print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
     return 0 if report.get("passed") else 1
 
@@ -128,6 +132,7 @@ def main(argv=None) -> int:
     sp.add_argument("--rounds", type=int, default=1)
     sp.add_argument("--irregexp", action="store_true", help="显式开启 FAEE_IRREGEXP=1")
     sp.add_argument("--validate", action="store_true", help="按 E13 源码预期做语义验证")
+    sp.add_argument("--report", help="把证据报告落盘为 Markdown（如 reports/e14_run.md）")
     sp.set_defaults(func=cmd_run)
 
     args = ap.parse_args(argv)

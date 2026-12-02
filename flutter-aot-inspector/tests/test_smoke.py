@@ -209,6 +209,62 @@ class PipelineFailureTests(unittest.TestCase):
         self.assertTrue(any("profile 声明" in e for e in r.errors))
 
 
+class ErrorTaxonomyAndReportTests(unittest.TestCase):
+    """E14.2/E14.3：错误分类与证据报告的离线自检。"""
+
+    def test_error_classification_known_and_unknown(self):
+        from validation.error_taxonomy import classify
+        known = classify("NAMED_ARGUMENTS_UNSUPPORTED", "含 1 命名参数")
+        self.assertEqual(known.category, "capability")
+        self.assertEqual(known.severity, "blocked")
+        self.assertIn("P1", known.remediation)
+        unknown = classify("SOMETHING_NEW", "x")
+        self.assertEqual(unknown.category, "unclassified")
+        self.assertIn("人工分析", unknown.remediation)
+
+    def test_capability_emits_classified_blockers(self):
+        from execution.pipeline import ExecutionPipeline
+
+        class P:
+            profile_id = "t"
+            data = {"agent": {"stages": {"e9invoke": "x"}}}
+
+            def capability(self, name):
+                return "limited"
+
+        pipe = ExecutionPipeline(P(), None, None)
+        r = pipe.stage_capability({"name": "f", "named": 2,
+                                   "conditions": {"positional_arguments": "blocked"}}, False)
+        cb = r.data["classified_blockers"]
+        self.assertEqual(len(cb), 1)
+        self.assertEqual(cb[0]["code"], "NAMED_ARGUMENTS_UNSUPPORTED")
+        self.assertTrue(cb[0]["remediation"])
+
+    def test_evidence_report_markdown(self):
+        from validation.evidence_report import render_markdown
+        report = {
+            "profile": "p", "passed": False, "evidence": ["E13"],
+            "steps": {
+                s: {"stage": s, "status": "skipped", "data": {}, "errors": [],
+                    "evidence": [], "duration_ms": 0}
+                for s in ("environment", "discover", "signature", "capability",
+                          "execute", "decode", "validate")
+            },
+        }
+        report["steps"]["capability"] = {
+            "stage": "capability", "status": "failed",
+            "data": {"callable": False, "classified_blockers": [
+                {"code": "NAMED_ARGUMENTS_UNSUPPORTED", "severity": "blocked",
+                 "category": "capability", "detail": "x", "remediation": "P1 未解决"}]},
+            "errors": ["命名参数"], "evidence": [], "duration_ms": 0,
+        }
+        md = render_markdown(report)
+        self.assertIn("passed: **False**", md)
+        self.assertIn("NAMED_ARGUMENTS_UNSUPPORTED", md)
+        self.assertIn("01 Environment Detection", md)
+        self.assertIn("07 Validation", md)
+
+
 class BaselineTests(unittest.TestCase):
     def test_agent_source_untouched(self):
         """工程骨架不得以任何方式替换实验基线源码。"""
