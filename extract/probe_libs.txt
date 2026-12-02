@@ -1,0 +1,29 @@
+[FAEE] stage=probe dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x71b6c95000 bias(app)=0x71a9d0e000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x71aab2e060
+[FAEE]   slot[0] 0x71b75fb794 -> 0x71b75fb794
+[FAEE]   slot[1] 0x71b75fbcc4 -> 0x71b75fbcc4
+[FAEE]   slot[2] 0x71b75fbc24 -> 0x71b75fbc24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x71aab2e078
+[FAEE]   slot[0] 0x0 -> 0x71b75fb794
+[FAEE]   slot[1] 0x0 -> 0x71b75fbcc4
+[FAEE]   slot[2] 0x0 -> 0x71b75fbc24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007431c2c820
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+FOUND package:localsend_app/main.dart
+[PROBE] 总计 found=1 miss=181

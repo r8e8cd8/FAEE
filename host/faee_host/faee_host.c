@@ -62,13 +62,17 @@ static const struct { const char* name; uintptr_t value; } VM_SYMS[] = {
     { "Dart_IsNull",                0x0a20ae0 },
     { "Dart_IsString",              0x0a2168c },
     { "Dart_IsInteger",             0x0a212b0 },
+    { "Dart_GetField",              0x0a2d400 },
+    { "Dart_InvokeClosure",         0x0a2cd7c },
+    { "Dart_NewList",               0x0a25a24 },
 };
 enum {
     S_INIT=0, S_CREATE_ISO, S_CUR_ISO, S_ENTER_ISO, S_EXIT_ISO, S_SHUTDOWN_ISO,
     S_ENTER_SCOPE, S_EXIT_SCOPE, S_MAKE_RUNNABLE, S_INVOKE, S_LOOKUP_LIB,
     S_ROOT_LIB, S_LIB_URL, S_GET_CLASS, S_NEWSTR, S_NEWINT, S_NEWBOOL,
     S_STR_TO_CSTR, S_INT_TO_I64, S_BOOL_VALUE, S_IS_ERROR, S_GET_ERROR,
-    S_IS_NULL, S_IS_STRING, S_IS_INTEGER,
+    S_IS_NULL, S_IS_STRING, S_IS_INTEGER, S_GET_FIELD, S_INVOKE_CLOSURE,
+    S_NEW_LIST,
 };
 #define VM_SYMS_N (sizeof(VM_SYMS)/sizeof(VM_SYMS[0]))
 
@@ -107,6 +111,10 @@ typedef void (*Dart_EnterScope_fn)(void);
 typedef void (*Dart_ExitScope_fn)(void);
 typedef char* (*Dart_MakeRunnable_fn)(Dart_Isolate);
 typedef Dart_Handle (*Dart_Invoke_fn)(Dart_Handle,Dart_Handle,int,Dart_Handle*);
+typedef Dart_Handle (*Dart_GetField_fn)(Dart_Handle,Dart_Handle);
+typedef Dart_Handle (*Dart_InvokeClosure_fn)(Dart_Handle,int,Dart_Handle*);
+typedef Dart_Handle (*Dart_NewList_fn)(intptr_t);
+typedef bool (*Dart_IsNull_ft)(Dart_Handle);
 typedef Dart_Handle (*Dart_HandleFn)(void);
 typedef Dart_Handle (*Dart_LookupLibrary_fn)(Dart_Handle);
 typedef Dart_Handle (*Dart_GetClass_fn)(Dart_Handle,Dart_Handle);
@@ -139,18 +147,74 @@ static bool entropy(uint8_t* b,intptr_t n){for(intptr_t i=0;i<n;i++)b[i]=(uint8_
  */
 static uintptr_t g_vm_data, g_vm_instr, g_iso_data, g_iso_instr;
 static uintptr_t g_vm_instr_sz, g_iso_instr_sz;
+static uintptr_t g_vm_rodata, g_iso_rodata; /* = OneByteString::DataStart */
+static uintptr_t g_vm_data_sz = 0x4800;    /* VM 流 0x41cc + VM RO image（到 ISO_DATA 止） */
+static uintptr_t g_iso_data_sz = 0x69b4c0; /* ISO 流 0x5a4819 + ISO RO image（到 VM_INSTR 止） */
+
+/* BSS 三个 DLRT 槽的函数地址（libflutter .symtab，E2-0 符号包） */
+static const uintptr_t DLRT_ADDR[3] = {
+    0x966794, /* DLRT_GetFfiCallbackMetadata */
+    0x966cc4, /* DLRT_ExitTemporaryIsolate */
+    0x966c24, /* DLRT_ExitIsolateGroupBoundIsolate */
+};
 
 struct region { uintptr_t start, end; bool w; };
-static struct region g_regs[1024];
+static struct region g_regs[8192];
 static int g_nregs = 0;
+static int g_skipped = 0;
 
 static bool in_range(uintptr_t p, uintptr_t base, uintptr_t sz) {
     return p >= base && p < base + sz;
+}
+static void parse_maps(void) {
+    if (g_nregs > 0) return;
+    FILE* f = fopen("/proc/self/maps", "r");
+    if (!f) { printf("[DIAG] maps 打开失败\n"); return; }
+    char line[512];
+    while (fgets(line, sizeof(line), f)) {
+        if (g_nregs >= 8192) { g_skipped++; continue; }
+        uintptr_t s, e; char perms[8];
+        if (sscanf(line, "%lx-%lx %7s", &s, &e, perms) != 3) continue;
+        if (perms[0] != 'r') continue;
+        g_regs[g_nregs].start = s;
+        g_regs[g_nregs].end = e;
+        g_regs[g_nregs].w = (perms[1] == 'w');
+        g_nregs++;
+    }
+    fclose(f);
 }
 static bool is_readable(uintptr_t p) {
     for (int i = 0; i < g_nregs; i++)
         if (p >= g_regs[i].start && p < g_regs[i].end) return true;
     return false;
+}
+static bool is_writable(uintptr_t p) {
+    for (int i = 0; i < g_nregs; i++)
+        if (p >= g_regs[i].start && p < g_regs[i].end) return g_regs[i].w;
+    return false;
+}
+
+/* 指针归属分类（对 rodata_ 定性用） */
+static void classify_ptr(uintptr_t p, char* out, size_t n) {
+    if (p == 0) { snprintf(out, n, "NULL"); return; }
+    struct { uintptr_t b, sz; const char* nm; } tab[] = {
+        { g_vm_data,  g_vm_data_sz,  "VM_DATA" },
+        { g_iso_data, g_iso_data_sz, "ISO_DATA" },
+        { g_vm_instr, g_vm_instr_sz, "VM_INSTR" },
+        { g_iso_instr, g_iso_instr_sz, "ISO_INSTR" },
+    };
+    for (int i = 0; i < 4; i++)
+        if (in_range(p, tab[i].b, tab[i].sz)) {
+            snprintf(out, n, "%s+0x%lx", tab[i].nm,
+                     (unsigned long)(p - tab[i].b));
+            return;
+        }
+    int r = -1;
+    for (int i = 0; i < g_nregs; i++)
+        if (p >= g_regs[i].start && p < g_regs[i].end) { r = i; break; }
+    if (r < 0) { snprintf(out, n, "未映射!"); return; }
+    snprintf(out, n, "region[%d](w=%d)+0x%lx", r, g_regs[r].w ? 1 : 0,
+             (unsigned long)(p - g_regs[r].start));
 }
 
 static void dump_mem(const char* label, uintptr_t addr, int len) {
@@ -165,82 +229,274 @@ static void dump_mem(const char* label, uintptr_t addr, int len) {
     }
 }
 
-static void scan_memory(void) {
-    FILE* f = fopen("/proc/self/maps", "r");
-    if (!f) { printf("[DIAG] maps 打开失败\n"); return; }
-    char line[512];
-    while (fgets(line, sizeof(line), f) && g_nregs < 1024) {
-        uintptr_t s, e; char perms[8];
-        if (sscanf(line, "%lx-%lx %7s", &s, &e, perms) != 3) continue;
-        if (perms[0] != 'r') continue;
-        g_regs[g_nregs].start = s;
-        g_regs[g_nregs].end = e;
-        g_regs[g_nregs].w = (perms[1] == 'w');
-        g_nregs++;
+/* ---- ReadUnsigned（Dart 流编码）：续字节高位 0 贡献 b<<s，
+ * 终结字节高位 1 贡献 (b-128)<<s（实测验证过的精确语义） ---- */
+static uint64_t rd_unsigned(const uint8_t** pp) {
+    const uint8_t* p = *pp;
+    uint64_t v = 0;
+    int s = 0;
+    while (s <= 63) {
+        uint8_t b = *p++;
+        if (b & 0x80) { v += (uint64_t)(b - 0x80) << s; break; }
+        v += (uint64_t)b << s;
+        s += 7;
     }
-    fclose(f);
-    printf("[DIAG] 可读区域 %d 个\n", g_nregs);
+    *pp = p;
+    return v;
+}
 
-    int n_it = 0, n_vm_it = 0;
-    int n_hits[4] = {0,0,0,0};
-    static const char* base_names[4] = {"VM_DATA","VM_INSTR","ISO_DATA","ISO_INSTR"};
-    uintptr_t bases[4] = {g_vm_data, g_vm_instr, g_iso_data, g_iso_instr};
+/* 解码快照流头：magic/length/kind/features + 反序列化器 5 个 ReadUnsigned 字段 */
+static void decode_stream(const char* name, uintptr_t base,
+                          uint64_t* out_len, uint64_t* out_doff) {
+    const uint8_t* p = (const uint8_t*)base;
+    uint32_t magic = *(const uint32_t*)p;
+    printf("[DIAG] %s stream @0x%lx: magic=0x%08x len=%llu kind=%llu\n",
+           name, (unsigned long)base, magic,
+           (unsigned long long)*(const uint64_t*)(p + 4),
+           (unsigned long long)*(const uint64_t*)(p + 12));
+    /* features: Snapshot::kHeaderSize(0x14) 起 NUL 结尾字符串 */
+    const uint8_t* f = p + 0x14;
+    const uint8_t* e = f;
+    while (*e && e - f < 2048) e++;
+    printf("[DIAG] %s features(%d): \"%.140s\"\n", name, (int)(e - f),
+           (const char*)f);
+    const uint8_t* q = e + 1;
+    uint64_t nbase = rd_unsigned(&q);
+    uint64_t nobj = rd_unsigned(&q);
+    uint64_t nclu = rd_unsigned(&q);
+    uint64_t tlen = rd_unsigned(&q);
+    uint64_t doff = rd_unsigned(&q);
+    printf("[DIAG] %s header: base_objects=%llu objects=%llu clusters=%llu table_len=%llu data_off=0x%llx\n",
+           name, (unsigned long long)nbase, (unsigned long long)nobj,
+           (unsigned long long)nclu, (unsigned long long)tlen,
+           (unsigned long long)doff);
+    if (out_len) *out_len = *(const uint64_t*)(p + 4);
+    if (out_doff) *out_doff = doff;
+}
+
+/* RO data image 取证：Snapshot::DataImage() = 流末尾 RoundUp(length,
+ * kObjectStartAlignment) —— 与快照流同一 ELF .rodata 段，紧随其后。
+ * 头 = [Data长度 u32][kNoInstructionsSection=0 u32][0 填充到 kHeaderSize]。
+ * data_off=0x40 → 第一个 RO 对象 @RO+0x40（Image::kHeaderSize=0x40）。
+ * OneByteString: tags@0 hash@8 len@16, Data@24 =
+ * {canon_off, length, first_entry_with_code, pad} + DataEntry{pc,sm}×N。 */
+static void ro_forensics(const char* name, uintptr_t data_base,
+                         uintptr_t ro_bound, uint64_t stream_len,
+                         uint64_t instr_size, uint64_t table_len) {
+    printf("\n----- %s RO data image 定位（流末尾对齐处）-----\n", name);
+    uintptr_t ro = 0;
+    for (int al = 16; al <= 4096; al <<= 1) {
+        uintptr_t c = data_base +
+            ((stream_len + al - 1) & ~((uintptr_t)al - 1));
+        if (c + 0x20 > ro_bound) continue;
+        uint32_t dl = *(uint32_t*)c;
+        if (*(uint32_t*)(c + 4) == 0 && *(uint32_t*)(c + 8) == 0 &&
+            dl > 0 && dl < 0x2000000 && c + dl <= ro_bound + 0x1000) {
+            printf("[DIAG] %s RO image (align=%d) @0x%lx: data_len=0x%x "
+                   "(距边界余量 0x%lx)\n", name, al, (unsigned long)c, dl,
+                   (unsigned long)(ro_bound - c - dl));
+            if (!ro) ro = c;
+        }
+    }
+    if (!ro) {
+        printf("[DIAG] %s RO image 未找到候选，流末尾 dump://n", name);
+        dump_mem(name, data_base + stream_len - 0x20, 0x40);
+        return;
+    }
+    dump_mem("[DIAG] RO头", ro, 0x40);
+    /* 第一个 RO 对象 @RO+0x40（data_off=0x40），应为 OneByteString 包裹的
+     * InstructionsTable::Data */
+    uintptr_t obj = ro + 0x40;
+    if (!is_readable(obj) || !is_readable(obj + 0x40)) {
+        printf("[DIAG] %s RO+0x40 不可读\n", name);
+        return;
+    }
+    printf("[DIAG] %s 首对象 @RO+0x40: tags=0x%08x hash=0x%lx len=%lu\n",
+           name, *(const uint32_t*)obj,
+           (unsigned long)*(const uint64_t*)(obj + 8),
+           (unsigned long)*(const uint64_t*)(obj + 16));
+    if (name[0] == 'I') g_iso_rodata = obj + 16; else g_vm_rodata = obj + 16;
+    printf("[DIAG] %s DataStart(rodata_候选)=0x%lx\n", name, (unsigned long)(obj + 16));
+    const uint32_t* d = (const uint32_t*)(obj + 24);
+    printf("[DIAG] %s Data @obj+24: canon_off=0x%x length=%u fec=%u pad=%u "
+           "(table_len=%llu)\n", name, d[0], d[1], d[2], d[3],
+           (unsigned long long)table_len);
+    printf("[DIAG] %s entries[0..3] pc_off=%u/%u/%u/%u (应递增且<0x%llx)\n",
+           name, d[4], d[6], d[8], d[10], (unsigned long long)instr_size);
+    if (d[1] >= table_len && d[1] < table_len + 64 &&
+        d[2] <= d[1] && d[3] == 0 && d[4] < d[6] && d[6] < d[8])
+        printf("[DIAG] %s ★★ RO+0x40 = instructions 表 rodata，验证自洽 ★★\n",
+               name);
+    else {
+        printf("[DIAG] %s RO+0x40 与预期不符，dump 0x40-0x90:\n", name);
+        dump_mem(name, obj, 0x50);
+    }
+}
+
+static void dump_table_hit(const char* kind, uintptr_t p) {
+    /* UntaggedInstructionsTable 真实布局（vm_raw_object.h）:
+     * tags@+0 code_objects@+8 length_@+0x10 rodata_@+0x18
+     * start_pc_@+0x20 end_pc_@+0x28 */
+    uint64_t len = *(uint64_t*)(p + 0x10);
+    uintptr_t rod = *(uintptr_t*)(p + 0x18);
+    uintptr_t spc = *(uintptr_t*)(p + 0x20);
+    uintptr_t epc = *(uintptr_t*)(p + 0x28);
+    printf("[DIAG] === %s InstructionsTable @obj=0x%lx ===\n", kind,
+           (unsigned long)p);
+    printf("[DIAG]   tags=0x%08x code_objects=0x%lx length_=%lu\n",
+           *(const uint32_t*)p, (unsigned long)*(const uint64_t*)(p + 8),
+           (unsigned long)len);
+    printf("[DIAG]   rodata_=0x%lx start_pc_=0x%lx end_pc_=0x%lx\n",
+           (unsigned long)rod, (unsigned long)spc, (unsigned long)epc);
+    if (rod >= g_iso_data && rod < g_iso_data + g_iso_data_sz)
+        printf("[DIAG]   rodata_ = ISO_DATA+0x%lx\n",
+               (unsigned long)(rod - g_iso_data));
+    else if (rod >= g_vm_data && rod < g_vm_data + g_vm_data_sz)
+        printf("[DIAG]   rodata_ = VM_DATA+0x%lx\n",
+               (unsigned long)(rod - g_vm_data));
+    else
+        printf("[DIAG]   rodata_ 不在 data image 内 <<< 可疑\n");
+    if (rod && is_readable(rod) && is_readable(rod + 31)) {
+        const uint32_t* w = (const uint32_t*)rod;
+        printf("[DIAG]   Data{canon=0x%x L=%u fec=%u pad=%u}\n",
+               w[0], w[1], w[2], w[3]);
+        printf("[DIAG]   entries[0..3] pc_off=%u/%u/%u/%u\n",
+               w[4], w[6], w[8], w[10]);
+    } else {
+        printf("[DIAG]   rodata_=0x%lx 不可读 <<< 即崩溃根源\n",
+               (unsigned long)rod);
+    }
+}
+
+static void scan_memory(void) {
+    parse_maps();
+    printf("[DIAG] 可读区域 %d 个 (跳过 %d)\n", g_nregs, g_skipped);
+    printf("[DIAG] 期望范围: VM_INSTR=[0x%lx,0x%lx) ISO_INSTR=[0x%lx,0x%lx)\n",
+           (unsigned long)g_vm_instr, (unsigned long)(g_vm_instr + g_vm_instr_sz),
+           (unsigned long)g_iso_instr, (unsigned long)(g_iso_instr + g_iso_instr_sz));
+    printf("[DIAG]           VM_DATA=[0x%lx,0x%lx) ISO_DATA=[0x%lx,0x%lx)\n",
+           (unsigned long)g_vm_data, (unsigned long)(g_vm_data + g_vm_data_sz),
+           (unsigned long)g_iso_data, (unsigned long)(g_iso_data + g_iso_data_sz));
+
+    /* v6 双布局扫描：A=压缩指针(code_objects@+4,len@+8,rod@+0x10,
+     * spc@+0x18,epc@+0x20)；B=len@+0x10,rod@+0x18,spc@+0x20,epc@+0x28 */
+    int n_iso = 0, n_vm = 0, n_iso_r = 0, n_vm_r = 0, n_dataref = 0;
+    uintptr_t iso_end = g_iso_instr + g_iso_instr_sz;
+    uintptr_t vm_end = g_vm_instr + g_vm_instr_sz;
+    uintptr_t dataref_addrs[8] = {0};
 
     for (int r = 0; r < g_nregs; r++) {
         if (!g_regs[r].w) continue;
-        uintptr_t s = g_regs[r].start, e = g_regs[r].end;
-        if (e - s > 512u * 1024 * 1024) continue;
-        for (uintptr_t p = (s + 7) & ~(uintptr_t)7; p + 48 <= e; p += 8) {
+        uintptr_t s0 = g_regs[r].start, e0 = g_regs[r].end;
+        if (e0 - s0 > 512u * 1024 * 1024) continue;
+        for (uintptr_t p = (s0 + 7) & ~(uintptr_t)7; p + 0x30 <= e0; p += 8) {
             uint64_t* q = (uint64_t*)p;
-            /* InstructionsTable 特征: length_ | rodata_ | start_pc_ | end_pc_ */
-            if (q[0] > 0 && q[0] < 0x400000 &&
-                in_range(q[2], g_iso_instr, g_iso_instr_sz) &&
-                in_range(q[3], g_iso_instr, g_iso_instr_sz) && q[3] >= q[2]) {
-                if (n_it++ < 6) {
-                    printf("[DIAG] === ISO InstructionsTable 候选 @0x%lx (obj=%p) ===\n",
-                           (unsigned long)p, (void*)(p - 16));
-                    printf("[DIAG]   length_=%lu rodata_=0x%lx start_pc_=0x%lx end_pc_=0x%lx\n",
-                           (unsigned long)q[0], (unsigned long)q[1],
-                           (unsigned long)q[2], (unsigned long)q[3]);
-                    dump_mem("IT.raw", p - 16, 48);
-                    if (q[1] && is_readable(q[1]) && is_readable(q[1] + 16)) {
-                        uint32_t* d = (uint32_t*)q[1];
-                        printf("[DIAG]   rodata Data: canon_off=%u len=%u first_code=%u pad=%u\n",
-                               d[0], d[1], d[2], d[3]);
-                        uint32_t* ent = (uint32_t*)(q[1] + 16);
-                        printf("[DIAG]   entries[0..3]: pc=%u/%u/%u/%u\n",
-                               ent[0], ent[2], ent[4], ent[6]);
-                    } else {
-                        printf("[DIAG]   rodata_=0x%lx 不可读! <<< 崩溃根源候选\n",
-                               (unsigned long)q[1]);
-                    }
+            if (q[0] >= g_iso_data && q[0] < g_iso_data + g_iso_data_sz) {
+                if (n_dataref < 8) dataref_addrs[n_dataref] = p;
+                n_dataref++;
+            }
+            for (int lay = 0; lay < 2; lay++) {
+                int k = lay ? 2 : 1;
+                uintptr_t len = q[k], rod = q[k+1], spc = q[k+2], epc = q[k+3];
+                if (!(len > 0 && len < 0x1000000)) continue;
+                if (!(spc >= g_iso_instr && spc < g_iso_instr + 0x1000)) continue;
+                if (!(epc > spc && epc <= iso_end + 0x1000)) continue;
+                if (rod >= g_iso_data && rod < g_iso_data + g_iso_data_sz) {
+                    n_iso++;
+                    if (n_iso <= 6) dump_table_hit(lay ? "ISO-B" : "ISO-A", p);
                 }
             }
-            if (q[0] > 0 && q[0] < 0x400000 &&
-                in_range(q[2], g_vm_instr, g_vm_instr_sz) &&
-                in_range(q[3], g_vm_instr, g_vm_instr_sz) && q[3] >= q[2]) {
-                if (n_vm_it++ < 3) {
-                    printf("[DIAG] === VM InstructionsTable 候选 @0x%lx ===\n", (unsigned long)p);
-                    printf("[DIAG]   length_=%lu rodata_=0x%lx start_pc_=0x%lx end_pc_=0x%lx\n",
-                           (unsigned long)q[0], (unsigned long)q[1],
-                           (unsigned long)q[2], (unsigned long)q[3]);
-                }
+            /* 宽松兜底：只看 spc/epc 落在 instr image（布局A 假设） */
+            uintptr_t spc = q[3], epc = q[4];
+            if (spc >= g_iso_instr && spc < g_iso_instr + 0x1000 &&
+                epc > spc && epc <= iso_end + 0x1000) {
+                n_iso_r++;
+                if (n_iso_r <= 3)
+                    printf("[DIAG] ISO(宽松) @0x%lx: q=[%lx %lx %lx %lx %lx %lx]\n",
+                           (unsigned long)p, (unsigned long)q[0], (unsigned long)q[1],
+                           (unsigned long)q[2], (unsigned long)q[3],
+                           (unsigned long)q[4], (unsigned long)q[5]);
             }
-            /* image 基址特征（IsolateGroup / ImageReader 成员） */
-            for (int b = 0; b < 4; b++) {
-                if (q[0] == bases[b] && n_hits[b] < 4) {
-                    n_hits[b]++;
-                    printf("[DIAG] %s 指针 @0x%lx:\n", base_names[b], (unsigned long)p);
-                    dump_mem("  ctx", p - 32, 80);
-                }
+            if (spc >= g_vm_instr && spc < g_vm_instr + 0x1000 &&
+                epc > spc && epc <= vm_end + 0x1000) {
+                n_vm_r++;
+                if (n_vm_r <= 3)
+                    printf("[DIAG] VM(宽松) @0x%lx: q=[%lx %lx %lx %lx %lx %lx]\n",
+                           (unsigned long)p, (unsigned long)q[0], (unsigned long)q[1],
+                           (unsigned long)q[2], (unsigned long)q[3],
+                           (unsigned long)q[4], (unsigned long)q[5]);
             }
         }
     }
-    printf("[DIAG] 扫描完成: ISO表=%d VM表=%d VM_DATA=%d VM_INSTR=%d ISO_DATA=%d ISO_INSTR=%d\n",
-           n_it, n_vm_it, n_hits[0], n_hits[1], n_hits[2], n_hits[3]);
+    /* v7 指针值搜索：直接找 u64 == 期望 start_pc / rodata_，绕开布局假设 */
+    {
+        uintptr_t want[2] = { g_iso_instr + 0x40, g_iso_rodata };
+        const char* wn[2] = { "start_pc(iso_instr+0x40)", "rodata_(RO+0x50)" };
+        int hit[2] = {0, 0};
+        for (int w = 0; w < 2; w++) {
+            if (!want[w]) continue;
+            for (int r = 0; r < g_nregs && hit[w] < 3; r++) {
+                if (!g_regs[r].w) continue;
+                uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+                if (en - st > 512u * 1024 * 1024) continue;
+                for (uintptr_t p = (st + 7) & ~(uintptr_t)7; p + 8 <= en; p += 8) {
+                    if (*(uintptr_t*)p != want[w]) continue;
+                    hit[w]++;
+                    printf("[DIAG] PTRHIT %s @0x%lx: [-2..+4]=", wn[w],
+                           (unsigned long)p);
+                    for (int k = -2; k <= 4; k++) {
+                        uintptr_t a = p + k * 8;
+                        printf("%s%lx", k == -2 ? "" : " ",
+                               (a >= st && a + 8 <= en) ? *(uintptr_t*)a : 0UL);
+                    }
+                    printf("\n");
+                    if (w == 1) {
+                        char tag[32];
+                        snprintf(tag, sizeof(tag), "hit%d", hit[w]);
+                        dump_mem(tag, p - 0x40, 0x80);
+                    }
+                }
+            }
+            printf("[DIAG] PTRHIT %s 命中=%d\n", wn[w], hit[w]);
+        }
+    }
+    printf("[DIAG] 扫描完成: ISO表=%d VM表=%d ISO宽松=%d VM宽松=%d 指向ISO_DATA的u64=%d\n",
+           n_iso, n_vm, n_iso_r, n_vm_r, n_dataref);
+    for (int i = 0; i < 8 && dataref_addrs[i]; i++) {
+        uintptr_t a = dataref_addrs[i];
+        printf("[DIAG] dataref[%d] @0x%lx: 值=0x%lx (ISO_DATA+0x%lx)\n", i,
+               (unsigned long)a, (unsigned long)*(uint64_t*)a,
+               (unsigned long)(*(uint64_t*)a - g_iso_data));
+    }
 }
 
-/* SIGSEGV 现场：打印全部寄存器 + 关键内存 */
+/* ---- BSS 补丁：engine 在读快照时调 BSS::Initialize 写 3 个 DLRT 槽，
+ * FAEE 流程未走该路径（实测槽全 0）。bss_offset 从 InstructionsSection
+ * 对象（image+0x40）的 +0x10 字段读取（实测与 ELF RW 段边界吻合）。 ---- */
+static void patch_bss(void) {
+    parse_maps();
+    uintptr_t img[2] = { g_vm_instr, g_iso_instr };
+    const char* nm[2] = { "VM", "ISO" };
+    for (int i = 0; i < 2; i++) {
+        uintptr_t isec = img[i] + 0x40;
+        uintptr_t bss_off = *(uintptr_t*)(isec + 0x10);
+        uintptr_t bss = img[i] + bss_off;
+        printf("[FAEE] BSS(%s): bss_offset=0x%lx bss=0x%lx\n", nm[i],
+               (unsigned long)bss_off, (unsigned long)bss);
+        if (!is_writable(bss) || !is_writable(bss + 23)) {
+            printf("[FAEE-FAIL] BSS(%s) 不可写，跳过\n", nm[i]);
+            continue;
+        }
+        for (int j = 0; j < 3; j++) {
+            uintptr_t old = *(uintptr_t*)(bss + j * 8);
+            *(uintptr_t*)(bss + j * 8) = g_bias_flutter + DLRT_ADDR[j];
+            printf("[FAEE]   slot[%d] 0x%lx -> 0x%lx\n", j,
+                   (unsigned long)old, (unsigned long)(g_bias_flutter + DLRT_ADDR[j]));
+        }
+    }
+}
+
+
 static void segv_handler(int sig, siginfo_t* si, void* uc) {
     ucontext_t* c = (ucontext_t*)uc;
     char buf[256];
@@ -299,6 +555,8 @@ static void dump_handle(const char* label, Dart_Handle h) {
 }
 
 int main(int argc, char** argv) {
+    setvbuf(stdout,NULL,_IONBF,0);
+
     const char* dir = (argc > 1) ? argv[1] : "/data/local/tmp/faee";
     const char* stage = (argc > 2) ? argv[2] : "e3";
     char path[512];
@@ -351,6 +609,9 @@ int main(int argc, char** argv) {
     char* err=FN(S_INIT,Dart_Initialize_fn)(&p);
     if(err){printf("[FAEE-FAIL] Dart_Initialize: %s\n",err);return 1;}
     step("Dart_Initialize 返回 NULL");
+
+    /* ---- BSS 补丁（3 个 DLRT 槽，engine 在读快照时写，FAEE 需手动补） ---- */
+    patch_bss();
 
     /* ---- 创建 isolate ---- */
     Dart_Isolate cur=FN(S_CUR_ISO,Dart_CurrentIsolate_fn)();
@@ -416,9 +677,79 @@ int main(int argc, char** argv) {
 
     /* ---- 诊断阶段：内存取证 ---- */
     if(strcmp(stage,"diag")==0){
-        printf("\n===== DIAG 内存取证 =====\n");
+        printf("\n===== DIAG v4 取证 =====\n");
+        uint64_t vm_slen = 0, iso_slen = 0, vm_doff = 0, iso_doff = 0;
+        decode_stream("VM", g_vm_data, &vm_slen, &vm_doff);
+        decode_stream("ISO", g_iso_data, &iso_slen, &iso_doff);
+        ro_forensics("VM", g_vm_data, g_iso_data, vm_slen, g_vm_instr_sz,
+                     173);
+        ro_forensics("ISO", g_iso_data, g_vm_instr, iso_slen, g_iso_instr_sz,
+                     61069);
+        printf("\n----- ISO_INSTR 头部 0x00-0x80 -----\n");
+        dump_mem("ISO_INSTR", g_iso_instr, 0x80);
         scan_memory();
         printf("===== DIAG 结束，进入 Invoke 复现（带 SIGSEGV 捕获）=====\n");
+    }
+
+    /* ---- probe: 批量验证库 URL 是否在快照 library 列表 ---- */
+    if(strcmp(stage,"probe")==0 && argc>3){
+        FN(S_ENTER_SCOPE,Dart_EnterScope_fn)();
+        FILE* fp=fopen(argv[3],"r");
+        if(!fp){printf("[FAEE-FAIL] 打不开 %s\n",argv[3]);return 1;}
+        char line[512]; int nf=0,nm=0;
+        while(fgets(line,sizeof(line),fp)){
+            size_t l=strlen(line);
+            while(l&&(line[l-1]=='\n'||line[l-1]=='\r')) line[--l]=0;
+            if(!l) continue;
+            Dart_Handle u=FN(S_NEWSTR,Dart_NewStr_fn)(line);
+            Dart_Handle lib=FN(S_LOOKUP_LIB,Dart_LookupLibrary_fn)(u);
+            if(FN(S_IS_ERROR,Dart_IsError_fn)(lib)){ nm++; }
+            else { nf++; printf("FOUND %s\n",line); }
+        }
+        fclose(fp);
+        printf("[PROBE] 总计 found=%d miss=%d\n",nf,nm);
+        FN(S_EXIT_SCOPE,Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ---- e4f: GetField + InvokeClosure（引擎同款路径）---- */
+    if(strcmp(stage,"e4f")==0 && argc>4){
+        FN(S_ENTER_SCOPE,Dart_EnterScope_fn)();
+        const char* libname=(argc>3)?argv[3]:"package:localsend_app/main.dart";
+        const char* fnname=argv[4];
+        Dart_Handle u=FN(S_NEWSTR,Dart_NewStr_fn)(libname);
+        Dart_Handle lib=FN(S_LOOKUP_LIB,Dart_LookupLibrary_fn)(u);
+        if(FN(S_IS_ERROR,Dart_IsError_fn)(lib)){
+            printf("[E4F-FAIL] lib %s\n",FN(S_GET_ERROR,Dart_GetError_fn)(lib));
+            FN(S_EXIT_SCOPE,Dart_ExitScope_fn)(); return 1;
+        }
+        Dart_Handle nm=FN(S_NEWSTR,Dart_NewStr_fn)(fnname);
+        Dart_Handle fn=FN(S_GET_FIELD,Dart_GetField_fn)(lib,nm);
+        if(FN(S_IS_ERROR,Dart_IsError_fn)(fn)){
+            printf("[E4F-FAIL] GetField %s: %s\n",fnname,
+                   FN(S_GET_ERROR,Dart_GetError_fn)(fn));
+            FN(S_EXIT_SCOPE,Dart_ExitScope_fn)(); return 1;
+        }
+        if(FN(S_IS_NULL,Dart_IsNull_ft)(fn)){
+            printf("[E4F] GetField %s = null（名字未保留？）\n",fnname);
+            FN(S_EXIT_SCOPE,Dart_ExitScope_fn)(); return 1;
+        }
+        printf("[E4F] GetField %s -> function handle OK\n",fnname);
+        Dart_Handle a,b;
+        if(argc>5 && strncmp(argv[5],"s:",2)==0) a=FN(S_NEWSTR,Dart_NewStr_fn)(argv[5]+2);
+        else a=FN(S_NEWINT,Dart_NewInt_fn)((argc>5)?strtoll(argv[5],NULL,10):7);
+        if(argc>6 && strncmp(argv[6],"s:",2)==0) b=FN(S_NEWSTR,Dart_NewStr_fn)(argv[6]+2);
+        else b=FN(S_NEWINT,Dart_NewInt_fn)((argc>6)?strtoll(argv[6],NULL,10):7);
+        Dart_Handle args[2]={a,b};
+        int n=(argc>6)?2:1;
+        printf("[E4F] InvokeClosure argc=%d ...\n",n); fflush(stdout);
+        Dart_Handle res=FN(S_INVOKE_CLOSURE,Dart_InvokeClosure_fn)(fn,n,args);
+        printf("[E4F] InvokeClosure returned\n"); fflush(stdout);
+        if(FN(S_IS_ERROR,Dart_IsError_fn)(res))
+            printf("[E4F-FAIL] %s\n",FN(S_GET_ERROR,Dart_GetError_fn)(res));
+        else { dump_handle("E4F result",res); printf("[E4F-OK] %s 执行完成\n",fnname); }
+        FN(S_EXIT_SCOPE,Dart_ExitScope_fn)();
+        return 0;
     }
 
     /* ---- E4: Dart_Invoke 验证执行链 ---- */

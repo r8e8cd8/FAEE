@@ -1,0 +1,63 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+[FAEE] stage=diag dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x735aa89000 bias(app)=0x7328dbe000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x7329bde060
+[FAEE]   slot[0] 0x735b3ef794 -> 0x735b3ef794
+[FAEE]   slot[1] 0x735b3efcc4 -> 0x735b3efcc4
+[FAEE]   slot[2] 0x735b3efc24 -> 0x735b3efc24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7329bde078
+[FAEE]   slot[0] 0x0 -> 0x735b3ef794
+[FAEE]   slot[1] 0x0 -> 0x735b3efcc4
+[FAEE]   slot[2] 0x0 -> 0x735b3efc24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb40000749003e7f0
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+===== DIAG 内存取证 =====
+[DIAG] 可读区域 1127 个 (跳过 0)
+[DIAG] 期望范围: VM_INSTR=[0x732945e000,0x7329474a20) ISO_INSTR=[0x7329474a40,0x7329bdbab0)
+[DIAG]           VM_DATA=[0x7328dbe340,0x7328dc250c) ISO_DATA=[0x7328dc2b40,0x7329367359)
+[DIAG] 扫描完成: ISO表(v3精确)=0 VM表(v3精确)=0 C模式=0 指向ISO_DATA的u64=5
+
+----- ISO_DATA 头部 0x00-0xd0 -----
+[DIAG] ISO_DATA @0x7328dc2b40+00: 005a4819dcdcf5f5 0000000300000000
+[DIAG] ISO_DATA @0x7328dc2b40+10: 6164383700000000 6662366465663733
+[DIAG] ISO_DATA @0x7328dc2b40+20: 6131363339383431 3432383635323133
+[DIAG] ISO_DATA @0x7328dc2b40+30: 646f727066336639 632d6f6e20746375
+[DIAG] ISO_DATA @0x7328dc2b40+40: 6d6d6f635f65646f 2d6f6e2073746e65
+[DIAG] ISO_DATA @0x7328dc2b40+50: 74735f6672617764 636172745f6b6361
+[DIAG] ISO_DATA @0x7328dc2b40+60: 2065646f6d5f7365 6e695f7075646564
+[DIAG] ISO_DATA @0x7328dc2b40+70: 6f69746375727473 73612d6f6e20736e
+[DIAG] ISO_DATA @0x7328dc2b40+80: 736d2d6f6e206e61 73742d6f6e206e61
+[DIAG] ISO_DATA @0x7328dc2b40+90: 68732d6f6e206e61 7461645f64657261
+[DIAG] ISO_DATA @0x7328dc2b40+a0: 2034366d72612061 2064696f72646e61
+[DIAG] ISO_DATA @0x7328dc2b40+b0: 73736572706d6f63 746e696f702d6465
+[DIAG] ISO_DATA @0x7328dc2b40+c0: 2008892200737265 42c0835d0d872c92
+----- VM_DATA 头部 0x00-0x40（对照）-----
+[DIAG] VM_DATA @0x7328dbe340+00: 000041ccdcdcf5f5 0000000300000000
+[DIAG] VM_DATA @0x7328dbe340+10: 6164383700000000 6662366465663733
+[DIAG] VM_DATA @0x7328dbe340+20: 6131363339383431 3432383635323133
+[DIAG] VM_DATA @0x7328dbe340+30: 646f727066336639 632d6f6e20746375
+[DIAG] ISO_DATA+0x40 对象头解读: tags=0x5f65646f (cid=8037) f@+8=0x2d6f6e2073746e65 f@+16=0x74735f6672617764
+[DIAG] 候选 DataStart 内容 @0x50: dwarf_stack_trac
+[DIAG] 候选 DataStart 内容 @0x48: ents no-dwarf_st
+===== DIAG 结束，进入 Invoke 复现（带 SIGSEGV 捕获）=====
+
+[E3-PASS-CANDIDATE] runnable 达成（待真机复现确认）
+
+[FAEE] 完成 stage=diag。本轮仅编译验证，未上真机。
