@@ -1,0 +1,52 @@
+{
+  "source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\symbols_3108\\libflutter.so",
+  "vm_syms": {
+    "Dart_Initialize": 10400316,
+    "Dart_CreateIsolateGroup": 10406716,
+    "Dart_CurrentIsolate": 10409932,
+    "Dart_EnterIsolate": 10410232,
+    "Dart_ExitIsolate": 10410572,
+    "Dart_ShutdownIsolate": 10408852,
+    "Dart_EnterScope": 10416764,
+    "Dart_ExitScope": 10417372,
+    "Dart_IsolateMakeRunnable": 10410848,
+    "Dart_Invoke": 10465356,
+    "Dart_LookupLibrary": 10489084,
+    "Dart_RootLibrary": 10482808,
+    "Dart_LibraryUrl": 10488008,
+    "Dart_GetClass": 10483560,
+    "Dart_NewStringFromCString": 10433144,
+    "Dart_NewInteger": 10428360,
+    "Dart_NewBoolean": 10432188,
+    "Dart_StringToCString": 10435568,
+    "Dart_IntegerToInt64": 10430356,
+    "Dart_BooleanValue": 10432320,
+    "Dart_IsError": 10381708,
+    "Dart_GetError": 10384472,
+    "Dart_IsNull": 10418144,
+    "Dart_IsString": 10421128,
+    "Dart_IsInteger": 10420140,
+    "Dart_IsLibrary": 10422548,
+    "Dart_GetField": 10469396,
+    "Dart_InvokeClosure": 10467732,
+    "Dart_NewList": 10438248,
+    "Dart_ToString": 10391676,
+    "Dart_IsList": 10421624,
+    "Dart_ListLength": 10440144
+  },
+  "flags": {
+    "flag_precompiled_mode": 11262688,
+    "flag_interpret_irregexp": 11279232,
+    "vm_isolate": 11294544,
+    "flags_initialized": 11288596
+  },
+  "vm_syms_found": 32,
+  "vm_syms_total": 32,
+  "missing": [],
+  "app_snapshot_syms": {
+    "_kDartVmSnapshotData": 832,
+    "_kDartVmSnapshotInstructions": 2162688,
+    "_kDartIsolateSnapshotData": 19136,
+    "_kDartIsolateSnapshotInstructions": 2255168
+  }
+}

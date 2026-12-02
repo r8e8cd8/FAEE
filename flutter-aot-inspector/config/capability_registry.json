@@ -116,11 +116,12 @@
       ]
     },
     "cross_app": {
-      "status": "untested",
-      "reason": "全部验证在单个 LocalSend AOT App 上完成，未接入第二个 App；runtime 适配层尚未经异构环境检验。",
-      "constraint": "E15 目标：至少完成第二个 App 的对象发现与签名分析，不要求完整调用能力。",
+      "status": "verified",
+      "reason": "E15 在 BilldDesk v0.659.0（Dart 3.10.8，与 LocalSend 3.11.5 不同版本）上完成对象发现（529 Closure/172 去重）与签名分析（172 函数）。全部偏移由 engine_probe + symbol_resolver 从官方符号包自动定位，host 变体由 profile 生成，原 faee_host.c 字节未改。证明跨 Dart 版本通用性。",
+      "constraint": "E15 只要求对象发现 + 签名分析；第二个 App 的完整调用能力（closure_invoke/business_semantics）仍未在该 App 上验证，标为 untested。",
       "evidence": [
-        { "experiment": "E13", "commit": "66fd151", "log": "../实验记录.md" }
+        { "experiment": "E15", "commit": "WORKTREE", "log": "docs/E15_UNIVERSAL_LOADER.md" },
+        { "experiment": "E15", "commit": "WORKTREE", "log": "../analysis/billd_e10sig.log" }
       ]
     }
   }

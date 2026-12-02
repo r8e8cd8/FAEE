@@ -1,0 +1,315 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "billd-arm64",
+  "description": "BilldDesk v0.659.0 android-arm64 AOT 环境档案。全部偏移由 E15 通用方案自动解析（engine_probe + symbol_resolver），非人工逆向。尚未动态跑通，能力状态 untested。",
+  "app": {
+    "name": "BilldDesk",
+    "package": "com.hsslive.billd_desk_flutter_pro",
+    "source": "https://github.com/galaxy-s10/billd-desk",
+    "apk": "C:/Users/yfh/Desktop/BilldDesk_v0.659.0.APK"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "device_model": "Seeker",
+    "device_serial": "SM02G40619126048",
+    "host_lib_dir": "/data/local/tmp/faee_billd"
+  },
+  "runtime": {
+    "dart_vm": "3.10.8 (stable)",
+    "dart_build_date": "Tue Jan 27 00:02:04 2026 -0800",
+    "engine_revision": "587c18f873b8ab57330422bce09047420d9c7f42",
+    "engine_symbol_source": "../analysis/symbols_3108/libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/587c18f873b8ab57330422bce09047420d9c7f42/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "4334bea5a64c893d9dd512ccfc2d1a1de06dc2e9da2ec9be75e644bfa214011f",
+        "size_bytes": 11107920
+      },
+      "libapp.so": {
+        "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+        "size_bytes": 8192944
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9000300b4080040b91f25007121030054f30300aac20600d042601991"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0x9eb23c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0x9ecb3c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0x9ed7cc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0x9ed8f8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0x9eda4c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0x9ed394",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0x9ef27c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0x9ef4dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0x9edb60",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0x9fb04c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0xa00cfc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0x9ff478",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0xa008c8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0x9ff768",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0x9f3278",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0x9f1fc8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0x9f2ebc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0x9f3bf0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0x9f2794",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0x9f2f40",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_IsError": {
+      "value": "0x9e698c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_GetError": {
+      "value": "0x9e7458",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0x9ef7e0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_IsString": {
+      "value": "0x9f0388",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0x9effac",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0x9f0914",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_GetField": {
+      "value": "0x9fc014",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0x9fb994",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_NewList": {
+      "value": "0x9f4668",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_ToString": {
+      "value": "0x9e907c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_IsList": {
+      "value": "0x9f0578",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0x9f4dd0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析 Dart_* 函数；3.11.5 对照 32/32 与 faee_host.c 写死值一致"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xabdae0",
+      "kind": "bss",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 符号库解析 C++ mangled 全局 FLAG_precompiled_mode；3.11.5 对照与 faee_host.c 写死值一致",
+      "note": "VM 级全局，跨二进制必须重新定位，禁止照抄"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xac1b80",
+      "kind": "bss",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 符号库解析 C++ mangled 全局 FLAG_interpret_irregexp；3.11.5 对照与 faee_host.c 写死值一致",
+      "note": "VM 级全局，跨二进制必须重新定位，禁止照抄"
+    },
+    "vm_isolate": {
+      "value": "0xac5750",
+      "kind": "bss",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 符号库解析 C++ mangled 全局 Dart::vm_isolate_；3.11.5 对照与 faee_host.c 写死值一致",
+      "note": "VM 级全局，跨二进制必须重新定位，禁止照抄"
+    },
+    "flags_initialized": {
+      "value": "0xac4014",
+      "kind": "bss",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f873b8 符号库解析 C++ mangled 全局 Flags::initialized_；3.11.5 对照与 faee_host.c 写死值一致",
+      "note": "VM 级全局，跨二进制必须重新定位，禁止照抄"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "snapshot",
+      "applies_to": "libapp.so@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: AOT libapp.so 导出符号 nm -D 直读；App 特定，跨 App 必然不同"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x210000",
+      "kind": "snapshot",
+      "applies_to": "libapp.so@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: AOT libapp.so 导出符号 nm -D 直读；App 特定，跨 App 必然不同"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x4ac0",
+      "kind": "snapshot",
+      "applies_to": "libapp.so@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: AOT libapp.so 导出符号 nm -D 直读；App 特定，跨 App 必然不同"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x226940",
+      "kind": "snapshot",
+      "applies_to": "libapp.so@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: AOT libapp.so 导出符号 nm -D 直读；App 特定，跨 App 必然不同"
+    },
+    "null_sentinel": {
+      "value": "0xab6e78",
+      "kind": "bss",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-v0.659.0-arm64",
+      "evidence": "E15: engine 587c18f8 符号库解析 _ZN4dart6Object5null_E；3.11.5 对照 0xaea1d0=Object::null_",
+      "note": "NULL_SENTINEL，跨版本必须重新定位"
+    }
+  },
+  "capabilities": {
+    "main_entry_invoke": "untested",
+    "library_identify": "untested",
+    "closure_scan": "untested",
+    "signature_parse": "untested",
+    "closure_invoke": "untested",
+    "positional_arguments": "untested",
+    "regexp_interpret_config": "untested",
+    "readonly_field_decode": "untested",
+    "business_semantics_validation": "untested",
+    "official_api_invoke": "untested",
+    "named_arguments": "untested",
+    "field_lookup_by_name": "untested",
+    "getter_receiver": "untested",
+    "cross_app": "untested"
+  },
+  "evidence": {
+    "app": "BilldDesk",
+    "experiments": [
+      "E15"
+    ],
+    "status": "untested",
+    "record": "docs/E15_UNIVERSAL_LOADER.md",
+    "note": "偏移已自动解析并交叉验证，但 host 尚未支持从 profile 读偏移，未动态跑通"
+  }
+}
