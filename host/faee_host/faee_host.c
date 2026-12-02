@@ -407,6 +407,26 @@ static void inspect_objectstore(void) {
         classify_ptr(T - 1, cls, sizeof(cls));
         printf("[OBJS] tables-1 归属: %s\n", cls);
         dump_mem("OS+0x7D0", S + 0x7d0, 0x60); }
+    /* 纠正：本构建启用指针压缩（ReadFill 中 refs 为 4 字节）。
+       instructions_tables_ 应按 u32 读，高 32 位继承 heap base。 */
+    {
+        uint32_t lo = *(const uint32_t*)(S + 0x800);
+        uint32_t hi = *(const uint32_t*)(S + 0x804);
+        printf("[OBJS] +0x800 拆分: lo(u32)=0x%08x hi(u32)=0x%08x 8B=0x%lx\n",
+               lo, hi, (unsigned long)*(const uint64_t*)(S + 0x800));
+        int found = 0;
+        for (int i=0; i<g_nregs && !found; i++) {
+            uintptr_t base = g_regs[i].start & 0xFFFFFFFF00000000ULL;
+            uintptr_t d = base | (uintptr_t)lo;
+            if (is_readable(d) && is_readable(d + 0x20)) {
+                printf("[OBJS] 解压命中 region[%d] base=0x%lx -> 0x%lx\n",
+                       i, (unsigned long)base, (unsigned long)d);
+                dump_mem("GOA_DECOMP", d, 0x40);
+                found = 1;
+            }
+        }
+        if (!found) printf("[OBJS] 解压候选均不可读 -> lo 不是合法压缩对象指针\n");
+    }
     if (T) {
         dump_mem("INSTR_TABLES", T, 0x40);
         if (is_readable(T + 0x20)) {
@@ -432,6 +452,154 @@ static void inspect_objectstore(void) {
                (unsigned long)g_bias_app,
                (unsigned long)(g_bias_app + reloc), (unsigned long)g_iso_instr,
                (g_bias_app + reloc == g_iso_instr) ? "一致" : "<<< 不一致");
+    }
+}
+
+
+/* ===== 唯一问题：AOT 的 Code 对象有没有被反序列化进堆？ =====
+ * 静态依据（libflutter.so 反汇编 CodeDeserializationCluster::ReadFill @0x8ddad8）：
+ *   mov w24,#0x2834 ; movk w24,#1,lsl#16  -> tags_ = 0x12834
+ *   stur x24,[x23,#-1]                    -> 对象头 8 字节写到对象起点
+ *   cid = (tags >> 12) & 0xfffff = 0x12 = 18 = kCodeCid
+ *   refs 数组元素 4 字节压缩值 -> 本构建启用指针压缩
+ * 两条独立指纹，不依赖字段布局猜测：
+ *   F1 对象头 (tags & 0xffffff00) == 0x12800
+ *   F2 u64 落在 instructions image 内（Code::entry_point_ / monomorphic_entry_point_ 裸 PC）
+ *   F1+F2 同体（头后紧跟两个 instr-image 指针）= Code 对象，误报概率极低
+ */
+static void code_forensics(void) {
+    parse_maps();
+    const uint64_t CODE_TAGS = 0x12834ULL;
+    const uint64_t CODE_MASK = 0xFFFFFF00ULL;  /* 保留 cid+size，忽略低 8 位 GC bits */
+    uintptr_t vi0=g_vm_instr,  vi1=g_vm_instr+g_vm_instr_sz;
+    uintptr_t ii0=g_iso_instr, ii1=g_iso_instr+g_iso_instr_sz;
+    long n_head=0, n_pc=0, n_pc_iso=0, n_pc_vm=0, n_pair=0;
+    uintptr_t head_hit[6]={0}, pc_hit[6]={0};
+    int nhead=0, npc=0;
+    for (int r=0; r<g_nregs; r++) {
+        if (!g_regs[r].w) continue;
+        uintptr_t st=g_regs[r].start, en=g_regs[r].end;
+        if (en - st > 512u*1024*1024) continue;
+        for (uintptr_t p=(st+7)&~(uintptr_t)7; p+0x20<=en; p+=8) {
+            uint64_t v = *(uint64_t*)p;
+            if ((v & CODE_MASK) == (CODE_TAGS & CODE_MASK)) {
+                n_head++;
+                if (nhead<6) head_hit[nhead++]=p;
+                uint64_t a=*(uint64_t*)(p+8), b=*(uint64_t*)(p+0x10);
+                if (((a>=ii0&&a<ii1)||(a>=vi0&&a<vi1)) &&
+                    ((b>=ii0&&b<ii1)||(b>=vi0&&b<vi1))) n_pair++;
+            }
+            if (v>=ii0 && v<ii1) { n_pc++; n_pc_iso++; if(npc<6) pc_hit[npc++]=p; }
+            else if (v>=vi0 && v<vi1) { n_pc++; n_pc_vm++; if(npc<6) pc_hit[npc++]=p; }
+        }
+    }
+    printf("[CODE] ===== Code 对象存在性判定 =====\n");
+    printf("[CODE] CODE_TAGS=0x12834 kCodeCid=18 | ISO_INSTR=[0x%lx,0x%lx) VM_INSTR=[0x%lx,0x%lx)\n",
+           (unsigned long)ii0,(unsigned long)ii1,(unsigned long)vi0,(unsigned long)vi1);
+    printf("[CODE] F1 Code对象头命中 = %ld\n", n_head);
+    printf("[CODE] F2 裸PC落在instr = %ld (ISO=%ld VM=%ld)\n", n_pc,n_pc_iso,n_pc_vm);
+    printf("[CODE] F1+F2 同体(Code双入口) = %ld\n", n_pair);
+    printf("[CODE] 判定: %s\n",
+           n_pair>0 ? ">>> Code 对象已加载进堆 <<<" :
+           (n_head>0 ? ">>> 有 Code 头但无双入口（需看 dump）<<<" :
+                       ">>> Code 对象未加载（0 命中）<<<"));
+    for (int i=0;i<nhead;i++) {
+        printf("[CODE] head#%d @0x%lx\n", i+1, (unsigned long)head_hit[i]);
+        dump_mem("CODE_OBJ", head_hit[i], 0x40);
+    }
+    for (int i=0;i<npc;i++) {
+        printf("[CODE] pc#%d @0x%lx\n", i+1, (unsigned long)pc_hit[i]);
+        dump_mem("PC_CTX", pc_hit[i]-0x10, 0x30);
+    }
+    printf("[CODE] ===== 判定结束 =====\n");
+}
+
+
+/* ===== 决定性实验：直接调用 ReversePc::Lookup(group, pc, false) =====
+ * 符号 _ZN4dart9ReversePc6LookupEPNS_12IsolateGroupEmb = 0x955dbc (LOCAL)
+ * 签名: CodePtr Lookup(IsolateGroup* group, uword pc, bool is_required=false)
+ * 返回压缩 CodePtr（高32=heap base 相关），0/null 表示查不到。
+ * 用已知落在 instr image 内的 PC 调用，验证 PC→Code 数据链是否可用。
+ */
+typedef uintptr_t (*ReversePcLookup_fn)(uintptr_t, uintptr_t, bool);
+/* __emutls_get_address: void* (*)(void* wrapper) —— wrapper = bias_flutter+0xaea888 */
+typedef void* (*EmutlsGetAddr_fn)(void*);
+static void reverse_pc_probe(void) {
+    parse_maps();
+    uintptr_t fn = g_bias_flutter + 0x955dbc;
+    Dart_Isolate iso = FN(S_CUR_ISO, Dart_CurrentIsolate_fn)();
+    if (!iso) { printf("[RPC] 无 current isolate\n"); return; }
+    uintptr_t group = untag(*(uintptr_t*)(untag((uintptr_t)iso) + 0x38));
+    printf("[RPC] Lookup=0x%lx group(iso+0x38)=0x%lx\n", (unsigned long)fn, (unsigned long)group);
+
+    /* 复现 EndInstructions 用的 IsolateGroup::Current()：TLS -> [+0x680] */
+    if (getenv("FAEE_TLS_PROBE")) {
+        EmutlsGetAddr_fn emu = (EmutlsGetAddr_fn)(g_bias_flutter + 0x4a4670);
+        void* wrapper = (void*)(g_bias_flutter + 0xaea888);
+        uintptr_t tls_block = (uintptr_t)emu(wrapper);
+        printf("[RPC] emutls block=0x%lx\n", (unsigned long)tls_block);
+        if (tls_block && is_readable(tls_block)) {
+            uintptr_t tls_base = *(uintptr_t*)tls_block;
+            printf("[RPC] tls_base=0x%lx\n", (unsigned long)tls_base);
+            if (tls_base && is_readable(tls_base + 0x688)) {
+                uintptr_t cur_group = untag(*(uintptr_t*)(tls_base + 0x680));
+                printf("[RPC] IsolateGroup::Current()=0x%lx %s\n",
+                       (unsigned long)cur_group,
+                       cur_group == group ? "== iso+0x38" : "<<< 与 iso+0x38 不同!");
+                if (is_readable(cur_group + 0x28)) {
+                    uintptr_t cur_store = untag(*(uintptr_t*)(cur_group + 0x20));
+                    printf("[RPC] current group ObjectStore=0x%lx\n", (unsigned long)cur_store);
+                    if (is_readable(cur_store + 0x808)) {
+                        printf("[RPC] current OS+0x800=0x%lx\n",
+                               (unsigned long)*(uintptr_t*)(cur_store + 0x800));
+                    }
+                }
+            }
+        }
+    }
+    /* dump group 头部 —— ReversePc::Lookup 读 group+0x10 的压缩指针 */
+    printf("[RPC] group(raw-1)=0x%lx\n", (unsigned long)(group - 1));
+    dump_mem("RPC_GROUP", group - 1, 0x40);
+    {
+        uint32_t g10 = *(uint32_t*)(group - 1 + 0x10);
+        printf("[RPC] group+0x10 (u32)=0x%08x  heapbase=0x%lx -> 0x%lx\n",
+               g10, (unsigned long)((group-1) & 0xffffffff00000000ULL),
+               (unsigned long)((((group-1) & 0xffffffff00000000ULL) | g10) + 0xf));
+    }
+    /* 探测 PC：VM instr + 若干偏移、ISO instr + 若干偏移、以及崩溃点 0x6b3fe4 */
+    uintptr_t pcs[] = {
+        g_vm_instr + 0x40, g_vm_instr + 0x1000, g_vm_instr + 0x13fe4,
+        g_vm_instr + 0x8000,
+        g_iso_instr + 0x40, g_iso_instr + 0x1000, g_iso_instr + 0x50000,
+        g_iso_instr + 0x700000,
+    };
+    ReversePcLookup_fn lookup = (ReversePcLookup_fn)fn;
+    if (getenv("FAEE_LOOKUP_ALL"))
+    for (unsigned i = 0; i < sizeof(pcs)/sizeof(pcs[0]); i++) {
+        uintptr_t r = lookup(group, pcs[i], false);
+        printf("[RPC] pc=0x%lx -> CodePtr=0x%lx %s\n",
+               (unsigned long)pcs[i], (unsigned long)r,
+               r ? "" : "<<< NULL（表查不到）");
+    }
+    /* 用 raw（带 b4 tag）group 试 —— Dart 堆对象地址形如 b4000071... */
+    if (getenv("FAEE_LOOKUP_RAW")) {
+        uintptr_t raw_group = *(uintptr_t*)(untag((uintptr_t)iso) + 0x38);
+        printf("[RPC] raw_group=0x%lx\n", (unsigned long)raw_group);
+        uintptr_t r = lookup(raw_group, g_vm_instr + 0x1000, false);
+        printf("[RPC] RAW Lookup -> 0x%lx\n", (unsigned long)r);
+    }
+    /* ===== 实验：把 ObjectStore+0x800 强制写为压缩 null，看 Lookup 是否优雅返回 =====
+     * 若崩溃消失且返回 0，则证明根因就是 instructions_tables_ 字段损坏。
+     * 压缩 null = 0x00008081（OS+0x7D0 dump 中反复出现 heap_base|0x8081）
+     */
+    if (getenv("FAEE_NULL_TABLES")) {
+        uintptr_t store = untag(*(uintptr_t*)(group + 0x20));
+        printf("[RPC] 强制 OS+0x800 = 压缩null(0x8081), 原值=0x%lx\n",
+               (unsigned long)*(uintptr_t*)(store + 0x800));
+        *(uint32_t*)(store + 0x800) = 0x00008081u;
+        uintptr_t r = lookup(group, g_vm_instr + 0x1000, false);
+        printf("[RPC] 写null后 Lookup -> 0x%lx %s\n", (unsigned long)r,
+               r ? "<<< 仍非null" : "<<< 优雅返回null（根因确认）");
     }
 }
 
@@ -755,6 +923,8 @@ int main(int argc, char** argv) {
         printf("\n----- ISO_INSTR 头部 0x00-0x80 -----\n");
         dump_mem("ISO_INSTR", g_iso_instr, 0x80);
         inspect_objectstore();
+        code_forensics();
+        reverse_pc_probe();
         scan_memory();
         printf("===== DIAG 结束，进入 Invoke 复现（带 SIGSEGV 捕获）=====\n");
     }
