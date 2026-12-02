@@ -368,6 +368,73 @@ static void dump_table_hit(const char* kind, uintptr_t p) {
     }
 }
 
+
+/* 按 EndInstructions 反汇编得到的真实链路读取：
+ * Isolate+0x38 -> IsolateGroup, IsolateGroup+0x20 -> ObjectStore,
+ * ObjectStore+0x800 -> instructions_tables_(GrowableObjectArray) */
+static uintptr_t untag(uintptr_t p) { return p & 0x00FFFFFFFFFFFFFFULL; }
+
+static void inspect_objectstore(void) {
+    parse_maps();
+    Dart_Isolate iso = FN(S_CUR_ISO, Dart_CurrentIsolate_fn)();
+    if (!iso) { printf("[OBJS] 无当前 isolate\n"); return; }
+    uintptr_t I = untag((uintptr_t)iso);
+    printf("[OBJS] Isolate=0x%lx (read=%d)\n", (unsigned long)I, is_readable(I + 0x40));
+    if (!is_readable(I + 0x40)) return;
+    uintptr_t G = untag(*(uintptr_t*)(I + 0x38));
+    printf("[OBJS] Isolate+0x38 -> Group=0x%lx (read=%d)\n",
+           (unsigned long)G, is_readable(G + 0x40));
+    if (!is_readable(G + 0x40)) return;
+    uintptr_t S = untag(*(uintptr_t*)(G + 0x20));
+    printf("[OBJS] Group+0x20 -> ObjectStore=0x%lx (read=%d)\n",
+           (unsigned long)S, is_readable(S + 0x810));
+    if (!is_readable(S + 0x810)) return;
+    uintptr_t T = untag(*(uintptr_t*)(S + 0x800));
+    printf("[OBJS] ObjectStore+0x800 -> instructions_tables=0x%lx %s\n",
+           (unsigned long)T, T ? "" : "<<< NULL（未注册）");
+    {   int n = 0;
+        for (int i = 0; i < g_nregs && n < 6; i++)
+            if ((g_regs[i].start >> 32) == 0x72u ||
+                (g_regs[i].start <= 0x72014fdfe0ULL && g_regs[i].end > 0x72014fdfe0ULL)) {
+                printf("[OBJS] heap区[%d] 0x%lx-0x%lx (0x%lx) w=%d\n", i,
+                       (unsigned long)g_regs[i].start, (unsigned long)g_regs[i].end,
+                       (unsigned long)(g_regs[i].end - g_regs[i].start), g_regs[i].w);
+                n++;
+            }
+    }
+    {   char cls[128]; classify_ptr(T, cls, sizeof(cls));
+        printf("[OBJS] tables 归属: %s\n", cls);
+        classify_ptr(T - 1, cls, sizeof(cls));
+        printf("[OBJS] tables-1 归属: %s\n", cls);
+        dump_mem("OS+0x7D0", S + 0x7d0, 0x60); }
+    if (T) {
+        dump_mem("INSTR_TABLES", T, 0x40);
+        if (is_readable(T + 0x20)) {
+            uintptr_t d = *(uintptr_t*)(T + 8);
+            uintptr_t l1 = *(uintptr_t*)(T + 0x10), l2 = *(uintptr_t*)(T + 0x18);
+            printf("[OBJS] 候选: data@+8=0x%lx len(+0x10)=%ld len(+0x18)=%ld\n",
+                   (unsigned long)d, (long)l1, (long)l2);
+            if (is_readable(d)) {
+                dump_mem("GOA_DATA", d, 0x40);
+                uintptr_t e0 = *(uintptr_t*)(d + 0x10);
+                printf("[OBJS] data[0]=0x%lx\n", (unsigned long)e0);
+                if (is_readable(e0 + 0x30)) dump_mem("TABLE", e0, 0x40);
+            }
+        }
+    }
+    /* InstructionsSection 重定位字段与实际加载基址的关系 */
+    if (is_readable(g_iso_instr + 0x80)) {
+        uintptr_t bss_off = *(uintptr_t*)(g_iso_instr + 0x50);
+        uintptr_t reloc = *(uintptr_t*)(g_iso_instr + 0x58);
+        printf("[OBJS] ISO_INSTR: bss_off=0x%lx reloc=0x%lx | bias_app=0x%lx "
+               "bias+reloc=0x%lx actual=0x%lx %s\n",
+               (unsigned long)bss_off, (unsigned long)reloc,
+               (unsigned long)g_bias_app,
+               (unsigned long)(g_bias_app + reloc), (unsigned long)g_iso_instr,
+               (g_bias_app + reloc == g_iso_instr) ? "一致" : "<<< 不一致");
+    }
+}
+
 static void scan_memory(void) {
     parse_maps();
     printf("[DIAG] 可读区域 %d 个 (跳过 %d)\n", g_nregs, g_skipped);
@@ -687,6 +754,7 @@ int main(int argc, char** argv) {
                      61069);
         printf("\n----- ISO_INSTR 头部 0x00-0x80 -----\n");
         dump_mem("ISO_INSTR", g_iso_instr, 0x80);
+        inspect_objectstore();
         scan_memory();
         printf("===== DIAG 结束，进入 Invoke 复现（带 SIGSEGV 捕获）=====\n");
     }
