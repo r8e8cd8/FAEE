@@ -1,0 +1,51 @@
+{
+  "purpose": "FAEE E4 主动调用目标函数清单（blutter 未构建，采用 字符串池扫描 + 开源源码 交叉验证）",
+  "method": {
+    "string_pool_scan": "scripts/e4_strings_scan.py 扫 extract/elf/libapp.so Latin-1 字符串池",
+    "source_cross_check": "host/ref/localsend_src（浅稀疏克隆 localsend/localsend，仅 app/lib）",
+    "tree_shake_check": "函数名与库 URL 同时存在于 libapp.so 字符串池"
+  },
+  "primary_target": {
+    "function": "isNewerVersion",
+    "library": "package:localsend_app/util/changelog.dart",
+    "signature": "bool isNewerVersion(String version, String other)",
+    "source": "app/lib/util/changelog.dart:65（v2.x 源码）",
+    "purity": "仅 dart:core（split/int.tryParse/循环比较），无 dart:io、无平台通道、无 Rust FFI",
+    "in_snapshot": {
+      "function_name": true,
+      "library_url": true
+    },
+    "test_vectors": [
+      {"args": ["1.19.0", "1.18.0"], "expect": true},
+      {"args": ["1.18.0", "1.19.0"], "expect": false},
+      {"args": ["1.19.0", "1.19.0"], "expect": false, "note": "等版本返回 false（末行 return a.length > b.length）"}
+    ],
+    "invoke_plan": "Dart_LookupLibrary(NewString('package:localsend_app/util/changelog.dart')) → Dart_Invoke(lib, NewString('isNewerVersion'), 2, [NewString, NewString]) → Dart_BooleanValue"
+  },
+  "backup_targets": [
+    {
+      "function": "parseChangelog",
+      "library": "package:localsend_app/util/changelog.dart",
+      "signature": "List<ChangelogRelease> parseChangelog(String markdown)",
+      "purity": "纯 Dart（RegExp + dart:convert），返回复杂对象需逐字段读取，作次选",
+      "in_snapshot": true
+    },
+    {
+      "function": "generateRandomAlias",
+      "library": "package:localsend_app/util/alias_generator.dart",
+      "signature": "String generateRandomAlias()",
+      "purity": "0 参、返回 String；依赖 Random（dart:math），作对照用",
+      "in_snapshot": true
+    }
+  ],
+  "avoid": [
+    "util/security_helper.dart（全部经 package:localsend_isolates/rust → Rust FFI）",
+    "frbgen_localsend_* 系列符号（flutter_rust_bridge 生成）",
+    "util/native/*（平台通道 MethodChannel）",
+    "convertFingerprintToAlphabet / fingerprintToIcons（泛型命名参数 / 返回 dart:ui IconData）"
+  ],
+  "risks": [
+    "E4 当前阻塞于 Dart_Invoke 栈帧遍历崩溃（见实验记录 E4 章节），本清单在崩溃修复后使用",
+    "library URL 形式若与 AOT 内注册不一致，LookupLibrary 返回 error（非崩溃），可降级用 RootLibrary 定位"
+  ]
+}
