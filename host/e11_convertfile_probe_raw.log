@@ -1,0 +1,46 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x6ee4270000 bias(app)=0x6ee1f57000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x6ee2d77060
+[FAEE]   slot[0] 0x6ee4bd6794 -> 0x6ee4bd6794
+[FAEE]   slot[1] 0x6ee4bd6cc4 -> 0x6ee4bd6cc4
+[FAEE]   slot[2] 0x6ee4bd6c24 -> 0x6ee4bd6c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x6ee2d77078
+[FAEE]   slot[0] 0x0 -> 0x6ee4bd6794
+[FAEE]   slot[1] 0x0 -> 0x6ee4bd6cc4
+[FAEE]   slot[2] 0x0 -> 0x6ee4bd6c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb40000714795e070
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] want="convertFile" heap_base=0x6d00000000
+[E9.3b] candidate Closure=0x6d01243751 fn=011cdc41 name=convertFileInfo nfix=2
+[E9.3b]   精确签名: type_params=0 implicit=1 fixed=2 optional=0 named=0 => 值参数=1
+[E9.3b] selected Closure ObjectPtr=0x6d01243751 name=convertFileInfo nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b] Dart_InvokeClosure(convertFileInfo, 0 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b-FAIL] Unhandled exception:
+NoSuchMethodError: Closure call with mismatched arguments: function 'CrossFileConverters.convertFileInfo'
+Receiver: Closure: (FileInfo) => Future<CrossFile> from Function 'convertFileInfo': static.
+Tried calling: CrossFileConverters.convertFileInfo()
+Found: CrossFileConverters.convertFileInfo(FileInfo) => Future<CrossFile>
+#0      Object.noSuchMethod (dart:core-patch/object_patch.dart:38)
+#1      _objectNoSuchMethod (dart:core-patch/object_patch.dart:88)

@@ -1150,8 +1150,129 @@ static int e6_read_string(uintptr_t base, uintptr_t nul, uint32_t c, char* out, 
 #define FAEE_CID_WSR            16
 #define FAEE_CID_CODE           18
 #define FAEE_CID_FUNCTIONTYPE   50
+#define FAEE_CID_TYPE           49
+#define FAEE_CID_TYPEPARAM      52
+#define FAEE_CID_TYPEPARAMS     8
+#define FAEE_CID_ARRAY          90
+#define FAEE_CID_IMMUTABLEARRAY 91
+#define FAEE_CID_GROWABLEARRAY  92
 #define FAEE_CID_ONEBYTESTRING  94
 #define FAEE_CID_NULL           171
+
+/* ---------------------------------------------------------------------------
+ * E10.1 精确 FunctionType 签名解析器（纯只读）
+ *
+ * 权威布局（Dart 3.11.5 host/ref/raw_object_3115.h）：
+ *   UntaggedObject          : +0x00 tags_(8)
+ *   UntaggedAbstractType    : +0x08 type_test_stub_entry_point_(8)
+ *                             +0x10 flags_(4) +0x14 padding_(4)
+ *                             +0x18 type_test_stub(4) +0x1c hash(4)
+ *   UntaggedFunctionType    : +0x20 type_parameters(4)
+ *                             +0x24 result_type(4)
+ *                             +0x28 parameter_types(4)
+ *                             +0x2c named_parameter_names(4)
+ *                             +0x30 packed_parameter_counts_(4)  <-- 位域
+ *                             +0x34 packed_type_parameter_counts_(4)
+ *
+ * packed_parameter_counts_ 位域（d3_object.h:9901-9923）：
+ *   bit 0      num_implicit_parameters   (1 bit)
+ *   bit 1      has_named_optional_parameters (1 bit)
+ *   bit 2..15  num_fixed_parameters       (14 bits)
+ *   bit 16..29 num_optional_parameters    (14 bits)
+ * packed_type_parameter_counts_：
+ *   bit 0..7   num_parent_type_arguments
+ *   bit 8..15  num_type_parameters
+ *
+ * 关键语义（d3_object.cc:9780 AreValidArgumentCounts）：
+ *   num_pos_params = num_fixed_parameters + num_opt_pos_params
+ *   隐式参数（receiver / 类型参数占位）已计入 num_fixed，
+ *   但对用户可见的值参数个数 = num_fixed - num_implicit。
+ *   这正是 E9 中 typeOf 报 nfix=1 而实际 0 值参数的根因。
+ * ------------------------------------------------------------------------- */
+typedef struct {
+    int type_params;      /* num_type_parameters */
+    int parent_type_args;
+    int num_implicit;     /* 隐式参数（receiver 等） */
+    int has_named;
+    int num_fixed;        /* 含隐式 */
+    int num_optional;
+    int value_params;     /* = num_fixed - num_implicit，用户可见位置参数 */
+    int nparam_types;     /* parameter_types 数组长度 */
+    int pt_cid;           /* parameter_types 的 class id */
+    int has_signature;    /* 1=解析到 FunctionType */
+} FAEE_SIG;
+
+static int faee_cid(uintptr_t base, uint32_t c);   /* 前向声明（定义在下方） */
+
+static void faee_parse_signature(uintptr_t hb, uintptr_t ftu, FAEE_SIG* s) {
+    memset(s, 0, sizeof(*s));
+    s->num_implicit = -1; s->num_fixed = -1; s->num_optional = -1;
+    s->value_params = -1; s->type_params = -1; s->parent_type_args = -1;
+    uint32_t packed = *(uint32_t*)(ftu + 0x30);
+    uint32_t tpacked = *(uint32_t*)(ftu + 0x34);
+    s->num_implicit  = (int)(packed & 1);
+    s->has_named     = (int)((packed >> 1) & 1);
+    s->num_fixed     = (int)((packed >> 2) & 0x3FFF);
+    s->num_optional  = (int)((packed >> 16) & 0x3FFF);
+    s->parent_type_args = (int)(tpacked & 0xFF);
+    s->type_params     = (int)((tpacked >> 8) & 0xFF);
+    s->value_params    = s->num_fixed - s->num_implicit;
+    /* parameter_types 数组长度 */
+    uint32_t arr = *(uint32_t*)(ftu + 0x28);
+    int ac = faee_cid(hb, arr);
+    s->pt_cid = ac;
+    if (ac == FAEE_CID_ARRAY || ac == FAEE_CID_IMMUTABLEARRAY || ac == FAEE_CID_GROWABLEARRAY) {
+        uintptr_t au = (hb | (uintptr_t)arr) - 1;
+        /* UntaggedArray: type_arguments@+0x08, length@+0x0c (COMPRESSED_SMI), data@+0x10 */
+        s->nparam_types = (int)((int32_t)(*(uint32_t*)(au + 0x0c)) >> 1);
+    } else {
+        s->nparam_types = -1;
+    }
+    s->has_signature = 1;
+}
+
+/* 取 Function 的真实 FunctionType（解 WSR 包装），返回其未打标地址；失败返回 0 */
+static uintptr_t faee_func_signature(uintptr_t hb, uintptr_t fu) {
+    uint32_t sc = *(uint32_t*)(fu + 0x20);
+    if (!(sc & 1)) return 0;
+    int cid = faee_cid(hb, sc);
+    uintptr_t su = (hb | (uintptr_t)sc) - 1;
+    if (cid == FAEE_CID_FUNCTIONTYPE) return su;
+    if (cid == FAEE_CID_WSR) {
+        /* WSR: target@+0x08, replacement@+0x0c */
+        uint32_t t = *(uint32_t*)(su + 0x08), r = *(uint32_t*)(su + 0x0c);
+        if (faee_cid(hb, t) == FAEE_CID_FUNCTIONTYPE) return (hb | (uintptr_t)t) - 1;
+        if (faee_cid(hb, r) == FAEE_CID_FUNCTIONTYPE) return (hb | (uintptr_t)r) - 1;
+    }
+    return 0;
+}
+
+/* 打印参数类型数组的每一项：cid + class-id + 类型参数标记 */
+static void faee_dump_param_types(uintptr_t hb, uintptr_t nul, uintptr_t ftu,
+                                  const FAEE_SIG* s, const char* tag) {
+    uint32_t arr = *(uint32_t*)(ftu + 0x28);
+    if (s->nparam_types <= 0) return;
+    uintptr_t au = (hb | (uintptr_t)arr) - 1;
+    int n = s->nparam_types;
+    for (int k = 0; k < n && k < 10; k++) {
+        uint32_t te = *(uint32_t*)(au + 0x10 + 4 * k);
+        int tc = faee_cid(hb, te);
+        const char* kind = "?";
+        int clsid = -1;
+        if (tc == FAEE_CID_TYPE) {                 /* Type: class-id 在 flags bits[3..] */
+            uintptr_t tu = (hb | (uintptr_t)te) - 1;
+            clsid = (int)((*(uint32_t*)(tu + 0x10) >> 3) & 0xFFFFF);
+            kind = (clsid == FAEE_CID_NULL) ? "dynamic" : "Type";
+        } else if (tc == FAEE_CID_TYPEPARAM) {
+            kind = "TypeParameter";
+        } else if (tc == FAEE_CID_NULL) {
+            kind = "Null";
+        } else if (tc == FAEE_CID_FUNCTIONTYPE) {
+            kind = "FunctionType";
+        }
+        printf("[%s]   param[%d] cid=%d %s class_id=%d\n", tag, k, tc, kind, clsid);
+    }
+}
 
 /* 把堆中 Library 的 ObjectPtr 构造成合法 Dart_Handle。
  * 源码依据（Dart 3.11.5，见 host/ref/）:
@@ -1646,6 +1767,7 @@ int main(int argc, char** argv) {
 
         uint32_t best_cp = 0; uintptr_t best_closure = 0;
         int best_nfix = -1; char best_nm[128] = {0};
+        int best_value = -1;
         int nseen = 0, nsegv = 0;
         for (int r = 0; r < g_nregs && !best_closure; r++) {
             uintptr_t st = g_regs[r].start, en = g_regs[r].end;
@@ -1683,6 +1805,16 @@ int main(int argc, char** argv) {
                 if (!best_closure) {
                     best_closure = hb | (uintptr_t)v; best_cp = fc; best_nfix = nfix;
                     strncpy(best_nm, nm, sizeof(best_nm) - 1);
+                    /* E10.1: 用精确解析器算真实值参数个数 */
+                    uintptr_t ftu = faee_func_signature(hb, fu);
+                    if (ftu) {
+                        FAEE_SIG sg; faee_parse_signature(hb, ftu, &sg);
+                        printf("[E9.3b]   精确签名: type_params=%d implicit=%d fixed=%d optional=%d"
+                               " named=%d => 值参数=%d\n",
+                               sg.type_params, sg.num_implicit, sg.num_fixed,
+                               sg.num_optional, sg.has_named, sg.value_params);
+                        best_value = sg.value_params;
+                    }
                 }
             }
             g_scan_active = 0;
@@ -1699,10 +1831,10 @@ int main(int argc, char** argv) {
         Dart_Handle ch = faee_handle_from_object(best_closure, &slot);
         printf("[E9.3b] Dart_IsError(closure)=%d\n", (int)FN(S_IS_ERROR, Dart_IsError_fn)(ch));
 
-        /* 实参个数：n:<count> 显式覆盖（VM 报错中的 Found: 才是权威），否则用 nfix。
-         * 说明: 泛型闭包的 FunctionType.num_fixed 可能含类型参数占位，不总是等于值参数个数。 */
+        /* 实参个数：n:<count> 显式覆盖，否则用精确解析出的值参数个数
+         * (num_fixed - num_implicit)，这是 VM AreValidArgumentCounts 的口径。 */
         int arg0 = 4;
-        int nargs = (best_nfix >= 0 && best_nfix <= 4) ? best_nfix : 0;
+        int nargs = (best_value >= 0 && best_value <= 4) ? best_value : 0;
         if (argc > 4 && strncmp(argv[4], "n:", 2) == 0) {
             nargs = atoi(argv[4] + 2); arg0 = 5;
             if (nargs < 0 || nargs > 4) nargs = 0;
@@ -1748,6 +1880,93 @@ int main(int argc, char** argv) {
         }
         printf("[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）\n");
         FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ============================================================================
+     * E10.1/E10.2 —— 闭包签名精确解析 + 自动发现
+     * 扫堆中所有真实 Closure，用精确 FunctionType 解析器输出每个闭包 function 的
+     * 完整签名（类型参数/隐式/固定/可选/命名/值参数个数/参数类型），并按库名过滤。
+     * 只读取证。argv[3]=名字子串（可空），argv[4]=库名子串（可空）。
+     * 用法: faee_host <dir> e10sig [nameSubstr] [libSubstr]
+     * ============================================================================ */
+    if (strcmp(stage, "e10sig") == 0) {
+        static const uintptr_t NULL_SENTINEL = 0x0aea1d0;
+        const char* want = (argc > 3) ? argv[3] : "";
+        const char* wlib = (argc > 4) ? argv[4] : "";
+        g_nregs = 0; parse_maps();
+        uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+        uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
+        printf("\n[E10.1] ===== 闭包精确签名解析（只读）=====\n");
+        printf("[E10.1] name_filter=\"%s\" lib_filter=\"%s\"\n", want, wlib);
+        typedef struct { uint32_t fc; char nm[96]; char lib[144];
+                         int tp, imp, fx, opt, named, val, npt, ptcid;
+                         int hpragma, hcode; int n; } SENT;
+        static SENT t[2048]; int nt = 0, total = 0, nsegv = 0;
+        for (int r = 0; r < g_nregs; r++) {
+            uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+            if (hb && (st < hb || st >= hb + 0x100000000ULL)) continue;
+            if (en - st > 512u * 1024 * 1024) continue;
+            g_scan_active = 1;
+            if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; nsegv++; continue; }
+            for (uintptr_t p = (st + 3) & ~(uintptr_t)3; p + 4 <= en; p += 4) {
+                uint32_t v = *(uint32_t*)p;
+                if (!(v & 1)) continue;
+                uintptr_t ob = (hb | (uintptr_t)v) - 1;
+                if (!is_readable(ob) || !is_readable(ob + 0x30)) continue;
+                if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 57) continue;   /* Closure */
+                total++;
+                uint32_t fc = *(uint32_t*)(ob + 0x14);
+                if (!(fc & 1)) continue;
+                uintptr_t fu = (hb | (uintptr_t)fc) - 1;
+                if (!is_readable(fu) || !is_readable(fu + 0x40)) continue;
+                if (((*(uint32_t*)fu >> 12) & 0xFFFFF) != 7) continue;
+                char nm[96]; nm[0] = 0;
+                e6_read_string(hb, nul0, *(uint32_t*)(fu + 0x18), nm, sizeof(nm));
+                if (want[0] && strstr(nm, want) == NULL) continue;
+                /* owner -> library url */
+                uint32_t own = *(uint32_t*)(fu + 0x1c);
+                char lurl[144]; lurl[0] = 0;
+                if ((own & 1) && is_readable((hb | own) - 1)) {
+                    uintptr_t ou = (hb | own) - 1;
+                    if (((*(uint32_t*)ou >> 12) & 0xFFFFF) == 5) {
+                        uint32_t lc = *(uint32_t*)(ou + 0x24);
+                        if ((lc & 1) && is_readable((hb | lc) - 1) && is_readable((hb | lc) - 1 + 0x40)) {
+                            e6_read_string(hb, nul0, *(uint32_t*)((hb | lc) - 1 + 0xc), lurl, sizeof(lurl));
+                        }
+                    }
+                }
+                if (wlib[0] && strstr(lurl, wlib) == NULL) continue;
+                /* 精确签名 */
+                FAEE_SIG sg; memset(&sg, 0, sizeof(sg));
+                uintptr_t ftu = faee_func_signature(hb, fu);
+                if (ftu) faee_parse_signature(hb, ftu, &sg);
+                uint32_t ktag = *(uint32_t*)(fu + 0x30);
+                int found = 0;
+                for (int k = 0; k < nt; k++) if (t[k].fc == fc) { t[k].n++; found = 1; break; }
+                if (!found && nt < 2048) {
+                    t[nt].fc = fc; strncpy(t[nt].nm, nm, 95); t[nt].nm[95] = 0;
+                    strncpy(t[nt].lib, lurl, 143); t[nt].lib[143] = 0;
+                    t[nt].tp = sg.type_params; t[nt].imp = sg.num_implicit;
+                    t[nt].fx = sg.num_fixed; t[nt].opt = sg.num_optional;
+                    t[nt].named = sg.has_named; t[nt].val = sg.value_params;
+                    t[nt].npt = sg.nparam_types;
+                    t[nt].ptcid = sg.pt_cid;
+                    t[nt].hpragma = (int)((ktag >> 26) & 1);
+                    t[nt].hcode = ((*(uint32_t*)(fu + 0x2c) & 1) &&
+                                  is_readable((hb | (uintptr_t)*(uint32_t*)(fu + 0x2c)) - 1)) ? 1 : 0;
+                    t[nt].n = 1; nt++;
+                }
+            }
+            g_scan_active = 0;
+        }
+        printf("[E10.1] Closure 实例 %d，去重 function %d，SEGV段 %d\n", total, nt, nsegv);
+        printf("[E10.1] %-36s %-4s %-4s %-4s %-4s %-4s %-4s %-4s %-5s %-4s %s\n",
+               "name", "tparam", "impl", "fixed", "opt", "named", "VALUE", "ntype", "ptcid", "prag", "lib");
+        for (int k = 0; k < nt; k++)
+            printf("[E10.1]   %-36s %-4d %-4d %-4d %-4d %-4d %-4d %-4d %-5d %-4d %s\n",
+                   t[k].nm, t[k].tp, t[k].imp, t[k].fx, t[k].opt, t[k].named,
+                   t[k].val, t[k].npt, t[k].ptcid, t[k].hpragma, t[k].lib[0] ? t[k].lib : "?");
         return 0;
     }
 
@@ -1934,9 +2153,9 @@ int main(int argc, char** argv) {
             uint32_t arr = *(uint32_t*)(ftu + 0x28);            /* parameter_types */
             int ac = faee_cid(hb, arr);
             printf("[E8] parameter_types array cid=%d", ac);
-            if (ac == 9 || ac == 10) {                           /* Array / ImmutableArray */
+            if (ac == FAEE_CID_ARRAY || ac == FAEE_CID_IMMUTABLEARRAY) {  /* Array / ImmutableArray */
                 uintptr_t au = (hb | (uintptr_t)arr) - 1;
-                int32_t alen = (int32_t)(*(uint32_t*)(au + 0x08)) >> 1;
+                int32_t alen = (int32_t)(*(uint32_t*)(au + 0x0c)) >> 1;  /* length@+0x0c */
                 printf(" len=%d\n", alen);
                 for (int k = 0; k < alen && k < 8; k++) {
                     uint32_t te = *(uint32_t*)(au + 0x10 + 4 * k);
@@ -1952,7 +2171,8 @@ int main(int argc, char** argv) {
                     if (tclass >= 0) printf("[E8]     type_class_id=%d\n", tclass);
                 }
             } else printf("\n");
-            printf("[E8-META-PASS] 目标 Function 自身真实签名可用；参数个数=%d（不做移植）\n", nfixed);
+            printf("[E8-META-PASS] 目标 Function 自身真实签名可用；值参数个数=%d（不做移植）\n",
+                   nfixed - nimpl);
             printf("[E8] 注: has_pragma=%d；若为 0，VM VerifyEntryPoint 会拒绝，本阶段不改写该位。\n",
                    (int)((ktag >> 26) & 1));
 

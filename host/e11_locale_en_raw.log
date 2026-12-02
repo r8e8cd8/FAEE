@@ -1,0 +1,41 @@
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x75e40da000 bias(app)=0x75d3850000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x75d4670060
+[FAEE]   slot[0] 0x75e4a40794 -> 0x75e4a40794
+[FAEE]   slot[1] 0x75e4a40cc4 -> 0x75e4a40cc4
+[FAEE]   slot[2] 0x75e4a40c24 -> 0x75e4a40c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x75d4670078
+[FAEE]   slot[0] 0x0 -> 0x75e4a40794
+[FAEE]   slot[1] 0x0 -> 0x75e4a40cc4
+[FAEE]   slot[2] 0x0 -> 0x75e4a40c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007782387290
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] want="canonicalizedLocale" heap_base=0x7400000000
+[E9.3b] candidate Closure=0x7401241411 fn=010a09c1 name=canonicalizedLocale nfix=2
+[E9.3b]   精确签名: type_params=0 implicit=1 fixed=2 optional=0 named=0 => 值参数=1
+[E9.3b] selected Closure ObjectPtr=0x7401241411 name=canonicalizedLocale nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=s:EN_us
+[E9.3b] Dart_InvokeClosure(canonicalizedLocale, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b] result: string = "EN_US"
+[E9.3b] result.ToString() = "EN_US"
+[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）

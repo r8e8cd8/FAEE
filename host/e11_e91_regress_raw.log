@@ -1,0 +1,41 @@
+[FAEE] stage=e9base dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x77d3855000 bias(app)=0x77b0da1000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x77b1bc1060
+[FAEE]   slot[0] 0x77d41bb794 -> 0x77d41bb794
+[FAEE]   slot[1] 0x77d41bbcc4 -> 0x77d41bbcc4
+[FAEE]   slot[2] 0x77d41bbc24 -> 0x77d41bbc24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x77b1bc1078
+[FAEE]   slot[0] 0x0 -> 0x77d41bb794
+[FAEE]   slot[1] 0x0 -> 0x77d41bbcc4
+[FAEE]   slot[2] 0x0 -> 0x77d41bbc24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb4000078a24da0a0
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.1] ===== 合法调用基准（官方 API，零伪造）=====
+[E9.1] target = dart:core::identityHashCode
+[E9.1] target = dart:core::identityHashCode  nargs=1
+[E9.1] Dart_LookupLibrary(dart:core) = OK
+[E9.1] Dart_IsLibrary = 1
+[E9.1] Dart_LibraryUrl = "dart:core"
+[E9.1]   arg[0] = i:7
+[E9.1] Dart_Invoke(dart:core, identityHashCode, 1) ...
+[E9.1] Invoke returned
+[E9.1] result: integer = 81207
+[E9.1] result.ToString() = "81207"
+[E9.1-PASS] 真实 Library -> 真实 Function -> 合法调用 -> 真实参数 -> 真实返回值 闭环成立
