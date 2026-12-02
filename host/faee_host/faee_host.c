@@ -29,6 +29,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <time.h>
+#include <signal.h>
+#include <ucontext.h>
+#include <unistd.h>
 
 #include "dart_api_3.11.5.h"
 
@@ -123,6 +126,150 @@ static void step(const char* s){printf("[FAEE] %s\n",s);fflush(stdout);}
 static void fail(const char* s){printf("[FAEE-FAIL] %s\n",s);fflush(stdout);}
 static bool entropy(uint8_t* b,intptr_t n){for(intptr_t i=0;i<n;i++)b[i]=(uint8_t)rand();return true;}
 
+/* ================= E4 诊断：内存取证 + SIGSEGV 现场捕获 =================
+ * 背景：E4 Dart_Invoke 在 VM 栈帧遍历/LookupDartCode(ReversePc) 处 SIGSEGV。
+ * 两条崩溃路径（identical / no-such-function）都收敛到 PC→Code 反查数据损坏。
+ * UntaggedInstructionsTable 布局（vm_raw_object.h:2435）：
+ *   +0  tags(header, 8B)  +8  code_objects_(压缩4B)  +16 length_(8B)
+ *   +24 rodata_(裸指针8B) +32 start_pc_(8B)          +40 end_pc_(8B)
+ * rodata_ 指向 OneByteString 的 Data{...DataEntry[]}（PC/栈图偏移表）。
+ * 诊断思路：不依赖任何内部符号，扫 /proc/self/maps 可写内存，
+ *   按 {length_, rodata_, start_pc_, end_pc_} 特征定位 InstructionsTable，
+ *   按 image 基址特征定位 IsolateGroup/ImageReader，dump 实际内容。
+ */
+static uintptr_t g_vm_data, g_vm_instr, g_iso_data, g_iso_instr;
+static uintptr_t g_vm_instr_sz, g_iso_instr_sz;
+
+struct region { uintptr_t start, end; bool w; };
+static struct region g_regs[1024];
+static int g_nregs = 0;
+
+static bool in_range(uintptr_t p, uintptr_t base, uintptr_t sz) {
+    return p >= base && p < base + sz;
+}
+static bool is_readable(uintptr_t p) {
+    for (int i = 0; i < g_nregs; i++)
+        if (p >= g_regs[i].start && p < g_regs[i].end) return true;
+    return false;
+}
+
+static void dump_mem(const char* label, uintptr_t addr, int len) {
+    if (!addr || !is_readable(addr) || !is_readable(addr + len - 1)) {
+        printf("[DIAG] %s @0x%lx: <不可读>\n", label, (unsigned long)addr);
+        return;
+    }
+    for (int off = 0; off < len; off += 16) {
+        uint64_t* q = (uint64_t*)(addr + off);
+        printf("[DIAG] %s @0x%lx+%02x: %016lx %016lx\n", label,
+               (unsigned long)addr, off, (unsigned long)q[0], (unsigned long)q[1]);
+    }
+}
+
+static void scan_memory(void) {
+    FILE* f = fopen("/proc/self/maps", "r");
+    if (!f) { printf("[DIAG] maps 打开失败\n"); return; }
+    char line[512];
+    while (fgets(line, sizeof(line), f) && g_nregs < 1024) {
+        uintptr_t s, e; char perms[8];
+        if (sscanf(line, "%lx-%lx %7s", &s, &e, perms) != 3) continue;
+        if (perms[0] != 'r') continue;
+        g_regs[g_nregs].start = s;
+        g_regs[g_nregs].end = e;
+        g_regs[g_nregs].w = (perms[1] == 'w');
+        g_nregs++;
+    }
+    fclose(f);
+    printf("[DIAG] 可读区域 %d 个\n", g_nregs);
+
+    int n_it = 0, n_vm_it = 0;
+    int n_hits[4] = {0,0,0,0};
+    static const char* base_names[4] = {"VM_DATA","VM_INSTR","ISO_DATA","ISO_INSTR"};
+    uintptr_t bases[4] = {g_vm_data, g_vm_instr, g_iso_data, g_iso_instr};
+
+    for (int r = 0; r < g_nregs; r++) {
+        if (!g_regs[r].w) continue;
+        uintptr_t s = g_regs[r].start, e = g_regs[r].end;
+        if (e - s > 512u * 1024 * 1024) continue;
+        for (uintptr_t p = (s + 7) & ~(uintptr_t)7; p + 48 <= e; p += 8) {
+            uint64_t* q = (uint64_t*)p;
+            /* InstructionsTable 特征: length_ | rodata_ | start_pc_ | end_pc_ */
+            if (q[0] > 0 && q[0] < 0x400000 &&
+                in_range(q[2], g_iso_instr, g_iso_instr_sz) &&
+                in_range(q[3], g_iso_instr, g_iso_instr_sz) && q[3] >= q[2]) {
+                if (n_it++ < 6) {
+                    printf("[DIAG] === ISO InstructionsTable 候选 @0x%lx (obj=%p) ===\n",
+                           (unsigned long)p, (void*)(p - 16));
+                    printf("[DIAG]   length_=%lu rodata_=0x%lx start_pc_=0x%lx end_pc_=0x%lx\n",
+                           (unsigned long)q[0], (unsigned long)q[1],
+                           (unsigned long)q[2], (unsigned long)q[3]);
+                    dump_mem("IT.raw", p - 16, 48);
+                    if (q[1] && is_readable(q[1]) && is_readable(q[1] + 16)) {
+                        uint32_t* d = (uint32_t*)q[1];
+                        printf("[DIAG]   rodata Data: canon_off=%u len=%u first_code=%u pad=%u\n",
+                               d[0], d[1], d[2], d[3]);
+                        uint32_t* ent = (uint32_t*)(q[1] + 16);
+                        printf("[DIAG]   entries[0..3]: pc=%u/%u/%u/%u\n",
+                               ent[0], ent[2], ent[4], ent[6]);
+                    } else {
+                        printf("[DIAG]   rodata_=0x%lx 不可读! <<< 崩溃根源候选\n",
+                               (unsigned long)q[1]);
+                    }
+                }
+            }
+            if (q[0] > 0 && q[0] < 0x400000 &&
+                in_range(q[2], g_vm_instr, g_vm_instr_sz) &&
+                in_range(q[3], g_vm_instr, g_vm_instr_sz) && q[3] >= q[2]) {
+                if (n_vm_it++ < 3) {
+                    printf("[DIAG] === VM InstructionsTable 候选 @0x%lx ===\n", (unsigned long)p);
+                    printf("[DIAG]   length_=%lu rodata_=0x%lx start_pc_=0x%lx end_pc_=0x%lx\n",
+                           (unsigned long)q[0], (unsigned long)q[1],
+                           (unsigned long)q[2], (unsigned long)q[3]);
+                }
+            }
+            /* image 基址特征（IsolateGroup / ImageReader 成员） */
+            for (int b = 0; b < 4; b++) {
+                if (q[0] == bases[b] && n_hits[b] < 4) {
+                    n_hits[b]++;
+                    printf("[DIAG] %s 指针 @0x%lx:\n", base_names[b], (unsigned long)p);
+                    dump_mem("  ctx", p - 32, 80);
+                }
+            }
+        }
+    }
+    printf("[DIAG] 扫描完成: ISO表=%d VM表=%d VM_DATA=%d VM_INSTR=%d ISO_DATA=%d ISO_INSTR=%d\n",
+           n_it, n_vm_it, n_hits[0], n_hits[1], n_hits[2], n_hits[3]);
+}
+
+/* SIGSEGV 现场：打印全部寄存器 + 关键内存 */
+static void segv_handler(int sig, siginfo_t* si, void* uc) {
+    ucontext_t* c = (ucontext_t*)uc;
+    char buf[256];
+    int n = snprintf(buf, sizeof(buf),
+        "[SEGV] addr=0x%lx pc=0x%lx sp=0x%lx lr=x30=0x%lx\n",
+        (unsigned long)(uintptr_t)si->si_addr,
+        (unsigned long)c->uc_mcontext.pc, (unsigned long)c->uc_mcontext.sp,
+        (unsigned long)c->uc_mcontext.regs[30]);
+    write(1, buf, n);
+    for (int i = 0; i < 28; i += 3) {
+        n = snprintf(buf, sizeof(buf), "[SEGV] x%d=0x%lx x%d=0x%lx x%d=0x%lx\n",
+            i, (unsigned long)c->uc_mcontext.regs[i],
+            i + 1, (unsigned long)c->uc_mcontext.regs[i + 1],
+            i + 2, (unsigned long)c->uc_mcontext.regs[i + 2]);
+        write(1, buf, n);
+    }
+    /* x26 = Dart Thread 寄存器（VM 以 -ffixed-x26 编译，C++ 帧中保留） */
+    uintptr_t thr = c->uc_mcontext.regs[26];
+    n = snprintf(buf, sizeof(buf), "[SEGV] Thread(x26)=0x%lx heapbase guess: [0x50]=0x%lx [0x58]=0x%lx\n",
+        (unsigned long)thr, *(unsigned long*)(thr + 0x50), *(unsigned long*)(thr + 0x58));
+    write(1, buf, n);
+    dump_mem("[SEGV] Thread.raw", thr, 64);
+    dump_mem("[SEGV] fault-ctx", (uintptr_t)si->si_addr & ~(uintptr_t)0xf, 32);
+    n = snprintf(buf, sizeof(buf), "[SEGV] exit\n");
+    write(1, buf, n);
+    _exit(88);
+}
+/* ================= 诊断段结束 ================= */
+
 /* 打印一个 Dart_Handle 的诊断信息（利用仍存在的 API） */
 static void dump_handle(const char* label, Dart_Handle h) {
     if (FN(S_IS_ERROR, Dart_IsError_fn)(h)) {
@@ -140,7 +287,13 @@ static void dump_handle(const char* label, Dart_Handle h) {
         printf("[FAEE] %s = integer: %lld (conv %s)\n", label, (long long)v,
                FN(S_IS_ERROR, Dart_IsError_fn)(r) ? "ERR" : "ok");
     } else {
-        printf("[FAEE] %s = <non-null handle, type not classified>\n", label);
+        bool bv = false;
+        Dart_Handle r = FN(S_BOOL_VALUE, Dart_BoolValue_fn)(h, &bv);
+        if (!FN(S_IS_ERROR, Dart_IsError_fn)(r)) {
+            printf("[FAEE] %s = boolean: %s\n", label, bv ? "true" : "false");
+        } else {
+            printf("[FAEE] %s = <non-null handle, type not classified>\n", label);
+        }
     }
     fflush(stdout);
 }
@@ -150,6 +303,13 @@ int main(int argc, char** argv) {
     const char* stage = (argc > 2) ? argv[2] : "e3";
     char path[512];
     srand((unsigned)time(NULL));
+
+    setvbuf(stdout, NULL, _IONBF, 0);
+    struct sigaction sa; memset(&sa, 0, sizeof(sa));
+    sa.sa_sigaction = segv_handler;
+    sa.sa_flags = SA_SIGINFO;
+    sigaction(SIGSEGV, &sa, NULL);
+    sigaction(SIGBUS, &sa, NULL);
 
     printf("[FAEE] stage=%s dir=%s\n", stage, dir);
 
@@ -163,6 +323,12 @@ int main(int argc, char** argv) {
     dl_iterate_phdr(phdr_cb,NULL);
     if (!g_bias_flutter||!g_bias_app){fail("load bias 未找到");return 1;}
     printf("[FAEE] bias(flutter)=0x%lx bias(app)=0x%lx\n",(unsigned long)g_bias_flutter,(unsigned long)g_bias_app);
+    g_vm_data  = g_bias_app + APP_SYMS[A_VM_DATA].value;
+    g_vm_instr = g_bias_app + APP_SYMS[A_VM_INSTR].value;
+    g_iso_data = g_bias_app + APP_SYMS[A_ISO_DATA].value;
+    g_iso_instr= g_bias_app + APP_SYMS[A_ISO_INSTR].value;
+    g_vm_instr_sz  = 0x16a20;   /* E1: VM Instr header w0 */
+    g_iso_instr_sz = 0x767070;  /* E1: ISO Instr header w0 */
 
     for (int i=0;i<VM_SYMS_N;i++) g_fn[i]=(void*)(g_bias_flutter+VM_SYMS[i].value);
 
@@ -248,6 +414,13 @@ int main(int argc, char** argv) {
     if(FN(S_CUR_ISO,Dart_CurrentIsolate_fn)()!=iso){fail("runnable 后无法重入");return 1;}
     step("runnable 后 EnterIsolate OK");
 
+    /* ---- 诊断阶段：内存取证 ---- */
+    if(strcmp(stage,"diag")==0){
+        printf("\n===== DIAG 内存取证 =====\n");
+        scan_memory();
+        printf("===== DIAG 结束，进入 Invoke 复现（带 SIGSEGV 捕获）=====\n");
+    }
+
     /* ---- E4: Dart_Invoke 验证执行链 ---- */
     if(strcmp(stage,"e4")==0){
         printf("\n----- E4 主动调用验证 -----\n");
@@ -272,13 +445,20 @@ int main(int argc, char** argv) {
            否则跑一组 dart:core 顶层纯函数候选，找到第一个 Invoke 成功的。 */
         if(argc>4){
             const char* fnname=argv[4];
-            int64_t x=(argc>5)?strtoll(argv[5],NULL,10):7;
-            int64_t y=(argc>6)?strtoll(argv[6],NULL,10):7;
             Dart_Handle fn_h=FN(S_NEWSTR,Dart_NewStr_fn)(fnname);
-            Dart_Handle a=FN(S_NEWINT,Dart_NewInt_fn)(x);
-            Dart_Handle b=FN(S_NEWINT,Dart_NewInt_fn)(y);
-            Dart_Handle args[2]={a,b};
-            printf("[FAEE] E4 custom Invoke %s(%lld,%lld) ...\n",fnname,(long long)x,(long long)y);
+            /* 参数支持 "s:xxx" 字符串形式，否则按 int64 处理 */
+            Dart_Handle a, b;
+            if (argc > 5 && strncmp(argv[5], "s:", 2) == 0)
+                a = FN(S_NEWSTR, Dart_NewStr_fn)(argv[5] + 2);
+            else
+                a = FN(S_NEWINT, Dart_NewInt_fn)((argc > 5) ? strtoll(argv[5], NULL, 10) : 7);
+            if (argc > 6 && strncmp(argv[6], "s:", 2) == 0)
+                b = FN(S_NEWSTR, Dart_NewStr_fn)(argv[6] + 2);
+            else
+                b = FN(S_NEWINT, Dart_NewInt_fn)((argc > 6) ? strtoll(argv[6], NULL, 10) : 7);
+            Dart_Handle args[2] = {a, b};
+            printf("[FAEE] E4 custom Invoke %s(%s, %s) ...\n", fnname,
+                   (argc > 5) ? argv[5] : "7", (argc > 6) ? argv[6] : "7");
             fflush(stdout);
             Dart_Handle res=FN(S_INVOKE,Dart_Invoke_fn)(lib,fn_h,2,args);
             step("E4: Dart_Invoke returned");
