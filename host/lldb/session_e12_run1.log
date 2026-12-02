@@ -1,0 +1,148 @@
+﻿(lldb) command source -s 0 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e12_parseentry.lldb'
+Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e12_parseentry.lldb'.
+(lldb) # E12 P0: _parseEntry(String) 瑙﹀彂 object.cc:9223 Function::CreateNameArray UNREACHABLE
+(lldb) # 鐩爣: 鎶?SIGABRT 鏃剁殑瀹屾暣 native 璋冪敤鏍堬紙绗﹀彿鍖栵級锛岀‘璁?9223 鐨勭湡瀹炶Е鍙戣矾寰?(lldb) # 鐢ㄦ硶: lldb -b --source run_e12_parseentry.lldb
+(lldb) platform select remote-android
+  Platform: remote-android
+ Connected: no
+(lldb) platform connect connect://localhost:5039
+  Platform: remote-android
+    Triple: aarch64-unknown-linux-android
+OS Version: 36 (6.1.172-android14-11-g5b6e3d242716-ab15726104)
+  Hostname: localhost
+ Connected: yes
+WorkingDir: /
+    Kernel: #1 SMP PREEMPT Thu Jun 25 02:09:38 UTC 2026
+(lldb) platform settings -w /data/local/tmp/faee
+(lldb) settings set target.env-vars FAEE_LLD=1
+(lldb) process handle SIGABRT -p false -s true -n true
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGABRT      false    true     true   
+(lldb) process handle SIGTRAP -p false -s false -n false
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGTRAP      false    false    false  
+(lldb) target create /data/local/tmp/faee/faee_host
+Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
+(lldb) process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
+Process 7035 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\A2984F40\faee_host' (aarch64)
+(lldb) continue
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+(lldb) [FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7d434f3000 bias(app)=0x7d2afba000
+(lldb) [FAEE][LLD] READY bias=0x7d434f3000 (waiting SIGTRAP)
+(lldb) [FAEE] Dart_Initialize 鎸囩汗鏍￠獙閫氳繃
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+(lldb) [FAEE] Dart_Initialize 杩斿洖 NULL
+(lldb) [FAEE] BSS(VM): bss_offset=0x780060 bss=0x7d2bdda060
+[FAEE]   slot[0] 0x7d43e59794 -> 0x7d43e59794
+[FAEE]   slot[1] 0x7d43e59cc4 -> 0x7d43e59cc4
+[FAEE]   slot[2] 0x7d43e59c24 -> 0x7d43e59c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7d2bdda078
+[FAEE]   slot[0] 0x0 -> 0x7d43e59794
+[FAEE]   slot[1] 0x0 -> 0x7d43e59cc4
+[FAEE]   slot[2] 0x0 -> 0x7d43e59c24
+[FAEE] Dart_CreateIsolateGroup ...
+(lldb) [FAEE] isolate=0xb400007e56953570
+[FAEE] EnterScope OK
+
+----- E3-5 鍏冩暟鎹帰娴?-----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 杩斿洖 NULL
+[FAEE] runnable 鍚?EnterIsolate OK
+(lldb) 
+[E9.3b] ===== 鐪熷疄 Closure 闂存帴璋冪敤锛圖art_InvokeClosure锛岄浂浼€狅級=====
+[E9.3b] want="_parseEntry" heap_base=0x7c00000000
+(lldb) [E9.3b] candidate Closure=0x7c01243001 fn=0117cf81 name=_parseEntry@1076387549 nfix=2
+[E9.3b]   绮剧‘绛惧悕: type_params=0 implicit=1 fixed=2 optional=0 named=0 => 鍊煎弬鏁?1
+[E9.3b] selected Closure ObjectPtr=0x7c01243001 name=_parseEntry@1076387549 nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=s:feat: add dark mode
+[E9.3b] Dart_InvokeClosure(_parseEntry@1076387549, 1 args) ...
+(lldb) ../../../flutter/third_party/dart/runtime/vm/object.cc: 9223: error: unreachable code
+(lldb) Process 7035 resuming
+Process 7035 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGABRT
+    frame #0: 0x0000007ff6a909bc libc.so`abort + 156
+libc.so`abort:
+->  0x7ff6a909bc <+156>: mov    x1, xzr
+    0x7ff6a909c0 <+160>: mov    w0, #0x6                  ; =6 
+    0x7ff6a909c4 <+164>: bl     0x7ff6b0d610              ; symbol stub for: signal
+    0x7ff6a909c8 <+168>: mov    w0, #0xac                 ; =172
+(lldb) target symbols add -s libflutter.so C:/Users/yfh/Desktop/FAEE_P0/host/ref/libflutter_symbols.so
+symbol file 'C:\Users\yfh\Desktop\FAEE_P0\host\ref\libflutter_symbols.so' has been added to 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\0D216F3F-630E-1105-257F-8A3F74E22C9B-43C22A51\libflutter.so'
+(lldb) thread backtrace all
+* thread #1, name = 'faee_host', stop reason = signal SIGABRT
+  * frame #0: 0x0000007ff6a909bc libc.so`abort + 156
+    frame #1: 0x0000007d43daa400 libflutter.so`dart::Assert::Fail(this=<unavailable>, format=<unavailable>) const at assert.cc:54:3
+    frame #2: 0x0000007d43e27348 libflutter.so`dart::Function::CreateNameArray(this=<unavailable>, space=<unavailable>) const at object.cc:9223:3
+    frame #3: 0x0000007d43e989f8 libflutter.so`dart::CreateSpecializedFunction(thread=<unavailable>, zone=0x0000007fffffe3b8, regexp=0x0000007fffffe4f0, specialization_cid=<unavailable>, sticky=<unavailable>, owner=<unavailable>) at regexp.cc:5549:6
+    frame #4: 0x0000007d43db7380 libflutter.so`dart::BootstrapNatives::DN_RegExp_factory(dart::Thread*, dart::Zone*, dart::NativeArguments*) [inlined] dart::RegExp::New(zone=0x0000007fffffe3b8, space=kNew) at object.cc:27617:7
+    frame #5: 0x0000007d43db7300 libflutter.so`dart::BootstrapNatives::DN_RegExp_factory(dart::Thread*, dart::Zone*, dart::NativeArguments*) [inlined] dart::RegExpEngine::CreateRegExp(thread=<unavailable>, pattern=0x0000007fffffe440, flags=(value_ = 1)) at regexp.cc:5577:41
+    frame #6: 0x0000007d43db7300 libflutter.so`dart::BootstrapNatives::DN_RegExp_factory(dart::Thread*, dart::Zone*, dart::NativeArguments*) [inlined] dart::CanonicalRegExpTraits::NewKey(key=<unavailable>) at canonical_tables.cc:123:10
+    frame #7: 0x0000007d43db7300 libflutter.so`dart::BootstrapNatives::DN_RegExp_factory(dart::Thread*, dart::Zone*, dart::NativeArguments*) [inlined] dart::ObjectPtr dart::HashSet<dart::UnorderedHashTable<dart::CanonicalRegExpTraits, 0l, dart::WeakAcqRelStorageTraits>, dart::WeakAcqRelStorageTraits>::InsertNewOrGet<dart::RegExpKey>(this=0x0000007fffffe280, key=<unavailable>) const at hash_table.h:831:11
+    frame #8: 0x0000007d43db7300 libflutter.so`dart::BootstrapNatives::DN_RegExp_factory(dart::Thread*, dart::Zone*, dart::NativeArguments*) [inlined] dart::DN_HelperRegExp_factory(isolate=<unavailable>, thread=<unavailable>, zone=<unavailable>, arguments=<unavailable>) at regexp.cc:72:21
+    frame #9: 0x0000007d43db7258 libflutter.so`dart::BootstrapNatives::DN_RegExp_factory(thread=<unavailable>, zone=<unavailable>, arguments=<unavailable>) at regexp.cc:24:1
+    frame #10: 0x0000007d43df9ffc libflutter.so`dart::NativeEntry::BootstrapNativeCallWrapper(args=0x0000007fffffef50, func=(libflutter.so`dart::BootstrapNatives::DN_RegExp_factory(dart::Thread*, dart::Zone*, dart::NativeArguments*) at regexp.cc:24)) at native_entry.cc:150:37
+    frame #11: 0x0000007d43dfa738 libflutter.so`dart::NativeEntry::LinkNativeCall(args=0x0000007fffffef50) at native_entry.cc:330:5
+    frame #12: 0x0000007d2b66dfe8 libapp.so`_kDartVmSnapshotInstructions + 81896
+    frame #13: 0x0000007d2b6954f4 libapp.so`_kDartIsolateSnapshotInstructions + 150196
+    frame #14: 0x0000007d2bb6ef90 libapp.so`_kDartIsolateSnapshotInstructions + 5236048
+    frame #15: 0x0000007d2bdb5624 libapp.so`_kDartIsolateSnapshotInstructions + 7621604
+    frame #16: 0x0000007d2bb6ec54 libapp.so`_kDartIsolateSnapshotInstructions + 5235220
+    frame #17: 0x0000007d2bb6ec00 libapp.so`_kDartIsolateSnapshotInstructions + 5235136
+    frame #18: 0x0000007d2b66dcdc libapp.so`_kDartVmSnapshotInstructions + 81116
+    frame #19: 0x0000007d43dda568 libflutter.so`dart::DartEntry::InvokeFunction(dart::Function const&, dart::Array const&, dart::Array const&) [inlined] dart::InvokeDartCode(entry_point=<unavailable>, arguments_descriptor=0xb400007f5694cbb8, arguments=0xb400007f5694cb98, thread=0xb400007d648d7970) at dart_entry.cc:126:7
+    frame #20: 0x0000007d43dda560 libflutter.so`dart::DartEntry::InvokeFunction(function=<unavailable>, arguments=0xb400007f5694cb98, arguments_descriptor=0xb400007f5694cbb8) at dart_entry.cc:171:10
+    frame #21: 0x0000007d43f201dc libflutter.so`::Dart_InvokeClosure(Dart_Handle, int, Dart_Handle *) [inlined] dart::DartEntry::InvokeClosure(thread=0xb400007e969560b0, arguments=0xb400007f5694cb98, arguments_descriptor=0xb400007f5694cbb8) at dart_entry.cc:331:10
+    frame #22: 0x0000007d43f20180 libflutter.so`::Dart_InvokeClosure(Dart_Handle, int, Dart_Handle *) [inlined] dart::DartEntry::InvokeClosure(thread=0xb400007e969560b0, arguments=0xb400007f5694cb98) at dart_entry.cc:316:10
+    frame #23: 0x0000007d43f2015c libflutter.so`Dart_InvokeClosure(closure=<unavailable>, number_of_arguments=<unavailable>, arguments=<unavailable>) at dart_api_impl.cc:4819:28
+    frame #24: 0x0000005555561a54 faee_host`main + 15076
+    frame #25: 0x0000007ff6a89bbc libc.so`__libc_init + 124
+(lldb) register read
+General Purpose Registers:
+        x0 = 0x0000000000000000
+        x1 = 0x0000000000001b7b
+        x2 = 0x0000000000000006
+        x3 = 0x0000007fffffe040
+        x4 = 0x7160632e78737160
+        x5 = 0x7160632e78737160
+        x6 = 0x7160632e78737160
+        x7 = 0x7f7f7f7f7f7f7f7f
+        x8 = 0x00000000000000f0
+        x9 = 0x32c7aeb2cd606a60
+       x10 = 0x0000000000000001
+       x11 = 0x0000007ff6aa7200  libc.so`sigdelset64
+       x12 = 0x000000000000efa5
+       x13 = 0x000000007fffffff
+       x14 = 0x00000000016efcec
+       x15 = 0x000001073f920e6c
+       x16 = 0x0000007ff6b150f8  
+       x17 = 0x0000007ff6afac40  libc.so`getuid
+       x18 = 0x0000007ff7d40000
+       x19 = 0x0000000000001b7b
+       x20 = 0x0000000000001b7b
+       x21 = 0x00000000ffffffff
+       x22 = 0x0000007fffffe550
+       x23 = 0x0000007fffffe450
+       x24 = 0x0000007fffffe450
+       x25 = 0xb400007ed69494e8
+       x26 = 0x0000007fffffe3b8
+       x27 = 0x0000007fffffe4d0
+       x28 = 0x0000000000000001
+        fp = 0x0000007fffffe0c0
+        lr = 0x0000007ff6a90998  libc.so`abort + 120
+        sp = 0x0000007fffffe040
+        pc = 0x0000007ff6a909bc  libc.so`abort + 156
+      cpsr = 0x00001000
+
+(lldb) detach
+Process 7035 detached
+(lldb) (lldb) quit

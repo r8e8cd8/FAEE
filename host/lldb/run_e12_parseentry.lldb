@@ -1,0 +1,17 @@
+# E12 P0: _parseEntry(String) 触发 object.cc:9223 Function::CreateNameArray UNREACHABLE
+# 目标: 抓 SIGABRT 时的完整 native 调用栈（符号化），确认 9223 的真实触发路径
+# 用法: lldb -b --source run_e12_parseentry.lldb
+platform select remote-android
+platform connect connect://localhost:5039
+platform settings -w /data/local/tmp/faee
+settings set target.env-vars FAEE_LLD=1
+process handle SIGABRT -p false -s true -n true
+process handle SIGTRAP -p false -s false -n false
+target create /data/local/tmp/faee/faee_host
+process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
+continue
+target symbols add -s libflutter.so C:/Users/yfh/Desktop/FAEE_P0/host/ref/libflutter_symbols.so
+thread backtrace all
+register read
+detach
+quit
