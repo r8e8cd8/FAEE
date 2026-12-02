@@ -1,0 +1,279 @@
+{
+  "total": 9,
+  "failed": [],
+  "results": [
+    {
+      "entry": "feat: add dark mode",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 0,
+        "category_name": "feature",
+        "scopes": [],
+        "breaking": 0,
+        "text": "add dark mode"
+      },
+      "actual": {
+        "category": 0,
+        "scopes": [],
+        "breaking": 0,
+        "text": "add dark mode",
+        "text_len": 13,
+        "scopes_len": 0,
+        "scopes_items": []
+      },
+      "mismatches": []
+    },
+    {
+      "entry": "fix: crash",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 3,
+        "category_name": "fix",
+        "scopes": [],
+        "breaking": 0,
+        "text": "crash"
+      },
+      "actual": {
+        "category": 3,
+        "scopes": [],
+        "breaking": 0,
+        "text": "crash",
+        "text_len": 5,
+        "scopes_len": 0,
+        "scopes_items": []
+      },
+      "mismatches": []
+    },
+    {
+      "entry": "security: urgent",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 1,
+        "category_name": "security",
+        "scopes": [],
+        "breaking": 0,
+        "text": "urgent"
+      },
+      "actual": {
+        "category": 1,
+        "scopes": [],
+        "breaking": 0,
+        "text": "urgent",
+        "text_len": 6,
+        "scopes_len": 0,
+        "scopes_items": []
+      },
+      "mismatches": []
+    },
+    {
+      "entry": "random text",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 4,
+        "category_name": "other",
+        "scopes": [],
+        "breaking": 0,
+        "text": "random text"
+      },
+      "actual": {
+        "category": 4,
+        "scopes": [],
+        "breaking": 0,
+        "text": "random text",
+        "text_len": 11,
+        "scopes_len": 0,
+        "scopes_items": []
+      },
+      "mismatches": []
+    },
+    {
+      "entry": "feat(ui)!: breaking change",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 0,
+        "category_name": "feature",
+        "scopes": [
+          "ui"
+        ],
+        "breaking": 1,
+        "text": "breaking change"
+      },
+      "actual": {
+        "category": 0,
+        "scopes": [
+          "ui"
+        ],
+        "breaking": 1,
+        "text": "breaking change",
+        "text_len": 15,
+        "scopes_len": 1,
+        "scopes_items": [
+          "ui"
+        ]
+      },
+      "mismatches": []
+    },
+    {
+      "entry": "fix(android, ios): mobile crash",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 3,
+        "category_name": "fix",
+        "scopes": [
+          "android",
+          "ios"
+        ],
+        "breaking": 0,
+        "text": "mobile crash"
+      },
+      "actual": {
+        "category": 3,
+        "scopes": [
+          "android",
+          "ios"
+        ],
+        "breaking": 0,
+        "text": "mobile crash",
+        "text_len": 12,
+        "scopes_len": 2,
+        "scopes_items": [
+          "android",
+          "ios"
+        ]
+      },
+      "mismatches": []
+    },
+    {
+      "entry": "perf: speed up",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 2,
+        "category_name": "performance",
+        "scopes": [],
+        "breaking": 0,
+        "text": "speed up"
+      },
+      "actual": {
+        "category": 2,
+        "scopes": [],
+        "breaking": 0,
+        "text": "speed up",
+        "text_len": 8,
+        "scopes_len": 0,
+        "scopes_items": []
+      },
+      "mismatches": []
+    },
+    {
+      "entry": "i18n: translate",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 0,
+        "category_name": "feature",
+        "scopes": [
+          "i18n"
+        ],
+        "breaking": 0,
+        "text": "translate"
+      },
+      "actual": {
+        "category": 0,
+        "scopes": [
+          "i18n"
+        ],
+        "breaking": 0,
+        "text": "translate",
+        "text_len": 9,
+        "scopes_len": 1,
+        "scopes_items": [
+          "i18n"
+        ]
+      },
+      "mismatches": []
+    },
+    {
+      "entry": "docs: update readme",
+      "passed": true,
+      "steps": {
+        "identify": "ok",
+        "discover": "ok",
+        "check_callable": "ok",
+        "invoke": "ok",
+        "validate": "ok"
+      },
+      "expected": {
+        "category": 4,
+        "category_name": "other",
+        "scopes": [],
+        "breaking": 0,
+        "text": "docs: update readme"
+      },
+      "actual": {
+        "category": 4,
+        "scopes": [],
+        "breaking": 0,
+        "text": "docs: update readme",
+        "text_len": 19,
+        "scopes_len": 0,
+        "scopes_items": []
+      },
+      "mismatches": []
+    }
+  ]
+}

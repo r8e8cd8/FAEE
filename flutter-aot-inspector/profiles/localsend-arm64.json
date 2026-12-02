@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "localsend-arm64",
+  "description": "LocalSend v1.19.0 android-arm64 AOT 环境档案。数据来自 E1-E13 真机实测；offsets 仅适用本档案记录的二进制指纹。",
+  "app": {
+    "name": "LocalSend",
+    "package": "org.localsend.localsend_app",
+    "source": "../host/ref/localsend_src/app/lib"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "device_model": "Seeker",
+    "device_serial": "SM02G40619126048",
+    "host_lib_dir": "/data/local/tmp/faee"
+  },
+  "runtime": {
+    "dart_vm": "3.11.5 (stable)",
+    "dart_sdk_tag": "c70f78e7d682c158c15ca0c26c729b3ccb932284",
+    "snapshot_hash": "78da37fed6bf1489361a312568249f3f",
+    "precompiled": true,
+    "engine_symbol_source": "../host/ref/libflutter_symbols.so",
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "0c56c4a468224beb2336c7bacaee6d5885047a0075d613fe421871b4dceafdce",
+        "size_bytes": 11317744
+      },
+      "libapp.so": {
+        "sha256": "294d24fcfaf3dc5f9ad4b625d3029b6c7cd6749fe38e376bfc6eeb4f886cdb78",
+        "size_bytes": 14812080
+      }
+    }
+  },
+  "offsets": {
+    "flag_interpret_irregexp": {
+      "value": "0xaf5170",
+      "kind": "bss",
+      "applies_to": "libflutter.so@3.11.5@LocalSend-v1.19.0-arm64",
+      "evidence": "E12: llvm-nm -C libflutter_symbols.so 定位 FLAG_interpret_irregexp；LLDB 写 1 后 _parseEntry 跑通",
+      "note": "VM 级全局 bool flag，必须显式开启，默认 0。跨二进制版本必须重新定位，禁止照抄。"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xaf10b8",
+      "kind": "bss",
+      "applies_to": "libflutter.so@3.11.5@LocalSend-v1.19.0-arm64",
+      "evidence": "E4续5: LLDB 真机定案 FLAG_precompiled_mode=0 导致 Dart_Invoke 崩溃，置 1 后修复",
+      "note": "host 启动时由 faee_host.c 固定置 1，非可选项。"
+    },
+    "cid_changelog_entry": {
+      "value": 669,
+      "kind": "cid",
+      "applies_to": "libapp.so@LocalSend-v1.19.0-arm64",
+      "evidence": "E12/E13: _parseEntry 返回对象头实测 cid=669",
+      "note": "用户类 cid，跨 App 必然不同。"
+    },
+    "cid_category_enum": {
+      "value": 10325,
+      "kind": "cid",
+      "applies_to": "libapp.so@LocalSend-v1.19.0-arm64",
+      "evidence": "E13: category 字段对象头实测 cid=10325",
+      "note": "ChangelogCategory 枚举实例。"
+    },
+    "cid_growable_object_array": {
+      "value": 92,
+      "kind": "cid",
+      "applies_to": "libflutter.so@3.11.5",
+      "evidence": "host/ref/class_id_3115.h: CLASS_LIST 展开，GrowableObjectArray=92",
+      "note": "VM 预定义 cid，同 Dart 版本通用。"
+    },
+    "cid_bool": {
+      "value": 63,
+      "kind": "cid",
+      "applies_to": "libflutter.so@3.11.5",
+      "evidence": "host/ref/class_id_3115.h: Bool=63",
+      "note": "VM 预定义 cid。"
+    },
+    "cid_one_byte_string": {
+      "value": 94,
+      "kind": "cid",
+      "applies_to": "libflutter.so@3.11.5",
+      "evidence": "host/ref/class_id_3115.h: OneByteString=94",
+      "note": "VM 预定义 cid。"
+    },
+    "field_category": {
+      "value": "0x08",
+      "kind": "field",
+      "applies_to": "ChangelogEntry@LocalSend-v1.19.0-arm64",
+      "evidence": "E13: 源码字段顺序 + 9 组输入 enum index 0/1/2/3/4 逐一命中",
+      "note": "enum 实例 +0x08 为 int32 原始值（非 SmI<<1），等于声明序 feature/security/performance/fix/other。"
+    },
+    "field_scopes": {
+      "value": "0x0c",
+      "kind": "field",
+      "applies_to": "ChangelogEntry@LocalSend-v1.19.0-arm64",
+      "evidence": "E13: GrowableObjectArray 布局 raw_object_3115.h:3415，length@+0x0c / data@+0x10",
+      "note": "以 GrowableObjectArray.length 为准；底层 Array 可能有 null 容量余量。"
+    },
+    "field_breaking": {
+      "value": "0x10",
+      "kind": "field",
+      "applies_to": "ChangelogEntry@LocalSend-v1.19.0-arm64",
+      "evidence": "E13: Bool 单例 value_@+0x08；仅 feat(ui)! 组为 1",
+      "note": "与正则 group(3) 的 '!' 标记一致。"
+    },
+    "field_text": {
+      "value": "0x14",
+      "kind": "field",
+      "applies_to": "ChangelogEntry@LocalSend-v1.19.0-arm64",
+      "evidence": "E13: e6_read_string 从压缩指针解出完整字符串，与 group(4) 一致",
+      "note": "OneByteString，直接读字节；不要用栈槽 handle 经 Dart_ToString。"
+    }
+  },
+  "capabilities": {
+    "main_entry_invoke": "verified",
+    "library_identify": "verified",
+    "closure_scan": "verified",
+    "signature_parse": "verified",
+    "closure_invoke": "verified",
+    "positional_arguments": "verified",
+    "regexp_interpret_config": "limited",
+    "readonly_field_decode": "verified",
+    "business_semantics_validation": "verified",
+    "official_api_invoke": "limited",
+    "named_arguments": "unsupported",
+    "field_lookup_by_name": "unsupported",
+    "getter_receiver": "untested",
+    "cross_app": "untested"
+  },
+  "agent": {
+    "binary": "/data/local/tmp/faee/faee_host",
+    "stages": {
+      "e6": "main() 执行链基线",
+      "e81": "堆 Library 合法 Handle + URL 验证",
+      "e9base": "官方 Dart_Invoke 基准（需 pragma）",
+      "e9closure": "堆中 Closure 扫描",
+      "e9invoke": "真实 Closure 间接调用（位置参数）",
+      "e10sig": "精确签名解析",
+      "e13multi": "同进程多轮交叉执行 + 四字段只读解码"
+    },
+    "env_flags": {
+      "FAEE_IRREGEXP": {
+        "default": false,
+        "effect": "置 1 时把 FLAG_interpret_irregexp 设为 1，RegExp 走解释执行，绕过 object.cc:9223 AOT UNREACHABLE",
+        "evidence": "E12 / E13"
+      }
+    }
+  },
+  "evidence": {
+    "app": "LocalSend",
+    "experiments": ["E6", "E8.1", "E9.1", "E9.3", "E10", "E11", "E12", "E13"],
+    "status": "verified",
+    "baseline_commit": "66fd151",
+    "record": "../实验记录.md"
+  }
+}

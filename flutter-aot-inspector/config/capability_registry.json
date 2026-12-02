@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-12-02",
+  "capabilities": {
+    "main_entry_invoke": {
+      "status": "verified",
+      "reason": "root library main 通过 IsLookupOfMainFunctionInRootLibrary 硬编码豁免 VerifyEntryPoint，E6 真实执行并返回 Future（_state=8）。",
+      "constraint": "仅 root library main；不可推广到普通 App 函数。",
+      "evidence": [
+        { "experiment": "E6", "commit": "4b4ac8e", "log": "../host/e6_regress_raw.log" },
+        { "experiment": "E13-regress", "commit": "66fd151", "log": "../host/e13_regress_e6.log" }
+      ]
+    },
+    "library_identify": {
+      "status": "verified",
+      "reason": "从 Dart 堆定位 Library 对象并按 LocalHandle 槽构造合法 Dart_Handle；Dart_IsLibrary=1 且 URL 精确匹配，绕过 Dart_LookupLibrary。",
+      "constraint": "需要堆扫描 + ObjectPtr→LocalHandle 等价槽；Dart_LookupLibrary 对 App Library 仍返回 NotFound。",
+      "evidence": [
+        { "experiment": "E8.1", "commit": "b08644e", "log": "../host/e81_raw.log" },
+        { "experiment": "E13-regress", "commit": "66fd151", "log": "../host/e13_regress_e81.log" }
+      ]
+    },
+    "closure_scan": {
+      "status": "verified",
+      "reason": "堆中扫描到 1366 个 Closure（444 去重），能定位指定名字的真实 Closure 与 fn 地址。",
+      "constraint": "仅堆中存活的 Closure；顶层函数若未被 tear-off 则不在堆中（如 isNewerVersion 已实证缺失）。",
+      "evidence": [
+        { "experiment": "E9.3", "commit": "47b0534", "log": "../host/e9_closure_all_raw.log" },
+        { "experiment": "E10", "commit": "c56f341", "log": "../host/e10_sig_all_raw.log" }
+      ]
+    },
+    "signature_parse": {
+      "status": "verified",
+      "reason": "精确解析 FunctionType：VALUE = num_fixed - num_implicit；Array length 位于 +0x0c。e10sig 输出与 VM 权威 Found: 签名一致。",
+      "constraint": "AOT 剪枝后 main 等函数签名退化为 Null(cid171)，此时签名不可解析。",
+      "evidence": [
+        { "experiment": "E10", "commit": "c56f341", "log": "../host/e10_sig_all_raw.log" }
+      ]
+    },
+    "closure_invoke": {
+      "status": "verified",
+      "reason": "Dart_InvokeClosure 不检查 VerifyEntryPoint，只 IsCallable + AreValidArguments；真实 Closure + 合法 Handle + 位置参数可真实执行函数体。",
+      "constraint": "不支持命名参数；函数体若构造 RegExp 需开启 regexp_interpret_config。",
+      "evidence": [
+        { "experiment": "E9.3b", "commit": "47b0534", "log": "../host/e9_invoke_print_raw.log" },
+        { "experiment": "E11", "commit": "c56f341", "log": "../host/e12_regress_e11_raw.log" }
+      ]
+    },
+    "positional_arguments": {
+      "status": "verified",
+      "reason": "位置参数（int/String）正确送达：正确类型进入函数体，错误类型得到正常 TypeError，证明类型检查链完整。",
+      "constraint": "仅位置参数；命名参数见 named_arguments。",
+      "evidence": [
+        { "experiment": "E12", "commit": "d4d4cd3", "log": "../host/e11_typeerr_raw.log" },
+        { "experiment": "E13", "commit": "66fd151", "log": "../host/e13_full_feat.log" }
+      ]
+    },
+    "regexp_interpret_config": {
+      "status": "limited",
+      "reason": "把 VM 运行时 flag FLAG_interpret_irregexp 置 1，RegExp 走解释执行，跳过 CreateSpecializedFunction → CreateNameArray 的 AOT UNREACHABLE（object.cc:9223）。",
+      "constraint": "仅适用当前 libflutter.so（BSS +0xaf5170，Dart 3.11.5 LocalSend 构建）；必须显式 FAEE_IRREGEXP=1，默认关闭；VM 级全局配置，影响同 isolate 所有 RegExp。跨版本需重新 llvm-nm 定位。",
+      "evidence": [
+        { "experiment": "E12-P0", "commit": "a032b05", "log": "../host/lldb/session_e12_run1.log" },
+        { "experiment": "E12", "commit": "d4d4cd3", "log": "../host/lldb/session_e12_flag_run3.log" },
+        { "experiment": "E13", "commit": "66fd151", "log": "../host/e13_flag_off_raw.log" }
+      ]
+    },
+    "readonly_field_decode": {
+      "status": "verified",
+      "reason": "用 e6_read_string 直接从压缩指针读 OneByteString 内存（不构造 handle），成功解码 ChangelogEntry 的 category/scopes/breaking/text 四字段，与源码逐项一致。",
+      "constraint": "栈槽 handle 对 new-space 子对象不可靠（Dart_ToString 返回垃圾数字），必须走纯内存读取路径；仅支持已知布局的类型。",
+      "evidence": [
+        { "experiment": "E13", "commit": "66fd151", "log": "../host/e13_full_i18n.log" }
+      ]
+    },
+    "business_semantics_validation": {
+      "status": "verified",
+      "reason": "LocalSend 自有 _parseEntry(String)=>ChangelogEntry 在真实 AOT 中执行，9 组输入四字段与源码预期逐项对应，含 i18n badge 与 docs 保留前缀两处特殊分支。",
+      "constraint": "仅此一个 LocalSend 自有函数完成字段级语义闭环；不推广到其他 App/函数。",
+      "evidence": [
+        { "experiment": "E13", "commit": "66fd151", "log": "../host/e13_multi_3round_raw.log" }
+      ]
+    },
+    "official_api_invoke": {
+      "status": "limited",
+      "reason": "Dart_Invoke（官方路径）执行 Library 函数需 VerifyEntryPoint(kCallOnly)，AOT 下依赖 has_pragma；LocalSend 自有函数无 pragma 注解，被拒绝。",
+      "constraint": "E9.1 基准 identityHashCode(7)=81207 成立（dart:core 有 pragma）；App 自有函数走 Closure 间接路径。",
+      "evidence": [
+        { "experiment": "E9.1", "commit": "47b0534", "log": "../host/e9_base_identity_raw.log" },
+        { "experiment": "E9.2", "commit": "47b0534", "log": "../host/e8_dict_raw.log" }
+      ]
+    },
+    "named_arguments": {
+      "status": "unsupported",
+      "reason": "Dart_InvokeClosure 与 Dart_Invoke 的公开 API 均无 arg_names 参数；源码注释明确 'This API does not provide a way to pass named parameters.'。",
+      "constraint": "LocalSend 自有 _remainingTimeLong({required num h, required num m}) 因此不可调用。P1 待攻。",
+      "evidence": [
+        { "experiment": "E11", "commit": "c56f341", "log": "../host/ref/dart_api_impl_3.11.5.cc" }
+      ]
+    },
+    "field_lookup_by_name": {
+      "status": "unsupported",
+      "reason": "Dart_GetField(res, \"category\") 返回 NoSuchMethodError: no instance getter；AOT DropLibraryEntries 裁剪了名字字典。",
+      "constraint": "补字典会改 AOT 元数据，按约束禁止；替代方案是只读内存布局解码（见 readonly_field_decode）。",
+      "evidence": [
+        { "experiment": "E12", "commit": "d4d4cd3", "log": "../host/e12_parse_feat_raw.log" },
+        { "experiment": "E13", "commit": "66fd151", "log": "../host/e13_decode_feat_raw.log" }
+      ]
+    },
+    "getter_receiver": {
+      "status": "untested",
+      "reason": "堆中 LocalSend 自有 getter 多为 freezed 数据类 _$xxx tear-off（VALUE=1 隐式 receiver），需构造真实 receiver 才能调用。",
+      "constraint": "P2 待攻；避免在未取得真实 receiver 时伪造。",
+      "evidence": [
+        { "experiment": "E11", "commit": "c56f341", "log": "../host/e11_locale_dep_raw.log" }
+      ]
+    },
+    "cross_app": {
+      "status": "untested",
+      "reason": "全部验证在单个 LocalSend AOT App 上完成，未接入第二个 App；runtime 适配层尚未经异构环境检验。",
+      "constraint": "E15 目标：至少完成第二个 App 的对象发现与签名分析，不要求完整调用能力。",
+      "evidence": [
+        { "experiment": "E13", "commit": "66fd151", "log": "../实验记录.md" }
+      ]
+    }
+  }
+}

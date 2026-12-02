@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://faee.local/schema/capability_registry.schema.json",
+  "title": "FAEE Capability Registry",
+  "description": "能力注册表。每条必须记录状态、证据与原因——不只记录能否调用，还要记录为什么。",
+  "type": "object",
+  "required": ["schema_version", "updated", "capabilities"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "updated": { "type": "string", "description": "ISO 日期" },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status", "reason", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["verified", "limited", "unsupported", "untested"]
+          },
+          "reason": { "type": "string", "minLength": 1, "description": "为什么是这个状态" },
+          "constraint": { "type": "string", "description": "适用边界 / 失效条件" },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["experiment", "commit"],
+              "properties": {
+                "experiment": { "type": "string" },
+                "commit": { "type": "string" },
+                "log": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

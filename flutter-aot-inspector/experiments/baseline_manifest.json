@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "description": "实验基线索引：能力 -> 实验 -> commit -> 原始日志。原始资产保留在仓库根目录，本文件仅登记指针。",
+  "baseline_commits": {
+    "stable": "c56f341",
+    "current": "66fd151"
+  },
+  "assets": {
+    "experiment_record": "../实验记录.md",
+    "agent_source_frozen": "../host/faee_host/faee_host.c",
+    "raw_logs_dir": "../host",
+    "lldb_dir": "../host/lldb",
+    "scripts_dir": "../scripts",
+    "vm_reference_dir": "../host/ref",
+    "app_source_dir": "../host/ref/localsend_src"
+  },
+  "milestones": [
+    {
+      "id": "E6",
+      "title": "顶层 main() 执行链打通",
+      "commit": "4b4ac8e",
+      "status": "verified",
+      "logs": ["../host/e6_regress_raw.log", "../host/e12_regress_e6_raw.log"],
+      "capabilities": ["main_entry_invoke"]
+    },
+    {
+      "id": "E8",
+      "title": "堆 Library 合法 Dart_Handle + 两道门定位",
+      "commit": "b08644e",
+      "status": "verified",
+      "logs": ["../host/e81_raw.log", "../host/e8_dict_raw.log", "../host/e8_fingerprint_raw.log"],
+      "capabilities": ["library_identify", "field_lookup_by_name:unsupported"]
+    },
+    {
+      "id": "E9",
+      "title": "AOT 函数可达性与合法调用资格",
+      "commit": "47b0534",
+      "status": "verified",
+      "logs": ["../host/e9_base_identity_raw.log", "../host/e9_closure_all_raw.log", "../host/e9_invoke_print_raw.log"],
+      "capabilities": ["closure_scan", "closure_invoke", "official_api_invoke:limited"]
+    },
+    {
+      "id": "E10",
+      "title": "精确签名解析（VALUE = fixed - implicit）",
+      "commit": "c56f341",
+      "status": "verified",
+      "logs": ["../host/e10_sig_all_raw.log", "../host/e10_sig_typeof_raw.log"],
+      "capabilities": ["signature_parse"]
+    },
+    {
+      "id": "E11",
+      "title": "真实业务函数执行（intl 依赖库闭包）",
+      "commit": "c56f341",
+      "status": "verified_with_scope",
+      "note": "只证明底层执行机制，LocalSend 自有业务函数未通过；不得与 E12/E13 合并表述",
+      "logs": ["../host/e11_locale_en_raw.log", "../host/e11_locale_zh_raw.log", "../host/e11_typeerr_raw.log"],
+      "capabilities": ["positional_arguments", "named_arguments:unsupported"]
+    },
+    {
+      "id": "E12-P0",
+      "title": "_parseEntry 9223 根因定位（LLDB 符号栈）",
+      "commit": "a032b05",
+      "status": "verified",
+      "logs": ["../host/lldb/session_e12_run1.log", "../host/lldb/run_e12_parseentry.lldb"],
+      "capabilities": ["regexp_interpret_config"]
+    },
+    {
+      "id": "E12",
+      "title": "LocalSend 自有 _parseEntry 真实执行跑通",
+      "commit": "d4d4cd3",
+      "status": "verified_execution_only",
+      "note": "执行成功 + 参数敏感性；语义正确性待 E13",
+      "logs": ["../host/e12_parseentry_feat_raw.log", "../host/lldb/session_e12_flag_run3.log", "../host/e13_flag_off_raw.log"],
+      "capabilities": ["regexp_interpret_config", "readonly_field_decode"]
+    },
+    {
+      "id": "E13",
+      "title": "_parseEntry 业务语义验收完整闭环",
+      "commit": "66fd151",
+      "status": "verified",
+      "logs": [
+        "../host/e13_full_feat.log", "../host/e13_full_fix.log", "../host/e13_full_security.log",
+        "../host/e13_full_other.log", "../host/e13_full_breaking.log", "../host/e13_full_scopes.log",
+        "../host/e13_full_perf.log", "../host/e13_full_i18n.log", "../host/e13_full_docs.log",
+        "../host/e13_multi_3round_raw.log"
+      ],
+      "capabilities": ["readonly_field_decode", "business_semantics_validation"]
+    }
+  ]
+}

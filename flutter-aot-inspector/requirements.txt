@@ -1,0 +1,3 @@
+# flutter-aot-inspector 当前零三方依赖。
+# 仅使用 Python 3.10+ 标准库（json / argparse / subprocess / dataclasses / unittest）。
+# 设备侧依赖 adb 在 PATH 中；agent 二进制与 .so 由实验基线提供（见 profiles/*.json）。

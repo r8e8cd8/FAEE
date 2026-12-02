@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://faee.local/schema/runtime_profile.schema.json",
+  "title": "FAEE Runtime Profile",
+  "description": "一个 App/二进制组合的运行环境档案。offsets 中的每项必须标注 applies_to，禁止当作 Dart VM 通用常量。",
+  "type": "object",
+  "required": ["schema_version", "profile_id", "app", "target", "runtime", "offsets", "capabilities", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "profile_id": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "app": {
+      "type": "object",
+      "required": ["name", "package"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "package": { "type": "string" },
+        "source": { "type": "string", "description": "App 源码参照，用于语义预期推导" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["android_api", "abi", "device_model"],
+      "additionalProperties": false,
+      "properties": {
+        "android_api": { "type": "integer" },
+        "abi": { "type": "string", "enum": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"] },
+        "device_model": { "type": "string" },
+        "device_serial": { "type": "string" },
+        "host_lib_dir": { "type": "string", "description": "设备端 libflutter.so/libapp.so/faee_host 所在目录" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["dart_vm", "precompiled", "engine_symbol_source"],
+      "additionalProperties": false,
+      "properties": {
+        "dart_vm": { "type": "string" },
+        "dart_sdk_tag": { "type": "string" },
+        "snapshot_hash": { "type": "string" },
+        "precompiled": { "type": "boolean" },
+        "engine_symbol_source": { "type": "string" },
+        "binaries": {
+          "type": "object",
+          "description": "二进制指纹，用于确认 profile 与当前工件匹配",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["sha256", "size_bytes"],
+            "properties": {
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "size_bytes": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "offsets": {
+      "type": "object",
+      "description": "二进制相关常量。每项必须带 applies_to 与 evidence，禁止跨二进制复用。",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "applies_to", "evidence", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "value": { "type": ["integer", "string"] },
+          "kind": { "type": "string", "description": "bss | cid | snapshot | other" },
+          "applies_to": { "type": "string", "minLength": 1, "description": "适用二进制标识，如 libflutter.so@3.11.5@LocalSend-build" },
+          "evidence": { "type": "string", "description": "定位依据：实验编号 / llvm-nm / 源码文件" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "description": "该环境已验证的 VM API 能力。键与 capability_registry.json 对应。",
+      "additionalProperties": { "type": "string", "enum": ["verified", "limited", "unsupported", "untested"] }
+    },
+    "agent": {
+      "type": "object",
+      "description": "agent 二进制调用约定",
+      "properties": {
+        "binary": { "type": "string" },
+        "stages": { "type": "object", "additionalProperties": { "type": "string" } },
+        "env_flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "default": { "type": "boolean" },
+              "effect": { "type": "string" },
+              "evidence": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["app", "experiments", "status", "baseline_commit"],
+      "additionalProperties": false,
+      "properties": {
+        "app": { "type": "string" },
+        "experiments": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["verified", "partial", "experimental"] },
+        "baseline_commit": { "type": "string" },
+        "record": { "type": "string", "description": "实验记录路径（相对仓库根）" }
+      }
+    }
+  }
+}
