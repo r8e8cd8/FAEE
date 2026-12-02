@@ -133,6 +133,82 @@ class InterfaceTests(unittest.TestCase):
         self.assertEqual(r.status, "skipped")
 
 
+class PipelineFailureTests(unittest.TestCase):
+    """E14.1 V14：7 阶段失败语义离线验证（不依赖设备）。"""
+
+    def setUp(self):
+        from execution.pipeline import ExecutionPipeline, STAGES
+        self.STAGES = STAGES
+
+        class FakeProfile:
+            profile_id = "test-profile"
+            data = {"agent": {"stages": {"e9invoke": "真实 Closure 间接调用"}}}
+
+            def capability(self, name):
+                return "limited" if name == "regexp_interpret_config" else "untested"
+
+        self.pipe = ExecutionPipeline(FakeProfile(), None, None)
+
+    def test_stages_are_seven(self):
+        self.assertEqual(len(self.STAGES), 7)
+        self.assertEqual(self.STAGES[0], "environment")
+        self.assertEqual(self.STAGES[-1], "validate")
+
+    def test_report_passed_true_only_when_all_seven_ok(self):
+        steps = {s: ExecutionResult(s) for s in self.STAGES}
+        self.assertTrue(self.pipe.report(dict(steps))["passed"])
+        steps["discover"] = ExecutionResult.failure("discover", "无匹配")
+        report = self.pipe.report(steps)
+        self.assertEqual(len(report["steps"]), 7)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["steps"]["discover"]["status"], "failed")
+
+    def test_report_fills_missing_stage_as_skipped(self):
+        steps = {"environment": ExecutionResult("environment")}
+        report = self.pipe.report(steps)
+        self.assertEqual(len(report["steps"]), 7)
+        self.assertEqual(report["steps"]["validate"]["status"], "skipped")
+        self.assertFalse(report["passed"])
+
+    def test_skipped_carries_blocker_reason(self):
+        failed = ExecutionResult.failure("discover", "无匹配候选")
+        s = self.pipe._skipped("signature", failed)
+        self.assertEqual(s.status, "skipped")
+        self.assertIn("discover", s.data["reason"])
+        self.assertIn("无匹配候选", s.data["reason"])
+
+    def test_capability_blocks_named_arguments(self):
+        sig = {"name": "_remainingTimeLong", "named": 1,
+               "conditions": {"positional_arguments": "blocked"}}
+        r = self.pipe.stage_capability(sig, want_regexp_flag=False)
+        self.assertFalse(r.ok)
+        self.assertFalse(r.data["callable"])
+        self.assertTrue(any("命名参数" in e for e in r.errors))
+        self.assertIn("registry:named_arguments=unsupported", r.evidence)
+
+    def test_capability_allows_positional_with_limited_flag(self):
+        sig = {"name": "_parseEntry", "named": 0,
+               "conditions": {"positional_arguments": "ok"}}
+        r = self.pipe.stage_capability(sig, want_regexp_flag=True)
+        self.assertTrue(r.ok, r.errors)
+        self.assertTrue(r.data["callable"])
+
+    def test_capability_blocks_flag_when_profile_unauthorized(self):
+        class NoFlagProfile:
+            profile_id = "test"
+            data = {"agent": {"stages": {"e9invoke": "x"}}}
+
+            def capability(self, name):
+                return "untested"
+
+        self.pipe.profile = NoFlagProfile()
+        sig = {"name": "_parseEntry", "named": 0,
+               "conditions": {"positional_arguments": "ok"}}
+        r = self.pipe.stage_capability(sig, want_regexp_flag=True)
+        self.assertFalse(r.ok)
+        self.assertTrue(any("profile 声明" in e for e in r.errors))
+
+
 class BaselineTests(unittest.TestCase):
     def test_agent_source_untouched(self):
         """工程骨架不得以任何方式替换实验基线源码。"""

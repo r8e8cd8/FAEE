@@ -6,10 +6,12 @@
       "entry": "feat: add dark mode",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
@@ -34,10 +36,12 @@
       "entry": "fix: crash",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
@@ -62,10 +66,12 @@
       "entry": "security: urgent",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
@@ -90,10 +96,12 @@
       "entry": "random text",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
@@ -118,10 +126,12 @@
       "entry": "feat(ui)!: breaking change",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
@@ -152,10 +162,12 @@
       "entry": "fix(android, ios): mobile crash",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
@@ -189,10 +201,12 @@
       "entry": "perf: speed up",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
@@ -217,10 +231,12 @@
       "entry": "i18n: translate",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
@@ -251,10 +267,12 @@
       "entry": "docs: update readme",
       "passed": true,
       "steps": {
-        "identify": "ok",
+        "environment": "ok",
         "discover": "ok",
-        "check_callable": "ok",
-        "invoke": "ok",
+        "signature": "ok",
+        "capability": "ok",
+        "execute": "ok",
+        "decode": "ok",
         "validate": "ok"
       },
       "expected": {
