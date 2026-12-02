@@ -1,0 +1,111 @@
+(lldb) command source -s 0 'C:/Users/yfh/Desktop/FAEE_P0/host/lldb/run_e6_lld.lldb'
+Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e6_lld.lldb'.
+(lldb) # Run：e6 字典补洞 Invoke 取证（Library::Invoke / LookupEntry 断点）
+(lldb) # 用法: lldb -b --source run_e6_lld.lldb
+(lldb) platform select remote-android
+  Platform: remote-android
+ Connected: no
+(lldb) platform connect connect://localhost:5039
+  Platform: remote-android
+    Triple: aarch64-unknown-linux-android
+OS Version: 36 (6.1.172-android14-11-g5b6e3d242716-ab15726104)
+  Hostname: localhost
+ Connected: yes
+WorkingDir: /
+    Kernel: #1 SMP PREEMPT Thu Jun 25 02:09:38 UTC 2026
+(lldb) platform settings -w /data/local/tmp/faee
+(lldb) settings set target.env-vars FAEE_LLD=1
+(lldb) process handle SIGTRAP -p false -s true -n true
+NAME         PASS     STOP     NOTIFY
+===========  =======  =======  =======
+SIGTRAP      false    true     true   
+(lldb) target create /data/local/tmp/faee/faee_host
+Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
+(lldb) process launch -s -- /data/local/tmp/faee e6
+Process 19522 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\7EDBB4FF\faee_host' (aarch64)
+(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e6.py
+[LLDB] lldb_e6.py loaded (callbacks: linv/lkup)
+(lldb) continue
+[FAEE] stage=e6 dir=/data/local/tmp/faee
+(lldb) [FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7d51e36000 bias(app)=0x7d2e5cc000
+(lldb) [FAEE][LLD] READY bias=0x7d51e36000 (waiting SIGTRAP)
+(lldb) Process 19522 resuming
+Process 19522 stopped
+* thread #1, name = 'faee_host', stop reason = signal SIGTRAP
+    frame #0: 0x0000007ff5994148 libc.so`tgkill + 8
+libc.so`tgkill:
+->  0x7ff5994148 <+8>:  cmn    x0, #0x1, lsl #12         ; =0x1000 
+    0x7ff599414c <+12>: cneg   x0, x0, hi
+    0x7ff5994150 <+16>: b.hi   0x7ff5993bf0              ; __set_errno_internal
+    0x7ff5994154 <+20>: ret
+(lldb) script lldb_e6.attach_after_dlopen()
+successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt (host)
+[LLDB][ATTACH] bias(flutter) = 0x7d51e36000
+[LLDB][ATTACH] BP linv  load=0x7d52775458 (file+0x93f458)
+[LLDB][ATTACH] BP lkup  load=0x7d5276c2b0 (file+0x9362b0)
+(lldb) continue
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+(lldb) [FAEE] Dart_Initialize 返回 NULL
+(lldb) [FAEE] BSS(VM): bss_offset=0x780060 bss=0x7d2f3ec060
+[FAEE]   slot[0] 0x7d5279c794 -> 0x7d5279c794
+[FAEE]   slot[1] 0x7d5279ccc4 -> 0x7d5279ccc4
+[FAEE]   slot[2] 0x7d5279cc24 -> 0x7d5279cc24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7d2f3ec078
+[FAEE]   slot[0] 0x0 -> 0x7d5279c794
+[FAEE]   slot[1] 0x0 -> 0x7d5279ccc4
+[FAEE]   slot[2] 0x0 -> 0x7d5279cc24
+[FAEE] Dart_CreateIsolateGroup ...
+(lldb) [FAEE] isolate=0xb400007f358ba700
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+(lldb) 
+[LLDB][LKUP] ===== Library::LookupEntry #1 =====
+  name='ArgumentError' name_ptr=0x7c00012c71
+  [LKUP] lib=0x7c01581b81 url=dart:core
+  [LKUP] dict_compressed=0x1815211 dict_arr=0x7c01815210 len=167
+  name.header_hash=0x1ea5589c  hash%dict_size=70
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+(lldb) 
+[LLDB][LKUP] ===== Library::LookupEntry #2 =====
+  name='ArgumentError' name_ptr=0x7c00012c71
+  [LKUP] lib=0x7c01581b81 url=dart:core
+  [LKUP] dict_compressed=0x1815211 dict_arr=0x7c01815210 len=167
+  name.header_hash=0x1ea5589c  hash%dict_size=70
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+(lldb) [E6] heap_base=0x7c00000000 lib=0x7c01581701 dict=0x7c01814ae0 dict_size=2
+[E6] dict[0] 空
+[E6] dict[1] cid=7 owner=014a7bc1 name=main entry=0x7d2f3cc9fc
+[E6] 目标 main Function 压缩指针 = 0123aec1
+[E6] 已将 main 填入 2 个槽位
+[E6] 回读: dict[0]=0123aec1 dict[1]=0123aec1
+[E6] Dart_Invoke(package:localsend_app/main.dart, main, [List(0)]) ...
+(lldb) 
+[LLDB][INVOKE] ===== Library::Invoke #1 =====
+  name='main'  check_entrypoint(x4)=1  respect_reflectable(x5)=0
+[INVOKE] lib�����Ч: 0xb400007fd58c5ad8
+
+[LLDB][LKUP] ===== Library::LookupEntry #3 =====
+  name='main' name_ptr=0x7c018803b9
+  [LKUP] lib=0x7c01581701 url=package:localsend_app/main.dart
+  [LKUP] dict_compressed=0x1814ae1 dict_arr=0x7c01814ae0 len=3
+    slot[0] = 0x123aec1 name=main
+    slot[1] = 0x123aec1 name=main
+  name.header_hash=?  hash%dict_size=?
+  >>> LookupEntry ���� x0=0x0  (Function name=None)
+Process 19522 resuming
+Process 19522 stopped
+* thread #1, name = 'faee_host', stop reason = step out
+    frame #0: 0x0000007d527754fc libflutter_symbols.so`dart::Library::Invoke(dart::String const&, dart::Array const&, dart::Array const&, bool, bool) const [inlined] dart::Library::LookupLocalOrReExportObject(this=0xb400007fd58c5ad8, name=0xb400007fd58c5ac8) const at object.cc:14888:26
+(lldb) detach
+Process 19522 detached
+(lldb) (lldb) quit

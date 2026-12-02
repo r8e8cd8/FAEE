@@ -991,6 +991,26 @@ static void dump_handle(const char* label, Dart_Handle h) {
     fflush(stdout);
 }
 
+/* 解压缩指针指向的 OneByteString(cid=94)，失败返回 -1；成功返回长度 */
+static int e6_read_string(uintptr_t base, uintptr_t nul, uint32_t c, char* out, int outsz) {
+    if (!(c & 1)) return -1;
+    uintptr_t full = base | (uintptr_t)c;
+    if (full == nul) return -1;
+    uintptr_t u = full - 1;
+    if (!is_readable(u) || !is_readable(u + 0x30)) return -1;
+    uint32_t tags = *(uint32_t*)u;
+    if (((tags >> 12) & 0xFFFFF) != 94) return -1;   /* OneByteString */
+    int32_t sl = (int32_t)(*(uint32_t*)(u + 8)) >> 1;
+    if (sl < 0 || sl > 4096) return -1;
+    int n = (sl < outsz - 1) ? sl : (outsz - 1);
+    for (int k = 0; k < n; k++) {
+        char ch = ((const char*)(u + 0x10))[k];
+        out[k] = (ch >= 32 && ch < 127) ? ch : '?';
+    }
+    out[n] = 0;
+    return sl;
+}
+
 int main(int argc, char** argv) {
     setvbuf(stdout,NULL,_IONBF,0);
 
@@ -1165,6 +1185,308 @@ int main(int argc, char** argv) {
         fclose(fp);
         printf("[PROBE] 总计 found=%d miss=%d\n",nf,nm);
         FN(S_EXIT_SCOPE,Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ---- e5: Library dictionary 前景解剖（名字混淆判定）----
+     * Library untagged 布局(3.11.5, compressed ptr, header 8B):
+     *   name@+8  url@+0xc  private_key@+0x10  dictionary@+0x14
+     *   metadata@+0x18  toplevel_class@+0x1c
+     * Array: type_arguments@+8 length@+0xc(Smi) data@+0x10(4B/元素)
+     * String: hash@+8 length@+0xc(Smi) data@+0x10(OneByteString) */
+    if(strcmp(stage,"e5")==0){
+        static const uintptr_t NULL_SENTINEL = 0x0aea1d0; /* BSS: Object::null() */
+        const char* libname=(argc>3)?argv[3]:"package:localsend_app/main.dart";
+        FN(S_ENTER_SCOPE,Dart_EnterScope_fn)();
+        Dart_Handle lh=FN(S_NEWSTR,Dart_NewStr_fn)(libname);
+        Dart_Handle lib=FN(S_LOOKUP_LIB,Dart_LookupLibrary_fn)(lh);
+        if(FN(S_IS_ERROR,Dart_IsError_fn)(lib)){
+            printf("[E5-FAIL] 查库失败 %s: %s\n",libname,FN(S_GET_ERROR,Dart_GetError_fn)(lib));
+            FN(S_EXIT_SCOPE,Dart_ExitScope_fn)();return 1;
+        }
+        uintptr_t nul=*(uintptr_t*)(g_bias_flutter+NULL_SENTINEL);
+        uintptr_t base=nul&0xFFFFFFFF00000000ULL;
+        uintptr_t libp=*(uintptr_t*)lib;
+        printf("[E5] heap_base_hi=0x%llx null=0x%llx library=0x%llx\n",
+               (unsigned long long)base,(unsigned long long)nul,(unsigned long long)libp);
+        uintptr_t lu=libp-1;
+        uint32_t* f=(uint32_t*)lu;
+        printf("[E5] library tags=0x%08x cid=%u\n",f[0],(f[0]>>12)&0xFFFFF);
+        printf("[E5] name=%08x url=%08x pkey=%08x dict=%08x meta=%08x topcls=%08x\n",
+               f[2],f[3],f[4],f[5],f[6],f[7]);
+
+        /* 先解 url 字符串验证布局正确性，并记录 OneByteString 的 cid */
+        uint32_t scid=0xFFFFFFFF;
+        {
+            uint32_t uc=f[3];
+            if((uc&1)&&(uc!=nul)){
+                uintptr_t uu=(base|uc)-1;
+                uint32_t tags=*(uint32_t*)uu;
+                scid=(tags>>12)&0xFFFFF;
+                printf("[E5] url obj @0x%llx cid=%u 头部hexdump:\n",(unsigned long long)uu,scid);
+                for(int r=0;r<0x20;r+=16){
+                    printf("      +%02x:",r);
+                    for(int k=0;k<16;k++) printf(" %02x",((const uint8_t*)uu)[r+k]);
+                    printf("  |");
+                    for(int k=0;k<16;k++){char c=((const char*)uu)[r+k];putchar(c>=0x20&&c<0x7f?c:'.');}
+                    printf("|\n");
+                }
+                int32_t sl8=(int32_t)(*(uint32_t*)(uu+8))>>1;
+                int32_t slc=(int32_t)(*(uint32_t*)(uu+0xc))>>1;
+                printf("[E5] len@+8=%d  len@+0xc=%d\n",sl8,slc);
+                printf("[E5] data@+0xc: \"%.40s\"\n",(const char*)(uu+0xc));
+                printf("[E5] data@+0x10: \"%.40s\"\n",(const char*)(uu+0x10));
+            } else printf("[E5] url 解析异常 raw=%08x\n",uc);
+        }
+
+        /* 解 name / pkey / topcls，验证各字段 */
+        {
+            const char* names[3]={"name","pkey","topcls"};
+            uint32_t vals[3]={f[2],f[4],f[7]};
+            for(int i=0;i<3;i++){
+                uint32_t v=vals[i];
+                if(!((v&1)&&(base|v)!=nul)){printf("[E5] %s = null/smi %08x\n",names[i],v);continue;}
+                uintptr_t eu=(base|v)-1;
+                uint32_t tags=*(uint32_t*)eu;
+                uint32_t cid=(tags>>12)&0xFFFFF;
+                int32_t sl=(int32_t)(*(uint32_t*)(eu+8))>>1;
+                if(cid==scid&&sl>=0&&sl<255){
+                    char buf[256];
+                    for(int32_t k=0;k<sl;k++) buf[k]=((const char*)(eu+0x10))[k];
+                    buf[sl]=0;
+                    printf("[E5] %s cid=%u \"%s\"\n",names[i],cid,buf);
+                } else printf("[E5] %s cid=%u len?=%d @0x%llx\n",names[i],cid,sl,(unsigned long long)eu);
+            }
+        }
+
+        /* 解 dictionary：键(名字字符串)+值(Function/Field) 交替 */
+        uint32_t dc=f[5];
+        {
+            uintptr_t du=(base|dc)-1;
+            uint32_t dtags=*(uint32_t*)du;
+            int32_t dlen=(int32_t)(*(uint32_t*)(du+0xc))>>1;   /* Array: length@+0xc */
+            printf("[E5] dictionary cid=%u len@+0xc=%d\n",(dtags>>12)&0xFFFFF,dlen);
+            if(dlen>0&&dlen<100000){
+                int shown=0;
+                for(int32_t i=0;i<dlen&&shown<60;i++){
+                    uint32_t e=*(uint32_t*)(du+0x10+4*i);
+                    if((base|e)==nul){ printf("  dict[%d] null\n",i); shown++; continue; }
+                    if(!(e&1)){ printf("  dict[%d] smi=%d\n",i,(int32_t)e>>1); shown++; continue; }
+                    uintptr_t eu=(base|e)-1;
+                    uint32_t tags=*(uint32_t*)eu;
+                    uint32_t cid=(tags>>12)&0xFFFFF;
+                    /* Class(5)/Function(7)/Field(11): name 分别在 +8 / +0x18 / +8 */
+                    if (cid == 5 || cid == 7 || cid == 11) {
+                        uint32_t nc = *(uint32_t*)(eu + ((cid == 7) ? 0x18 : 8));
+                        const char* kind = (cid == 5) ? "Class" : (cid == 7) ? "Func" : "Field";
+                        if ((nc & 1) && (base | nc) != nul) {
+                            uintptr_t nu=(base|nc)-1;
+                            int32_t sl=(int32_t)(*(uint32_t*)(nu+8))>>1;
+                            char buf[128];
+                            int32_t sn=(sl>=0&&sl<120)?sl:120;
+                            for(int32_t k=0;k<sn;k++) buf[k]=((const char*)(nu+0x10))[k];
+                            buf[sn]=0;
+                            printf("  dict[%d] %s \"%s\"\n",i,kind,buf);
+                        } else printf("  dict[%d] %s name=null/smi %08x\n",i,kind,nc);
+                    } else printf("  dict[%d] cid=%u @0x%llx\n",i,cid,(unsigned long long)eu);
+                    shown++;
+                }
+                printf("[E5] 共显示 %d 个元素（上限 60）\n",shown);
+            }
+        }
+        FN(S_EXIT_SCOPE,Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ---- e6: 字典补洞 -> Dart_Invoke 执行 ----
+     * 根因: AOT Precompiler::DropLibraryEntries 清空非 entry-point 顶层名字,
+     *       Function 对象本体存活(owner==Library)。Dictionary 布局(object.cc):
+     *       [entry0..entryN, Smi(used)], LookupEntry: hash%dict_size 线性探测。
+     *       把目标 Function 写回空槽 -> Dart_Invoke 恢复命中。
+     * Function 布局: entry_point@+8 name@+0x18 owner@+0x1c */
+    if (strcmp(stage, "e6") == 0) {
+        static const uintptr_t NULL_SENTINEL = 0x0aea1d0;
+        const char* libname = (argc > 3) ? argv[3] : "package:localsend_app/main.dart";
+        const char* fnname = (argc > 4) ? argv[4] : "main";
+        FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
+        Dart_Handle lh = FN(S_NEWSTR, Dart_NewStr_fn)(libname);
+        Dart_Handle lib = FN(S_LOOKUP_LIB, Dart_LookupLibrary_fn)(lh);
+        if (FN(S_IS_ERROR, Dart_IsError_fn)(lib)) {
+            printf("[E6-FAIL] 查库失败 %s: %s\n", libname, FN(S_GET_ERROR, Dart_GetError_fn)(lib));
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        /* 刷新 maps（堆是启动后分配的，启动时的快照已过期） */
+        g_nregs = 0; parse_maps();
+        uintptr_t nul = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+        uintptr_t base = nul & 0xFFFFFFFF00000000ULL;
+        uintptr_t libp = *(uintptr_t*)lib;
+        uint32_t libc32 = (uint32_t)(libp & 0xFFFFFFFFu);
+        uintptr_t lu = libp - 1;
+        uint32_t dc = *(uint32_t*)(lu + 0x14);
+        uintptr_t du = (base | (uintptr_t)dc) - 1;
+        int32_t dlen = (int32_t)(*(uint32_t*)(du + 0xc)) >> 1;
+        int32_t dict_size = dlen - 1;
+        printf("[E6] heap_base=0x%llx lib=0x%llx dict=0x%llx dict_size=%d\n",
+               (unsigned long long)base, (unsigned long long)libp,
+               (unsigned long long)du, dict_size);
+        if (dict_size <= 0 || dict_size > 65536) {
+            printf("[E6-FAIL] 字典尺寸异常 len=%d\n", dlen);
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        /* 读取现有条目（正确 Function 偏移: entry_point@+8 name@+0x18 owner@+0x1c） */
+        uint32_t fn_c = 0;   /* 目标 Function 的压缩指针 */
+        for (int32_t i = 0; i < dict_size; i++) {
+            uint32_t e = *(uint32_t*)(du + 0x10 + 4 * i);
+            if (!(e & 1) || (base | (uintptr_t)e) == nul) { printf("[E6] dict[%d] 空\n", i); continue; }
+            uintptr_t ob = (base | (uintptr_t)e) - 1;
+            uint32_t cid = (*(uint32_t*)ob >> 12) & 0xFFFFF;
+            uint32_t owner = *(uint32_t*)(ob + 0x1c);
+            char nm[128];
+            int rl = e6_read_string(base, nul, *(uint32_t*)(ob + 0x18), nm, sizeof(nm));
+            printf("[E6] dict[%d] cid=%u owner=%08x name=%s entry=0x%llx\n", i, cid,
+                   owner, rl >= 0 ? nm : "(不可读)",
+                   (unsigned long long)(cid == 7 ? *(uintptr_t*)(ob + 8) : 0));
+            if (cid == 7 && rl >= 0 && strcmp(nm, fnname) == 0) fn_c = e;
+        }
+
+        if (!fn_c) {
+            /* 字典里没有 -> 扫堆: cid=7 且 owner==lib 或 owner==toplevel_class */
+            uint32_t topcls32 = *(uint32_t*)(lu + 0x1c);   /* toplevel_class */
+            uintptr_t fn_found = 0;
+            int n_top = 0, n_segv = 0;
+            printf("[E6] 字典无 %s，扫堆找 owner∈{%08x,%08x} 的 Function...\n", fnname, libc32, topcls32);
+            for (int r = 0; r < g_nregs; r++) {
+                uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+                if (st < base || st >= base + 0x100000000ULL) continue;
+                if (en - st > 512u * 1024 * 1024) continue;
+                g_scan_active = 1;
+                if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; n_segv++; continue; }
+                for (uintptr_t p = (st + 3) & ~(uintptr_t)3; p + 4 <= en; p += 4) {
+                    uint32_t v = *(uint32_t*)p;
+                    if (!(v & 1)) continue;
+                    uintptr_t full = base | (uintptr_t)v;
+                    if (full == nul) continue;
+                    uintptr_t ob = full - 1;
+                    if (!is_readable(ob) || !is_readable(ob + 0x40)) continue;
+                    uint32_t tags = *(uint32_t*)ob;
+                    if (((tags >> 12) & 0xFFFFF) != 7) continue;      /* Function */
+                    uint32_t owner = *(uint32_t*)(ob + 0x1c);
+                    if (owner != libc32 && owner != topcls32) continue;
+                    char nm[128];
+                    int rl = e6_read_string(base, nul, *(uint32_t*)(ob + 0x18), nm, sizeof(nm));
+                    if (n_top < 40) {
+                        printf("[E6] top-level Function \"%s\" entry=0x%llx owner=%08x\n",
+                               rl >= 0 ? nm : "?",
+                               (unsigned long long)*(uintptr_t*)(ob + 8), owner);
+                    }
+                    n_top++;
+                    if (rl >= 0 && strcmp(nm, fnname) == 0 && fn_found == 0) fn_found = full;
+                }
+                g_scan_active = 0;
+            }
+            printf("[E6] 顶层 Function 共 %d 个 (region SEGV 跳过 %d)\n", n_top, n_segv);
+            if (!fn_found) {
+                printf("[E6-FAIL] 未找到顶层函数 \"%s\"\n", fnname);
+                FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+            }
+            fn_c = (uint32_t)(fn_found & 0xFFFFFFFFu);
+        }
+        printf("[E6] 目标 %s Function 压缩指针 = %08x\n", fnname, fn_c);
+
+        /* 写回字典: 把目标 Function 填入所有空槽。
+         * LookupEntry 从 hash%dict_size 开始线性探测，任一探测起点遇到含目标
+         * 的槽都会命中（探测仅在 null 处停止，填满后不存在 null 停止点）。
+         * 仅对小字典执行（dict_size<=4），避免破坏 dart: 系库的大表。 */
+        if (dict_size <= 4) {
+            int filled = 0;
+            for (int32_t i = 0; i < dict_size; i++) {
+                uint32_t e = *(uint32_t*)(du + 0x10 + 4 * i);
+                bool is_null = !(e & 1) || (base | (uintptr_t)e) == nul;
+                if (is_null || e == fn_c) {
+                    *(uint32_t*)(du + 0x10 + 4 * i) = fn_c;
+                    filled++;
+                }
+            }
+            printf("[E6] 已将 %s 填入 %d 个槽位\n", fnname, filled);
+        } else {
+            printf("[E6] 大字典(dict_size=%d)暂不填写，直接 Invoke 验证\n", dict_size);
+        }
+
+        /* ---- 签名移植: AOT precompiler 把非保留函数的 signature 换成 WSR(null_function_type),
+         *     反序列化后 = null -> AreValidArguments 读 null 对象 +0x30 得垃圾 -> 参数校验必败。
+         *     借用 dart:core identityHashCode(Object?) 的完好签名(num_fixed=1, 参数类型 Object? 接受一切) */
+        {
+            Dart_Handle ch = FN(S_NEWSTR, Dart_NewStr_fn)("dart:core");
+            Dart_Handle core = FN(S_LOOKUP_LIB, Dart_LookupLibrary_fn)(ch);
+            if (!FN(S_IS_ERROR, Dart_IsError_fn)(core)) {
+                uintptr_t corep = *(uintptr_t*)core;
+                uint32_t corec32 = (uint32_t)(corep & 0xFFFFFFFFu);
+                uint32_t cdc = *(uint32_t*)(corep - 1 + 0x14);
+                uintptr_t cdu = (base | (uintptr_t)cdc) - 1;
+                int32_t cdlen = (int32_t)(*(uint32_t*)(cdu + 0xc)) >> 1;
+                uint32_t donor_fn = 0;
+                for (int32_t i = 0; i < cdlen - 1; i++) {
+                    uint32_t e = *(uint32_t*)(cdu + 0x10 + 4 * i);
+                    if (!(e & 1) || (base | (uintptr_t)e) == nul) continue;
+                    uintptr_t ob = (base | (uintptr_t)e) - 1;
+                    if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 7) continue;
+                    char nm[64];
+                    if (e6_read_string(base, nul, *(uint32_t*)(ob + 0x18), nm, sizeof(nm)) >= 0 &&
+                        strcmp(nm, "identityHashCode") == 0) { donor_fn = e; break; }
+                }
+                if (donor_fn) {
+                    uint32_t dsig = *(uint32_t*)((base | (uintptr_t)donor_fn) - 1 + 0x20);
+                    uintptr_t dsig_u = (base | (uintptr_t)dsig) - 1;
+                    uint32_t dsig_cid = (*(uint32_t*)dsig_u >> 12) & 0xFFFFF;
+                    /* WSR 解包 (cid=16 -> payload@+0xc) */
+                    if (dsig_cid == 16) {
+                        uint32_t inner = *(uint32_t*)(dsig_u + 0xc);
+                        dsig_u = (base | (uintptr_t)inner) - 1;
+                        dsig = inner;
+                        dsig_cid = (*(uint32_t*)dsig_u >> 12) & 0xFFFFF;
+                    }
+                    int32_t nfix = -1;
+                    if (dsig_cid == 50) {
+                        uint32_t packed = *(uint32_t*)(dsig_u + 0x30);
+                        nfix = (packed >> 2) & 0x3FFF;
+                    }
+                    printf("[E6] 捐赠签名 identityHashCode.sig=%08x cid=%u num_fixed=%d\n",
+                           dsig, dsig_cid, nfix);
+                    if (dsig_cid == 50 && nfix == 1) {
+                        *(uint32_t*)((base | (uintptr_t)fn_c) - 1 + 0x20) = dsig;
+                        printf("[E6] 已移植签名到 main Function\n");
+                    } else {
+                        printf("[E6] 捐赠签名不可用，跳过移植\n");
+                    }
+                } else printf("[E6] dart:core 字典未找到 identityHashCode\n");
+            }
+        }
+
+        /* 回读验证写入持久性 */
+        printf("[E6] 回读: dict[0]=%08x dict[1]=%08x\n",
+               *(uint32_t*)(du + 0x10), *(uint32_t*)(du + 0x14));
+
+        /* Dart_Invoke: main(List<String> args) 需要 1 个空 List 参数 */
+        Dart_Handle fn_h = FN(S_NEWSTR, Dart_NewStr_fn)(fnname);
+        Dart_Handle arg = FN(S_NEW_LIST, Dart_NewList_fn)(0);
+        Dart_Handle res;
+        if (!FN(S_IS_ERROR, Dart_IsError_fn)(arg) && !FN(S_IS_NULL, Dart_IsX_fn)(arg)) {
+            Dart_Handle args[1] = { arg };
+            printf("[E6] Dart_Invoke(%s, %s, [List(0)]) ...\n", libname, fnname); fflush(stdout);
+            res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 1, args);
+        } else {
+            printf("[E6] NewList 失败，退回 0 参数调用\n");
+            printf("[E6] Dart_Invoke(%s, %s) ...\n", libname, fnname); fflush(stdout);
+            res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_h, 0, NULL);
+        }
+        printf("[E6] Invoke returned\n"); fflush(stdout);
+        if (FN(S_IS_ERROR, Dart_IsError_fn)(res)) {
+            printf("[E6-FAIL] %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(res));
+        } else {
+            dump_handle("E6 result", res);
+            printf("\n[E6-PASS] ===== 顶层函数 %s() 执行链打通 =====\n", fnname);
+        }
+        FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
         return 0;
     }
 

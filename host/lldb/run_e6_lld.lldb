@@ -1,0 +1,15 @@
+# Run：e6 字典补洞 Invoke 取证（Library::Invoke / LookupEntry 断点）
+# 用法: lldb -b --source run_e6_lld.lldb
+platform select remote-android
+platform connect connect://localhost:5039
+platform settings -w /data/local/tmp/faee
+settings set target.env-vars FAEE_LLD=1
+process handle SIGTRAP -p false -s true -n true
+target create /data/local/tmp/faee/faee_host
+process launch -s -- /data/local/tmp/faee e6
+command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e6.py
+continue
+script lldb_e6.attach_after_dlopen()
+continue
+detach
+quit
