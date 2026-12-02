@@ -29,3 +29,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.swp
+
+# LocalSend 开源源码（上游仓库稀疏克隆，不入库）
+host/ref/localsend_src/
