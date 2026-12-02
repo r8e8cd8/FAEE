@@ -1,0 +1,78 @@
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7bae62c000 bias(app)=0x7b81b01000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] FLAG_interpret_irregexp 0 -> 1 (E12 env)
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x780060 bss=0x7b82921060
+[FAEE]   slot[0] 0x7baef92794 -> 0x7baef92794
+[FAEE]   slot[1] 0x7baef92cc4 -> 0x7baef92cc4
+[FAEE]   slot[2] 0x7baef92c24 -> 0x7baef92c24
+[FAEE] BSS(ISO): bss_offset=0x769638 bss=0x7b82921078
+[FAEE]   slot[0] 0x0 -> 0x7baef92794
+[FAEE]   slot[1] 0x0 -> 0x7baef92cc4
+[FAEE]   slot[2] 0x0 -> 0x7baef92c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007d39a94e80
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:localsend_app/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] want="_parseEntry" heap_base=0x7a00000000
+[E9.3b] candidate Closure=0x7a01243001 fn=0117cf81 name=_parseEntry@1076387549 nfix=2
+[E9.3b]   精确签名: type_params=0 implicit=1 fixed=2 optional=0 named=0 => 值参数=1
+[E9.3b] selected Closure ObjectPtr=0x7a01243001 name=_parseEntry@1076387549 nfix=2
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=s:i18n: translate
+[E9.3b] Dart_InvokeClosure(_parseEntry@1076387549, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b] result: <other>
+[E9.3b] result.ToString() = "Instance of 'ChangelogEntry'"
+[E12] result tagged=0x7a018808e9 untagged=0x7a018808e8 cid=669
+[E12]   +0x00 = 0x0029d21c
+[E12]   +0x04 = 0x00000000
+[E12]   +0x08 = 0x01395d91
+[E12]   +0x0c = 0x01880889
+[E12]   +0x10 = 0x000080b1
+[E12]   +0x14 = 0x018808c9
+[E12]   +0x18 = 0x00008081
+[E12]   +0x1c = 0x00008081
+[E12]   +0x20 = 0x0005a21c
+[E12]   +0x24 = 0x00000000
+[E12]   +0x28 = 0x00008081
+[E12]   +0x2c = 0x00000002
+[E12]   +0x04 -> SmI 0
+[E12]   +0x08 -> ptr 0x01395d91 cid=10325 ToString="10268360"
+[E12]   +0x0c -> ptr 0x01880889 cid=92 ToString="12846148"
+[E12]   +0x10 -> ptr 0x000080b1 cid=63 ToString="16472"
+[E12]   +0x14 -> ptr 0x018808c9 cid=94 ToString="12846180"
+[E12]   +0x18 -> ptr 0x00008081 cid=171 ToString="16448"
+[E12]   +0x1c -> ptr 0x00008081 cid=171 ToString="16448"
+[E12]   +0x20 -> SmI 184590
+[E13] +0x08 category ptr=0x01395d91 cid=10325
+[E13] +0x0c scopes   ptr=0x01880889 cid=92
+[E13] +0x10 breaking ptr=0x000080b1 cid=63
+[E13] +0x14 text     ptr=0x018808c9 cid=94
+[E13] text="translate" (len=9, cid=94)
+[E13] breaking=0 (bool cid=63 ptr=0x000080b1 value_byte=0)
+[E13] category cid=10325 slots: +0x00=0x02855236 +0x04=0x00000000 +0x08=0x00000000 +0x0c=0x00000000 +0x10=0x00506d01 +0x14=0x00008081 +0x18=0x00008081 +0x1c=0x00008081
+[E13]   category +0x04 SmI=0
+[E13]   category +0x08 SmI=0
+[E13]   category +0x0c SmI=0
+[E13] scopes cid=92 len=1
+[E13]   scopes.data cid=90 len=3
+[E13]   scopes[0] cid=94 str="i18n"
+[E13]   scopes[1] cid=171 str="<non-str>"
+[E13]   scopes[2] cid=171 str="<non-str>"
+[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）

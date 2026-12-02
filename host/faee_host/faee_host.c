@@ -1303,6 +1303,40 @@ static int faee_cid(uintptr_t base, uint32_t c) {
     return (int)((*(uint32_t*)u >> 12) & 0xFFFFF);
 }
 
+/* E13: 只读解码 ChangelogEntry 返回对象的四个业务字段。
+ * 直接按压缩指针读内存（e6_read_string），不构造 new-space handle、不改对象。
+ * 字段偏移: header 8B; category@+0x08(enum实例,int32 index); scopes@+0x0c(GrowableObjectArray)
+ *           breaking@+0x10(Bool单例,value_@+0x08); text@+0x14(OneByteString)。 */
+static void e13_decode_entry(uintptr_t hb, uintptr_t nul0, Dart_Handle res, const char* tag) {
+    uintptr_t op = *(uintptr_t*)res;
+    uintptr_t u  = op - 1;
+    uint32_t cat = *(uint32_t*)(u+0x08);
+    uint32_t scp = *(uint32_t*)(u+0x0c);
+    uint32_t brk = *(uint32_t*)(u+0x10);
+    uint32_t txt = *(uint32_t*)(u+0x14);
+    char tbuf[512];
+    int tlen = e6_read_string(hb, nul0, txt, tbuf, sizeof(tbuf));
+    uintptr_t bu = (hb | (uintptr_t)brk) - 1;
+    int bval = is_readable(bu+0x10) ? (int)(*(uint8_t*)(bu+0x08)) : -1;
+    uintptr_t cu = (hb | (uintptr_t)cat) - 1;
+    int cidx = is_readable(cu+0x10) ? (int)(*(int32_t*)(cu+0x08)) : -1;
+    uintptr_t su = (hb | (uintptr_t)scp) - 1;
+    int32_t slen = is_readable(su+0x10) ? ((int32_t)(*(uint32_t*)(su+0x0c))>>1) : -1;
+    printf("[%s] category=%d scopes.len=%d breaking=%d text=\"%s\"\n",
+           tag, cidx, slen, bval, tlen>=0?tbuf:"<decode-failed>");
+    if (slen>0 && slen<16) {
+        uint32_t dcp = *(uint32_t*)(su+0x10);
+        uintptr_t dau = (hb | (uintptr_t)dcp) - 1;
+        printf("[%s]   scopes:", tag);
+        for (int k=0;k<slen && k<8;k++) {
+            uint32_t ec = *(uint32_t*)(dau+0x10+k*4);
+            char ebuf[256]; int el = e6_read_string(hb,nul0,ec,ebuf,sizeof(ebuf));
+            printf(" [%d]=\"%s\"", k, el>=0?ebuf:"<non-str>");
+        }
+        printf("\n");
+    }
+}
+
 int main(int argc, char** argv) {
     setvbuf(stdout,NULL,_IONBF,0);
 
@@ -1762,6 +1796,78 @@ int main(int argc, char** argv) {
     }
 
     /* ============================================================================
+     * E13.4 —— 同一进程内交叉执行 + 多轮稳定性（纯只读）。
+     * 找到真实 _parseEntry Closure 后，在同一 EnterScope 内对多组输入交叉调用
+     * N 轮，每轮用 e13_decode_entry 只读解码四字段。验证结果不依赖分配地址、
+     * 堆布局或测试顺序。argv[3]=轮数, argv[4..]=s:<str> 输入列表。
+     * ============================================================================ */
+    if (strcmp(stage, "e13multi") == 0) {
+        static const uintptr_t NULL_SENTINEL = 0x0aea1d0;
+        int rounds = (argc > 3) ? atoi(argv[3]) : 3;
+        if (rounds < 1 || rounds > 20) rounds = 3;
+        int ninputs = 0; char inputs[16][256];
+        for (int i=4; i<argc && ninputs<16; i++) {
+            const char* a = argv[i];
+            if (strncmp(a,"s:",2)==0) { snprintf(inputs[ninputs],sizeof(inputs[ninputs]),"%s",a+2); ninputs++; }
+        }
+        FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
+        g_nregs = 0; parse_maps();
+        uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+        uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
+        printf("\n[E13multi] rounds=%d inputs=%d heap_base=0x%lx\n", rounds, ninputs, (unsigned long)hb);
+        uintptr_t best_closure = 0; char best_nm[128]={0};
+        for (int r=0; r<g_nregs && !best_closure; r++) {
+            uintptr_t st=g_regs[r].start, en=g_regs[r].end;
+            if (hb && (st<hb || st>=hb+0x100000000ULL)) continue;
+            if (en-st>512u*1024*1024) continue;
+            g_scan_active=1;
+            if (sigsetjmp(g_scan_jmp,1)!=0) { g_scan_active=0; continue; }
+            for (uintptr_t p=(st+3)&~(uintptr_t)3; p+4<=en && !best_closure; p+=4) {
+                uint32_t v=*(uint32_t*)p;
+                if (!(v&1)) continue;
+                uintptr_t ob=(hb|(uintptr_t)v)-1;
+                if (!is_readable(ob)||!is_readable(ob+0x30)) continue;
+                if (((*(uint32_t*)ob>>12)&0xFFFFF)!=57) continue;
+                uint32_t fc=*(uint32_t*)(ob+0x14);
+                if (!(fc&1)) continue;
+                uintptr_t fu=(hb|(uintptr_t)fc)-1;
+                if (!is_readable(fu)||!is_readable(fu+0x40)) continue;
+                if (((*(uint32_t*)fu>>12)&0xFFFFF)!=7) continue;
+                char nm[128]; nm[0]=0;
+                e6_read_string(hb,nul0,*(uint32_t*)(fu+0x18),nm,sizeof(nm));
+                if (strstr(nm,"_parseEntry")==NULL) continue;
+                best_closure=hb|(uintptr_t)v;
+                strncpy(best_nm,nm,sizeof(best_nm)-1);
+            }
+            g_scan_active=0;
+        }
+        if (!best_closure) {
+            printf("[E13multi-FAIL] 找不到 _parseEntry Closure\n");
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        printf("[E13multi] closure=%s obj=0x%llx\n", best_nm, (unsigned long long)best_closure);
+        uintptr_t cslot=best_closure;
+        Dart_Handle ch=faee_handle_from_object(best_closure,&cslot);
+        for (int rd=1; rd<=rounds; rd++) {
+            printf("[E13multi] ===== ROUND %d =====\n", rd);
+            for (int j=0; j<ninputs; j++) {
+                int idx = (rd%2==0) ? (ninputs-1-j) : j;   /* 偶数轮逆序，打乱顺序 */
+                Dart_Handle av = FN(S_NEWSTR, Dart_NewStr_fn)(inputs[idx]);
+                Dart_Handle res = FN(S_INVOKE_CLOSURE, Dart_InvokeClosure_fn)(ch, 1, &av);
+                if (FN(S_IS_ERROR, Dart_IsError_fn)(res)) {
+                    printf("[E13multi] r%d[%d] ERROR %s\n", rd, idx, FN(S_GET_ERROR, Dart_GetError_fn)(res));
+                    continue;
+                }
+                char tag[64]; snprintf(tag,sizeof(tag),"E13multi r%d[%d]",rd,idx);
+                e13_decode_entry(hb,nul0,res,tag);
+            }
+        }
+        printf("[E13multi-PASS] 同进程交叉执行 %d 轮 x %d 输入完成\n", rounds, ninputs);
+        FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ============================================================================
      * E9.3b —— 间接调用验证：取堆中真实 Closure 对象，构造合法 Dart_Handle
      * (LocalHandle 槽，与 E8 同理)，用官方 Dart_InvokeClosure 调用。
      * 源码依据: dart_api_impl.cc:4791 Dart_InvokeClosure 不检查 VerifyEntryPoint，
@@ -1922,6 +2028,53 @@ int main(int argc, char** argv) {
                     }
                 } else {
                     printf("[E12]   +0x%02x -> SmI %d\n", off, (int)(c>>1));
+                }
+            }
+            /* E13.2: 字段级只读解码。栈槽 handle 对 new-space 子对象不可靠（E12 已证实
+             * ToString 返回垃圾数字），故改用 e6_read_string 直接按压缩指针读内存，
+             * 不构造任何 handle、不改任何对象/元数据。 */
+            char tbuf[512];
+            uint32_t cat = *(uint32_t*)(u+0x08);
+            uint32_t scp = *(uint32_t*)(u+0x0c);
+            uint32_t brk = *(uint32_t*)(u+0x10);
+            uint32_t txt = *(uint32_t*)(u+0x14);
+            printf("[E13] +0x08 category ptr=0x%08x cid=%d\n", cat, faee_cid(hb,cat));
+            printf("[E13] +0x0c scopes   ptr=0x%08x cid=%d\n", scp, faee_cid(hb,scp));
+            printf("[E13] +0x10 breaking ptr=0x%08x cid=%d\n", brk, faee_cid(hb,brk));
+            printf("[E13] +0x14 text     ptr=0x%08x cid=%d\n", txt, faee_cid(hb,txt));
+            int tlen = e6_read_string(hb, nul0, txt, tbuf, sizeof(tbuf));
+            printf("[E13] text=\"%s\" (len=%d, cid=%d)\n", tlen>=0?tbuf:"<decode-failed>", tlen, faee_cid(hb,txt));
+            /* breaking: Bool 单例(cid=63)，value_ 在 +0x08（UntaggedBool 源码） */
+            uintptr_t bu = (hb | (uintptr_t)brk) - 1;
+            int bval = is_readable(bu+0x10) ? (int)(*(uint8_t*)(bu+0x08)) : -1;
+            printf("[E13] breaking=%d (bool cid=%d ptr=0x%08x value_byte=%d)\n",
+                   bval, faee_cid(hb,brk), brk, bval);
+            /* category: 用户 enum 实例(cid=10325)。enum 实例字段 index 通常在 +0x08。
+             * 先 dump 槽 + 打印各槽 SmI 解读，用多输入对照确定 index 偏移（不猜）。 */
+            uintptr_t cu = (hb | (uintptr_t)cat) - 1;
+            printf("[E13] category cid=%d slots:", faee_cid(hb,cat));
+            for (int k=0;k<8;k++) printf(" +0x%02x=0x%08x", k*4, *(uint32_t*)(cu+k*4));
+            printf("\n");
+            for (int k=1;k<6;k++) {
+                uint32_t cv = *(uint32_t*)(cu+k*4);
+                if (!(cv&1)) printf("[E13]   category +0x%02x SmI=%d\n", k*4, (int)(cv>>1));
+            }
+            /* scopes: GrowableObjectArray(cid=92): length@+0x0c(SmI), data@+0x10(ArrayPtr)
+             * Array(cid=90/91): length@+0x0c(SmI), elements@+0x10 */
+            uintptr_t su = (hb | (uintptr_t)scp) - 1;
+            int32_t slen = is_readable(su+0x10) ? ((int32_t)(*(uint32_t*)(su+0x0c))>>1) : -1;
+            printf("[E13] scopes cid=%d len=%d\n", faee_cid(hb,scp), slen);
+            if (slen>0 && slen<16) {
+                uint32_t dcp = *(uint32_t*)(su+0x10);
+                uintptr_t dau = (hb | (uintptr_t)dcp) - 1;
+                if (is_readable(dau+0x10)) {
+                    int32_t dlen = (int32_t)(*(uint32_t*)(dau+0x0c))>>1;
+                    printf("[E13]   scopes.data cid=%d len=%d\n", faee_cid(hb,dcp), dlen);
+                    for (int k=0;k<dlen && k<8;k++) {
+                        uint32_t ec = *(uint32_t*)(dau+0x10+k*4);
+                        char ebuf[256]; int el = e6_read_string(hb,nul0,ec,ebuf,sizeof(ebuf));
+                        printf("[E13]   scopes[%d] cid=%d str=\"%s\"\n", k, faee_cid(hb,ec), el>=0?ebuf:"<non-str>");
+                    }
                 }
             }
         }
