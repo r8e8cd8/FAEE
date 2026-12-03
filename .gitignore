@@ -44,3 +44,7 @@ host/ref/dl_tmp/
 
 # Unicorn PoC native probe binary (regenerable from faee_probe.c)
 unicorn_poc/native_probe/faee_probe
+
+# analysis 下的生成产物（从 APK/profile 可再生；大体积 .so 已被上面 *.so 排除）
+analysis/autobuild/
+analysis/sandbox_billd/host_disasm.txt

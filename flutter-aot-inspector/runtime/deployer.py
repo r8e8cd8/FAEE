@@ -108,19 +108,18 @@ class Deployer:
             )
         with open(DEFAULT_HOST_SOURCE, "r", encoding="utf-8", newline="") as f:
             src = f.read()
+        stages: List[str] = []
         try:
             off, degraded = host_variant.build_offset_map(prof)
+            # 顺序很重要：先注入片段、后做常量替换，片段里的基线值
+            # （如 NULL_SENTINEL）才会被 profile 值覆盖。反过来会留下
+            # 基线偏移，真机 SEGV（v1.1.0 真机验证时实测踩过）。
+            if extra_stages:
+                src, stages = host_variant.inject_stages(src)
             new_src, changes = host_variant.generate(src, off, fp_hex, degraded=degraded)
         except host_variant.VariantError as exc:
             self._record("variant", False, str(exc))
             raise DeployError(f"变体生成失败: {exc}") from exc
-        stages: List[str] = []
-        if extra_stages:
-            try:
-                new_src, stages = host_variant.inject_stages(new_src)
-            except host_variant.VariantError as exc:
-                self._record("variant", False, str(exc))
-                raise DeployError(f"扩展 stage 注入失败: {exc}") from exc
         out = self.work_dir / f"faee_host_{profile_id}.c"
         with open(out, "w", encoding="utf-8", newline="") as f:
             f.write(new_src)

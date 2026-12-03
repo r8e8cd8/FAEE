@@ -1,0 +1,51 @@
+[FAEE] stage=e21dump dir=/data/local/tmp/faee_billd
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7570a1d000 bias(app)=0x7561a1d000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x5c0060 bss=0x75621ed060
+[FAEE]   slot[0] 0x7571355cf0 -> 0x7571383794
+[FAEE]   slot[1] 0x7571356220 -> 0x7571383cc4
+[FAEE]   slot[2] 0x7571356180 -> 0x7571383c24
+[FAEE] BSS(ISO): bss_offset=0x5a9738 bss=0x75621ed078
+[FAEE]   slot[0] 0x0 -> 0x7571383794
+[FAEE]   slot[1] 0x0 -> 0x7571383cc4
+[FAEE]   slot[2] 0x0 -> 0x7571383c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb40000768b079820
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "Rbi" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+[E21DUMP] hb=0x7400000000 null=0x7400008081 tagged=0x7400680389 untagged=0x7400680388 cid=94
+[E21DUMP] truth="second-probe-42" len=15
+[E21DUMP] nslots=20
+[E21DUMP] slot[0]=0x0005e25c
+[E21DUMP] slot[1]=0x00000000
+[E21DUMP] slot[2]=0x0000001e
+[E21DUMP] slot[3]=0x00000000
+[E21DUMP] slot[4]=0x6f636573
+[E21DUMP] slot[5]=0x702d646e
+[E21DUMP] slot[6]=0x65626f72
+[E21DUMP] slot[7]=0x0032342d
+[E21DUMP] slot[8]=0x00000000
+[E21DUMP] slot[9]=0x00000000
+[E21DUMP] slot[10]=0x00000000
+[E21DUMP] slot[11]=0x00000000
+[E21DUMP] slot[12]=0x00000000
+[E21DUMP] slot[13]=0x00000000
+[E21DUMP] slot[14]=0x00000000
+[E21DUMP] slot[15]=0x00000000
+[E21DUMP] slot[16]=0x00000000
+[E21DUMP] slot[17]=0x00000000
+[E21DUMP] slot[18]=0x00000000
+[E21DUMP] slot[19]=0x00000000

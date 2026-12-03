@@ -224,7 +224,18 @@ def cmd_sandbox(args, logger):
     deploy_fn = None
     work = Path(args.work_dir)
     if args.deploy:
-        def deploy_fn(_a=args):
+        import types
+        profile_path = ROOT / "profiles" / f"{args.profile}.json"
+        if not profile_path.exists():
+            print(json.dumps({
+                "ok": False, "profile": args.profile, "passed": False,
+                "reason": f"profile 文件不存在: {profile_path}（--deploy 需要它生成 host 变体）",
+                "hint": "先用 `profile-build --apk <app.apk> ...` 生成，或去掉 --deploy 直接用设备上已有 host",
+            }, ensure_ascii=False, indent=2), file=sys.stderr)
+            return 2
+        # _do_deploy 期望 profile 为路径；sandbox 用的是 profile id，这里做映射
+        _a = types.SimpleNamespace(**{**vars(args), "profile": str(profile_path)})
+        def deploy_fn():
             code, result, _ = _do_deploy(_a, logger, smoke=False)
             result["ok"] = bool(result.get("ok")) and code == 0
             return result

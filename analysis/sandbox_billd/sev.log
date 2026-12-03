@@ -1,0 +1,60 @@
+[FAEE] stage=e21dump dir=/data/local/tmp/faee_billd
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x77e8034000 bias(app)=0x77e4019000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x5c0060 bss=0x77e47e9060
+[FAEE]   slot[0] 0x77e896ccf0 -> 0x77e899a794
+[FAEE]   slot[1] 0x77e896d220 -> 0x77e899acc4
+[FAEE]   slot[2] 0x77e896d180 -> 0x77e899ac24
+[FAEE] BSS(ISO): bss_offset=0x5a9738 bss=0x77e47e9078
+[FAEE]   slot[0] 0x0 -> 0x77e899a794
+[FAEE]   slot[1] 0x0 -> 0x77e899acc4
+[FAEE]   slot[2] 0x0 -> 0x77e899ac24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007a946385d0
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "Rbi" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+[SEGV] addr=0x77e8b1e1d0 pc=0x569dc4f604 sp=0x7fe06fb6d0 lr=x30=0x569dc4f5ec
+[SEGV] x0=0x569dc64280 x1=0x45 x2=0xb400007a34633778
+[SEGV] x3=0x7473 x4=0x10 x5=0x8080808080800000
+[SEGV] x6=0xfefefefefeff7372 x7=0x7f7f7f7f7f7f7f7f x8=0x77e8034000
+[SEGV] x9=0xaea1d0 x10=0x1 x11=0x0
+[SEGV] x12=0x0 x13=0x1ff0 x14=0x569dc66260
+[SEGV] x15=0x569dc481b5 x16=0x1 x17=0x7aa46ad130
+[SEGV] x18=0x7aa8198000 x19=0x7fe06fd7bf x20=0x1fff
+[SEGV] x21=0x7fe06fd7b7 x22=0xb400007a946385d0 x23=0xb400007a946385d0
+[SEGV] x24=0x569dda6298 x25=0xb400007a7462f218 x26=0x569dc641b0
+[SEGV] x27=0xb400007a7462f238 x28=0x569dc5fe40 x29=0x7fe06fcfd0
+[SEGV] Thread(x26)=0x569dc641b0 heapbase guess: [0x50]=0x77e8a26ebc [0x58]=0x77e8a27bf0
+[DIAG] [SEGV] Thread.raw @0x569dc641b0+00: 00000077e8a2327c 00000077e8a234dc
+[DIAG] [SEGV] Thread.raw @0x569dc641b0+10: 00000077e8a21b60 00000077e8a2f04c
+[DIAG] [SEGV] Thread.raw @0x569dc641b0+20: 00000077e8a34cfc 00000077e8a33478
+[DIAG] [SEGV] Thread.raw @0x569dc641b0+30: 00000077e8a348c8 00000077e8a33768
+[DIAG] [SEGV] fault-ctx @0x77e8b1e1d0: <不可读>
+[DIAG] [SEGV] code@pc-0x20 @0x569dc4f5e4+00: d63f0100f9400348 52943a09b00000a8
+[DIAG] [SEGV] code@pc-0x20 @0x569dc4f5e4+10: 910a0000b00000a0 72a015c9f940a108
+[DIAG] [SEGV] code@pc-0x20 @0x569dc4f5e4+20: f9402348f8696915 f9403b48d63f0100
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+00: d63f0100f9403a68 90ffffc0aa0003e1
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+10: 1400036891260c00 912dea73f0ffffb3
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+20: d0ffffa152800088 2a0803e2913ba421
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+30: 94003168aa1303e0 5283ffe834000480
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+40: 910a0000b00000a0 aa1303e12a0803f4
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+50: 94003164aa1403e2 9400315a3834681f
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+60: b4000b09aa0003e9 d63f0100f9400348
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+70: 52943a09b00000a8 910a0000b00000a0
+[DIAG] [SEGV] code@lr-0x70 @0x569dc4f57c+80: 72a015c9f940a108 f9402348f8696915
+[SEGV] pc=0x569dc4f604 -> /data/local/tmp/faee_billd/faee_host
+[SEGV] lr=0x569dc4f5ec -> /data/local/tmp/faee_billd/faee_host
+[SEGV] exit

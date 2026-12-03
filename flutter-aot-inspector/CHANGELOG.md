@@ -5,6 +5,29 @@
 
 ---
 
+## v1.1.1 — 2026-12-03（sandbox 真机验证修复）
+
+v1.1.0 首次真机全链验证暴露三个问题，均已修复并在设备上复验通过：
+
+- **`sandbox --deploy` 传参错误**：把 profile **id** 传给期望**路径**的 `_do_deploy`，
+  部署分支会用错文件。现在在 `cmd_sandbox` 里显式把 id 映射为
+  `profiles/<id>.json` 路径，并在文件缺失时给出结构化错误与提示。
+- **扩展 stage 注入顺序反了**：`build_variant` 原顺序是「先替换常量、后注入片段」，
+  导致片段里的 `NULL_SENTINEL` 仍为 3.11.5 基线值 `0x0aea1d0`；
+  BilldDesk（3.10.8）应为 `0xab6e78`，真机 `e21dump` 在 host 自身代码
+  `pc=…604 / lr=…5ec` 处 SEGV。现改为「先注入、后替换」，所有声明统一按 profile 替换。
+- **离线断言被前导零骗过**：原 `assertNotIn("0xaea1d0")` 无法识别片段里的
+  `0x0aea1d0`。改为逐值解析所有 `NULL_SENTINEL` 声明，断言集合等于 profile 值。
+
+### 复验
+
+- 离线回归 18/18 通过（含新增的逐值断言用例）。
+- 真机 `SM02G40619126048`（BilldDesk v0.659.0）全链重跑：
+  **deploy ✅ · dump ✅ · decode ✅ · replay ✅（3/3）**；
+  重新生成的变体中 8 处 `NULL_SENTINEL` 全部为 `0xab6e78`，基线值 0 处。
+  证据：`analysis/sandbox_billd/sev.log`（崩溃现场）、`host_disasm.txt`（反汇编定位）、
+  `dump_*.log` 与 `sandbox_report.json`（修复后全链）。
+
 ## v1.1.0 — 2026-12-03（sandbox：E21/E22 闭环工程化）
 
 把实验 E21/E22 的"真机 dump → 离线 decode → Unicorn 重放"最小闭环封装为一条

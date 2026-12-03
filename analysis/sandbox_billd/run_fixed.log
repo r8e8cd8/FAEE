@@ -1,0 +1,359 @@
+[19:34:07] [INFO ] [faee_cli] profile 已加载 id=billd-arm64 offsets=41 source=C:\Users\yfh\Desktop\FAEE_P0\flutter-aot-inspector\profiles\billd-arm64.json
+[19:34:07] [INFO ] [runtime.profile] profile 已加载 id=billd-arm64 offsets=41 source=C:\Users\yfh\Desktop\FAEE_P0\flutter-aot-inspector\profiles\billd-arm64.json
+{
+  "steps": [
+    {
+      "step": "variant",
+      "ok": true,
+      "detail": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\autobuild\\faee_host_billd-arm64.c (42 项替换, 降级 0 项, 扩展 stage 1 个)"
+    },
+    {
+      "step": "compile",
+      "ok": true,
+      "detail": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\autobuild\\faee_host (88760 bytes)"
+    },
+    {
+      "step": "push",
+      "ok": true,
+      "detail": "/data/local/tmp/faee_billd"
+    }
+  ],
+  "ok": true
+}
+[19:34:11] [INFO ] [faee_cli] 真机 dump 完成 cid=94 truth=FAEE-sandbox-probe
+[19:34:12] [INFO ] [faee_cli] 真机 dump 完成 cid=94 truth=second-probe-42
+[19:34:12] [INFO ] [faee_cli] 真机 dump 完成 cid=95 truth=中文-unicode-42
+[19:34:12] [INFO ] [faee_cli] 真机 dump 完成 count=3
+[19:34:12] [INFO ] [faee_cli] PP getter 定位 0x27dc38 slot=0xdd58 (候选 91 个)
+{
+  "profile": "billd-arm64",
+  "dart_vm": "3.10.8 (stable)",
+  "passed": true,
+  "steps": {
+    "deploy": {
+      "stage": "deploy",
+      "status": "ok",
+      "data": {
+        "steps": [
+          {
+            "step": "variant",
+            "ok": true,
+            "detail": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\autobuild\\faee_host_billd-arm64.c (42 项替换, 降级 0 项, 扩展 stage 1 个)"
+          },
+          {
+            "step": "compile",
+            "ok": true,
+            "detail": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\autobuild\\faee_host (88760 bytes)"
+          },
+          {
+            "step": "push",
+            "ok": true,
+            "detail": "/data/local/tmp/faee_billd"
+          }
+        ]
+      },
+      "evidence": [],
+      "errors": [],
+      "duration_ms": 0
+    },
+    "dump": {
+      "stage": "dump",
+      "status": "ok",
+      "data": {
+        "cases": [
+          {
+            "source": "dump_0.log",
+            "hb": "6e00000000",
+            "null": "6e00008081",
+            "tagged": "6e00680389",
+            "untagged": "6e00680388",
+            "dump_cid": 94,
+            "truth": "FAEE-sandbox-probe",
+            "truth_len": 18,
+            "nslots": 21,
+            "slots": {
+              "0": 385884,
+              "1": 0,
+              "2": 36,
+              "3": 0,
+              "4": 1162166598,
+              "5": 1851880237,
+              "6": 2020565604,
+              "7": 1869770797,
+              "8": 25954,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0
+            },
+            "requested": "FAEE-sandbox-probe",
+            "duration_ms": 1231
+          },
+          {
+            "source": "dump_1.log",
+            "hb": "7400000000",
+            "null": "7400008081",
+            "tagged": "7400680389",
+            "untagged": "7400680388",
+            "dump_cid": 94,
+            "truth": "second-probe-42",
+            "truth_len": 15,
+            "nslots": 20,
+            "slots": {
+              "0": 385628,
+              "1": 0,
+              "2": 30,
+              "3": 0,
+              "4": 1868785011,
+              "5": 1882023022,
+              "6": 1700949874,
+              "7": 3290157,
+              "8": 0,
+              "9": 0,
+              "10": 0,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0
+            },
+            "requested": "second-probe-42",
+            "duration_ms": 287
+          },
+          {
+            "source": "dump_2.log",
+            "hb": "7700000000",
+            "null": "7700008081",
+            "tagged": "7700680389",
+            "untagged": "7700680388",
+            "dump_cid": 95,
+            "truth": "中文-unicode-42",
+            "truth_len": 17,
+            "nslots": 23,
+            "slots": {
+              "0": 389980,
+              "1": 0,
+              "2": 26,
+              "3": 0,
+              "4": 1703366189,
+              "5": 7667757,
+              "6": 6881390,
+              "7": 7274595,
+              "8": 6619236,
+              "9": 3407917,
+              "10": 50,
+              "11": 0,
+              "12": 0,
+              "13": 0,
+              "14": 0,
+              "15": 0,
+              "16": 0,
+              "17": 0,
+              "18": 0,
+              "19": 0,
+              "20": 0,
+              "21": 0,
+              "22": 0
+            },
+            "requested": "中文-unicode-42",
+            "duration_ms": 264
+          }
+        ],
+        "source": "device"
+      },
+      "evidence": [],
+      "errors": [],
+      "duration_ms": 0
+    },
+    "decode": {
+      "stage": "decode",
+      "status": "ok",
+      "data": {
+        "cases": [
+          {
+            "source": "dump_0.log",
+            "truth": "FAEE-sandbox-probe",
+            "decoded": {
+              "ok": true,
+              "cid": 94,
+              "length": 18,
+              "value": "FAEE-sandbox-probe",
+              "header": "0x5e35c",
+              "raw_bytes": "464145452d73616e64626f782d70726f6265"
+            },
+            "checks": {
+              "cid_supported": true,
+              "cid_matches_dump": true,
+              "length_sane": true,
+              "value_matches_truth": true,
+              "tagged_is_untagged_plus_1": true
+            },
+            "ok": true
+          },
+          {
+            "source": "dump_1.log",
+            "truth": "second-probe-42",
+            "decoded": {
+              "ok": true,
+              "cid": 94,
+              "length": 15,
+              "value": "second-probe-42",
+              "header": "0x5e25c",
+              "raw_bytes": "7365636f6e642d70726f62652d3432"
+            },
+            "checks": {
+              "cid_supported": true,
+              "cid_matches_dump": true,
+              "length_sane": true,
+              "value_matches_truth": true,
+              "tagged_is_untagged_plus_1": true
+            },
+            "ok": true
+          },
+          {
+            "source": "dump_2.log",
+            "truth": "中文-unicode-42",
+            "decoded": {
+              "ok": true,
+              "cid": 95,
+              "length": 13,
+              "value": "中文-unicode-42",
+              "header": "0x5f35c",
+              "raw_bytes": "2d4e87652d0075006e00690063006f00640065002d0034003200"
+            },
+            "checks": {
+              "cid_supported": true,
+              "cid_matches_dump": true,
+              "length_sane": true,
+              "value_matches_truth": true,
+              "tagged_is_untagged_plus_1": true
+            },
+            "ok": true
+          }
+        ]
+      },
+      "evidence": [
+        "E21:billd-arm64"
+      ],
+      "errors": [],
+      "duration_ms": 0
+    },
+    "replay": {
+      "stage": "replay",
+      "status": "ok",
+      "data": {
+        "libapp": {
+          "path": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\autobuild\\binaries\\lib\\arm64-v8a\\libapp.so",
+          "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846"
+        },
+        "pp_getter": {
+          "vaddr": "0x27dc38",
+          "pp_offset": "0xdd58",
+          "candidates": 91,
+          "tried": [],
+          "self_check": "PASS"
+        },
+        "cases": [
+          {
+            "reloc_tagged": "0x22010001",
+            "pp_getter_x0": "0x22010001",
+            "decoded": {
+              "ok": true,
+              "cid": 94,
+              "length": 18,
+              "value": "FAEE-sandbox-probe",
+              "header": "0x5e35c",
+              "raw_bytes": "464145452d73616e64626f782d70726f6265"
+            },
+            "checks": {
+              "pp_getter_returned_tagged": true,
+              "reached_park": true,
+              "no_error": true,
+              "relocated_bytes_identical": true,
+              "decoded_cid_supported": true,
+              "decoded_value_matches_truth": true
+            },
+            "ok": true,
+            "error": null,
+            "source": "dump_0.log",
+            "truth": "FAEE-sandbox-probe"
+          },
+          {
+            "reloc_tagged": "0x22020001",
+            "pp_getter_x0": "0x22020001",
+            "decoded": {
+              "ok": true,
+              "cid": 94,
+              "length": 15,
+              "value": "second-probe-42",
+              "header": "0x5e25c",
+              "raw_bytes": "7365636f6e642d70726f62652d3432"
+            },
+            "checks": {
+              "pp_getter_returned_tagged": true,
+              "reached_park": true,
+              "no_error": true,
+              "relocated_bytes_identical": true,
+              "decoded_cid_supported": true,
+              "decoded_value_matches_truth": true
+            },
+            "ok": true,
+            "error": null,
+            "source": "dump_1.log",
+            "truth": "second-probe-42"
+          },
+          {
+            "reloc_tagged": "0x22030001",
+            "pp_getter_x0": "0x22030001",
+            "decoded": {
+              "ok": true,
+              "cid": 95,
+              "length": 13,
+              "value": "中文-unicode-42",
+              "header": "0x5f35c",
+              "raw_bytes": "2d4e87652d0075006e00690063006f00640065002d0034003200"
+            },
+            "checks": {
+              "pp_getter_returned_tagged": true,
+              "reached_park": true,
+              "no_error": true,
+              "relocated_bytes_identical": true,
+              "decoded_cid_supported": true,
+              "decoded_value_matches_truth": true
+            },
+            "ok": true,
+            "error": null,
+            "source": "dump_2.log",
+            "truth": "中文-unicode-42"
+          }
+        ]
+      },
+      "evidence": [
+        "E22:billd-arm64"
+      ],
+      "errors": [],
+      "duration_ms": 0
+    }
+  },
+  "total": 3,
+  "limits": [
+    "仅解码 OneByteString(cid=94)/TwoByteString(cid=95)；其他对象需按各自布局扩展",
+    "重放的是真实 PP getter 机器码，不是业务函数；不等于通用快照反序列化",
+    "对象被重定位到沙箱地址，数据 bytes 原样来自真机 dump"
+  ],
+  "duration_ms": 4999
+}passed: True · deploy ok · dump ok · decode ok · replay ok
+产物目录: ../analysis/sandbox_billd
+

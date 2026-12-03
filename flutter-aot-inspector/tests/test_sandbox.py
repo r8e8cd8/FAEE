@@ -135,12 +135,21 @@ class StageInjectionTests(unittest.TestCase):
         self.assertEqual(int(m.group(1), 16), self.hv.BASELINE["null_sentinel"])
         self.assertNotIn("g_bias_flutter + 0x", snippet)
 
-    def test_variant_generator_substitutes_snippet_null_sentinel(self):
+    def test_generate_after_inject_replaces_snippet_null_sentinel(self):
+        """真机教训：注入必须在常量替换之前，否则片段带着基线偏移上真机 SEGV。
+
+        断言用逐值检查而非字符串 NotIn——片段写 0x0aea1d0（前导零），
+        NotIn("0xaea1d0") 会被骗过。"""
+        import re
         from runtime.profile import ProfileLoader
         off, degraded = self.hv.build_offset_map(ProfileLoader(ROOT / "profiles").load("billd-arm64"))
-        out, _ = self.hv.generate(self.source, off, "00" * 32, degraded=degraded)
-        out, _ = self.hv.inject_stages(out)
-        self.assertNotIn("0x%x" % self.hv.BASELINE["null_sentinel"], out)
+        injected, _ = self.hv.inject_stages(self.source)
+        out, _ = self.hv.generate(injected, off, "00" * 32, degraded=degraded)
+        vals = [int(m.group(1), 16) for m in
+                re.finditer(r"static const uintptr_t NULL_SENTINEL\s*=\s*(0x[0-9a-fA-F]+)", out)]
+        self.assertTrue(vals)
+        self.assertEqual(set(vals), {off["null_sentinel"]},
+                         "所有 NULL_SENTINEL 声明都必须替换为 profile 值")
 
 
 class ReplayTests(unittest.TestCase):
