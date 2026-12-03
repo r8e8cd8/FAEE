@@ -1570,6 +1570,35 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    /* ---- E21DUMP: 真机 dump 一个真实 Dart String 对象，供离线独立 decode ----
+     * 用法: faee_probe <dir> e21dump [text]
+     * 只调用官方 Dart_NewStringFromCString / Dart_StringToCString 创建并验证对象，
+     * 然后只读 dump 对象头 + slots；不构造 fake handle、不改 VM 元数据。 */
+    if (strcmp(stage, "e21dump") == 0) {
+        const char* text = (argc > 3) ? argv[3] : "FAEE-E21-object";
+        FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
+        uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + 0xab6e78);
+        uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
+        Dart_Handle h = FN(S_NEWSTR, Dart_NewStr_fn)(text);
+        if (FN(S_IS_ERROR, Dart_IsError_fn)(h)) {
+            printf("[E21DUMP-FAIL] %s\n", FN(S_GET_ERROR, Dart_GetError_fn)(h));
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        const char* cs = NULL;
+        FN(S_STR_TO_CSTR, Dart_StrToC_fn)(h, &cs);
+        uintptr_t op = *(uintptr_t*)h;
+        uintptr_t u = op - 1;
+        printf("[E21DUMP] hb=0x%lx null=0x%lx tagged=0x%llx untagged=0x%llx cid=%d\n",
+               (unsigned long)hb, (unsigned long)nul0,
+               (unsigned long long)op, (unsigned long long)u,
+               (int)((*(uint32_t*)u >> 12) & 0xFFFFF));
+        printf("[E21DUMP] truth=\"%s\" len=%d\n", cs ? cs : "?", cs ? (int)strlen(cs) : -1);
+        for (int i = 0; i < 8; i++)
+            printf("[E21DUMP] slot[%d]=0x%08x\n", i, *(uint32_t*)(u + i*4));
+        FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
+        return 0;
+    }
+
     /* ---- 诊断阶段：内存取证 ---- */
     if(strcmp(stage,"diag")==0){
         printf("\n===== DIAG v4 取证 =====\n");

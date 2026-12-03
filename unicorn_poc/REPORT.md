@@ -318,3 +318,12 @@ E18(纯叶子)、E19(tagged 堆 + THR)之后,补齐剩余两块 Runtime 地基�
 - 首版全 0/15 是槽位错(按 x1,x2,x3,x4 连续传),修正 x4 跳过后 hash3 立刻全过;再修 trampoline 后 hash4/5 也全过——两次诊断都被结果证实。
 
 **真机逐值对照累计 29/29 全过**:hash2(7) + hash3(5) + hash4(5) + hash5(5) + max(6) + B01(1)。覆盖 E18 核心成果的整个纯寄存器 hash 家族(2~5 参)。明细 `e20_out/e20_hash_native.json`、`e20_crosscheck.json`。
+
+## E21:真机 dump → 离线 decode 可读对象(2026-12-03)
+
+最小闭环的第三段("decode 成可读对象")落地。**2/2 PASS**。
+
+- **真机侧**:`faee_probe` 新增 `e21dump` stage,在真实 isolate 里用官方 Dart API 创建 OneByteString,只读 dump `tagged/untagged/hb/cid` + 8 个 32 位 slots,并打印 `Dart_StringToCString` 的结果作为 truth。未构造 fake handle、未改 VM 元数据。
+- **离线侧**:`e21_dump_decode.py` 不调用 Dart API、不读 C 侧解码值,只按 AOT 布局独立还原:cid=(slot0>>12)&0xFFFFF(=94)、length=slot2>>1、data=slot4.. 小端取 length 字节。
+- **对照**:`FAEE-E21-object` 与 `second-probe-42` 两组,cid/length/value/tagged 关系全部命中 truth;JSON 见 `e21_out/e21_report.json`。
+- **边界**:这是"真机 dump → 离线 decode"闭环,不是完整快照反序列化;目前只解 OneByteString。E19/E20 已分别证明 THR/PP/dispatch 的 Unicorn 执行地基,两者拼起来才构成用户建议的"先 dump 后模拟"最小闭环。
