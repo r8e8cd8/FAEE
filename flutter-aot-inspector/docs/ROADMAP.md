@@ -190,8 +190,9 @@ Length: 11
 - `unicorn_poc/fae_engine.py` 把地基模块化为 `AotLoader` / `RuntimeContext` / `Debugger` / `ObjectViewer`，不重建模拟器。
 - 引擎自测 5/5：identityHashCode 三断点命中、单步推进、返回 PARK、x0=2、对象查看器还原 `FAEE-E21-object`。
 - `unicorn_poc/p1_p2_wrapper.py`：用真机绑定的 `main` wrapper（0x6ba69c）实际执行 7/7——入口/body/返回后三断点、单步、无错误、返回值带回。body 临时换成 `mov x0,#2; ret` 验证桩，**不证明业务语义**。
-- 调试能力现状：软件断点、单步、寄存器/内存查看、对象查看已可用；指令 Trace 记录、调用记录、条件断点、暂停/继续/重置的完整接口尚未完成。
+- 调试能力：`unicorn_poc/p3_debugger.py` 7/7——条件断点（命中与不命中）、逐指令 Trace、bl/blr 调用记录、改寄存器后继续、暂停/继续/重置可复用；仍是 ARM64 机器码级，不映射到 Dart 变量。
+- P4 部分：`unicorn_poc/p4_crossapp_loader.py` 在 LocalSend v1.19.0 的 `libapp.so` 上验证 3 个 PT_LOAD 段逐字节一致、Dart snapshot 符号可解析；没有真机入口绑定，不执行函数。
 
-**当前真实缺口**：App 私有业务函数 **body 的真实语义执行**（`main` body 803 指令、需要真实 PP/dispatch/对象池内容）；设备离线，无法新增 `e9closure` 绑定或抓真机快照；LocalSend 跨 App 端到端仍未做。
+**当前真实缺口**：App 私有业务函数 **body 的真实语义执行**（`main` body 803 指令、需要真实 PP/dispatch/对象池内容）；设备离线，无法新增 `e9closure` 绑定或抓真机快照；LocalSend 仅完成加载器适配，端到端调用仍未做。
 
 **下一步实际动作**：设备在线后，先用 `e9closure` 从 172 个去重 function 中筛一个小依赖业务闭包，替换 `target_function.json` 首目标；再做真实对象池/分发表快照反序列化，最后才挑战 `main` body 这类大函数。

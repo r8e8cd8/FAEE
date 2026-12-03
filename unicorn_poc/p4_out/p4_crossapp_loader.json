@@ -1,0 +1,49 @@
+{
+  "experiment": "P4 部分：第二个 Flutter App 的 AOT 加载器适配",
+  "app": "LocalSend v1.19.0",
+  "abi": "arm64-v8a",
+  "libapp_sha256": "294d24fcfaf3dc5f9ad4b625d3029b6c7cd6749fe38e376bfc6eeb4f886cdb78",
+  "dart_version_hint": null,
+  "load_base": "0x400000",
+  "segments": [
+    {
+      "vaddr": "0x0",
+      "filesz": "0x6969f2",
+      "memsz": "0x6969f2",
+      "flags": 4,
+      "bytes_match": true
+    },
+    {
+      "vaddr": "0x6a0000",
+      "filesz": "0x77dab0",
+      "memsz": "0x77dab0",
+      "flags": 5,
+      "bytes_match": true
+    },
+    {
+      "vaddr": "0xe20000",
+      "filesz": "0x90",
+      "memsz": "0x90",
+      "flags": 6,
+      "bytes_match": true
+    }
+  ],
+  "snapshot_symbols": {
+    "_kDartVmSnapshotInstructions": "0x6a0000",
+    "_kDartIsolateSnapshotInstructions": "0x6b6a40",
+    "_kDartVmSnapshotData": "0x340",
+    "_kDartIsolateSnapshotData": "0x4b40",
+    "_kDartSnapshotBuildId": "0x1c8"
+  },
+  "checks": {
+    "all_pt_load_bytes_match": true,
+    "has_instructions_symbol": true,
+    "has_snapshot_data_symbol": true
+  },
+  "limits": [
+    "只验证加载器，不执行任何 LocalSend 函数",
+    "设备离线，无真机入口绑定；按 E17 教训不静态猜入口",
+    "RuntimeContext 的 PP/dispatch/对象池仍按 BilldDesk 口径，未做 LocalSend 版本适配"
+  ],
+  "passed": true
+}

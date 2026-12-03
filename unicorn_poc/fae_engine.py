@@ -14,9 +14,11 @@
 """
 import json
 import os
+import re
 import struct
 import sys
 
+import capstone
 from unicorn import arm64_const as AC
 from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_PROT_ALL, UcError, UC_HOOK_CODE
 
@@ -129,19 +131,29 @@ class Debugger:
         self.breakpoints = {}
         self.hits = {}
         self.trace = []
+        self.inst_trace = []
+        self.call_trace = []
+        self.trace_enabled = False
         self.error = None
         self.suppress = set()
         self.hook = None
+        self.md = capstone.Cs(capstone.CS_ARCH_ARM64, capstone.CS_MODE_ARM)
 
     def install(self, breakpoints=None):
         self.breakpoints = dict(breakpoints or {})
         self.hits = {va: [] for va in self.breakpoints}
         self.trace = []
+        self.inst_trace = []
+        self.call_trace = []
         self.error = None
         self.suppress = set()
         if self.hook is not None:
             self.uc.hook_del(self.hook)
         self.hook = self.uc.hook_add(UC_HOOK_CODE, self._on_code)
+
+    def enable_trace(self, enabled=True):
+        """开启逐指令 Trace 与调用记录（会影响速度）。"""
+        self.trace_enabled = bool(enabled)
 
     def uninstall(self):
         if self.hook is not None:
@@ -155,18 +167,56 @@ class Debugger:
         out["pc"] = self.engine.loader.vaddr(out["pc"])
         return out
 
+    @staticmethod
+    def _cond_match(cond, snap):
+        """条件断点只支持简单表达式：x0==0x2 / x29>0x1000 / x1!=x2。"""
+        if not cond:
+            return True
+        m = re.fullmatch(r"\s*(x\d+|pc)\s*(==|!=|<=|>=|<|>)\s*(0x[0-9a-fA-F]+|\d+|x\d+|pc)\s*", cond)
+        if not m:
+            raise ValueError("不支持的条件表达式: %s" % cond)
+        left, op, right = m.groups()
+        a = snap[left]
+        b = int(right, 0) if right.startswith("0x") or right.isdigit() else snap[right]
+        return {"==": a == b, "!=": a != b, "<=": a <= b,
+                ">=": a >= b, "<": a < b, ">": a > b}[op]
+
     def _on_code(self, uc, addr, size, ud):
         va = self.engine.loader.vaddr(addr)
+        if self.trace_enabled:
+            snap = self.snapshot()
+            rec = {"va": hex(va), "x0": hex(snap["x0"]), "x15": hex(snap["x15"]),
+                   "x29": hex(snap["x29"]), "x30": hex(snap["x30"])}
+            self.inst_trace.append(rec)
+            code = bytes(uc.mem_read(addr, 4))
+            ins = next(self.md.disasm(code, addr), None)
+            if ins and ins.mnemonic in ("bl", "blr"):
+                m = re.match(r"#0x([0-9a-fA-F]+)", ins.op_str)
+                target = int(m.group(1), 16) if m else None
+                self.call_trace.append({
+                    "site": hex(va), "kind": ins.mnemonic, "operand": ins.op_str,
+                    "target": hex(self.engine.loader.vaddr(target)) if target is not None else None,
+                })
         if va in self.suppress:
             self.suppress.discard(va)
             return
-        if va in self.breakpoints:
-            snap = self.snapshot()
-            snap["pc"] = va
-            self.hits[va].append(snap)
-            self.trace.append({"bp": self.breakpoints[va], "va": hex(va), "regs": snap})
-            self.suppress.add(va)
-            uc.emu_stop()
+        spec = self.breakpoints.get(va)
+        if spec is None:
+            return
+        label = spec if isinstance(spec, str) else spec.get("label", "bp")
+        cond = None if isinstance(spec, str) else spec.get("cond")
+        snap = self.snapshot()
+        if not self._cond_match(cond, snap):
+            return
+        snap["pc"] = va
+        self.hits[va].append(snap)
+        self.trace.append({"bp": label, "va": hex(va), "regs": snap, "cond": cond})
+        self.suppress.add(va)
+        uc.emu_stop()
+
+    def pause(self):
+        """主动暂停当前 emulation（供外部交互循环使用）。"""
+        self.uc.emu_stop()
 
     def stepi(self):
         """执行一条 ARM64 指令。"""

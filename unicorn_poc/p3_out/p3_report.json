@@ -1,0 +1,195 @@
+{
+  "experiment": "P3: 条件断点 / Trace / 调用记录 / 改寄存器 / 重置",
+  "target": "identityHashCode@0x23e0d8（真机入口）",
+  "hit_case": {
+    "call_reason": "breakpoint",
+    "run_reason": "returned",
+    "x0": "0x2",
+    "hits": {
+      "0x23e0d8": 1,
+      "0x23e080": 1
+    },
+    "trace": [
+      {
+        "bp": "entry",
+        "va": "0x23e0d8",
+        "regs": {
+          "x0": 40960,
+          "x1": 40961,
+          "x2": 40962,
+          "x3": 40963,
+          "x15": 805302272,
+          "x21": 637534208,
+          "x22": 570425345,
+          "x26": 620756992,
+          "x27": 603979776,
+          "x29": 40989,
+          "x30": 536870912,
+          "pc": 2351320
+        },
+        "cond": "x15==0x2ffff000"
+      },
+      {
+        "bp": "inner.cond",
+        "va": "0x23e080",
+        "regs": {
+          "x0": 40960,
+          "x1": 4660,
+          "x2": 40962,
+          "x3": 40963,
+          "x15": 805302248,
+          "x21": 637534208,
+          "x22": 570425345,
+          "x26": 620756992,
+          "x27": 603979776,
+          "x29": 805302256,
+          "x30": 6545660,
+          "pc": 2351232
+        },
+        "cond": "x29==0x2fffeff0"
+      }
+    ],
+    "inst_count": 36,
+    "calls": [
+      {
+        "site": "0x23e0f8",
+        "kind": "bl",
+        "operand": "#0x63e080",
+        "target": "0x23e080"
+      },
+      {
+        "site": "0x23e0c0",
+        "kind": "blr",
+        "operand": "x30",
+        "target": null
+      }
+    ],
+    "error": null
+  },
+  "miss_case": {
+    "call_reason": "breakpoint",
+    "run_reason": "returned",
+    "x0": "0x2",
+    "hits": {
+      "0x23e0d8": 1,
+      "0x23e080": 0
+    },
+    "trace": [
+      {
+        "bp": "entry",
+        "va": "0x23e0d8",
+        "regs": {
+          "x0": 40960,
+          "x1": 40961,
+          "x2": 40962,
+          "x3": 40963,
+          "x15": 805302272,
+          "x21": 637534208,
+          "x22": 570425345,
+          "x26": 620756992,
+          "x27": 603979776,
+          "x29": 40989,
+          "x30": 536870912,
+          "pc": 2351320
+        },
+        "cond": "x15==0x2ffff000"
+      }
+    ],
+    "inst_count": 35,
+    "calls": [
+      {
+        "site": "0x23e0f8",
+        "kind": "bl",
+        "operand": "#0x63e080",
+        "target": "0x23e080"
+      },
+      {
+        "site": "0x23e0c0",
+        "kind": "blr",
+        "operand": "x30",
+        "target": null
+      }
+    ],
+    "error": null
+  },
+  "reset_case": {
+    "call_reason": "breakpoint",
+    "run_reason": "returned",
+    "x0": "0x2",
+    "hits": {
+      "0x23e0d8": 1,
+      "0x23e080": 1
+    },
+    "trace": [
+      {
+        "bp": "entry",
+        "va": "0x23e0d8",
+        "regs": {
+          "x0": 40960,
+          "x1": 40961,
+          "x2": 40962,
+          "x3": 40963,
+          "x15": 805302272,
+          "x21": 637534208,
+          "x22": 570425345,
+          "x26": 620756992,
+          "x27": 603979776,
+          "x29": 40989,
+          "x30": 536870912,
+          "pc": 2351320
+        },
+        "cond": "x15==0x2ffff000"
+      },
+      {
+        "bp": "inner.cond",
+        "va": "0x23e080",
+        "regs": {
+          "x0": 40960,
+          "x1": 40961,
+          "x2": 40962,
+          "x3": 40963,
+          "x15": 805302248,
+          "x21": 637534208,
+          "x22": 570425345,
+          "x26": 620756992,
+          "x27": 603979776,
+          "x29": 805302256,
+          "x30": 6545660,
+          "pc": 2351232
+        },
+        "cond": "x29==0x2fffeff0"
+      }
+    ],
+    "inst_count": 36,
+    "calls": [
+      {
+        "site": "0x23e0f8",
+        "kind": "bl",
+        "operand": "#0x63e080",
+        "target": "0x23e080"
+      },
+      {
+        "site": "0x23e0c0",
+        "kind": "blr",
+        "operand": "x30",
+        "target": null
+      }
+    ],
+    "error": null
+  },
+  "checks": {
+    "conditional_hit": true,
+    "conditional_miss": true,
+    "register_mutate_continue": true,
+    "instruction_trace_recorded": true,
+    "call_trace_recorded": true,
+    "reset_reusable": true,
+    "no_errors": true
+  },
+  "passed": true,
+  "limits": [
+    "条件表达式仅支持 xN/pc 与常量或寄存器比较（== != < <= > >=）",
+    "Trace 为 ARM64 指令与寄存器快照，不是 Dart 变量",
+    "调用记录来自 bl/blr 指令识别，间接调用目标按寄存器快照解释"
+  ]
+}

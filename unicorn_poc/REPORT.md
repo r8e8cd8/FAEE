@@ -384,7 +384,8 @@ NORTH_STAR 第一阶段两个缺口(端到端执行、断点查看)首次同时�
 
 - **P0 交付**：`flutter-aot-inspector/target_function.json`（脚本 `p0_target_analysis.py`）。选定 `main`（BilldDesk 自有库 Rbi，真机 `e9closure` 绑定 `fn003d1ac1@0x6ba69c`），记录 wrapper 9 指令 / body 803 指令 / 3,212 字节、38 个 PP 偏移、3 个 THR 偏移、58 个调用目标、1 处 dispatch 读表；离线静态口径，`status=completed_static_only`。
 - **P1 交付**：`fae_engine.py` 将 E16/E19/E20/E21/E22/E23 地基收拢为 `AotLoader` / `RuntimeContext` / `Debugger` / `ObjectViewer` 四个模块，不重建模拟器。
-- **P3 部分交付**：断点、单步、寄存器/内存查看、Dart String（cid 94/95）对象查看已可用；指令 Trace 落盘、调用记录、条件断点、完整暂停/继续/重置接口尚未完成。
+- **P3 交付**：`p3_debugger.py` 7/7——条件断点（命中/不命中）、逐指令 Trace、bl/blr 调用记录、改寄存器后继续、暂停/继续/重置可复用；Dart String（cid 94/95）对象查看已可用。仍是 ARM64 机器码级，不映射 Dart 变量。
+- **P4 部分交付**：`p4_crossapp_loader.py` 在 LocalSend v1.19.0 的 `libapp.so` 上验证 3 个 PT_LOAD 段逐字节一致、Dart snapshot 符号可解析；无真机入口绑定，不执行函数。
 - **引擎自测 5/5**（`fae_engine_out/engine_selftest.json`）：identityHashCode 三断点命中、单步推进、返回 PARK、x0=2、对象查看器还原 `FAEE-E21-object`。
 - **P2 包装层验证 7/7**（`p1_p2_out/p1_p2_report.json`）：用真机绑定的 `main@0x6ba69c` 实际执行 wrapper，入口/body/返回后三断点、单步、无错误、返回值带回。
 
