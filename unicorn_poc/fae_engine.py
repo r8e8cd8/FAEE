@@ -316,6 +316,23 @@ class Engine:
         self.debugger = Debugger(self)
         self.viewer = ObjectViewer(self)
 
+    def save_context(self):
+        """保存可恢复的运行时上下文（栈/THR/dispatch/PP/heap + 寄存器）。"""
+        regions = [
+            (STACK_TOP - STACK_SIZE, STACK_SIZE), (THR, THR_SIZE),
+            (DISPATCH, DISPATCH_SIZE), (PP_BASE, PP_SIZE), (HEAP, HEAP_SIZE),
+        ]
+        return {
+            "regs": {n: self.uc.reg_read(r) for n, r in REGS.items()},
+            "mem": {hex(base): bytes(self.uc.mem_read(base, size)).hex() for base, size in regions},
+        }
+
+    def restore_context(self, snap):
+        for k, v in snap["mem"].items():
+            self.uc.mem_write(int(k, 16), bytes.fromhex(v))
+        for n, value in snap["regs"].items():
+            self.uc.reg_write(REGS[n], value)
+
     def call(self, entry_vaddr, breakpoints=None, max_insns=100000, max_bp_hits=100):
         """从入口调用；使用 PARK 作为返回停靠点，停在首个断点。"""
         self.debugger.install(breakpoints)

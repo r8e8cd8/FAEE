@@ -1,0 +1,50 @@
+{
+  "experiment": "P7 部分：改参数重复调用 + 保存/恢复上下文",
+  "target": "identityHashCode@0x23e0d8（dispatch 验证桩）",
+  "runs": [
+    {
+      "truth": "FAEE-E21-object",
+      "viewed": "FAEE-E21-object",
+      "x0": "0x2",
+      "reason": "returned",
+      "error": null,
+      "ok": true
+    },
+    {
+      "truth": "second-probe-42",
+      "viewed": "second-probe-42",
+      "x0": "0x2",
+      "reason": "returned",
+      "error": null,
+      "ok": true
+    },
+    {
+      "truth": "中文-unicode-42",
+      "viewed": "中文-unicode-42",
+      "x0": "0x2",
+      "reason": "returned",
+      "error": null,
+      "ok": true
+    }
+  ],
+  "repeat_after_restore": {
+    "truth": "FAEE-E21-object",
+    "viewed": "FAEE-E21-object",
+    "x0": "0x2",
+    "reason": "returned",
+    "error": null,
+    "ok": true
+  },
+  "checks": {
+    "three_inputs_pass": true,
+    "unicode_input_pass": true,
+    "context_restore_repeat": true,
+    "no_errors": true
+  },
+  "passed": true,
+  "limits": [
+    "dispatch 表项是验证桩，返回 2 只证明参数送达，不证明业务语义",
+    "上下文保存/恢复覆盖栈/THR/dispatch/PP/heap 与寄存器，不含代码段",
+    "设备离线，输入对象来自 E21 真机 dump 快照"
+  ]
+}

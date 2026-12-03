@@ -386,6 +386,7 @@ NORTH_STAR 第一阶段两个缺口(端到端执行、断点查看)首次同时�
 - **P1 交付**：`fae_engine.py` 将 E16/E19/E20/E21/E22/E23 地基收拢为 `AotLoader` / `RuntimeContext` / `Debugger` / `ObjectViewer` 四个模块，不重建模拟器。
 - **P3 交付**：`p3_debugger.py` 7/7——条件断点（命中/不命中）、逐指令 Trace、bl/blr 调用记录、改寄存器后继续、暂停/继续/重置可复用；Dart String（cid 94/95）对象查看已可用。仍是 ARM64 机器码级，不映射 Dart 变量。
 - **P4 部分交付**：`p4_crossapp_loader.py` 在 LocalSend v1.19.0 的 `libapp.so` 上验证 3 个 PT_LOAD 段逐字节一致、Dart snapshot 符号可解析；无真机入口绑定，不执行函数。
+- **P7 部分交付**：`p7_repeat.py` 4/4——三组 E21 真机对象（含中文 TwoByteString cid=95）改参数重复调用、save/restore 上下文后再跑；对象查看器逐值一致。中文 cid 必须按实际 cid 计算 dispatch 索引（94+0x592c 不适用）。dispatch 仍是验证桩，不证明业务语义。
 - **引擎自测 5/5**（`fae_engine_out/engine_selftest.json`）：identityHashCode 三断点命中、单步推进、返回 PARK、x0=2、对象查看器还原 `FAEE-E21-object`。
 - **P2 包装层验证 7/7**（`p1_p2_out/p1_p2_report.json`）：用真机绑定的 `main@0x6ba69c` 实际执行 wrapper，入口/body/返回后三断点、单步、无错误、返回值带回。
 

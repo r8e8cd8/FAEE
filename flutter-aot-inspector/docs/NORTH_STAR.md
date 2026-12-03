@@ -33,6 +33,7 @@
 | P0 | `target_function.json`：真机绑定的 App 私有函数 `main@0x6ba69c` + 依赖清单 | 阶段 1 目标函数选定 |
 | P1/P2/P3 | `fae_engine.py` 模块化；引擎自测 5/5、`main` wrapper 执行 7/7（body 为验证桩）、调试器 7/7 | 加载器/RuntimeContext/调用引擎/Debugger/ObjectViewer 首版 |
 | P4（部分） | LocalSend `libapp.so` 3 个 PT_LOAD 逐字节一致、snapshot 符号可解析 | 跨 App 加载器适配（不含函数执行） |
+| P7（部分） | 三组真机对象改参数重复调用 + save/restore 上下文，4/4 | 重复调用与环境适配（dispatch 为验证桩） |
 
 ### E23 的位置与边界（2026-12-03）
 
