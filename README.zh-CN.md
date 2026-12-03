@@ -1,7 +1,7 @@
 <!-- Repository-root display copy. Keep in sync with flutter-aot-inspector/README.zh-CN.md; only relative paths differ. -->
 ![FAEE — flutter-aot-inspector](flutter-aot-inspector/docs/assets/logo.svg)
 
-> **语言 / Language**: 简体中文 | [English](README.md)
+> **语言 / Language**: 简体中文 | [English](https://github.com/r8e8cd8/FAEE/blob/main/README.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
