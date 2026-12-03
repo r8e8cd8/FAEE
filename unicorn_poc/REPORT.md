@@ -365,3 +365,15 @@ E18(纯叶子)、E19(tagged 堆 + THR)之后,补齐剩余两块 Runtime 地基�
 `e22_pipeline.py` 把 E21 真机 dump 的对象 slots 原样重定位到 Unicorn HEAP,写入 PP 槽,让真实 PP getter `0x2bde10` 在 Unicorn 里读出 tagged 对象(x0 命中),再 decode 回字符串并与真机 truth 比对。**3/3 PASS**。这是"真机 dump → Unicorn 真实机器码 → 可读对象"首次端到端串联。对象必须重定位到沙箱地址,且当前只解 OneByteString;它证明的是闭环可行,不是通用快照反序列化已完成。明细 `e22_out/e22_report.json`。
 
 类型扩展:第三组 `中文-unicode-42` 命中 TwoByteString(cid=95),按 UTF-16LE 解码后与真机 truth 逐字节一致;E21 与 E22 均 3/3 PASS。注意 `Dart_StringToCString` 返回 UTF-8 字节数(17),不等于 Dart length(13 code units),比对以 value 为准。
+
+## E23:带调用链的真实函数端到端执行 + 断点调试(2026-12-03)
+
+NORTH_STAR 第一阶段两个缺口(端到端执行、断点查看)首次同时命中。**7/7 PASS**。
+
+- **目标**:`identityHashCode`,真机 `e9closure` 确认入口 `0x23e0d8`(非静态猜测)。调用链全部是 libapp.so 真实机器码:`stp x29,x30,[x15,#-0x10]!` 建帧 → THR `x26+0x48` 栈阈值检查 → `bl 0x23e080` → 内层读对象 header 提取 cid(`ubfx #0xc,#0x14`)→ `add x30,x0,#0x592c` 算 dispatch 索引 → `ldr x30,[x21,x30,lsl#3]` 查表 → `blr x30` → `mov x15,x29; ldp; ret` 两层返回。
+- **输入**:E21 真机 dump 的 OneByteString(cid=94,`FAEE-E21-object`),slots 原样重定位到沙箱 HEAP,通过栈帧 `[x29,#0x10]` 传参(不是 x1)。
+- **运行时**:串起 E19/E20 三块地基——THR(x26,栈阈值)、dispatch 表(x21)、对象 header cid、PP(x27)、NULL_REG(x22)。
+- **断点调试**:6 个 `UC_HOOK_CODE` 断点记录寄存器快照,含实参槽 `[x29+0x10]` 的读取验证。快照证实调用链每一跳:`x0` 从哨兵 → `0x5e`(cid=94)→ `0x2`(返回值);`x30` 从 `0x598a`(索引)→ `0xa92e84`(目标地址)。这是"能看内部状态"的直接证据。
+- **期望值独立验证**:dispatch 表项为 `0x692e84`(`mov x0,#2; ret`),返回 2 由反汇编独立得出,不依赖被测机器码。
+
+**严格边界(不可夸大)**:`identityHashCode` 是 core 函数,本实验验证的是"带调用链的真实 AOT 函数端到端执行机制",不是 App 私有业务函数的真实语义;dispatch 表项是我选用的验证桩,并非 `identityHashCode` 对 cid=94 真实会调用的 hash 实现,返回值 2 只证明调用链完整;真实 dispatch 表内容需快照反序列化;断点看 ARM64 寄存器非 Dart 变量;设备当前离线,输入对象来自已保存的 E21 dump。明细 `e23_out/e23_report.json`,脚本 `e23_e2e.py`。

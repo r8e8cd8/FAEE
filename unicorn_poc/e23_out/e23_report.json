@@ -1,0 +1,144 @@
+{
+  "experiment": "E23: 真实业务函数端到端执行 + 断点调试",
+  "time": "2026-12-03T21:00:42",
+  "verdict": "PASS",
+  "input": {
+    "libapp": "C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so",
+    "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+    "e21_source": "C:/Users/yfh/Desktop/FAEE_P0/unicorn_poc/e21_out/e21_report.json",
+    "object_truth": "FAEE-E21-object",
+    "object_reloc": "0x22010000",
+    "tagged": "0x22010001",
+    "cid": 94
+  },
+  "target": {
+    "name": "identityHashCode",
+    "entry": "0x23e0d8",
+    "inner": "0x23e080",
+    "dispatch_bias": "0x592c",
+    "dispatch_target": "0x692e84"
+  },
+  "result": {
+    "x0": "0x2",
+    "pc": "0x1fc00000",
+    "err": null
+  },
+  "breakpoints": [
+    {
+      "bp": "identityHashCode.entry",
+      "va": "0x23e0d8",
+      "regs": {
+        "x0": 40960,
+        "x1": 40961,
+        "x2": 40962,
+        "x15": 805302272,
+        "x21": 637534208,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 40989,
+        "x30": 536870912,
+        "pc": 2351320
+      }
+    },
+    {
+      "bp": "inner.entry",
+      "va": "0x23e080",
+      "regs": {
+        "x0": 40960,
+        "x1": 40961,
+        "x2": 40962,
+        "x15": 805302248,
+        "x21": 637534208,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 805302256,
+        "x30": 6545660,
+        "pc": 2351232,
+        "arg_slot": 570490881
+      }
+    },
+    {
+      "bp": "dispatch.target_addr_loaded",
+      "va": "0x23e0bc",
+      "regs": {
+        "x0": 94,
+        "x1": 94,
+        "x2": 40962,
+        "x15": 805302224,
+        "x21": 637534208,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 805302232,
+        "x30": 22922,
+        "pc": 2351292
+      }
+    },
+    {
+      "bp": "before_blr",
+      "va": "0x23e0c0",
+      "regs": {
+        "x0": 94,
+        "x1": 94,
+        "x2": 40962,
+        "x15": 805302224,
+        "x21": 637534208,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 805302232,
+        "x30": 11087492,
+        "pc": 2351296
+      }
+    },
+    {
+      "bp": "dispatch.target_hit",
+      "va": "0x692e84",
+      "regs": {
+        "x0": 94,
+        "x1": 94,
+        "x2": 40962,
+        "x15": 805302224,
+        "x21": 637534208,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 805302232,
+        "x30": 6545604,
+        "pc": 6893188
+      }
+    },
+    {
+      "bp": "after_inner_return",
+      "va": "0x23e0fc",
+      "regs": {
+        "x0": 2,
+        "x1": 94,
+        "x2": 40962,
+        "x15": 805302248,
+        "x21": 637534208,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 805302256,
+        "x30": 6545660,
+        "pc": 2351356
+      }
+    }
+  ],
+  "checks": {
+    "no_error": true,
+    "reached_park": true,
+    "entry_breakpoint_hit": true,
+    "inner_breakpoint_hit": true,
+    "dispatch_target_breakpoint_hit": true,
+    "return_value_is_2": true,
+    "object_arg_in_frame_at_inner": true
+  },
+  "passed": true,
+  "limits": [
+    "identityHashCode 是 core 函数,本实验验证带调用链的端到端机制,非 App 私有业务函数",
+    "dispatch 表为沙箱构造;表项 0x692e84 是我选用的验证桩(mov x0,#2; ret),",
+    "  并非 identityHashCode 对 cid=94 真实会调用的 hash 实现;",
+    "  返回值 2 验证的是调用链完整性(参数送达->cid 提取->表查找->blr->两层返回),不是 identityHashCode 语义",
+    "真实 dispatch 表内容需快照反序列化,尚未解决",
+    "断点查看 ARM64 寄存器,非 Dart 变量",
+    "设备当前离线,输入对象来自已保存的 E21 真机 dump 快照"
+  ]
+}
