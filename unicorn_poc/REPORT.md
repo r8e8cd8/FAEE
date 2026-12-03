@@ -327,3 +327,7 @@ E18(纯叶子)、E19(tagged 堆 + THR)之后,补齐剩余两块 Runtime 地基�
 - **离线侧**:`e21_dump_decode.py` 不调用 Dart API、不读 C 侧解码值,只按 AOT 布局独立还原:cid=(slot0>>12)&0xFFFFF(=94)、length=slot2>>1、data=slot4.. 小端取 length 字节。
 - **对照**:`FAEE-E21-object` 与 `second-probe-42` 两组,cid/length/value/tagged 关系全部命中 truth;JSON 见 `e21_out/e21_report.json`。
 - **边界**:这是"真机 dump → 离线 decode"闭环,不是完整快照反序列化;目前只解 OneByteString。E19/E20 已分别证明 THR/PP/dispatch 的 Unicorn 执行地基,两者拼起来才构成用户建议的"先 dump 后模拟"最小闭环。
+
+### E22:三段全通(2026-12-03)
+
+`e22_pipeline.py` 把 E21 真机 dump 的对象 slots 原样重定位到 Unicorn HEAP,写入 PP 槽,让真实 PP getter `0x2bde10` 在 Unicorn 里读出 tagged 对象(x0 命中),再 decode 回字符串并与真机 truth 比对。**2/2 PASS**。这是"真机 dump → Unicorn 真实机器码 → 可读对象"首次端到端串联。对象必须重定位到沙箱地址,且当前只解 OneByteString;它证明的是闭环可行,不是通用快照反序列化已完成。明细 `e22_out/e22_report.json`。

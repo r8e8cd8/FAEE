@@ -1,0 +1,53 @@
+{
+  "experiment": "E22: 真机 dump -> Unicorn PP getter -> decode",
+  "time": "2026-12-03T18:23:32",
+  "verdict": "PASS",
+  "passed": 2,
+  "total": 2,
+  "cases": [
+    {
+      "source": "e21_dump.log",
+      "truth": "FAEE-E21-object",
+      "reloc_tagged": "0x22010001",
+      "pp_getter_x0": "0x22010001",
+      "decoded": {
+        "ok": true,
+        "cid": 94,
+        "length": 15,
+        "value": "FAEE-E21-object",
+        "header": "0x5e25c",
+        "raw_bytes": "464145452d4532312d6f626a656374"
+      },
+      "checks": {
+        "pp_getter_returned_tagged": true,
+        "reached_park": true,
+        "no_error": true,
+        "decoded_cid_94": true,
+        "decoded_value_matches_truth": true
+      },
+      "ok": true
+    },
+    {
+      "source": "e21_dump2.log",
+      "truth": "second-probe-42",
+      "reloc_tagged": "0x22010101",
+      "pp_getter_x0": "0x22010101",
+      "decoded": {
+        "ok": true,
+        "cid": 94,
+        "length": 15,
+        "value": "second-probe-42",
+        "header": "0x5e25c",
+        "raw_bytes": "7365636f6e642d70726f62652d3432"
+      },
+      "checks": {
+        "pp_getter_returned_tagged": true,
+        "reached_park": true,
+        "no_error": true,
+        "decoded_cid_94": true,
+        "decoded_value_matches_truth": true
+      },
+      "ok": true
+    }
+  ]
+}

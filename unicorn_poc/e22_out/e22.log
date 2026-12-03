@@ -1,0 +1,5 @@
+E22 —— 真机 dump 对象送入 Unicorn PP getter
+PP getter=0x2bde10 slot=0x2401c0a8
+  e21_dump.log -> x0=0x22010001 tagged=0x22010001 value='FAEE-E21-object' PASS
+  e21_dump2.log -> x0=0x22010101 tagged=0x22010101 value='second-probe-42' PASS
+=== E22 结论: PASS 2/2 ===
