@@ -1,0 +1,101 @@
+{
+  "experiment": "P1/P2: FAE 引擎调用 BilldDesk main 包装层",
+  "target": "main@0x6ba69c (真机 e9closure 绑定)",
+  "libapp_sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+  "first_stop": {
+    "pc": "0x6ba69c",
+    "x0": "0xa000"
+  },
+  "stepi": {
+    "ok": true,
+    "pc": "0xaba6a0",
+    "x15": "0x2fffeff0"
+  },
+  "final_regs": {
+    "x0": 2,
+    "x1": 40961,
+    "x2": 40962,
+    "x3": 40963,
+    "x15": 805302272,
+    "x21": 637534208,
+    "x22": 570425345,
+    "x26": 620756992,
+    "x27": 603979776,
+    "x29": 40989,
+    "x30": 536870912,
+    "pc": 532676608
+  },
+  "run_reason": "returned",
+  "x0": "0x2",
+  "breakpoints": [
+    {
+      "bp": "main.entry",
+      "va": "0x6ba69c",
+      "regs": {
+        "x0": 40960,
+        "x1": 40961,
+        "x2": 40962,
+        "x3": 40963,
+        "x15": 805302272,
+        "x21": 637534208,
+        "x22": 570425345,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 40989,
+        "x30": 536870912,
+        "pc": 7055004
+      }
+    },
+    {
+      "bp": "body.entry",
+      "va": "0x7bf780",
+      "regs": {
+        "x0": 40960,
+        "x1": 40961,
+        "x2": 40962,
+        "x3": 40963,
+        "x15": 805302256,
+        "x21": 637534208,
+        "x22": 570425345,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 805302256,
+        "x30": 11249332,
+        "pc": 8124288
+      }
+    },
+    {
+      "bp": "after_body_call",
+      "va": "0x6ba6b4",
+      "regs": {
+        "x0": 2,
+        "x1": 40961,
+        "x2": 40962,
+        "x3": 40963,
+        "x15": 805302256,
+        "x21": 637534208,
+        "x22": 570425345,
+        "x26": 620756992,
+        "x27": 603979776,
+        "x29": 805302256,
+        "x30": 11249332,
+        "pc": 7055028
+      }
+    }
+  ],
+  "checks": {
+    "entry_breakpoint_hit": true,
+    "body_breakpoint_hit": true,
+    "after_body_breakpoint_hit": true,
+    "single_step_advanced": true,
+    "no_emulation_error": true,
+    "returned_to_park": true,
+    "return_value_is_stub_2": true
+  },
+  "passed": true,
+  "limits": [
+    "body 0x7bf780 被替换为 mov x0,#2; ret 验证桩，不验证 main body 业务语义",
+    "PP/dispatch 表仍由沙箱显式提供，未做真实快照反序列化",
+    "设备离线，未与真机执行结果对照"
+  ]
+}

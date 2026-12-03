@@ -178,6 +178,20 @@ Length: 11
 | E21 / E22：真机 dump → 离线 decode → Unicorn 重放 3/3 | 阶段 3 / 7（对象快照与重放） |
 | E23：带调用链端到端 + 6 个断点快照 7/7 | 阶段 4 / 5（机制首通，非业务语义） |
 
-**当前真实缺口**：阶段 1（P0）尚未完成——还没有从 BilldDesk 中选定一个**App 私有业务函数**并产出 `target_function.json`。E23 用的是 core 函数 `identityHashCode` 与验证桩 dispatch 表项，只证明调用链机制。设备当前离线，业务函数名字↔入口绑定（`e9closure`）与真实 dispatch/对象池内容（快照反序列化）尚缺。
+### P0 已完成（2026-12-03 21:13，静态口径）
 
-**下一步实际动作**：P0——从 BilldDesk 选出一个最适合独立执行的真实 Dart 函数，做完整的函数依赖分析报告（含入口、代码范围、调用关系、调用约定、Object Pool/对象/外部调用清单），产出 `target_function.json`，据此决定后续加载器与 RuntimeContext 需要实现什么，而不是盲目补整个 Dart VM。
+- 交付物：`flutter-aot-inspector/target_function.json`（生成脚本 `unicorn_poc/p0_target_analysis.py`）。
+- 选定 **`main`**：BilldDesk 自有库 `Rbi`，真机 `e9closure` 绑定 `fn003d1ac1@0x6ba69c`（4 次取样恒定），是唯一有真机入口绑定的 App 私有函数。
+- 依赖清单：wrapper 9 条指令，唯一 `bl` 到 body `0x7bf780`；body 803 条指令 / 3,212 字节、58 个 libapp 内调用目标、38 个 PP 偏移、3 个 THR 偏移、1 处 dispatch 读表。
+- 取舍：`main` 依赖面大，不是最短路径；设备离线时不能为 `Awf` 等小函数取得真机入口，按 E17 教训不做静态猜入口。
+
+### P1 / P2 / P3 部分推进（同日）
+
+- `unicorn_poc/fae_engine.py` 把地基模块化为 `AotLoader` / `RuntimeContext` / `Debugger` / `ObjectViewer`，不重建模拟器。
+- 引擎自测 5/5：identityHashCode 三断点命中、单步推进、返回 PARK、x0=2、对象查看器还原 `FAEE-E21-object`。
+- `unicorn_poc/p1_p2_wrapper.py`：用真机绑定的 `main` wrapper（0x6ba69c）实际执行 7/7——入口/body/返回后三断点、单步、无错误、返回值带回。body 临时换成 `mov x0,#2; ret` 验证桩，**不证明业务语义**。
+- 调试能力现状：软件断点、单步、寄存器/内存查看、对象查看已可用；指令 Trace 记录、调用记录、条件断点、暂停/继续/重置的完整接口尚未完成。
+
+**当前真实缺口**：App 私有业务函数 **body 的真实语义执行**（`main` body 803 指令、需要真实 PP/dispatch/对象池内容）；设备离线，无法新增 `e9closure` 绑定或抓真机快照；LocalSend 跨 App 端到端仍未做。
+
+**下一步实际动作**：设备在线后，先用 `e9closure` 从 172 个去重 function 中筛一个小依赖业务闭包，替换 `target_function.json` 首目标；再做真实对象池/分发表快照反序列化，最后才挑战 `main` body 这类大函数。

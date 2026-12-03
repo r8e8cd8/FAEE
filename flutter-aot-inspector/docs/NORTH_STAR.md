@@ -30,6 +30,8 @@
 | E19 / E20 | tagged 堆、THR、PP getter 56/56、dispatch 6/6 | 恢复运行时状态的最小子集 |
 | E21 / E22 | 真机 dump → 离线 decode → Unicorn 重放，3/3 | 对象快照进入沙箱 |
 | E23 | 带调用链的真实函数端到端执行 + 6 个断点快照，7/7 | 端到端机制 + 断点调试首通 |
+| P0 | `target_function.json`：真机绑定的 App 私有函数 `main@0x6ba69c` + 依赖清单 | 阶段 1 目标函数选定 |
+| P1/P2/P3 | `fae_engine.py` 模块化；引擎自测 5/5、`main` wrapper 执行 7/7（body 为验证桩） | 加载器/RuntimeContext/调用引擎/Debugger/ObjectViewer 首版 |
 
 ### E23 的位置与边界（2026-12-03）
 
@@ -41,10 +43,16 @@
 - dispatch 表项 `0x692e84`（`mov x0,#2; ret`）是选用的验证桩，不是 `identityHashCode` 对 cid=94 真实会调用的 hash 实现；返回值 2 证明调用链完整，不证明业务语义正确。
 - 真实 dispatch 表内容依赖快照反序列化，尚未解决。
 
+### P0–P3 的位置与边界（2026-12-03 21:13）
+
+`target_function.json` 选定 `main`（lib=Rbi，真机绑定 `0x6ba69c`），静态依赖清单：wrapper 9 指令、body 803 指令 / 3,212 字节、38 个 PP 偏移、3 个 THR 偏移、58 个 libapp 内调用目标、1 处 dispatch 读表。`fae_engine.py` 已把加载器、RuntimeContext、Debugger、ObjectViewer 模块化；自测 5/5（三断点、单步、返回、x0=2、String 对象还原），`main` wrapper 执行 7/7（三断点、单步、无错误、返回值带回）。
+
+边界：`main` body 被替换成 `mov x0,#2; ret` 验证桩，只验证包装层调用链，不验证业务语义；PP/dispatch 表仍由沙箱显式构造；设备离线，未与真机结果对照；指令 Trace、调用记录、条件断点和完整暂停/继续/重置接口尚未完成。
+
 ### 仍缺的核心一环（更新后）
 
-- **App 私有业务函数的真实语义执行**：需要设备在线扫 `e9closure` 拿业务函数名字↔入口绑定，并把真实 dispatch 表/对象池填进沙箱。设备当前离线，这一步被阻塞。
-- **可交互的动态调试能力**：E23 已能做断点快照（观察），但还没有"单步 → 改寄存器 → 继续"的交互式控制接口。
+- **App 私有业务函数的真实语义执行**：设备在线扫 `e9closure` 拿更小的业务函数绑定，并把真实 dispatch 表/对象池内容填进沙箱；`main` body 这类 803 指令的大函数放在最后。
+- **完整调试器**：当前已有断点/单步/寄存器/内存/对象查看；还缺指令 Trace 文件、调用记录、条件断点、改寄存器后继续的交互式闭环。
 
 ## 明确的边界（避免目标漂移）
 

@@ -1,0 +1,3694 @@
+{
+  "schema": "FAEE.target_function/v1",
+  "generated": "2026-12-03",
+  "project": "Flutter AOT Emulator & Debugger",
+  "phase": "P0 - 选定真实目标函数",
+  "status": "completed_static_only",
+  "device_online": false,
+  "app": {
+    "name": "BilldDesk",
+    "version": "v0.659.0",
+    "package": "com.billd.desk",
+    "abi": "arm64-v8a",
+    "dart_sdk": "3.10.8",
+    "libapp_sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+    "engine_revision": null
+  },
+  "evidence": [
+    "真机 e9closure：main=fn003d1ac1@0x6ba69c，lib=Rbi（实验记录.md 1923 行）",
+    "真机 e10sig：172 个闭包签名，main 1 固定参数（analysis/billd_e10sig.log）",
+    "静态反汇编：wrapper 0x6ba69c..0x6ba6c0，唯一 bl 到 0x7bf780"
+  ],
+  "selection": {
+    "chosen": "main",
+    "why": "BilldDesk 自有库 Rbi 中唯一有真机名字↔入口绑定的函数；绑定经 4 次取样恒定，符合 E17 教训（名字绑定不靠静态猜测）",
+    "tradeoff": "main body 803 条指令、数十个 bl，依赖面大，不是最短路径；但入口可证，适合先建依赖清单，后续设备在线可换成更小的业务闭包",
+    "rejected": [
+      {
+        "name": "Awf",
+        "lib": "Bdi",
+        "reason": "签名简单（0 implicit+1 fixed）但设备离线，无真机入口绑定；静态猜测被 E17 证伪，不能用作首目标"
+      },
+      {
+        "name": "identityHashCode",
+        "reason": "dart:core 函数，E23 已验证机制，但不是 App 私有业务函数"
+      },
+      {
+        "name": "max",
+        "reason": "真机绑定存在但语义是 dart:core max 类，非业务函数"
+      }
+    ]
+  },
+  "signature": {
+    "name": "main",
+    "tparam": 0,
+    "implicit": 1,
+    "fixed": 1,
+    "optional": 0,
+    "named": 0,
+    "value_params": 0,
+    "n_param_types": 1,
+    "ptcid": 90,
+    "lib": "Rbi",
+    "raw": "[E10.1]   main                                 0    1    1    0    0    0    1    90    0    Rbi"
+  },
+  "calling_convention": {
+    "dart_aot_arm64": {
+      "x15": "SP",
+      "x21": "dispatch table",
+      "x26": "THR",
+      "x27": "PP",
+      "x22": "NULL sentinel"
+    },
+    "wrapper_observed": "stp x29,x30,[x15,#-0x10]! → mov x29,x15 → ldr x16,[x26,#0x48] 栈阈值检查 → bl body → mov x15,x29 → ldp → ret；wrapper 未读写参数寄存器，参数原样转发给 body",
+    "args": "e10sig: implicit=1, fixed=1；参数在 wrapper 层不落地，具体寄存器/栈槽需从 body 的数据流继续确认",
+    "return": "wrapper 返回 body 的 x0，未做二次加工"
+  },
+  "wrapper": {
+    "label": "main wrapper (Dart_Invoke 入口)",
+    "entry": "0x6ba69c",
+    "end": "0x6ba6c0",
+    "span_bytes": 36,
+    "insn_count": 9,
+    "terminated_with_ret": true,
+    "calls": [
+      {
+        "site": "0x6ba6b0",
+        "kind": "bl",
+        "operand": "#0x7bf780",
+        "target": "0x7bf780",
+        "target_in_text": true
+      }
+    ],
+    "unique_call_targets": [
+      "0x7bf780"
+    ],
+    "pp_offsets": [],
+    "thr_offsets": [
+      "0x48"
+    ],
+    "dispatch_sites": [],
+    "memory_ops": [
+      {
+        "site": "0x6ba69c",
+        "op": "stp x29, x30, [x15, #-0x10]!"
+      },
+      {
+        "site": "0x6ba6a4",
+        "op": "ldr x16, [x26, #0x48]"
+      },
+      {
+        "site": "0x6ba6b8",
+        "op": "ldp x29, x30, [x15], #0x10"
+      }
+    ],
+    "disassembly": [
+      "6ba69c: stp x29, x30, [x15, #-0x10]!",
+      "6ba6a0: mov x29, x15",
+      "6ba6a4: ldr x16, [x26, #0x48]",
+      "6ba6a8: cmp x15, x16",
+      "6ba6ac: b.ls #0x6ba6c0",
+      "6ba6b0: bl #0x7bf780",
+      "6ba6b4: mov x15, x29",
+      "6ba6b8: ldp x29, x30, [x15], #0x10",
+      "6ba6bc: ret "
+    ]
+  },
+  "body": {
+    "label": "main body (wrapper 唯一 bl 目标)",
+    "entry": "0x7bf780",
+    "end": "0x7c040c",
+    "span_bytes": 3212,
+    "insn_count": 803,
+    "terminated_with_ret": true,
+    "calls": [
+      {
+        "site": "0x7bf7a0",
+        "kind": "bl",
+        "operand": "#0x6c32a8",
+        "target": "0x6c32a8",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf7b4",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf7b8",
+        "kind": "bl",
+        "operand": "#0x364f4c",
+        "target": "0x364f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf7d4",
+        "kind": "bl",
+        "operand": "#0x7b830c",
+        "target": "0x7b830c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf7d8",
+        "kind": "bl",
+        "operand": "#0x6ef314",
+        "target": "0x6ef314",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf7e4",
+        "kind": "bl",
+        "operand": "#0x361f48",
+        "target": "0x361f48",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf7f8",
+        "kind": "bl",
+        "operand": "#0x361510",
+        "target": "0x361510",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf808",
+        "kind": "bl",
+        "operand": "#0x7b94f8",
+        "target": "0x7b94f8",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf814",
+        "kind": "bl",
+        "operand": "#0x2db888",
+        "target": "0x2db888",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf81c",
+        "kind": "bl",
+        "operand": "#0x7c1648",
+        "target": "0x7c1648",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf824",
+        "kind": "bl",
+        "operand": "#0x6bb744",
+        "target": "0x6bb744",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf844",
+        "kind": "bl",
+        "operand": "#0x22f1c0",
+        "target": "0x22f1c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf850",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf884",
+        "kind": "bl",
+        "operand": "#0x38cd20",
+        "target": "0x38cd20",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf89c",
+        "kind": "bl",
+        "operand": "#0x38cd20",
+        "target": "0x38cd20",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf8b8",
+        "kind": "bl",
+        "operand": "#0x245a08",
+        "target": "0x245a08",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf8c4",
+        "kind": "bl",
+        "operand": "#0x7ba1c4",
+        "target": "0x7ba1c4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf8dc",
+        "kind": "bl",
+        "operand": "#0x22a908",
+        "target": "0x22a908",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf8f0",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf910",
+        "kind": "bl",
+        "operand": "#0x7c0c08",
+        "target": "0x7c0c08",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf918",
+        "kind": "bl",
+        "operand": "#0x6bb744",
+        "target": "0x6bb744",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf938",
+        "kind": "bl",
+        "operand": "#0x22f1c0",
+        "target": "0x22f1c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf944",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf960",
+        "kind": "bl",
+        "operand": "#0x7c5388",
+        "target": "0x7c5388",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf96c",
+        "kind": "bl",
+        "operand": "#0x389930",
+        "target": "0x389930",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf988",
+        "kind": "bl",
+        "operand": "#0x245a08",
+        "target": "0x245a08",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf994",
+        "kind": "bl",
+        "operand": "#0x7ba1c4",
+        "target": "0x7ba1c4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf9ac",
+        "kind": "bl",
+        "operand": "#0x22a908",
+        "target": "0x22a908",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf9c0",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf9e0",
+        "kind": "bl",
+        "operand": "#0x7c0b78",
+        "target": "0x7c0b78",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bf9e8",
+        "kind": "bl",
+        "operand": "#0x6bb744",
+        "target": "0x6bb744",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfa08",
+        "kind": "bl",
+        "operand": "#0x22f1c0",
+        "target": "0x22f1c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfa14",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfa30",
+        "kind": "bl",
+        "operand": "#0x7c5388",
+        "target": "0x7c5388",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfa3c",
+        "kind": "bl",
+        "operand": "#0x389930",
+        "target": "0x389930",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfa58",
+        "kind": "bl",
+        "operand": "#0x245a08",
+        "target": "0x245a08",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfa64",
+        "kind": "bl",
+        "operand": "#0x7ba1c4",
+        "target": "0x7ba1c4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfa7c",
+        "kind": "bl",
+        "operand": "#0x22a908",
+        "target": "0x22a908",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfa90",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfaa0",
+        "kind": "bl",
+        "operand": "#0x7c0a84",
+        "target": "0x7c0a84",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfaa8",
+        "kind": "bl",
+        "operand": "#0x6bb744",
+        "target": "0x6bb744",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfac8",
+        "kind": "bl",
+        "operand": "#0x22f1c0",
+        "target": "0x22f1c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfad4",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfaf4",
+        "kind": "blr",
+        "operand": "x30",
+        "target": null,
+        "target_in_text": null
+      },
+      {
+        "site": "0x7bfb10",
+        "kind": "bl",
+        "operand": "#0x38cd20",
+        "target": "0x38cd20",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfb2c",
+        "kind": "bl",
+        "operand": "#0x245a08",
+        "target": "0x245a08",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfb38",
+        "kind": "bl",
+        "operand": "#0x7ba1c4",
+        "target": "0x7ba1c4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfb50",
+        "kind": "bl",
+        "operand": "#0x22a908",
+        "target": "0x22a908",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfb64",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfb7c",
+        "kind": "bl",
+        "operand": "#0x674634",
+        "target": "0x674634",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfb84",
+        "kind": "bl",
+        "operand": "#0x7bfcfc",
+        "target": "0x7bfcfc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfb8c",
+        "kind": "bl",
+        "operand": "#0x6bb744",
+        "target": "0x6bb744",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfbb4",
+        "kind": "bl",
+        "operand": "#0x22f1c0",
+        "target": "0x22f1c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfbc0",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfbc4",
+        "kind": "bl",
+        "operand": "#0x74bd4c",
+        "target": "0x74bd4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfbcc",
+        "kind": "bl",
+        "operand": "#0x6bb744",
+        "target": "0x6bb744",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfbf4",
+        "kind": "bl",
+        "operand": "#0x22f1c0",
+        "target": "0x22f1c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfc00",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfc18",
+        "kind": "bl",
+        "operand": "#0x245a08",
+        "target": "0x245a08",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfc24",
+        "kind": "bl",
+        "operand": "#0x7ba1c4",
+        "target": "0x7ba1c4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfc3c",
+        "kind": "bl",
+        "operand": "#0x22a908",
+        "target": "0x22a908",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfc50",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfc68",
+        "kind": "bl",
+        "operand": "#0x245a08",
+        "target": "0x245a08",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfc74",
+        "kind": "bl",
+        "operand": "#0x7ba1c4",
+        "target": "0x7ba1c4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfc8c",
+        "kind": "bl",
+        "operand": "#0x22a908",
+        "target": "0x22a908",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfca0",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfca4",
+        "kind": "bl",
+        "operand": "#0x7bfcf0",
+        "target": "0x7bfcf0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfcac",
+        "kind": "bl",
+        "operand": "#0x6b7cb0",
+        "target": "0x6b7cb0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfcb8",
+        "kind": "bl",
+        "operand": "#0x7ba2cc",
+        "target": "0x7ba2cc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfd24",
+        "kind": "bl",
+        "operand": "#0x6c32a8",
+        "target": "0x6c32a8",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfd40",
+        "kind": "bl",
+        "operand": "#0x7b830c",
+        "target": "0x7b830c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfd50",
+        "kind": "bl",
+        "operand": "#0x6b94a4",
+        "target": "0x6b94a4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfd68",
+        "kind": "bl",
+        "operand": "#0x7bfe28",
+        "target": "0x7bfe28",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfd70",
+        "kind": "bl",
+        "operand": "#0x6bb744",
+        "target": "0x6bb744",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfd90",
+        "kind": "bl",
+        "operand": "#0x22f1c0",
+        "target": "0x22f1c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfd9c",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfdc4",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfddc",
+        "kind": "bl",
+        "operand": "#0x245a08",
+        "target": "0x245a08",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfde8",
+        "kind": "bl",
+        "operand": "#0x7ba1c4",
+        "target": "0x7ba1c4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfe00",
+        "kind": "bl",
+        "operand": "#0x22a908",
+        "target": "0x22a908",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfe14",
+        "kind": "bl",
+        "operand": "#0x6e91c0",
+        "target": "0x6e91c0",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfe20",
+        "kind": "bl",
+        "operand": "#0x7ba2cc",
+        "target": "0x7ba2cc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfe8c",
+        "kind": "blr",
+        "operand": "x30",
+        "target": null,
+        "target_in_text": null
+      },
+      {
+        "site": "0x7bfe98",
+        "kind": "bl",
+        "operand": "#0x6c32a8",
+        "target": "0x6c32a8",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfeb4",
+        "kind": "bl",
+        "operand": "#0x7bfef4",
+        "target": "0x7bfef4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfec0",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfee0",
+        "kind": "blr",
+        "operand": "x9",
+        "target": null,
+        "target_in_text": null
+      },
+      {
+        "site": "0x7bfeec",
+        "kind": "bl",
+        "operand": "#0x7ba2cc",
+        "target": "0x7ba2cc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bff58",
+        "kind": "blr",
+        "operand": "x30",
+        "target": null,
+        "target_in_text": null
+      },
+      {
+        "site": "0x7bff64",
+        "kind": "bl",
+        "operand": "#0x6c32a8",
+        "target": "0x6c32a8",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bff70",
+        "kind": "bl",
+        "operand": "#0x6b3754",
+        "target": "0x6b3754",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bff80",
+        "kind": "bl",
+        "operand": "#0x6b9458",
+        "target": "0x6b9458",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bffa0",
+        "kind": "bl",
+        "operand": "#0x6b9154",
+        "target": "0x6b9154",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bffc0",
+        "kind": "bl",
+        "operand": "#0x5ed9dc",
+        "target": "0x5ed9dc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bffd0",
+        "kind": "bl",
+        "operand": "#0x614538",
+        "target": "0x614538",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bffdc",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7bfff8",
+        "kind": "bl",
+        "operand": "#0x6b9154",
+        "target": "0x6b9154",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0004",
+        "kind": "bl",
+        "operand": "#0x6c2524",
+        "target": "0x6c2524",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0028",
+        "kind": "bl",
+        "operand": "#0x7b8374",
+        "target": "0x7b8374",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0038",
+        "kind": "bl",
+        "operand": "#0x6beaac",
+        "target": "0x6beaac",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0050",
+        "kind": "bl",
+        "operand": "#0x609100",
+        "target": "0x609100",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c005c",
+        "kind": "bl",
+        "operand": "#0x6b90b4",
+        "target": "0x6b90b4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c007c",
+        "kind": "bl",
+        "operand": "#0x7c0430",
+        "target": "0x7c0430",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0088",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0094",
+        "kind": "bl",
+        "operand": "#0x7c0424",
+        "target": "0x7c0424",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c00b8",
+        "kind": "bl",
+        "operand": "#0x6b8940",
+        "target": "0x6b8940",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c00c0",
+        "kind": "bl",
+        "operand": "#0x6b889c",
+        "target": "0x6b889c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c00cc",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c00e4",
+        "kind": "bl",
+        "operand": "#0x609100",
+        "target": "0x609100",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c00f0",
+        "kind": "bl",
+        "operand": "#0x642304",
+        "target": "0x642304",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c00fc",
+        "kind": "bl",
+        "operand": "#0x5e871c",
+        "target": "0x5e871c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c012c",
+        "kind": "bl",
+        "operand": "#0x7c0190",
+        "target": "0x7c0190",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0144",
+        "kind": "bl",
+        "operand": "#0x23df70",
+        "target": "0x23df70",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0150",
+        "kind": "bl",
+        "operand": "#0x7b8420",
+        "target": "0x7b8420",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0174",
+        "kind": "bl",
+        "operand": "#0x5e871c",
+        "target": "0x5e871c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0180",
+        "kind": "bl",
+        "operand": "#0x7b8420",
+        "target": "0x7b8420",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0188",
+        "kind": "bl",
+        "operand": "#0x7ba2cc",
+        "target": "0x7ba2cc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c01b4",
+        "kind": "bl",
+        "operand": "#0x6c32a8",
+        "target": "0x6c32a8",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c01ec",
+        "kind": "bl",
+        "operand": "#0x6b87f4",
+        "target": "0x6b87f4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c01f8",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0210",
+        "kind": "bl",
+        "operand": "#0x6b8788",
+        "target": "0x6b8788",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0240",
+        "kind": "bl",
+        "operand": "#0x7b94f8",
+        "target": "0x7b94f8",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0258",
+        "kind": "bl",
+        "operand": "#0x444ca4",
+        "target": "0x444ca4",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0268",
+        "kind": "bl",
+        "operand": "#0x6c2524",
+        "target": "0x6c2524",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c028c",
+        "kind": "bl",
+        "operand": "#0x7b8374",
+        "target": "0x7b8374",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c02a4",
+        "kind": "bl",
+        "operand": "#0x22f498",
+        "target": "0x22f498",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c02b4",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c02c0",
+        "kind": "bl",
+        "operand": "#0x7ba2cc",
+        "target": "0x7ba2cc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c02cc",
+        "kind": "bl",
+        "operand": "#0x7babdc",
+        "target": "0x7babdc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c02f4",
+        "kind": "bl",
+        "operand": "#0x6c32a8",
+        "target": "0x6c32a8",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0310",
+        "kind": "bl",
+        "operand": "#0x445218",
+        "target": "0x445218",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c031c",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0338",
+        "kind": "bl",
+        "operand": "#0x445218",
+        "target": "0x445218",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0344",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0360",
+        "kind": "bl",
+        "operand": "#0x445218",
+        "target": "0x445218",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c036c",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0380",
+        "kind": "bl",
+        "operand": "#0x5eec64",
+        "target": "0x5eec64",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c038c",
+        "kind": "bl",
+        "operand": "#0x6c2f4c",
+        "target": "0x6c2f4c",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c0398",
+        "kind": "bl",
+        "operand": "#0x7ba2cc",
+        "target": "0x7ba2cc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c03a4",
+        "kind": "bl",
+        "operand": "#0x7babdc",
+        "target": "0x7babdc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c03ac",
+        "kind": "bl",
+        "operand": "#0x7babdc",
+        "target": "0x7babdc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c03b4",
+        "kind": "bl",
+        "operand": "#0x7babdc",
+        "target": "0x7babdc",
+        "target_in_text": true
+      },
+      {
+        "site": "0x7c03c8",
+        "kind": "br",
+        "operand": "x16",
+        "target": null,
+        "target_in_text": null
+      },
+      {
+        "site": "0x7c03f8",
+        "kind": "bl",
+        "operand": "#0x7ba44c",
+        "target": "0x7ba44c",
+        "target_in_text": true
+      }
+    ],
+    "unique_call_targets": [
+      "0x22a908",
+      "0x22f1c0",
+      "0x22f498",
+      "0x23df70",
+      "0x245a08",
+      "0x2db888",
+      "0x361510",
+      "0x361f48",
+      "0x364f4c",
+      "0x389930",
+      "0x38cd20",
+      "0x444ca4",
+      "0x445218",
+      "0x5e871c",
+      "0x5ed9dc",
+      "0x5eec64",
+      "0x609100",
+      "0x614538",
+      "0x642304",
+      "0x674634",
+      "0x6b3754",
+      "0x6b7cb0",
+      "0x6b8788",
+      "0x6b87f4",
+      "0x6b889c",
+      "0x6b8940",
+      "0x6b90b4",
+      "0x6b9154",
+      "0x6b9458",
+      "0x6b94a4",
+      "0x6bb744",
+      "0x6beaac",
+      "0x6c2524",
+      "0x6c2f4c",
+      "0x6c32a8",
+      "0x6e91c0",
+      "0x6ef314",
+      "0x74bd4c",
+      "0x7b830c",
+      "0x7b8374",
+      "0x7b8420",
+      "0x7b94f8",
+      "0x7ba1c4",
+      "0x7ba2cc",
+      "0x7ba44c",
+      "0x7babdc",
+      "0x7bfcf0",
+      "0x7bfcfc",
+      "0x7bfe28",
+      "0x7bfef4",
+      "0x7c0190",
+      "0x7c0424",
+      "0x7c0430",
+      "0x7c0a84",
+      "0x7c0b78",
+      "0x7c0c08",
+      "0x7c1648",
+      "0x7c5388"
+    ],
+    "pp_offsets": [
+      "0x40",
+      "0x48",
+      "0x1e8",
+      "0x2e8",
+      "0x390",
+      "0x4b0",
+      "0x4d0",
+      "0x548",
+      "0x8e0",
+      "0x18b8",
+      "0x68f8",
+      "0x6be0",
+      "0x6be8",
+      "0x6bf0",
+      "0x6bf8",
+      "0x6c00",
+      "0x6c08",
+      "0x6c10",
+      "0x6c18",
+      "0x6c28",
+      "0x6c30",
+      "0x6c40",
+      "0x6c48",
+      "0x6c50",
+      "0x6c58",
+      "0x6eb0",
+      "0x6eb8",
+      "0x6ec0",
+      "0x6ec8",
+      "0x6ed0",
+      "0x6ed8",
+      "0x6ee0",
+      "0x6ef0",
+      "0x6ef8",
+      "0x6f00",
+      "0x6f08",
+      "0x6f10",
+      "0x6f18"
+    ],
+    "thr_offsets": [
+      "0x48",
+      "0x78",
+      "0x250"
+    ],
+    "dispatch_sites": [
+      "0x7bfaf0"
+    ],
+    "memory_ops": [
+      {
+        "site": "0x7bf780",
+        "op": "stp x29, x30, [x15, #-0x10]!"
+      },
+      {
+        "site": "0x7bf78c",
+        "op": "stur x22, [x29, #-8]"
+      },
+      {
+        "site": "0x7bf790",
+        "op": "ldr x16, [x26, #0x48]"
+      },
+      {
+        "site": "0x7bf79c",
+        "op": "ldr x0, [x27, #0x4b0]"
+      },
+      {
+        "site": "0x7bf7a8",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bf7ac",
+        "op": "ldr x1, [x27, #0x6be0]"
+      },
+      {
+        "site": "0x7bf7b0",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bf7bc",
+        "op": "ldr x0, [x26, #0x78]"
+      },
+      {
+        "site": "0x7bf7c0",
+        "op": "ldr x0, [x0, #0x15f0]"
+      },
+      {
+        "site": "0x7bf7c4",
+        "op": "ldr x16, [x27, #0x40]"
+      },
+      {
+        "site": "0x7bf7d0",
+        "op": "ldr x2, [x27, #0x6bf0]"
+      },
+      {
+        "site": "0x7bf7e0",
+        "op": "stur x0, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bf7e8",
+        "op": "ldr x16, [x27, #0x6bf8]"
+      },
+      {
+        "site": "0x7bf7ec",
+        "op": "ldur x30, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bf7f0",
+        "op": "stp x30, x16, [x15]"
+      },
+      {
+        "site": "0x7bf7f4",
+        "op": "ldr x4, [x27, #0x1e8]"
+      },
+      {
+        "site": "0x7bf7fc",
+        "op": "ldr x1, [x27, #0x6c00]"
+      },
+      {
+        "site": "0x7bf804",
+        "op": "stur x0, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bf810",
+        "op": "ldr x1, [x27, #0x6c08]"
+      },
+      {
+        "site": "0x7bf818",
+        "op": "ldur x0, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bf820",
+        "op": "stur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf834",
+        "op": "stur x0, [x1, #7]"
+      },
+      {
+        "site": "0x7bf838",
+        "op": "ldur x16, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf83c",
+        "op": "stp x1, x16, [x15]"
+      },
+      {
+        "site": "0x7bf840",
+        "op": "ldr x4, [x27, #0x4d0]"
+      },
+      {
+        "site": "0x7bf84c",
+        "op": "stur x1, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf854",
+        "op": "stur x0, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bf858",
+        "op": "ldur w3, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bf860",
+        "op": "ldur x4, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bf864",
+        "op": "stur x3, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bf86c",
+        "op": "ldr w1, [x4, x17]"
+      },
+      {
+        "site": "0x7bf874",
+        "op": "ldur w5, [x0, #0xb]"
+      },
+      {
+        "site": "0x7bf880",
+        "op": "stur x5, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf888",
+        "op": "ldur x0, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bf890",
+        "op": "ldr w1, [x0, x17]"
+      },
+      {
+        "site": "0x7bf898",
+        "op": "ldur x2, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bf8ac",
+        "op": "stur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf8b4",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7bf8c8",
+        "op": "ldr x16, [x27, #0x6c10]"
+      },
+      {
+        "site": "0x7bf8cc",
+        "op": "stur w16, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bf8d0",
+        "op": "ldur x1, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf8d4",
+        "op": "stur w1, [x0, #0x13]"
+      },
+      {
+        "site": "0x7bf8d8",
+        "op": "str x0, [x15]"
+      },
+      {
+        "site": "0x7bf8e4",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bf8ec",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bf8f4",
+        "op": "ldur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf8f8",
+        "op": "stur x0, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bf8fc",
+        "op": "ldur x1, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bf904",
+        "op": "ldr w2, [x1, x17]"
+      },
+      {
+        "site": "0x7bf90c",
+        "op": "stur x2, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf914",
+        "op": "stur x0, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bf928",
+        "op": "stur x0, [x1, #7]"
+      },
+      {
+        "site": "0x7bf92c",
+        "op": "ldur x16, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bf930",
+        "op": "stp x1, x16, [x15]"
+      },
+      {
+        "site": "0x7bf934",
+        "op": "ldr x4, [x27, #0x4d0]"
+      },
+      {
+        "site": "0x7bf940",
+        "op": "stur x1, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bf954",
+        "op": "stur x3, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bf958",
+        "op": "ldr x8, [x27, #0x18b8]"
+      },
+      {
+        "site": "0x7bf95c",
+        "op": "ldr x3, [x27, #0x6c18]"
+      },
+      {
+        "site": "0x7bf964",
+        "op": "ldur x1, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf968",
+        "op": "ldur x2, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bf970",
+        "op": "ldur x0, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bf97c",
+        "op": "stur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf984",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7bf998",
+        "op": "ldr x16, [x27, #0x6c28]"
+      },
+      {
+        "site": "0x7bf99c",
+        "op": "stur w16, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bf9a0",
+        "op": "ldur x1, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf9a4",
+        "op": "stur w1, [x0, #0x13]"
+      },
+      {
+        "site": "0x7bf9a8",
+        "op": "str x0, [x15]"
+      },
+      {
+        "site": "0x7bf9b4",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bf9bc",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bf9c4",
+        "op": "ldur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf9c8",
+        "op": "stur x0, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bf9cc",
+        "op": "ldur x1, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bf9d4",
+        "op": "ldr w2, [x1, x17]"
+      },
+      {
+        "site": "0x7bf9dc",
+        "op": "stur x2, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bf9e4",
+        "op": "stur x0, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bf9f8",
+        "op": "stur x0, [x1, #7]"
+      },
+      {
+        "site": "0x7bf9fc",
+        "op": "ldur x16, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bfa00",
+        "op": "stp x1, x16, [x15]"
+      },
+      {
+        "site": "0x7bfa04",
+        "op": "ldr x4, [x27, #0x4d0]"
+      },
+      {
+        "site": "0x7bfa10",
+        "op": "stur x1, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bfa24",
+        "op": "stur x3, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bfa28",
+        "op": "ldr x8, [x27, #0x18b8]"
+      },
+      {
+        "site": "0x7bfa2c",
+        "op": "ldr x3, [x27, #0x6c30]"
+      },
+      {
+        "site": "0x7bfa34",
+        "op": "ldur x1, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfa38",
+        "op": "ldur x2, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bfa40",
+        "op": "ldur x0, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfa4c",
+        "op": "stur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfa54",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7bfa68",
+        "op": "ldr x16, [x27, #0x6c40]"
+      },
+      {
+        "site": "0x7bfa6c",
+        "op": "stur w16, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bfa70",
+        "op": "ldur x1, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfa74",
+        "op": "stur w1, [x0, #0x13]"
+      },
+      {
+        "site": "0x7bfa78",
+        "op": "str x0, [x15]"
+      },
+      {
+        "site": "0x7bfa84",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfa8c",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bfa94",
+        "op": "ldur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfa98",
+        "op": "stur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfa9c",
+        "op": "ldur x1, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfaa4",
+        "op": "stur x0, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfab8",
+        "op": "stur x0, [x1, #7]"
+      },
+      {
+        "site": "0x7bfabc",
+        "op": "ldur x16, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfac0",
+        "op": "stp x1, x16, [x15]"
+      },
+      {
+        "site": "0x7bfac4",
+        "op": "ldr x4, [x27, #0x4d0]"
+      },
+      {
+        "site": "0x7bfad0",
+        "op": "stur x1, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfadc",
+        "op": "stur x2, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfae0",
+        "op": "ldur x0, [x2, #-1]"
+      },
+      {
+        "site": "0x7bfaf0",
+        "op": "ldr x30, [x21, x30, lsl #3]"
+      },
+      {
+        "site": "0x7bfafc",
+        "op": "ldur x0, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfb00",
+        "op": "stur x3, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bfb04",
+        "op": "ldur w1, [x0, #0xe3]"
+      },
+      {
+        "site": "0x7bfb14",
+        "op": "ldur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfb20",
+        "op": "stur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfb28",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7bfb3c",
+        "op": "ldr x16, [x27, #0x6c48]"
+      },
+      {
+        "site": "0x7bfb40",
+        "op": "stur w16, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bfb44",
+        "op": "ldur x1, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfb48",
+        "op": "stur w1, [x0, #0x13]"
+      },
+      {
+        "site": "0x7bfb4c",
+        "op": "str x0, [x15]"
+      },
+      {
+        "site": "0x7bfb58",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfb60",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bfb68",
+        "op": "ldur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfb6c",
+        "op": "stur x0, [x29, #-0x98]"
+      },
+      {
+        "site": "0x7bfb70",
+        "op": "ldur x2, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfb74",
+        "op": "ldur w1, [x2, #0xe3]"
+      },
+      {
+        "site": "0x7bfb88",
+        "op": "stur x0, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfb9c",
+        "op": "stur x1, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7bfba0",
+        "op": "stur x0, [x1, #7]"
+      },
+      {
+        "site": "0x7bfba4",
+        "op": "ldur x16, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfba8",
+        "op": "stp x1, x16, [x15, #8]"
+      },
+      {
+        "site": "0x7bfbac",
+        "op": "str x22, [x15]"
+      },
+      {
+        "site": "0x7bfbb0",
+        "op": "ldr x4, [x27, #0x68f8]"
+      },
+      {
+        "site": "0x7bfbbc",
+        "op": "stur x1, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfbc8",
+        "op": "stur x0, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfbdc",
+        "op": "stur x1, [x29, #-0xa0]"
+      },
+      {
+        "site": "0x7bfbe0",
+        "op": "stur x0, [x1, #7]"
+      },
+      {
+        "site": "0x7bfbe4",
+        "op": "ldur x16, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfbe8",
+        "op": "stp x1, x16, [x15, #8]"
+      },
+      {
+        "site": "0x7bfbec",
+        "op": "str x22, [x15]"
+      },
+      {
+        "site": "0x7bfbf0",
+        "op": "ldr x4, [x27, #0x68f8]"
+      },
+      {
+        "site": "0x7bfbfc",
+        "op": "stur x1, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfc0c",
+        "op": "stur x0, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfc14",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7bfc28",
+        "op": "ldr x16, [x27, #0x6c50]"
+      },
+      {
+        "site": "0x7bfc2c",
+        "op": "stur w16, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bfc30",
+        "op": "ldur x1, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfc34",
+        "op": "stur w1, [x0, #0x13]"
+      },
+      {
+        "site": "0x7bfc38",
+        "op": "str x0, [x15]"
+      },
+      {
+        "site": "0x7bfc44",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfc4c",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bfc5c",
+        "op": "stur x0, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfc64",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7bfc78",
+        "op": "ldr x16, [x27, #0x6c58]"
+      },
+      {
+        "site": "0x7bfc7c",
+        "op": "stur w16, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bfc80",
+        "op": "ldur x1, [x29, #-0x90]"
+      },
+      {
+        "site": "0x7bfc84",
+        "op": "stur w1, [x0, #0x13]"
+      },
+      {
+        "site": "0x7bfc88",
+        "op": "str x0, [x15]"
+      },
+      {
+        "site": "0x7bfc94",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfc9c",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bfcfc",
+        "op": "stp x29, x30, [x15, #-0x10]!"
+      },
+      {
+        "site": "0x7bfd08",
+        "op": "stur x22, [x29, #-8]"
+      },
+      {
+        "site": "0x7bfd10",
+        "op": "stur x1, [x29, #-0x50]"
+      },
+      {
+        "site": "0x7bfd14",
+        "op": "ldr x16, [x26, #0x48]"
+      },
+      {
+        "site": "0x7bfd28",
+        "op": "ldr x0, [x26, #0x78]"
+      },
+      {
+        "site": "0x7bfd2c",
+        "op": "ldr x0, [x0, #0x17c8]"
+      },
+      {
+        "site": "0x7bfd30",
+        "op": "ldr x16, [x27, #0x40]"
+      },
+      {
+        "site": "0x7bfd3c",
+        "op": "ldr x2, [x27, #0x6eb0]"
+      },
+      {
+        "site": "0x7bfd48",
+        "op": "ldur x2, [x29, #-0x50]"
+      },
+      {
+        "site": "0x7bfd4c",
+        "op": "stur x0, [x29, #-0x58]"
+      },
+      {
+        "site": "0x7bfd54",
+        "op": "ldur x16, [x29, #-0x58]"
+      },
+      {
+        "site": "0x7bfd58",
+        "op": "stp x16, x22, [x15, #8]"
+      },
+      {
+        "site": "0x7bfd5c",
+        "op": "ldr x16, [x27, #0x6eb8]"
+      },
+      {
+        "site": "0x7bfd60",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfd64",
+        "op": "ldr x4, [x27, #0x48]"
+      },
+      {
+        "site": "0x7bfd6c",
+        "op": "stur x0, [x29, #-0x58]"
+      },
+      {
+        "site": "0x7bfd80",
+        "op": "stur x0, [x1, #7]"
+      },
+      {
+        "site": "0x7bfd84",
+        "op": "ldur x16, [x29, #-0x58]"
+      },
+      {
+        "site": "0x7bfd88",
+        "op": "stp x1, x16, [x15]"
+      },
+      {
+        "site": "0x7bfd8c",
+        "op": "ldr x4, [x27, #0x4d0]"
+      },
+      {
+        "site": "0x7bfd98",
+        "op": "stur x1, [x29, #-0x58]"
+      },
+      {
+        "site": "0x7bfda0",
+        "op": "ldr x1, [x26, #0x78]"
+      },
+      {
+        "site": "0x7bfda4",
+        "op": "str x0, [x1, #0x1758]"
+      },
+      {
+        "site": "0x7bfdac",
+        "op": "ldr x1, [x26, #0x78]"
+      },
+      {
+        "site": "0x7bfdb0",
+        "op": "str x0, [x1, #0x1750]"
+      },
+      {
+        "site": "0x7bfdb8",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfdbc",
+        "op": "ldr x1, [x27, #0x6ec0]"
+      },
+      {
+        "site": "0x7bfdc0",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bfdd0",
+        "op": "stur x0, [x29, #-0x50]"
+      },
+      {
+        "site": "0x7bfdd8",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7bfdec",
+        "op": "ldr x16, [x27, #0x6ec8]"
+      },
+      {
+        "site": "0x7bfdf0",
+        "op": "stur w16, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bfdf4",
+        "op": "ldur x1, [x29, #-0x50]"
+      },
+      {
+        "site": "0x7bfdf8",
+        "op": "stur w1, [x0, #0x13]"
+      },
+      {
+        "site": "0x7bfdfc",
+        "op": "str x0, [x15]"
+      },
+      {
+        "site": "0x7bfe08",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfe10",
+        "op": "ldr x4, [x27, #0x6be8]"
+      },
+      {
+        "site": "0x7bfe28",
+        "op": "stp x29, x30, [x15, #-0x10]!"
+      },
+      {
+        "site": "0x7bfe34",
+        "op": "stur x22, [x29, #-8]"
+      },
+      {
+        "site": "0x7bfe40",
+        "op": "ldr x5, [x5, #0x18]"
+      },
+      {
+        "site": "0x7bfe44",
+        "op": "stur x5, [x29, #-0x18]"
+      },
+      {
+        "site": "0x7bfe48",
+        "op": "ldur w0, [x4, #0xf]"
+      },
+      {
+        "site": "0x7bfe58",
+        "op": "ldur w0, [x4, #0x17]"
+      },
+      {
+        "site": "0x7bfe60",
+        "op": "ldr x1, [x1, #0x10]"
+      },
+      {
+        "site": "0x7bfe68",
+        "op": "stur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7bfe6c",
+        "op": "ldr x16, [x26, #0x48]"
+      },
+      {
+        "site": "0x7bfe80",
+        "op": "ldr x3, [x27, #0x6ed0]"
+      },
+      {
+        "site": "0x7bfe84",
+        "op": "ldr x30, [x27, #0x8e0]"
+      },
+      {
+        "site": "0x7bfe88",
+        "op": "ldur x30, [x30, #7]"
+      },
+      {
+        "site": "0x7bfe94",
+        "op": "stur x1, [x29, #-0x20]"
+      },
+      {
+        "site": "0x7bfe9c",
+        "op": "ldur x16, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7bfea0",
+        "op": "ldur x30, [x29, #-0x18]"
+      },
+      {
+        "site": "0x7bfea4",
+        "op": "stp x30, x16, [x15, #8]"
+      },
+      {
+        "site": "0x7bfea8",
+        "op": "ldr x16, [x27, #0x6eb8]"
+      },
+      {
+        "site": "0x7bfeac",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfeb0",
+        "op": "ldr x4, [x27, #0x48]"
+      },
+      {
+        "site": "0x7bfebc",
+        "op": "stur x1, [x29, #-0x18]"
+      },
+      {
+        "site": "0x7bfec4",
+        "op": "ldur x1, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7bfed0",
+        "op": "stur x3, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7bfed4",
+        "op": "ldr x8, [x27, #0x6ed8]"
+      },
+      {
+        "site": "0x7bfed8",
+        "op": "ldur x9, [x8, #7]"
+      },
+      {
+        "site": "0x7bfedc",
+        "op": "ldr x3, [x27, #0x6ee0]"
+      },
+      {
+        "site": "0x7bfee4",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7bfef4",
+        "op": "stp x29, x30, [x15, #-0x10]!"
+      },
+      {
+        "site": "0x7bff00",
+        "op": "stur x22, [x29, #-8]"
+      },
+      {
+        "site": "0x7bff0c",
+        "op": "ldr x5, [x5, #0x18]"
+      },
+      {
+        "site": "0x7bff10",
+        "op": "stur x5, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7bff14",
+        "op": "ldur w0, [x4, #0xf]"
+      },
+      {
+        "site": "0x7bff24",
+        "op": "ldur w0, [x4, #0x17]"
+      },
+      {
+        "site": "0x7bff2c",
+        "op": "ldr x1, [x1, #0x10]"
+      },
+      {
+        "site": "0x7bff34",
+        "op": "stur x0, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7bff38",
+        "op": "ldr x16, [x26, #0x48]"
+      },
+      {
+        "site": "0x7bff4c",
+        "op": "ldr x3, [x27, #0x6ef0]"
+      },
+      {
+        "site": "0x7bff50",
+        "op": "ldr x30, [x27, #0x8e0]"
+      },
+      {
+        "site": "0x7bff54",
+        "op": "ldur x30, [x30, #7]"
+      },
+      {
+        "site": "0x7bff60",
+        "op": "stur x1, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7bff68",
+        "op": "ldr x16, [x27, #0x6eb8]"
+      },
+      {
+        "site": "0x7bff6c",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bff74",
+        "op": "ldur x1, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7bff7c",
+        "op": "stur x0, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7bff88",
+        "op": "ldur x16, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7bff8c",
+        "op": "ldur x30, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7bff90",
+        "op": "stp x30, x16, [x15, #8]"
+      },
+      {
+        "site": "0x7bff94",
+        "op": "ldur x16, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7bff98",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bff9c",
+        "op": "ldr x4, [x27, #0x48]"
+      },
+      {
+        "site": "0x7bffa8",
+        "op": "ldur x0, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7bffac",
+        "op": "ldur w3, [x0, #0xf]"
+      },
+      {
+        "site": "0x7bffb8",
+        "op": "ldur x2, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7bffbc",
+        "op": "stur x3, [x29, #-0xc8]"
+      },
+      {
+        "site": "0x7bffc8",
+        "op": "ldur x1, [x29, #-0xc8]"
+      },
+      {
+        "site": "0x7bffcc",
+        "op": "ldur x2, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7bffd8",
+        "op": "stur x1, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7bffe0",
+        "op": "ldur x16, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7bffe4",
+        "op": "ldur x30, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7bffe8",
+        "op": "stp x30, x16, [x15, #8]"
+      },
+      {
+        "site": "0x7bffec",
+        "op": "ldur x16, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7bfff0",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7bfff4",
+        "op": "ldr x4, [x27, #0x48]"
+      },
+      {
+        "site": "0x7c0008",
+        "op": "stur x0, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c000c",
+        "op": "stur xzr, [x0, #0xb]"
+      },
+      {
+        "site": "0x7c0010",
+        "op": "ldr x0, [x26, #0x78]"
+      },
+      {
+        "site": "0x7c0014",
+        "op": "ldr x0, [x0, #0x768]"
+      },
+      {
+        "site": "0x7c0018",
+        "op": "ldr x16, [x27, #0x40]"
+      },
+      {
+        "site": "0x7c0024",
+        "op": "ldr x2, [x27, #0x548]"
+      },
+      {
+        "site": "0x7c002c",
+        "op": "ldur x3, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c0030",
+        "op": "stur w0, [x3, #0x13]"
+      },
+      {
+        "site": "0x7c003c",
+        "op": "ldur x3, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c0040",
+        "op": "stur x0, [x29, #-0xd8]"
+      },
+      {
+        "site": "0x7c0044",
+        "op": "stur w3, [x0, #0xb]"
+      },
+      {
+        "site": "0x7c0048",
+        "op": "ldur x1, [x29, #-0xc8]"
+      },
+      {
+        "site": "0x7c004c",
+        "op": "ldur x2, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7c0054",
+        "op": "ldur x0, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7c0064",
+        "op": "ldur x0, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7c0068",
+        "op": "ldur w3, [x0, #0x17]"
+      },
+      {
+        "site": "0x7c0070",
+        "op": "ldur x2, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7c0084",
+        "op": "stur x1, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c008c",
+        "op": "ldur x1, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7c0090",
+        "op": "stur x0, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c00a0",
+        "op": "stur x4, [x29, #-0xe0]"
+      },
+      {
+        "site": "0x7c00a4",
+        "op": "stur w0, [x4, #0x23]"
+      },
+      {
+        "site": "0x7c00ac",
+        "op": "ldur x2, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7c00b0",
+        "op": "ldur x3, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7c00b4",
+        "op": "ldur x5, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c00bc",
+        "op": "ldur x1, [x29, #-0xe0]"
+      },
+      {
+        "site": "0x7c00c8",
+        "op": "stur x1, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7c00d0",
+        "op": "ldur x0, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7c00d4",
+        "op": "ldur w1, [x0, #0xb]"
+      },
+      {
+        "site": "0x7c00dc",
+        "op": "ldur x2, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7c00e0",
+        "op": "ldur x3, [x29, #-0xe0]"
+      },
+      {
+        "site": "0x7c00e8",
+        "op": "ldur x1, [x29, #-0xd8]"
+      },
+      {
+        "site": "0x7c00ec",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7c00f4",
+        "op": "ldur x1, [x29, #-0xc8]"
+      },
+      {
+        "site": "0x7c00f8",
+        "op": "ldur x2, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7c0100",
+        "op": "ldur x0, [x29, #-0xe0]"
+      },
+      {
+        "site": "0x7c0114",
+        "op": "stur x0, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7c0118",
+        "op": "ldur x0, [x29, #-0xa8]"
+      },
+      {
+        "site": "0x7c011c",
+        "op": "stur x1, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c0130",
+        "op": "ldur x16, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c0134",
+        "op": "str x16, [x15]"
+      },
+      {
+        "site": "0x7c0138",
+        "op": "ldur x1, [x29, #-0xd8]"
+      },
+      {
+        "site": "0x7c013c",
+        "op": "ldur x2, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7c0140",
+        "op": "ldr x4, [x27, #0x390]"
+      },
+      {
+        "site": "0x7c0148",
+        "op": "ldur x0, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7c014c",
+        "op": "ldur x1, [x29, #-0xd0]"
+      },
+      {
+        "site": "0x7c0160",
+        "op": "stur x0, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7c0168",
+        "op": "stur x1, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7c016c",
+        "op": "ldur x1, [x29, #-0xc8]"
+      },
+      {
+        "site": "0x7c0170",
+        "op": "ldur x2, [x29, #-0xc0]"
+      },
+      {
+        "site": "0x7c0178",
+        "op": "ldur x0, [x29, #-0xb0]"
+      },
+      {
+        "site": "0x7c017c",
+        "op": "ldur x1, [x29, #-0xb8]"
+      },
+      {
+        "site": "0x7c0190",
+        "op": "stp x29, x30, [x15, #-0x10]!"
+      },
+      {
+        "site": "0x7c019c",
+        "op": "stur x22, [x29, #-8]"
+      },
+      {
+        "site": "0x7c01a0",
+        "op": "stur x1, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c01a4",
+        "op": "ldr x16, [x26, #0x48]"
+      },
+      {
+        "site": "0x7c01b0",
+        "op": "ldr x0, [x27, #0x4b0]"
+      },
+      {
+        "site": "0x7c01b8",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c01bc",
+        "op": "ldur w1, [x0, #0x1f]"
+      },
+      {
+        "site": "0x7c01d4",
+        "op": "stur w1, [x0, #0x1f]"
+      },
+      {
+        "site": "0x7c01d8",
+        "op": "ldur w1, [x0, #0x1b]"
+      },
+      {
+        "site": "0x7c01e0",
+        "op": "ldr x16, [x27, #0x40]"
+      },
+      {
+        "site": "0x7c01f4",
+        "op": "stur x1, [x29, #-0x18]"
+      },
+      {
+        "site": "0x7c01fc",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c0200",
+        "op": "ldur w1, [x0, #0xf]"
+      },
+      {
+        "site": "0x7c0208",
+        "op": "ldur w2, [x0, #0xb]"
+      },
+      {
+        "site": "0x7c0214",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c0218",
+        "op": "ldur w2, [x0, #0x17]"
+      },
+      {
+        "site": "0x7c0220",
+        "op": "ldur x0, [x2, #-1]"
+      },
+      {
+        "site": "0x7c0230",
+        "op": "ldur w0, [x2, #0x1b]"
+      },
+      {
+        "site": "0x7c0238",
+        "op": "stur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c023c",
+        "op": "ldr x1, [x27, #0x6ef8]"
+      },
+      {
+        "site": "0x7c0244",
+        "op": "ldr x16, [x27, #0x4b0]"
+      },
+      {
+        "site": "0x7c0248",
+        "op": "ldur x30, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c024c",
+        "op": "stp x30, x16, [x15, #8]"
+      },
+      {
+        "site": "0x7c0250",
+        "op": "str x0, [x15]"
+      },
+      {
+        "site": "0x7c0254",
+        "op": "ldr x4, [x27, #0x48]"
+      },
+      {
+        "site": "0x7c0264",
+        "op": "ldr x1, [x27, #0x4b0]"
+      },
+      {
+        "site": "0x7c026c",
+        "op": "stur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c0270",
+        "op": "stur xzr, [x0, #0xb]"
+      },
+      {
+        "site": "0x7c0274",
+        "op": "ldr x0, [x26, #0x78]"
+      },
+      {
+        "site": "0x7c0278",
+        "op": "ldr x0, [x0, #0x768]"
+      },
+      {
+        "site": "0x7c027c",
+        "op": "ldr x16, [x27, #0x40]"
+      },
+      {
+        "site": "0x7c0288",
+        "op": "ldr x2, [x27, #0x548]"
+      },
+      {
+        "site": "0x7c0294",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c0298",
+        "op": "stur w1, [x0, #0x13]"
+      },
+      {
+        "site": "0x7c02a8",
+        "op": "ldur x1, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c02b0",
+        "op": "stur x1, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c02c8",
+        "op": "ldr x9, [x27, #0x6f00]"
+      },
+      {
+        "site": "0x7c02d0",
+        "op": "stp x29, x30, [x15, #-0x10]!"
+      },
+      {
+        "site": "0x7c02dc",
+        "op": "stur x22, [x29, #-8]"
+      },
+      {
+        "site": "0x7c02e0",
+        "op": "stur x1, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c02e4",
+        "op": "ldr x16, [x26, #0x48]"
+      },
+      {
+        "site": "0x7c02f8",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c02fc",
+        "op": "ldur w1, [x0, #0x1f]"
+      },
+      {
+        "site": "0x7c0304",
+        "op": "ldr x16, [x27, #0x40]"
+      },
+      {
+        "site": "0x7c0318",
+        "op": "stur x1, [x29, #-0x18]"
+      },
+      {
+        "site": "0x7c0320",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c0324",
+        "op": "ldur w1, [x0, #0x23]"
+      },
+      {
+        "site": "0x7c032c",
+        "op": "ldr x16, [x27, #0x40]"
+      },
+      {
+        "site": "0x7c0340",
+        "op": "stur x1, [x29, #-0x18]"
+      },
+      {
+        "site": "0x7c0348",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c034c",
+        "op": "ldur w1, [x0, #0x27]"
+      },
+      {
+        "site": "0x7c0354",
+        "op": "ldr x16, [x27, #0x40]"
+      },
+      {
+        "site": "0x7c0368",
+        "op": "stur x1, [x29, #-0x18]"
+      },
+      {
+        "site": "0x7c0370",
+        "op": "ldur x0, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c0374",
+        "op": "ldur w1, [x0, #0xb]"
+      },
+      {
+        "site": "0x7c037c",
+        "op": "ldr x4, [x27, #0x2e8]"
+      },
+      {
+        "site": "0x7c0388",
+        "op": "stur x1, [x29, #-0x10]"
+      },
+      {
+        "site": "0x7c03a0",
+        "op": "ldr x9, [x27, #0x6f08]"
+      },
+      {
+        "site": "0x7c03a8",
+        "op": "ldr x9, [x27, #0x6f10]"
+      },
+      {
+        "site": "0x7c03b0",
+        "op": "ldr x9, [x27, #0x6f18]"
+      },
+      {
+        "site": "0x7c03c4",
+        "op": "ldr x16, [x26, #0x250]"
+      },
+      {
+        "site": "0x7c03cc",
+        "op": "ldur x16, [x0, #-1]"
+      },
+      {
+        "site": "0x7c03dc",
+        "op": "ldr x2, [x15]"
+      },
+      {
+        "site": "0x7c03e0",
+        "op": "ldur x3, [x2, #0x1f]"
+      },
+      {
+        "site": "0x7c03f0",
+        "op": "stp x29, x30, [x15, #-0x10]!"
+      },
+      {
+        "site": "0x7c0400",
+        "op": "ldp x29, x30, [x15], #0x10"
+      },
+      {
+        "site": "0x7c0404",
+        "op": "stur x3, [x0, #7]"
+      }
+    ],
+    "disassembly": [
+      "7bf780: stp x29, x30, [x15, #-0x10]!",
+      "7bf784: mov x29, x15",
+      "7bf788: sub x15, x15, #0xc0",
+      "7bf78c: stur x22, [x29, #-8]",
+      "7bf790: ldr x16, [x26, #0x48]",
+      "7bf794: cmp x15, x16",
+      "7bf798: b.ls #0x7bfcb8",
+      "7bf79c: ldr x0, [x27, #0x4b0]",
+      "7bf7a0: bl #0x6c32a8",
+      "7bf7a4: add x16, x22, #0x20",
+      "7bf7a8: str x16, [x15]",
+      "7bf7ac: ldr x1, [x27, #0x6be0]",
+      "7bf7b0: ldr x4, [x27, #0x6be8]",
+      "7bf7b4: bl #0x6e91c0",
+      "7bf7b8: bl #0x364f4c",
+      "7bf7bc: ldr x0, [x26, #0x78]",
+      "7bf7c0: ldr x0, [x0, #0x15f0]",
+      "7bf7c4: ldr x16, [x27, #0x40]",
+      "7bf7c8: cmp w0, w16",
+      "7bf7cc: b.ne #0x7bf7d8",
+      "7bf7d0: ldr x2, [x27, #0x6bf0]",
+      "7bf7d4: bl #0x7b830c",
+      "7bf7d8: bl #0x6ef314",
+      "7bf7dc: mov x1, x0",
+      "7bf7e0: stur x0, [x29, #-0x90]",
+      "7bf7e4: bl #0x361f48",
+      "7bf7e8: ldr x16, [x27, #0x6bf8]",
+      "7bf7ec: ldur x30, [x29, #-0x90]",
+      "7bf7f0: stp x30, x16, [x15]",
+      "7bf7f4: ldr x4, [x27, #0x1e8]",
+      "7bf7f8: bl #0x361510",
+      "7bf7fc: ldr x1, [x27, #0x6c00]",
+      "7bf800: mov x2, x22",
+      "7bf804: stur x0, [x29, #-0x90]",
+      "7bf808: bl #0x7b94f8",
+      "7bf80c: mov x2, x0",
+      "7bf810: ldr x1, [x27, #0x6c08]",
+      "7bf814: bl #0x2db888",
+      "7bf818: ldur x0, [x29, #-0x90]",
+      "7bf81c: bl #0x7c1648",
+      "7bf820: stur x0, [x29, #-0x98]",
+      "7bf824: bl #0x6bb744",
+      "7bf828: mov x1, x0",
+      "7bf82c: mov x0, #0x8480",
+      "7bf830: movk x0, #0x1e, lsl #16",
+      "7bf834: stur x0, [x1, #7]",
+      "7bf838: ldur x16, [x29, #-0x98]",
+      "7bf83c: stp x1, x16, [x15]",
+      "7bf840: ldr x4, [x27, #0x4d0]",
+      "7bf844: bl #0x22f1c0",
+      "7bf848: mov x1, x0",
+      "7bf84c: stur x1, [x29, #-0x98]",
+      "7bf850: bl #0x6c2f4c",
+      "7bf854: stur x0, [x29, #-0xa8]",
+      "7bf858: ldur w3, [x0, #0xf]",
+      "7bf85c: add x3, x3, x28, lsl #32",
+      "7bf860: ldur x4, [x29, #-0x90]",
+      "7bf864: stur x3, [x29, #-0xa0]",
+      "7bf868: mov x17, #0x277",
+      "7bf86c: ldr w1, [x4, x17]",
+      "7bf870: add x1, x1, x28, lsl #32",
+      "7bf874: ldur w5, [x0, #0xb]",
+      "7bf878: add x5, x5, x28, lsl #32",
+      "7bf87c: mov x2, x5",
+      "7bf880: stur x5, [x29, #-0x98]",
+      "7bf884: bl #0x38cd20",
+      "7bf888: ldur x0, [x29, #-0x90]",
+      "7bf88c: mov x17, #0x273",
+      "7bf890: ldr w1, [x0, x17]",
+      "7bf894: add x1, x1, x28, lsl #32",
+      "7bf898: ldur x2, [x29, #-0xa0]",
+      "7bf89c: bl #0x38cd20",
+      "7bf8a0: mov x0, x22",
+      "7bf8a4: b #0x7bf8f8",
+      "7bf8a8: sub x15, x29, #0xc0",
+      "7bf8ac: stur x0, [x29, #-0x98]",
+      "7bf8b0: mov x1, #0xa",
+      "7bf8b4: ldr x4, [x27, #0x2e8]",
+      "7bf8b8: bl #0x245a08",
+      "7bf8bc: mov x1, x22",
+      "7bf8c0: mov x2, #4",
+      "7bf8c4: bl #0x7ba1c4",
+      "7bf8c8: ldr x16, [x27, #0x6c10]",
+      "7bf8cc: stur w16, [x0, #0xf]",
+      "7bf8d0: ldur x1, [x29, #-0x98]",
+      "7bf8d4: stur w1, [x0, #0x13]",
+      "7bf8d8: str x0, [x15]",
+      "7bf8dc: bl #0x22a908",
+      "7bf8e0: add x16, x22, #0x20",
+      "7bf8e4: str x16, [x15]",
+      "7bf8e8: mov x1, x0",
+      "7bf8ec: ldr x4, [x27, #0x6be8]",
+      "7bf8f0: bl #0x6e91c0",
+      "7bf8f4: ldur x0, [x29, #-0x98]",
+      "7bf8f8: stur x0, [x29, #-0xa0]",
+      "7bf8fc: ldur x1, [x29, #-0x90]",
+      "7bf900: mov x17, #0x287",
+      "7bf904: ldr w2, [x1, x17]",
+      "7bf908: add x2, x2, x28, lsl #32",
+      "7bf90c: stur x2, [x29, #-0x98]",
+      "7bf910: bl #0x7c0c08",
+      "7bf914: stur x0, [x29, #-0xa8]",
+      "7bf918: bl #0x6bb744",
+      "7bf91c: mov x1, x0",
+      "7bf920: mov x0, #0xc6c0",
+      "7bf924: movk x0, #0x2d, lsl #16",
+      "7bf928: stur x0, [x1, #7]",
+      "7bf92c: ldur x16, [x29, #-0xa8]",
+      "7bf930: stp x1, x16, [x15]",
+      "7bf934: ldr x4, [x27, #0x4d0]",
+      "7bf938: bl #0x22f1c0",
+      "7bf93c: mov x1, x0",
+      "7bf940: stur x1, [x29, #-0xa8]",
+      "7bf944: bl #0x6c2f4c",
+      "7bf948: mov x3, x0",
+      "7bf94c: mov x2, x22",
+      "7bf950: mov x1, x22",
+      "7bf954: stur x3, [x29, #-0xa8]",
+      "7bf958: ldr x8, [x27, #0x18b8]",
+      "7bf95c: ldr x3, [x27, #0x6c18]",
+      "7bf960: bl #0x7c5388",
+      "7bf964: ldur x1, [x29, #-0x98]",
+      "7bf968: ldur x2, [x29, #-0xa8]",
+      "7bf96c: bl #0x389930",
+      "7bf970: ldur x0, [x29, #-0xa0]",
+      "7bf974: b #0x7bf9c8",
+      "7bf978: sub x15, x29, #0xc0",
+      "7bf97c: stur x0, [x29, #-0x98]",
+      "7bf980: mov x1, #0xa",
+      "7bf984: ldr x4, [x27, #0x2e8]",
+      "7bf988: bl #0x245a08",
+      "7bf98c: mov x1, x22",
+      "7bf990: mov x2, #4",
+      "7bf994: bl #0x7ba1c4",
+      "7bf998: ldr x16, [x27, #0x6c28]",
+      "7bf99c: stur w16, [x0, #0xf]",
+      "7bf9a0: ldur x1, [x29, #-0x98]",
+      "7bf9a4: stur w1, [x0, #0x13]",
+      "7bf9a8: str x0, [x15]",
+      "7bf9ac: bl #0x22a908",
+      "7bf9b0: add x16, x22, #0x20",
+      "7bf9b4: str x16, [x15]",
+      "7bf9b8: mov x1, x0",
+      "7bf9bc: ldr x4, [x27, #0x6be8]",
+      "7bf9c0: bl #0x6e91c0",
+      "7bf9c4: ldur x0, [x29, #-0x98]",
+      "7bf9c8: stur x0, [x29, #-0xa0]",
+      "7bf9cc: ldur x1, [x29, #-0x90]",
+      "7bf9d0: mov x17, #0x28b",
+      "7bf9d4: ldr w2, [x1, x17]",
+      "7bf9d8: add x2, x2, x28, lsl #32",
+      "7bf9dc: stur x2, [x29, #-0x98]",
+      "7bf9e0: bl #0x7c0b78",
+      "7bf9e4: stur x0, [x29, #-0xa8]",
+      "7bf9e8: bl #0x6bb744",
+      "7bf9ec: mov x1, x0",
+      "7bf9f0: mov x0, #0xc6c0",
+      "7bf9f4: movk x0, #0x2d, lsl #16",
+      "7bf9f8: stur x0, [x1, #7]",
+      "7bf9fc: ldur x16, [x29, #-0xa8]",
+      "7bfa00: stp x1, x16, [x15]",
+      "7bfa04: ldr x4, [x27, #0x4d0]",
+      "7bfa08: bl #0x22f1c0",
+      "7bfa0c: mov x1, x0",
+      "7bfa10: stur x1, [x29, #-0xa8]",
+      "7bfa14: bl #0x6c2f4c",
+      "7bfa18: mov x3, x0",
+      "7bfa1c: mov x2, x22",
+      "7bfa20: mov x1, x22",
+      "7bfa24: stur x3, [x29, #-0xa8]",
+      "7bfa28: ldr x8, [x27, #0x18b8]",
+      "7bfa2c: ldr x3, [x27, #0x6c30]",
+      "7bfa30: bl #0x7c5388",
+      "7bfa34: ldur x1, [x29, #-0x98]",
+      "7bfa38: ldur x2, [x29, #-0xa8]",
+      "7bfa3c: bl #0x389930",
+      "7bfa40: ldur x0, [x29, #-0xa0]",
+      "7bfa44: b #0x7bfa98",
+      "7bfa48: sub x15, x29, #0xc0",
+      "7bfa4c: stur x0, [x29, #-0x98]",
+      "7bfa50: mov x1, #0xa",
+      "7bfa54: ldr x4, [x27, #0x2e8]",
+      "7bfa58: bl #0x245a08",
+      "7bfa5c: mov x1, x22",
+      "7bfa60: mov x2, #4",
+      "7bfa64: bl #0x7ba1c4",
+      "7bfa68: ldr x16, [x27, #0x6c40]",
+      "7bfa6c: stur w16, [x0, #0xf]",
+      "7bfa70: ldur x1, [x29, #-0x98]",
+      "7bfa74: stur w1, [x0, #0x13]",
+      "7bfa78: str x0, [x15]",
+      "7bfa7c: bl #0x22a908",
+      "7bfa80: add x16, x22, #0x20",
+      "7bfa84: str x16, [x15]",
+      "7bfa88: mov x1, x0",
+      "7bfa8c: ldr x4, [x27, #0x6be8]",
+      "7bfa90: bl #0x6e91c0",
+      "7bfa94: ldur x0, [x29, #-0x98]",
+      "7bfa98: stur x0, [x29, #-0x98]",
+      "7bfa9c: ldur x1, [x29, #-0x90]",
+      "7bfaa0: bl #0x7c0a84",
+      "7bfaa4: stur x0, [x29, #-0xa0]",
+      "7bfaa8: bl #0x6bb744",
+      "7bfaac: mov x1, x0",
+      "7bfab0: mov x0, #0x8480",
+      "7bfab4: movk x0, #0x1e, lsl #16",
+      "7bfab8: stur x0, [x1, #7]",
+      "7bfabc: ldur x16, [x29, #-0xa0]",
+      "7bfac0: stp x1, x16, [x15]",
+      "7bfac4: ldr x4, [x27, #0x4d0]",
+      "7bfac8: bl #0x22f1c0",
+      "7bfacc: mov x1, x0",
+      "7bfad0: stur x1, [x29, #-0xa0]",
+      "7bfad4: bl #0x6c2f4c",
+      "7bfad8: mov x2, x0",
+      "7bfadc: stur x2, [x29, #-0xa0]",
+      "7bfae0: ldur x0, [x2, #-1]",
+      "7bfae4: ubfx x0, x0, #0xc, #0x14",
+      "7bfae8: mov x1, x2",
+      "7bfaec: sub x30, x0, #0xfec",
+      "7bfaf0: ldr x30, [x21, x30, lsl #3]",
+      "7bfaf4: blr x30",
+      "7bfaf8: mov x3, x0",
+      "7bfafc: ldur x0, [x29, #-0x90]",
+      "7bfb00: stur x3, [x29, #-0xa8]",
+      "7bfb04: ldur w1, [x0, #0xe3]",
+      "7bfb08: add x1, x1, x28, lsl #32",
+      "7bfb0c: mov x2, x3",
+      "7bfb10: bl #0x38cd20",
+      "7bfb14: ldur x0, [x29, #-0x98]",
+      "7bfb18: b #0x7bfb6c",
+      "7bfb1c: sub x15, x29, #0xc0",
+      "7bfb20: stur x0, [x29, #-0x98]",
+      "7bfb24: mov x1, #0xa",
+      "7bfb28: ldr x4, [x27, #0x2e8]",
+      "7bfb2c: bl #0x245a08",
+      "7bfb30: mov x1, x22",
+      "7bfb34: mov x2, #4",
+      "7bfb38: bl #0x7ba1c4",
+      "7bfb3c: ldr x16, [x27, #0x6c48]",
+      "7bfb40: stur w16, [x0, #0xf]",
+      "7bfb44: ldur x1, [x29, #-0x98]",
+      "7bfb48: stur w1, [x0, #0x13]",
+      "7bfb4c: str x0, [x15]",
+      "7bfb50: bl #0x22a908",
+      "7bfb54: add x16, x22, #0x20",
+      "7bfb58: str x16, [x15]",
+      "7bfb5c: mov x1, x0",
+      "7bfb60: ldr x4, [x27, #0x6be8]",
+      "7bfb64: bl #0x6e91c0",
+      "7bfb68: ldur x0, [x29, #-0x98]",
+      "7bfb6c: stur x0, [x29, #-0x98]",
+      "7bfb70: ldur x2, [x29, #-0x90]",
+      "7bfb74: ldur w1, [x2, #0xe3]",
+      "7bfb78: add x1, x1, x28, lsl #32",
+      "7bfb7c: bl #0x674634",
+      "7bfb80: mov x1, x0",
+      "7bfb84: bl #0x7bfcfc",
+      "7bfb88: stur x0, [x29, #-0xa0]",
+      "7bfb8c: bl #0x6bb744",
+      "7bfb90: mov x1, x0",
+      "7bfb94: mov x0, #0xc6c0",
+      "7bfb98: movk x0, #0x2d, lsl #16",
+      "7bfb9c: stur x1, [x29, #-0xa8]",
+      "7bfba0: stur x0, [x1, #7]",
+      "7bfba4: ldur x16, [x29, #-0xa0]",
+      "7bfba8: stp x1, x16, [x15, #8]",
+      "7bfbac: str x22, [x15]",
+      "7bfbb0: ldr x4, [x27, #0x68f8]",
+      "7bfbb4: bl #0x22f1c0",
+      "7bfbb8: mov x1, x0",
+      "7bfbbc: stur x1, [x29, #-0xa0]",
+      "7bfbc0: bl #0x6c2f4c",
+      "7bfbc4: bl #0x74bd4c",
+      "7bfbc8: stur x0, [x29, #-0x90]",
+      "7bfbcc: bl #0x6bb744",
+      "7bfbd0: mov x1, x0",
+      "7bfbd4: mov x0, #0xc6c0",
+      "7bfbd8: movk x0, #0x2d, lsl #16",
+      "7bfbdc: stur x1, [x29, #-0xa0]",
+      "7bfbe0: stur x0, [x1, #7]",
+      "7bfbe4: ldur x16, [x29, #-0x90]",
+      "7bfbe8: stp x1, x16, [x15, #8]",
+      "7bfbec: str x22, [x15]",
+      "7bfbf0: ldr x4, [x27, #0x68f8]",
+      "7bfbf4: bl #0x22f1c0",
+      "7bfbf8: mov x1, x0",
+      "7bfbfc: stur x1, [x29, #-0x90]",
+      "7bfc00: bl #0x6c2f4c",
+      "7bfc04: b #0x7bfca4",
+      "7bfc08: sub x15, x29, #0xc0",
+      "7bfc0c: stur x0, [x29, #-0x90]",
+      "7bfc10: mov x1, #0xa",
+      "7bfc14: ldr x4, [x27, #0x2e8]",
+      "7bfc18: bl #0x245a08",
+      "7bfc1c: mov x1, x22",
+      "7bfc20: mov x2, #4",
+      "7bfc24: bl #0x7ba1c4",
+      "7bfc28: ldr x16, [x27, #0x6c50]",
+      "7bfc2c: stur w16, [x0, #0xf]",
+      "7bfc30: ldur x1, [x29, #-0x90]",
+      "7bfc34: stur w1, [x0, #0x13]",
+      "7bfc38: str x0, [x15]",
+      "7bfc3c: bl #0x22a908",
+      "7bfc40: add x16, x22, #0x20",
+      "7bfc44: str x16, [x15]",
+      "7bfc48: mov x1, x0",
+      "7bfc4c: ldr x4, [x27, #0x6be8]",
+      "7bfc50: bl #0x6e91c0",
+      "7bfc54: b #0x7bfca4",
+      "7bfc58: sub x15, x29, #0xc0",
+      "7bfc5c: stur x0, [x29, #-0x90]",
+      "7bfc60: mov x1, #0xa",
+      "7bfc64: ldr x4, [x27, #0x2e8]",
+      "7bfc68: bl #0x245a08",
+      "7bfc6c: mov x1, x22",
+      "7bfc70: mov x2, #4",
+      "7bfc74: bl #0x7ba1c4",
+      "7bfc78: ldr x16, [x27, #0x6c58]",
+      "7bfc7c: stur w16, [x0, #0xf]",
+      "7bfc80: ldur x1, [x29, #-0x90]",
+      "7bfc84: stur w1, [x0, #0x13]",
+      "7bfc88: str x0, [x15]",
+      "7bfc8c: bl #0x22a908",
+      "7bfc90: add x16, x22, #0x20",
+      "7bfc94: str x16, [x15]",
+      "7bfc98: mov x1, x0",
+      "7bfc9c: ldr x4, [x27, #0x6be8]",
+      "7bfca0: bl #0x6e91c0",
+      "7bfca4: bl #0x7bfcf0",
+      "7bfca8: mov x1, x0",
+      "7bfcac: bl #0x6b7cb0",
+      "7bfcb0: mov x0, x22",
+      "7bfcb4: b #0x6c327c",
+      "7bfcb8: bl #0x7ba2cc",
+      "7bfcbc: b #0x7bf79c",
+      "7bfcc0: mov x2, #0x511c",
+      "7bfcc4: movk x2, #0xa7, lsl #16",
+      "7bfcc8: b #0x7b90ac",
+      "7bfccc: mov x2, #0x621c",
+      "7bfcd0: movk x2, #0xb9, lsl #16",
+      "7bfcd4: b #0x7b90ac",
+      "7bfcd8: mov x2, #0x171c",
+      "7bfcdc: movk x2, #0x55, lsl #16",
+      "7bfce0: b #0x7b90ac",
+      "7bfce4: mov x2, #0x851c",
+      "7bfce8: movk x2, #0x54, lsl #16",
+      "7bfcec: b #0x7b90ac",
+      "7bfcf0: mov x2, #0xc11c",
+      "7bfcf4: movk x2, #0xc4, lsl #16",
+      "7bfcf8: b #0x7b90ac",
+      "7bfcfc: stp x29, x30, [x15, #-0x10]!",
+      "7bfd00: mov x29, x15",
+      "7bfd04: sub x15, x15, #0x70",
+      "7bfd08: stur x22, [x29, #-8]",
+      "7bfd0c: mov x2, x1",
+      "7bfd10: stur x1, [x29, #-0x50]",
+      "7bfd14: ldr x16, [x26, #0x48]",
+      "7bfd18: cmp x15, x16",
+      "7bfd1c: b.ls #0x7bfe20",
+      "7bfd20: mov x0, x22",
+      "7bfd24: bl #0x6c32a8",
+      "7bfd28: ldr x0, [x26, #0x78]",
+      "7bfd2c: ldr x0, [x0, #0x17c8]",
+      "7bfd30: ldr x16, [x27, #0x40]",
+      "7bfd34: cmp w0, w16",
+      "7bfd38: b.ne #0x7bfd44",
+      "7bfd3c: ldr x2, [x27, #0x6eb0]",
+      "7bfd40: bl #0x7b830c",
+      "7bfd44: mov x1, x0",
+      "7bfd48: ldur x2, [x29, #-0x50]",
+      "7bfd4c: stur x0, [x29, #-0x58]",
+      "7bfd50: bl #0x6b94a4",
+      "7bfd54: ldur x16, [x29, #-0x58]",
+      "7bfd58: stp x16, x22, [x15, #8]",
+      "7bfd5c: ldr x16, [x27, #0x6eb8]",
+      "7bfd60: str x16, [x15]",
+      "7bfd64: ldr x4, [x27, #0x48]",
+      "7bfd68: bl #0x7bfe28",
+      "7bfd6c: stur x0, [x29, #-0x58]",
+      "7bfd70: bl #0x6bb744",
+      "7bfd74: mov x1, x0",
+      "7bfd78: mov x0, #0xc6c0",
+      "7bfd7c: movk x0, #0x2d, lsl #16",
+      "7bfd80: stur x0, [x1, #7]",
+      "7bfd84: ldur x16, [x29, #-0x58]",
+      "7bfd88: stp x1, x16, [x15]",
+      "7bfd8c: ldr x4, [x27, #0x4d0]",
+      "7bfd90: bl #0x22f1c0",
+      "7bfd94: mov x1, x0",
+      "7bfd98: stur x1, [x29, #-0x58]",
+      "7bfd9c: bl #0x6c2f4c",
+      "7bfda0: ldr x1, [x26, #0x78]",
+      "7bfda4: str x0, [x1, #0x1758]",
+      "7bfda8: add x0, x22, #0x20",
+      "7bfdac: ldr x1, [x26, #0x78]",
+      "7bfdb0: str x0, [x1, #0x1750]",
+      "7bfdb4: add x16, x22, #0x20",
+      "7bfdb8: str x16, [x15]",
+      "7bfdbc: ldr x1, [x27, #0x6ec0]",
+      "7bfdc0: ldr x4, [x27, #0x6be8]",
+      "7bfdc4: bl #0x6e91c0",
+      "7bfdc8: b #0x7bfe18",
+      "7bfdcc: sub x15, x29, #0x70",
+      "7bfdd0: stur x0, [x29, #-0x50]",
+      "7bfdd4: mov x1, #0xa",
+      "7bfdd8: ldr x4, [x27, #0x2e8]",
+      "7bfddc: bl #0x245a08",
+      "7bfde0: mov x1, x22",
+      "7bfde4: mov x2, #4",
+      "7bfde8: bl #0x7ba1c4",
+      "7bfdec: ldr x16, [x27, #0x6ec8]",
+      "7bfdf0: stur w16, [x0, #0xf]",
+      "7bfdf4: ldur x1, [x29, #-0x50]",
+      "7bfdf8: stur w1, [x0, #0x13]",
+      "7bfdfc: str x0, [x15]",
+      "7bfe00: bl #0x22a908",
+      "7bfe04: add x16, x22, #0x20",
+      "7bfe08: str x16, [x15]",
+      "7bfe0c: mov x1, x0",
+      "7bfe10: ldr x4, [x27, #0x6be8]",
+      "7bfe14: bl #0x6e91c0",
+      "7bfe18: mov x0, x22",
+      "7bfe1c: b #0x6c327c",
+      "7bfe20: bl #0x7ba2cc",
+      "7bfe24: b #0x7bfd20",
+      "7bfe28: stp x29, x30, [x15, #-0x10]!",
+      "7bfe2c: mov x29, x15",
+      "7bfe30: sub x15, x15, #0x38",
+      "7bfe34: stur x22, [x29, #-8]",
+      "7bfe38: mov x0, #0",
+      "7bfe3c: add x5, x29, w0, sxtw #2",
+      "7bfe40: ldr x5, [x5, #0x18]",
+      "7bfe44: stur x5, [x29, #-0x18]",
+      "7bfe48: ldur w0, [x4, #0xf]",
+      "7bfe4c: cbnz w0, #0x7bfe58",
+      "7bfe50: mov x0, x22",
+      "7bfe54: b #0x7bfe68",
+      "7bfe58: ldur w0, [x4, #0x17]",
+      "7bfe5c: add x1, x29, w0, sxtw #2",
+      "7bfe60: ldr x1, [x1, #0x10]",
+      "7bfe64: mov x0, x1",
+      "7bfe68: stur x0, [x29, #-0x10]",
+      "7bfe6c: ldr x16, [x26, #0x48]",
+      "7bfe70: cmp x15, x16",
+      "7bfe74: b.ls #0x7bfeec",
+      "7bfe78: mov x1, x0",
+      "7bfe7c: mov x2, x22",
+      "7bfe80: ldr x3, [x27, #0x6ed0]",
+      "7bfe84: ldr x30, [x27, #0x8e0]",
+      "7bfe88: ldur x30, [x30, #7]",
+      "7bfe8c: blr x30",
+      "7bfe90: mov x1, x0",
+      "7bfe94: stur x1, [x29, #-0x20]",
+      "7bfe98: bl #0x6c32a8",
+      "7bfe9c: ldur x16, [x29, #-0x10]",
+      "7bfea0: ldur x30, [x29, #-0x18]",
+      "7bfea4: stp x30, x16, [x15, #8]",
+      "7bfea8: ldr x16, [x27, #0x6eb8]",
+      "7bfeac: str x16, [x15]",
+      "7bfeb0: ldr x4, [x27, #0x48]",
+      "7bfeb4: bl #0x7bfef4",
+      "7bfeb8: mov x1, x0",
+      "7bfebc: stur x1, [x29, #-0x18]",
+      "7bfec0: bl #0x6c2f4c",
+      "7bfec4: ldur x1, [x29, #-0x10]",
+      "7bfec8: mov x3, x0",
+      "7bfecc: mov x2, x22",
+      "7bfed0: stur x3, [x29, #-0x10]",
+      "7bfed4: ldr x8, [x27, #0x6ed8]",
+      "7bfed8: ldur x9, [x8, #7]",
+      "7bfedc: ldr x3, [x27, #0x6ee0]",
+      "7bfee0: blr x9",
+      "7bfee4: ldur x0, [x29, #-0x10]",
+      "7bfee8: b #0x6c327c",
+      "7bfeec: bl #0x7ba2cc",
+      "7bfef0: b #0x7bfe78",
+      "7bfef4: stp x29, x30, [x15, #-0x10]!",
+      "7bfef8: mov x29, x15",
+      "7bfefc: sub x15, x15, #0xf8",
+      "7bff00: stur x22, [x29, #-8]",
+      "7bff04: mov x0, #0",
+      "7bff08: add x5, x29, w0, sxtw #2",
+      "7bff0c: ldr x5, [x5, #0x18]",
+      "7bff10: stur x5, [x29, #-0xb8]",
+      "7bff14: ldur w0, [x4, #0xf]",
+      "7bff18: cbnz w0, #0x7bff24",
+      "7bff1c: mov x0, x22",
+      "7bff20: b #0x7bff34",
+      "7bff24: ldur w0, [x4, #0x17]",
+      "7bff28: add x1, x29, w0, sxtw #2",
+      "7bff2c: ldr x1, [x1, #0x10]",
+      "7bff30: mov x0, x1",
+      "7bff34: stur x0, [x29, #-0xb0]",
+      "7bff38: ldr x16, [x26, #0x48]",
+      "7bff3c: cmp x15, x16",
+      "7bff40: b.ls #0x7c0188",
+      "7bff44: mov x1, x0",
+      "7bff48: mov x2, x22",
+      "7bff4c: ldr x3, [x27, #0x6ef0]",
+      "7bff50: ldr x30, [x27, #0x8e0]",
+      "7bff54: ldur x30, [x30, #7]",
+      "7bff58: blr x30",
+      "7bff5c: mov x1, x0",
+      "7bff60: stur x1, [x29, #-0xc0]",
+      "7bff64: bl #0x6c32a8",
+      "7bff68: ldr x16, [x27, #0x6eb8]",
+      "7bff6c: str x16, [x15]",
+      "7bff70: bl #0x6b3754",
+      "7bff74: ldur x1, [x29, #-0xb8]",
+      "7bff78: mov x2, x0",
+      "7bff7c: stur x0, [x29, #-0xc0]",
+      "7bff80: bl #0x6b9458",
+      "7bff84: tbnz w0, #4, #0x7bffa8",
+      "7bff88: ldur x16, [x29, #-0xb0]",
+      "7bff8c: ldur x30, [x29, #-0xb8]",
+      "7bff90: stp x30, x16, [x15, #8]",
+      "7bff94: ldur x16, [x29, #-0xc0]",
+      "7bff98: str x16, [x15]",
+      "7bff9c: ldr x4, [x27, #0x48]",
+      "7bffa0: bl #0x6b9154",
+      "7bffa4: b #0x6c327c",
+      "7bffa8: ldur x0, [x29, #-0xb8]",
+      "7bffac: ldur w3, [x0, #0xf]",
+      "7bffb0: add x3, x3, x28, lsl #32",
+      "7bffb4: mov x1, x3",
+      "7bffb8: ldur x2, [x29, #-0xc0]",
+      "7bffbc: stur x3, [x29, #-0xc8]",
+      "7bffc0: bl #0x5ed9dc",
+      "7bffc4: tbnz w0, #4, #0x7c0000",
+      "7bffc8: ldur x1, [x29, #-0xc8]",
+      "7bffcc: ldur x2, [x29, #-0xc0]",
+      "7bffd0: bl #0x614538",
+      "7bffd4: mov x1, x0",
+      "7bffd8: stur x1, [x29, #-0xd0]",
+      "7bffdc: bl #0x6c2f4c",
+      "7bffe0: ldur x16, [x29, #-0xb0]",
+      "7bffe4: ldur x30, [x29, #-0xb8]",
+      "7bffe8: stp x30, x16, [x15, #8]",
+      "7bffec: ldur x16, [x29, #-0xc0]",
+      "7bfff0: str x16, [x15]",
+      "7bfff4: ldr x4, [x27, #0x48]",
+      "7bfff8: bl #0x6b9154",
+      "7bfffc: b #0x6c327c",
+      "7c0000: mov x1, x22",
+      "7c0004: bl #0x6c2524",
+      "7c0008: stur x0, [x29, #-0xd0]",
+      "7c000c: stur xzr, [x0, #0xb]",
+      "7c0010: ldr x0, [x26, #0x78]",
+      "7c0014: ldr x0, [x0, #0x768]",
+      "7c0018: ldr x16, [x27, #0x40]",
+      "7c001c: cmp w0, w16",
+      "7c0020: b.ne #0x7c002c",
+      "7c0024: ldr x2, [x27, #0x548]",
+      "7c0028: bl #0x7b8374",
+      "7c002c: ldur x3, [x29, #-0xd0]",
+      "7c0030: stur w0, [x3, #0x13]",
+      "7c0034: mov x1, x22",
+      "7c0038: bl #0x6beaac",
+      "7c003c: ldur x3, [x29, #-0xd0]",
+      "7c0040: stur x0, [x29, #-0xd8]",
+      "7c0044: stur w3, [x0, #0xb]",
+      "7c0048: ldur x1, [x29, #-0xc8]",
+      "7c004c: ldur x2, [x29, #-0xc0]",
+      "7c0050: bl #0x609100",
+      "7c0054: ldur x0, [x29, #-0xb8]",
+      "7c0058: mov x1, x0",
+      "7c005c: bl #0x6b90b4",
+      "7c0060: mov x1, x0",
+      "7c0064: ldur x0, [x29, #-0xb8]",
+      "7c0068: ldur w3, [x0, #0x17]",
+      "7c006c: add x3, x3, x28, lsl #32",
+      "7c0070: ldur x2, [x29, #-0xc0]",
+      "7c0074: add x5, x22, #0x20",
+      "7c0078: mov x6, x22",
+      "7c007c: bl #0x7c0430",
+      "7c0080: mov x1, x0",
+      "7c0084: stur x1, [x29, #-0xd0]",
+      "7c0088: bl #0x6c2f4c",
+      "7c008c: ldur x1, [x29, #-0xb0]",
+      "7c0090: stur x0, [x29, #-0xd0]",
+      "7c0094: bl #0x7c0424",
+      "7c0098: mov x4, x0",
+      "7c009c: add x0, x22, #0x30",
+      "7c00a0: stur x4, [x29, #-0xe0]",
+      "7c00a4: stur w0, [x4, #0x23]",
+      "7c00a8: mov x1, x4",
+      "7c00ac: ldur x2, [x29, #-0xb8]",
+      "7c00b0: ldur x3, [x29, #-0xc0]",
+      "7c00b4: ldur x5, [x29, #-0xd0]",
+      "7c00b8: bl #0x6b8940",
+      "7c00bc: ldur x1, [x29, #-0xe0]",
+      "7c00c0: bl #0x6b889c",
+      "7c00c4: mov x1, x0",
+      "7c00c8: stur x1, [x29, #-0xb0]",
+      "7c00cc: bl #0x6c2f4c",
+      "7c00d0: ldur x0, [x29, #-0xb8]",
+      "7c00d4: ldur w1, [x0, #0xb]",
+      "7c00d8: add x1, x1, x28, lsl #32",
+      "7c00dc: ldur x2, [x29, #-0xc0]",
+      "7c00e0: ldur x3, [x29, #-0xe0]",
+      "7c00e4: bl #0x609100",
+      "7c00e8: ldur x1, [x29, #-0xd8]",
+      "7c00ec: ldr x4, [x27, #0x2e8]",
+      "7c00f0: bl #0x642304",
+      "7c00f4: ldur x1, [x29, #-0xc8]",
+      "7c00f8: ldur x2, [x29, #-0xc0]",
+      "7c00fc: bl #0x5e871c",
+      "7c0100: ldur x0, [x29, #-0xe0]",
+      "7c0104: b #0x6c327c",
+      "7c0108: sub x15, x29, #0xf8",
+      "7c010c: mov x3, x0",
+      "7c0110: mov x2, x1",
+      "7c0114: stur x0, [x29, #-0xb0]",
+      "7c0118: ldur x0, [x29, #-0xa8]",
+      "7c011c: stur x1, [x29, #-0xd0]",
+      "7c0120: cmp w0, w22",
+      "7c0124: b.eq #0x7c0130",
+      "7c0128: mov x1, x0",
+      "7c012c: bl #0x7c0190",
+      "7c0130: ldur x16, [x29, #-0xd0]",
+      "7c0134: str x16, [x15]",
+      "7c0138: ldur x1, [x29, #-0xd8]",
+      "7c013c: ldur x2, [x29, #-0xb0]",
+      "7c0140: ldr x4, [x27, #0x390]",
+      "7c0144: bl #0x23df70",
+      "7c0148: ldur x0, [x29, #-0xb0]",
+      "7c014c: ldur x1, [x29, #-0xd0]",
+      "7c0150: bl #0x7b8420",
+      "7c0154: brk #0",
+      "7c0158: sub x15, x29, #0xf8",
+      "7c015c: mov x3, x0",
+      "7c0160: stur x0, [x29, #-0xb0]",
+      "7c0164: mov x0, x1",
+      "7c0168: stur x1, [x29, #-0xb8]",
+      "7c016c: ldur x1, [x29, #-0xc8]",
+      "7c0170: ldur x2, [x29, #-0xc0]",
+      "7c0174: bl #0x5e871c",
+      "7c0178: ldur x0, [x29, #-0xb0]",
+      "7c017c: ldur x1, [x29, #-0xb8]",
+      "7c0180: bl #0x7b8420",
+      "7c0184: brk #0",
+      "7c0188: bl #0x7ba2cc",
+      "7c018c: b #0x7bff44",
+      "7c0190: stp x29, x30, [x15, #-0x10]!",
+      "7c0194: mov x29, x15",
+      "7c0198: sub x15, x15, #0x30",
+      "7c019c: stur x22, [x29, #-8]",
+      "7c01a0: stur x1, [x29, #-0x10]",
+      "7c01a4: ldr x16, [x26, #0x48]",
+      "7c01a8: cmp x15, x16",
+      "7c01ac: b.ls #0x7c02c0",
+      "7c01b0: ldr x0, [x27, #0x4b0]",
+      "7c01b4: bl #0x6c32a8",
+      "7c01b8: ldur x0, [x29, #-0x10]",
+      "7c01bc: ldur w1, [x0, #0x1f]",
+      "7c01c0: add x1, x1, x28, lsl #32",
+      "7c01c4: tbz w1, #4, #0x7c01d0",
+      "7c01c8: mov x0, x22",
+      "7c01cc: b #0x6c327c",
+      "7c01d0: add x1, x22, #0x30",
+      "7c01d4: stur w1, [x0, #0x1f]",
+      "7c01d8: ldur w1, [x0, #0x1b]",
+      "7c01dc: add x1, x1, x28, lsl #32",
+      "7c01e0: ldr x16, [x27, #0x40]",
+      "7c01e4: cmp w1, w16",
+      "7c01e8: b.eq #0x7c02c8",
+      "7c01ec: bl #0x6b87f4",
+      "7c01f0: mov x1, x0",
+      "7c01f4: stur x1, [x29, #-0x18]",
+      "7c01f8: bl #0x6c2f4c",
+      "7c01fc: ldur x0, [x29, #-0x10]",
+      "7c0200: ldur w1, [x0, #0xf]",
+      "7c0204: add x1, x1, x28, lsl #32",
+      "7c0208: ldur w2, [x0, #0xb]",
+      "7c020c: add x2, x2, x28, lsl #32",
+      "7c0210: bl #0x6b8788",
+      "7c0214: ldur x0, [x29, #-0x10]",
+      "7c0218: ldur w2, [x0, #0x17]",
+      "7c021c: add x2, x2, x28, lsl #32",
+      "7c0220: ldur x0, [x2, #-1]",
+      "7c0224: ubfx x0, x0, #0xc, #0x14",
+      "7c0228: cmp x0, #0x2f4",
+      "7c022c: b.ne #0x7c0264",
+      "7c0230: ldur w0, [x2, #0x1b]",
+      "7c0234: add x0, x0, x28, lsl #32",
+      "7c0238: stur x0, [x29, #-0x10]",
+      "7c023c: ldr x1, [x27, #0x6ef8]",
+      "7c0240: bl #0x7b94f8",
+      "7c0244: ldr x16, [x27, #0x4b0]",
+      "7c0248: ldur x30, [x29, #-0x10]",
+      "7c024c: stp x30, x16, [x15, #8]",
+      "7c0250: str x0, [x15]",
+      "7c0254: ldr x4, [x27, #0x48]",
+      "7c0258: bl #0x444ca4",
+      "7c025c: mov x1, x0",
+      "7c0260: b #0x7c02ac",
+      "7c0264: ldr x1, [x27, #0x4b0]",
+      "7c0268: bl #0x6c2524",
+      "7c026c: stur x0, [x29, #-0x10]",
+      "7c0270: stur xzr, [x0, #0xb]",
+      "7c0274: ldr x0, [x26, #0x78]",
+      "7c0278: ldr x0, [x0, #0x768]",
+      "7c027c: ldr x16, [x27, #0x40]",
+      "7c0280: cmp w0, w16",
+      "7c0284: b.ne #0x7c0290",
+      "7c0288: ldr x2, [x27, #0x548]",
+      "7c028c: bl #0x7b8374",
+      "7c0290: mov x1, x0",
+      "7c0294: ldur x0, [x29, #-0x10]",
+      "7c0298: stur w1, [x0, #0x13]",
+      "7c029c: mov x1, x0",
+      "7c02a0: mov x2, x22",
+      "7c02a4: bl #0x22f498",
+      "7c02a8: ldur x1, [x29, #-0x10]",
+      "7c02ac: mov x0, x1",
+      "7c02b0: stur x1, [x29, #-0x10]",
+      "7c02b4: bl #0x6c2f4c",
+      "7c02b8: mov x0, x22",
+      "7c02bc: b #0x6c327c",
+      "7c02c0: bl #0x7ba2cc",
+      "7c02c4: b #0x7c01b0",
+      "7c02c8: ldr x9, [x27, #0x6f00]",
+      "7c02cc: bl #0x7babdc",
+      "7c02d0: stp x29, x30, [x15, #-0x10]!",
+      "7c02d4: mov x29, x15",
+      "7c02d8: sub x15, x15, #0x18",
+      "7c02dc: stur x22, [x29, #-8]",
+      "7c02e0: stur x1, [x29, #-0x10]",
+      "7c02e4: ldr x16, [x26, #0x48]",
+      "7c02e8: cmp x15, x16",
+      "7c02ec: b.ls #0x7c0398",
+      "7c02f0: mov x0, x22",
+      "7c02f4: bl #0x6c32a8",
+      "7c02f8: ldur x0, [x29, #-0x10]",
+      "7c02fc: ldur w1, [x0, #0x1f]",
+      "7c0300: add x1, x1, x28, lsl #32",
+      "7c0304: ldr x16, [x27, #0x40]",
+      "7c0308: cmp w1, w16",
+      "7c030c: b.eq #0x7c03a0",
+      "7c0310: bl #0x445218",
+      "7c0314: mov x1, x0",
+      "7c0318: stur x1, [x29, #-0x18]",
+      "7c031c: bl #0x6c2f4c",
+      "7c0320: ldur x0, [x29, #-0x10]",
+      "7c0324: ldur w1, [x0, #0x23]",
+      "7c0328: add x1, x1, x28, lsl #32",
+      "7c032c: ldr x16, [x27, #0x40]",
+      "7c0330: cmp w1, w16",
+      "7c0334: b.eq #0x7c03a8",
+      "7c0338: bl #0x445218",
+      "7c033c: mov x1, x0",
+      "7c0340: stur x1, [x29, #-0x18]",
+      "7c0344: bl #0x6c2f4c",
+      "7c0348: ldur x0, [x29, #-0x10]",
+      "7c034c: ldur w1, [x0, #0x27]",
+      "7c0350: add x1, x1, x28, lsl #32",
+      "7c0354: ldr x16, [x27, #0x40]",
+      "7c0358: cmp w1, w16",
+      "7c035c: b.eq #0x7c03b0",
+      "7c0360: bl #0x445218",
+      "7c0364: mov x1, x0",
+      "7c0368: stur x1, [x29, #-0x18]",
+      "7c036c: bl #0x6c2f4c",
+      "7c0370: ldur x0, [x29, #-0x10]",
+      "7c0374: ldur w1, [x0, #0xb]",
+      "7c0378: add x1, x1, x28, lsl #32",
+      "7c037c: ldr x4, [x27, #0x2e8]",
+      "7c0380: bl #0x5eec64",
+      "7c0384: mov x1, x0",
+      "7c0388: stur x1, [x29, #-0x10]",
+      "7c038c: bl #0x6c2f4c",
+      "7c0390: mov x0, x22",
+      "7c0394: b #0x6c327c",
+      "7c0398: bl #0x7ba2cc",
+      "7c039c: b #0x7c02f0",
+      "7c03a0: ldr x9, [x27, #0x6f08]",
+      "7c03a4: bl #0x7babdc",
+      "7c03a8: ldr x9, [x27, #0x6f10]",
+      "7c03ac: bl #0x7babdc",
+      "7c03b0: ldr x9, [x27, #0x6f18]",
+      "7c03b4: bl #0x7babdc",
+      "7c03b8: mov x2, #0x731c",
+      "7c03bc: movk x2, #0x2d, lsl #16",
+      "7c03c0: b #0x7b9048",
+      "7c03c4: ldr x16, [x26, #0x250]",
+      "7c03c8: br x16",
+      "7c03cc: ldur x16, [x0, #-1]",
+      "7c03d0: ubfx x16, x16, #0xc, #0x14",
+      "7c03d4: cmp w5, w16, lsl #1",
+      "7c03d8: b.ne #0x7c03c4",
+      "7c03dc: ldr x2, [x15]",
+      "7c03e0: ldur x3, [x2, #0x1f]",
+      "7c03e4: sbfiz x0, x3, #1, #0x1f",
+      "7c03e8: cmp x3, x0, asr #1",
+      "7c03ec: b.eq #0x7c0408",
+      "7c03f0: stp x29, x30, [x15, #-0x10]!",
+      "7c03f4: mov x29, x15",
+      "7c03f8: bl #0x7ba44c",
+      "7c03fc: mov x15, x29",
+      "7c0400: ldp x29, x30, [x15], #0x10",
+      "7c0404: stur x3, [x0, #7]",
+      "7c0408: ret "
+    ]
+  },
+  "dependencies": {
+    "pp_offsets": [
+      "0x40",
+      "0x48",
+      "0x1e8",
+      "0x2e8",
+      "0x390",
+      "0x4b0",
+      "0x4d0",
+      "0x548",
+      "0x8e0",
+      "0x18b8",
+      "0x68f8",
+      "0x6be0",
+      "0x6be8",
+      "0x6bf0",
+      "0x6bf8",
+      "0x6c00",
+      "0x6c08",
+      "0x6c10",
+      "0x6c18",
+      "0x6c28",
+      "0x6c30",
+      "0x6c40",
+      "0x6c48",
+      "0x6c50",
+      "0x6c58",
+      "0x6eb0",
+      "0x6eb8",
+      "0x6ec0",
+      "0x6ec8",
+      "0x6ed0",
+      "0x6ed8",
+      "0x6ee0",
+      "0x6ef0",
+      "0x6ef8",
+      "0x6f00",
+      "0x6f08",
+      "0x6f10",
+      "0x6f18"
+    ],
+    "thr_offsets": [
+      "0x48",
+      "0x78",
+      "0x250"
+    ],
+    "dispatch_sites": [
+      "0x7bfaf0"
+    ],
+    "call_targets_in_libapp": [
+      "0x22a908",
+      "0x22f1c0",
+      "0x22f498",
+      "0x23df70",
+      "0x245a08",
+      "0x2db888",
+      "0x361510",
+      "0x361f48",
+      "0x364f4c",
+      "0x389930",
+      "0x38cd20",
+      "0x444ca4",
+      "0x445218",
+      "0x5e871c",
+      "0x5ed9dc",
+      "0x5eec64",
+      "0x609100",
+      "0x614538",
+      "0x642304",
+      "0x674634",
+      "0x6b3754",
+      "0x6b7cb0",
+      "0x6b8788",
+      "0x6b87f4",
+      "0x6b889c",
+      "0x6b8940",
+      "0x6b90b4",
+      "0x6b9154",
+      "0x6b9458",
+      "0x6b94a4",
+      "0x6bb744",
+      "0x6beaac",
+      "0x6c2524",
+      "0x6c2f4c",
+      "0x6c32a8",
+      "0x6e91c0",
+      "0x6ef314",
+      "0x74bd4c",
+      "0x7b830c",
+      "0x7b8374",
+      "0x7b8420",
+      "0x7b94f8",
+      "0x7ba1c4",
+      "0x7ba2cc",
+      "0x7ba44c",
+      "0x7babdc",
+      "0x7bfcf0",
+      "0x7bfcfc",
+      "0x7bfe28",
+      "0x7bfef4",
+      "0x7c0190",
+      "0x7c0424",
+      "0x7c0430",
+      "0x7c0a84",
+      "0x7c0b78",
+      "0x7c0c08",
+      "0x7c1648",
+      "0x7c5388"
+    ],
+    "external_calls": [],
+    "object_fields": [
+      {
+        "site": "0x7bf7bc",
+        "access": "ldr x0, [x26, #0x78]"
+      },
+      {
+        "site": "0x7bf7c0",
+        "access": "ldr x0, [x0, #0x15f0]"
+      }
+    ]
+  },
+  "next_steps": [
+    "设备在线时重跑 e9closure，从 172 个去重 function 中筛小依赖业务闭包，替换首目标",
+    "解析 main body 中 PP 偏移所指对象类型与引用链，建立 RuntimeContext",
+    "对 wrapper+body 建立 Unicorn 调用入口，先验证 wrapper 调用链再攻 body"
+  ],
+  "limits": [
+    "设备离线：本清单不能验证 main 的真实输入/输出与真机对照结果",
+    "静态线性反汇编停在第一个 ret；body 内分支与间接调用未做完整控制流遍历",
+    "PP/对象类型没有真机快照佐证，只有偏移与访问指令",
+    "未验证 main 的同步语义；wrapper 是同步 bl/ret，body 内是否触发 async 调度未知"
+  ]
+}
