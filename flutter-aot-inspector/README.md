@@ -4,9 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-32%2F32-brightgreen)
+![Tests](https://img.shields.io/badge/tests-41%2F41-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-arm64--v8a-lightgrey)
-![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![Version](https://img.shields.io/badge/version-v1.1.0-blue)
 
 # flutter-aot-inspector
 
@@ -25,7 +25,7 @@ On a real Android device, perform **object discovery, signature analysis, and bu
 
 ```bash
 cd flutter-aot-inspector
-python faee_cli.py test        # offline self-check 23/23, verify environment first
+python faee_cli.py test        # offline self-check 41/41, verify environment first
 python faee_cli.py deploy --apk <app.apk> --profile-id <id> \
   --app-name <name> --app-version <ver>
 ```
@@ -42,9 +42,16 @@ passed: True
 environment ok · discover ok · signature ok · capability ok · execute ok · decode ok · validate ok
 ```
 
-> **First time?** Read [`docs/QUICKSTART.md`](docs/QUICKSTART.md) — environment setup, NDK detection, and the full steps to analyze your own app. Zero third-party Python dependencies.
+**Offline sandbox replay** (device dump → independent decode → Unicorn re-run of real machine code, one command):
 
-**Current version v1.0.0** · See [Limitations](#limitations) below and [`CHANGELOG.md`](CHANGELOG.md) for the support matrix and known limitations.
+```text
+$ python faee_cli.py sandbox --profile billd-arm64     --from-dump tests/fixtures/sandbox/e21_dump.log --libapp <libapp.so>
+passed: True · deploy ok · dump ok · decode ok · replay ok
+```
+
+> **First time?** Read [`docs/QUICKSTART.md`](docs/QUICKSTART.md) — environment setup, NDK detection, and the full steps to analyze your own app. Core features have zero third-party Python dependencies; the optional sandbox replay stage uses `unicorn`.
+
+**Current version v1.1.0** · See [Limitations](#limitations) below and [`CHANGELOG.md`](CHANGELOG.md) for the support matrix and known limitations.
 
 ---
 
@@ -308,6 +315,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | E15 | Second app validation (at least object discovery + signature analysis) | ✅ Done (3c47059): BilldDesk v0.659.0 / Dart 3.10.8, 172 objects + 172 signatures; universal offset auto-location (`docs/E15_UNIVERSAL_LOADER.md`) |
 | E16 | Full environment support (multi-device/Engine/Dart/ABI/AOT adaptation) | ✅ Done (within bounds): 5-version static matrix 5/5, engine_probe reachability criterion, host_variant tiered degradation, 3.14.0 judged structurally unsupported on-device (missing libapp.so + vm_isolate/null_sentinel refactor, no fabrication). **Bounds**: arm64 single device only; dynamic layer verified on BilldDesk/LocalSend only (`docs/E16_VERSION_MATRIX.md`) |
 | E17 | Production release (deploy, diagnostics, error handling, automated tests, docs) | ✅ Done: `profile-build` (APK→profile) + `deploy` (profile→variant→compile→push→e3 smoke, 5/5 on device) + `test` (offline 23/23, with e2e 32/32) + structured diagnostics |
+| v1.1.0 | `sandbox` command: device dump → offline decode → Unicorn replay of real machine code | ✅ Offline 41/41 (23 smoke + 18 sandbox); 3 recorded device dumps replay PASS; PP getter auto-located with self-check; on-device smoke of the engineered variant pending device access |
 
 ### Engineering start ≠ release complete (must be distinguished)
 

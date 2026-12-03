@@ -301,7 +301,8 @@
     "named_arguments": "untested",
     "field_lookup_by_name": "untested",
     "getter_receiver": "untested",
-    "cross_app": "untested"
+    "cross_app": "untested",
+    "sandbox_dump_decode_replay": "limited"
   },
   "evidence": {
     "app": "BilldDesk",

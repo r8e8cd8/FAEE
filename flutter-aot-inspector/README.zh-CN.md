@@ -4,9 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-32%2F32-brightgreen)
+![Tests](https://img.shields.io/badge/tests-41%2F41-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-arm64--v8a-lightgrey)
-![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![Version](https://img.shields.io/badge/version-v1.1.0-blue)
 
 # flutter-aot-inspector
 
@@ -25,7 +25,7 @@
 
 ```bash
 cd flutter-aot-inspector
-python faee_cli.py test        # 离线自检 23/23，先确认环境
+python faee_cli.py test        # 离线自检 41/41，先确认环境
 python faee_cli.py deploy --apk <app.apk> --profile-id <id> \
   --app-name <name> --app-version <ver>
 ```
@@ -45,7 +45,7 @@ environment ok · discover ok · signature ok · capability ok · execute ok · 
 > **第一次使用？** 先读 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)——从环境准备、NDK 探测到
 > 分析自己 App 的完整步骤，零 Python 三方依赖，照做即可跑通。
 
-**当前版本 v1.0.0** · 支持矩阵与已知限制见下方 [Limitations](#limitations) 与 [`CHANGELOG.md`](CHANGELOG.md)。
+**当前版本 v1.1.0** · 支持矩阵与已知限制见下方 [Limitations](#limitations) 与 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ---
 
@@ -308,6 +308,7 @@ common (L0)
 | E15 | 第二个 App 验证（至少完成对象发现与签名分析） | ✅ 已完成（3c47059）：BilldDesk v0.659.0 / Dart 3.10.8，172 对象 + 172 签名；通用偏移自动定位（`docs/E15_UNIVERSAL_LOADER.md`） |
 | E16 | 全面环境建设（多设备/Engine/Dart/ABI/AOT 适配） | ✅ 已完成（边界内）：5 版本静态识别矩阵 5/5、engine_probe 可达性判据、host_variant 分级降级、3.14.0 真机判定为结构性不支持（缺配套 libapp.so + vm_isolate/null_sentinel 重构，未伪造绕过）。**边界**：仅 arm64 单设备、动态层只 BilldDesk/LocalSend 两 App 验证（`docs/E16_VERSION_MATRIX.md`） |
 | E17 | 正式版本（部署、诊断、错误处理、自动化测试、文档） | ✅ 已完成：`profile-build`（APK→画像）+ `deploy`（画像→变体→编译→推送→e3 冒烟，真机 5/5 通过）+ `test`（离线 23/23、含 e2e 32/32）+ 结构化诊断输出 |
+| v1.1.0 | `sandbox` 命令：真机 dump → 离线 decode → Unicorn 重放真实机器码 | ✅ 离线 41/41（23 smoke + 18 sandbox）；3 组真机 dump 记录重放全过；PP getter 自动定位+自检；工程化变体真机冒烟待设备复验 |
 
 ### 工程化启动 ≠ 正式版本完成（必须区分）
 

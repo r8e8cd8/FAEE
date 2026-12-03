@@ -37,6 +37,17 @@ class VariantError(RuntimeError):
     pass
 
 
+# 额外 stage 注入点：基线 main() 中 MakeRunnable 之后的第一个注释锚点。
+# 变体在锚点前插入 runtime/stages/*.c；基线文件本身不改动。
+INJECT_ANCHOR = "    /* ---- 诊断阶段：内存取证 ---- */"
+STAGES_DIR = Path(__file__).resolve().parent / "stages"
+
+# stage 名 -> 片段文件。只登记随工程分发的扩展 stage。
+EXTRA_STAGES = {
+    "e21dump": "sandbox_dump.c",
+}
+
+
 # faee_host.c 中 VM_SYMS[] 的顺序（与 faee_host.c enum 严格对应）
 VM_ORDER = [
     "Dart_Initialize", "Dart_CreateIsolateGroup", "Dart_CurrentIsolate",
@@ -283,6 +294,38 @@ def generate(source: str, off: Dict, fingerprint_hex: str,
             changes.append(f"[降级] {key}: 保留基线值 {_hex(baseline[key])}, 对应能力不可用")
 
     return src, changes
+
+
+def inject_stages(source: str, stages=EXTRA_STAGES) -> Tuple[str, List[str]]:
+    """把扩展 stage 片段注入变体源码（INJECT_ANCHOR 之前）。
+
+    fail-closed：锚点必须恰好出现一次；片段必须含 `strcmp(stage, "<name>")`
+    的分发；同一 stage 不得已存在于源码（防重复注入）。
+    """
+    if not stages:
+        return source, []
+    if source.count(INJECT_ANCHOR) != 1:
+        raise VariantError(
+            f"stage 注入锚点出现 {source.count(INJECT_ANCHOR)} 次（期望 1 次），"
+            "基线源码结构可能已变，拒绝注入"
+        )
+    injected: List[str] = []
+    chunks = []
+    for name, fname in stages.items():
+        path = STAGES_DIR / fname
+        if not path.exists():
+            raise VariantError(f"stage 片段不存在: {path}")
+        snippet = path.read_text(encoding="utf-8")
+        if f'strcmp(stage, "{name}")' not in snippet:
+            raise VariantError(f"stage 片段 {fname} 未分发 stage '{name}'，拒绝注入")
+        if f'strcmp(stage, "{name}")' in source:
+            raise VariantError(f"stage '{name}' 已存在于源码，拒绝重复注入")
+        if "\r\n" in source:
+            snippet = snippet.replace("\r\n", "\n").replace("\n", "\r\n")
+        chunks.append(snippet)
+        injected.append(name)
+    idx = source.index(INJECT_ANCHOR)
+    return source[:idx] + "".join(chunks) + source[idx:], injected
 
 
 def main() -> int:

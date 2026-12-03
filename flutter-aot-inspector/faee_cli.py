@@ -29,6 +29,9 @@ def _diagnose_hint(exc: Exception, cmd: str) -> str:
     if "缺少必需偏移" in msg or "未登记 offset" in msg or "applies_to" in msg:
         return ("profile 偏移不完整或适用边界不符。"
                 "用 `profile-build` 从 APK 重新生成，勿跨二进制复用偏移。")
+    if cmd == "sandbox":
+        return ("检查 `adb devices`（设备在线？）；离线复核用 --from-dump；"
+                "设备上的 host 不含 e21dump 时加 --deploy 重新部署。")
     if cmd == "verify":
         return "环境核验失败。检查设备 `adb devices` 与 profile 的二进制 SHA-256 是否匹配。"
     return "检查命令参数与 config/、profiles/ 配置；详见 docs/ 与实验记录.md。"
@@ -148,8 +151,10 @@ def cmd_profile_build(args, logger):
     return 0
 
 
-def cmd_deploy(args, logger):
-    """一键部署：APK -> profile -> 变体 -> 编译 -> 推送 -> e3 冒烟。"""
+def _do_deploy(args, logger, smoke: bool = True):
+    """部署主体：APK -> profile -> 变体（含扩展 stage）-> 编译 -> 推送 -> 冒烟。
+
+    返回 (退出码, 结构化结果, 设备目录)。sandbox 子命令复用它。"""
     from runtime.deployer import DeployError, Deployer
     work = Path(args.work_dir)
     work.mkdir(parents=True, exist_ok=True)
@@ -182,16 +187,64 @@ def cmd_deploy(args, logger):
                 pdata = json.load(f)
             remote_dir = pdata["target"].get("host_lib_dir", "/data/local/tmp/faee")
         dep.push(binary, flutter_so, app_so, remote_dir)
-        smoke = dep.smoke(remote_dir, stage=args.stage)
         result = dep.result()
-        result["smoke"] = smoke
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return 0 if result["ok"] else 1
+        if smoke:
+            result["smoke"] = dep.smoke(remote_dir, stage=args.stage)
+        print(json.dumps(result, ensure_ascii=False, indent=2), file=sys.stderr)
+        return (0 if result["ok"] else 1), result, remote_dir
     except DeployError as exc:
         result = dep.result()
         result["error"] = str(exc)
         print(json.dumps(result, ensure_ascii=False, indent=2), file=sys.stderr)
-        return 1
+        return 1, result, ""
+
+
+def cmd_deploy(args, logger):
+    """一键部署：APK -> profile -> 变体 -> 编译 -> 推送 -> e3 冒烟。"""
+    code, result, _ = _do_deploy(args, logger)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return code
+
+
+def cmd_sandbox(args, logger):
+    """真机 dump -> 离线 decode -> Unicorn 重放，一条命令闭环（E21/E22 工程化）。"""
+    from sandbox.decode import DEFAULT_PROBES
+    from sandbox.pipeline import SandboxPipeline
+
+    p = _load(args.profile, logger)
+    rt = p.data.get("runtime", {})
+    if not rt.get("dart_init_fingerprint_hex") or "vm_Dart_Initialize" not in p.data["offsets"]:
+        print(json.dumps({
+            "ok": False, "profile": p.profile_id, "passed": False,
+            "reason": "该 profile 不含 Dart API 偏移/指纹（手写基线档案），无法生成 host 变体",
+            "hint": "先用 `profile-build --apk <app.apk> --profile-id <id> ...` 从 APK 生成完整 profile",
+        }, ensure_ascii=False, indent=2), file=sys.stderr)
+        return 2
+
+    deploy_fn = None
+    work = Path(args.work_dir)
+    if args.deploy:
+        def deploy_fn(_a=args):
+            code, result, _ = _do_deploy(_a, logger, smoke=False)
+            result["ok"] = bool(result.get("ok")) and code == 0
+            return result
+
+    libapp = args.libapp
+    if not libapp:
+        cand = work / "binaries" / "lib" / "arm64-v8a" / "libapp.so"
+        libapp = str(cand) if cand.exists() else None
+
+    host = DeviceHost(serial=args.serial, logger=logger)
+    remote_dir = args.remote_dir or p.data.get("target", {}).get("host_lib_dir", "/data/local/tmp/faee")
+    pipe = SandboxPipeline(p, host, logger, out_dir=Path(args.out) if args.out else None)
+    report = pipe.run(args.text or None, args.from_dump, libapp,
+                      deploy_fn=deploy_fn, remote_dir=remote_dir)
+    print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
+    summary = " · ".join("%s %s" % (k, v["status"]) for k, v in report["steps"].items())
+    print(f"passed: {report['passed']} · {summary}", file=sys.stderr)
+    if args.out:
+        print(f"产物目录: {args.out}", file=sys.stderr)
+    return 0 if report["passed"] else 1
 
 
 def main(argv=None) -> int:
@@ -257,6 +310,29 @@ def main(argv=None) -> int:
     sp.add_argument("--remote-dir", help="设备目标目录，默认取 profile 的 host_lib_dir")
     sp.add_argument("--stage", default="e3")
     sp.set_defaults(func=cmd_deploy)
+
+    sp = sub.add_parser("sandbox", help="真机 dump -> decode -> Unicorn 重放（E21/E22 闭环）")
+    sp.add_argument("text", nargs="*", help="要 dump 的文本（缺省用 3 组内置探针）")
+    sp.add_argument("--profile", required=True, help="profile id（须为 profile-build 生成的完整档案）")
+    sp.add_argument("--serial")
+    sp.add_argument("--from-dump", action="append",
+                    help="不连设备，直接用已有 e21dump 日志（可重复）")
+    sp.add_argument("--libapp", help="libapp.so 路径（默认取 --work-dir/binaries/lib/arm64-v8a/）")
+    sp.add_argument("--deploy", action="store_true", help="先重新部署 host（含 e21dump stage）")
+    sp.add_argument("--apk", help="Flutter AOT APK 路径（--deploy 时用）")
+    sp.add_argument("--app-name", help="App 名称（--deploy 自动生成 profile 时用）")
+    sp.add_argument("--app-version", help="App 版本（--deploy 自动生成 profile 时用）")
+    sp.add_argument("--package", default="")
+    sp.add_argument("--work-dir", default=str(ROOT.parent / "analysis" / "autobuild"))
+    sp.add_argument("--symbols-zip", help="本地符号包（指定则跳过下载）")
+    sp.add_argument("--nm", help="llvm-nm 路径（默认自动探测 NDK）")
+    sp.add_argument("--ndk", help="NDK 根目录（默认读 ANDROID_NDK_HOME / ANDROID_HOME）")
+    sp.add_argument("--force", action="store_true", help="允许覆盖已存在的 profile")
+    sp.add_argument("--adb", default="adb")
+    sp.add_argument("--clang", help="NDK clang 路径（默认从 ANDROID_HOME/ndk 自动探测）")
+    sp.add_argument("--remote-dir", help="设备目标目录，默认取 profile 的 host_lib_dir")
+    sp.add_argument("--out", help="产物目录（dump 日志 + sandbox_report.json）")
+    sp.set_defaults(func=cmd_sandbox)
 
     sp = sub.add_parser("run", help="走一遍执行流水线")
     sp.add_argument("function", help="目标函数名子串")

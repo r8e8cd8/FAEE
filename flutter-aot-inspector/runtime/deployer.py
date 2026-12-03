@@ -90,12 +90,22 @@ class Deployer:
         self._record("profile", True, f"{out} ({len(profile['offsets'])} 项偏移)")
         return out
 
-    def build_variant(self, profile_id: str, profile_path: Path) -> Path:
-        """步骤 2：从 profile 生成 host 变体 C（原 faee_host.c 不变）。"""
+    def build_variant(self, profile_id: str, profile_path: Path,
+                      extra_stages: bool = True) -> Path:
+        """步骤 2：从 profile 生成 host 变体 C（原 faee_host.c 不变）。
+
+        extra_stages=True 时把 runtime/stages/*.c 的扩展 stage（如 e21dump）注入变体；
+        这些 stage 只用变体里已替换的符号，不含任何二进制专属常量。"""
         from . import host_variant
         from .profile import ProfileLoader
         prof = ProfileLoader(str(profile_path.parent)).load(profile_id)
-        fp_hex = prof.data["runtime"]["dart_init_fingerprint_hex"]
+        fp_hex = prof.data.get("runtime", {}).get("dart_init_fingerprint_hex")
+        if not fp_hex:
+            raise DeployError(
+                f"profile '{profile_id}' 缺少 runtime.dart_init_fingerprint_hex"
+                "（手写基线档案不含 Dart API 偏移/指纹），无法生成 host 变体；"
+                "请用 `faee_cli.py profile-build --apk <app.apk> ...` 从 APK 生成完整 profile"
+            )
         with open(DEFAULT_HOST_SOURCE, "r", encoding="utf-8", newline="") as f:
             src = f.read()
         try:
@@ -104,11 +114,19 @@ class Deployer:
         except host_variant.VariantError as exc:
             self._record("variant", False, str(exc))
             raise DeployError(f"变体生成失败: {exc}") from exc
+        stages: List[str] = []
+        if extra_stages:
+            try:
+                new_src, stages = host_variant.inject_stages(new_src)
+            except host_variant.VariantError as exc:
+                self._record("variant", False, str(exc))
+                raise DeployError(f"扩展 stage 注入失败: {exc}") from exc
         out = self.work_dir / f"faee_host_{profile_id}.c"
         with open(out, "w", encoding="utf-8", newline="") as f:
             f.write(new_src)
         self._record("variant", True,
-                     f"{out} ({len(changes)} 项替换, 降级 {len(degraded)} 项)")
+                     f"{out} ({len(changes)} 项替换, 降级 {len(degraded)} 项, "
+                     f"扩展 stage {len(stages)} 个)")
         return out
 
     def compile(self, variant_c: Path, binary_name: str = "faee_host") -> Path:
@@ -152,6 +170,12 @@ class Deployer:
                 raise DeployError(f"推送失败: {local.name}: {r.stdout}{r.stderr}")
         self._shell(f"chmod 755 {remote_dir}/{binary.name}")
         self._record("push", True, remote_dir)
+
+    def run_stage(self, remote_dir: str, stage: str, *args: str,
+                  timeout: int = 180) -> subprocess.CompletedProcess:
+        """在设备上运行变体的任意 stage（参数原样拼接，调用方负责引号）。"""
+        cmd = " ".join([f"{remote_dir}/faee_host", remote_dir, stage] + list(args))
+        return self._shell(cmd, timeout=timeout)
 
     def smoke(self, remote_dir: str, stage: str = "e3") -> Dict:
         """步骤 5：真机 e3 冒烟，判定启动链是否成立。"""

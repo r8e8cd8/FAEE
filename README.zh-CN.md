@@ -5,9 +5,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-32%2F32-brightgreen)
+![Tests](https://img.shields.io/badge/tests-41%2F41-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-arm64--v8a-lightgrey)
-![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![Version](https://img.shields.io/badge/version-v1.1.0-blue)
 
 # flutter-aot-inspector
 
@@ -26,7 +26,7 @@
 
 ```bash
 cd flutter-aot-inspector
-python faee_cli.py test        # 离线自检 23/23，先确认环境
+python faee_cli.py test        # 离线自检 41/41，先确认环境
 python faee_cli.py deploy --apk <app.apk> --profile-id <id> \
   --app-name <name> --app-version <ver>
 ```
@@ -46,7 +46,7 @@ environment ok · discover ok · signature ok · capability ok · execute ok · 
 > **第一次使用？** 先读 [`docs/QUICKSTART.md`](flutter-aot-inspector/docs/QUICKSTART.md)——从环境准备、NDK 探测到
 > 分析自己 App 的完整步骤，零 Python 三方依赖，照做即可跑通。
 
-**当前版本 v1.0.0** · 支持矩阵与已知限制见下方 [Limitations](#limitations) 与 [`CHANGELOG.md`](flutter-aot-inspector/CHANGELOG.md)。
+**当前版本 v1.1.0** · 支持矩阵与已知限制见下方 [Limitations](#limitations) 与 [`CHANGELOG.md`](flutter-aot-inspector/CHANGELOG.md)。
 
 ---
 

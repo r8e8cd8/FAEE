@@ -5,6 +5,57 @@
 
 ---
 
+## v1.1.0 — 2026-12-03（sandbox：E21/E22 闭环工程化）
+
+把实验 E21/E22 的"真机 dump → 离线 decode → Unicorn 重放"最小闭环封装为一条
+CLI 命令（`sandbox`），并补齐 L1（工具性可用）的三件事之一；基线
+`faee_host.c` 仍然一行未改（`tests/test_sandbox.py` 有基线不含 e21dump 的断言）。
+
+### 新增
+
+- **`sandbox` 子命令**（`sandbox/` 包，四阶段流水线）：
+  1. *deploy*（可选）：复用 `deploy` 主体，host 变体现在自动注入扩展 stage；
+  2. *dump*：真机 isolate 里创建真实 String 并只读 dump 对象头/slots
+     （`runtime/stages/sandbox_dump.c`，偏移全部来自变体替换后的符号；
+     非 ASCII 文本自动 hex 编码传递）；
+  3. *decode*：离线按 AOT 布局独立还原（OneByteString cid=94 / TwoByteString cid=95），
+     与真机 truth 逐字节比对；
+  4. *replay*：对象重定位到 Unicorn HEAP，由 libapp.so 里**自动定位**的真实
+     PP getter 机器码读出（定位后"写入值==读出值"自检，失败即拒绝），
+     decode 值再与 truth 比对。
+  任一阶段失败即停、后续 skipped（带阻断原因）；`passed` 仅当全链通过。
+  设备不在线时可用 `--from-dump` 离线复核已有 dump 日志。
+- **扩展 stage 注入机制**（`host_variant.inject_stages`）：片段放在
+  `runtime/stages/*.c`，不含任何二进制专属常量；锚点缺失/重复注入即拒绝
+  （fail-closed）。
+- **离线回归**（`tests/test_sandbox.py`，18 项，接入 `test` 入口）：
+  fixtures 用 E21 真机 dump 的原始日志（3 组，含中文 TwoByteString），
+  覆盖 dump 解析/decode/stage 注入/PP getter 定位与真实机器码重放/
+  四阶段失败语义；需要 unicorn 或本地 libapp.so 的用例显式 skip。
+- **`--from-dump` / `--libapp` / `--out`** 产物落盘（dump 日志 + sandbox_report.json）。
+
+### 验证结果
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| 离线复核 3 组真机 dump（billd） | 全链 PASS，PP getter 自动定位 0x27dc38（91 候选自检通过） | `py faee_cli.py sandbox --profile billd-arm64 --from-dump ...` |
+| 测试 | 离线 41/41（23 smoke + 18 sandbox） | `python faee_cli.py test` |
+| profile-build 交叉核对（LocalSend） | 自动解析 41 项偏移 + 指纹与基线人工值逐项一致 | `analysis/autobuild_localsend/` |
+| 变体交叉编译 | billd-arm64 / localsend-arm64 / localsend-auto 均 88,760B 编译通过 | NDK clang aarch64 |
+| 跨二进制拒绝 | billd dump 配 LocalSend libapp.so 被 SHA-256 校验拒绝 | tests/test_sandbox.py |
+
+### 边界（发布必须声明）
+
+- sandbox 只解 String（cid 94/95）；重放的是真实 PP getter 机器码而非业务函数；
+  不等于通用快照反序列化。
+- **真机端到端（--deploy 全链）待设备接入后复验**：本次开发期间设备不在线，
+  真机 dump / e21dump stage 的实机行为沿用 E21/E22 记录（3/3 PASS），工程化
+  变体的实机冒烟未跑，不宣称已完成。
+- 手写基线档案（localsend-arm64 / billd-arm64 原始版）不含 Dart API 偏移，
+  `sandbox` 会给出结构化提示要求先用 `profile-build` 生成完整档案。
+
+---
+
 ## Unreleased — 2026-12-03（对外分发准备）
 
 让代码在别人的机器上也能跑起来，补齐"发布"的最后一公里：

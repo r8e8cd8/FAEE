@@ -29,9 +29,30 @@ def run_smoke() -> Dict:
     return {
         "suite": "offline_smoke",
         "total": result.testsRun,
-        "passed": result.testsRun - len(result.failures) - len(result.errors),
+        "passed": result.testsRun - len(result.failures) - len(result.errors) - len(result.skipped),
         "failed": len(result.failures),
         "errors": len(result.errors),
+        "skipped": len(result.skipped),
+        "ok": result.wasSuccessful(),
+        "details": stream.getvalue()[-2000:],
+    }
+
+
+def run_sandbox() -> Dict:
+    """sandbox 离线回归（dump 解析/decode/stage 注入；装了 unicorn 且有本地 libapp.so
+    时额外跑真实机器码重放，否则显式 skip）。"""
+    loader = unittest.TestLoader()
+    stream = io.StringIO()
+    with contextlib.redirect_stdout(stream):
+        suite = loader.discover(str(ROOT / "tests"), pattern="test_sandbox.py")
+        result = unittest.TextTestRunner(stream=stream, verbosity=1).run(suite)
+    return {
+        "suite": "offline_sandbox",
+        "total": result.testsRun,
+        "passed": result.testsRun - len(result.failures) - len(result.errors) - len(result.skipped),
+        "failed": len(result.failures),
+        "errors": len(result.errors),
+        "skipped": len(result.skipped),
         "ok": result.wasSuccessful(),
         "details": stream.getvalue()[-2000:],
     }
@@ -69,14 +90,16 @@ def run_e2e() -> Dict:
 
 
 def run_all(include_e2e: bool = False) -> Dict:
-    suites = [run_smoke()]
+    suites = [run_smoke(), run_sandbox()]
     if include_e2e:
         suites.append(run_e2e())
     total = sum(s.get("total", 0) for s in suites)
     passed = sum(s.get("passed", 0) for s in suites)
+    skipped = sum(s.get("skipped", 0) for s in suites)
     return {
         "suites": suites,
         "total": total,
         "passed": passed,
+        "skipped": skipped,
         "ok": all(s.get("ok", False) for s in suites),
     }

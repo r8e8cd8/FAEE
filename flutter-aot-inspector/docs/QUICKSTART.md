@@ -75,7 +75,7 @@ adb devices
 ```bash
 cd flutter-aot-inspector
 
-# 1) 离线自检：不依赖设备，应输出 23/23
+# 1) 离线自检：不依赖设备，应全绿（装了 unicorn 时含 sandbox 回归）
 python faee_cli.py test
 
 # 2) 查看能力清单
@@ -158,6 +158,38 @@ python faee_cli.py run _parseEntry "s:feat: add dark mode" \
 
 ---
 
+## 3.5 Sandbox：真机 dump → 离线 decode → Unicorn 重放（一条命令）
+
+把实验 E21/E22 的闭环工程化为 `sandbox` 子命令：在真机 isolate 里创建真实
+String 对象并只读 dump，离线按 AOT 布局独立 decode，再送入 Unicorn 让
+libapp.so 里的真实 PP getter 机器码读出并逐值比对。
+
+```bash
+# 可选依赖（仅重放阶段需要；不装也能跑 dump/decode 两段）
+python -m pip install unicorn
+
+# 完整闭环：自动画像 -> 部署（含 e21dump stage）-> dump -> decode -> 重放
+python faee_cli.py sandbox --profile billd-arm64 --deploy     --apk BilldDesk_v0.659.0.APK --app-name BilldDesk --app-version 0.659.0     --work-dir ../analysis/autobuild --out ../analysis/sandbox_billd
+
+# 设备不在线时，离线复核已有的 dump 日志
+python faee_cli.py sandbox --profile billd-arm64     --from-dump path/to/e21_dump.log --libapp path/to/libapp.so
+
+# 自定义探针文本（非 ASCII 自动走 hex 编码传递）
+python faee_cli.py sandbox --profile billd-arm64 "hello" "中文探针"
+```
+
+判据：4 阶段（deploy/dump/decode/replay）全部 ok 且每组 dump 的 decode 值
+与真机 truth 逐字节一致，`passed: true`。
+
+边界（报告里也会带上）：
+- 只解码 OneByteString(cid=94) / TwoByteString(cid=95)；其他对象需按布局扩展。
+- 重放的是真实 PP getter 机器码（自动定位 + 自检），不是业务函数；
+  不等于通用快照反序列化。
+- profile 必须是 `profile-build` 生成的完整档案（手写基线档案无 Dart API 偏移）；
+  libapp.so 的 SHA-256 必须与 profile 一致，跨二进制重放会被拒绝。
+
+---
+
 ## 4. CLI 命令一览
 
 | 命令 | 作用 | 需要设备 |
@@ -171,6 +203,7 @@ python faee_cli.py run _parseEntry "s:feat: add dark mode" \
 | `profile-build --apk ...` | 从 APK 自动生成 profile | 否（需联网或本地符号包） |
 | `deploy --apk ...` | 一键画像→部署→冒烟 | 是 |
 | `run <函数> <参数...>` | 走完整 7 阶段执行流水线 | 是 |
+| `sandbox --profile ID` | 真机 dump → decode → Unicorn 重放闭环 | 是（`--from-dump` 可离线） |
 
 通用项：`--json-log` 让日志走结构化 JSON；失败时 stdout/stderr 输出 `reason` + `hint`。
 

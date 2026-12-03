@@ -1,3 +1,5 @@
-# flutter-aot-inspector 当前零三方依赖。
+# flutter-aot-inspector 核心零三方依赖。
 # 仅使用 Python 3.10+ 标准库（json / argparse / subprocess / dataclasses / unittest）。
+# 可选：sandbox 子命令的 Unicorn 重放阶段需要 `python -m pip install unicorn`
+# （不装也能跑 dump/decode 两段与全部离线回归的重放用例会显式 skip）。
 # 设备侧依赖 adb 在 PATH 中；agent 二进制与 .so 由实验基线提供（见 profiles/*.json）。

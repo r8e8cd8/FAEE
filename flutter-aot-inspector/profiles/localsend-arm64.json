@@ -124,7 +124,8 @@
     "named_arguments": "unsupported",
     "field_lookup_by_name": "unsupported",
     "getter_receiver": "untested",
-    "cross_app": "untested"
+    "cross_app": "untested",
+    "sandbox_dump_decode_replay": "limited"
   },
   "agent": {
     "binary": "/data/local/tmp/faee/faee_host",
@@ -147,7 +148,16 @@
   },
   "evidence": {
     "app": "LocalSend",
-    "experiments": ["E6", "E8.1", "E9.1", "E9.3", "E10", "E11", "E12", "E13"],
+    "experiments": [
+      "E6",
+      "E8.1",
+      "E9.1",
+      "E9.3",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+    ],
     "status": "verified",
     "baseline_commit": "66fd151",
     "record": "../实验记录.md"
