@@ -110,11 +110,33 @@ flags_initialized），不做模糊匹配，避免把 `CObject::null_` 误当 `O
 - 缺 `flag_interpret_irregexp`（模拟 3.14.0）→ 降级生成，86K ELF 编译通过；
 - 缺 `vm_isolate`（模拟结构缺口）→ 结构化拒绝，退出码 1，无坏文件。
 
-## 7. 边界声明
+## 7. 3.14.0 真机判定（2026-12-03 09:10，设备在线实测）
+
+设备 Seeker / Android 16 / arm64-v8a 在线，先跑 BilldDesk e3 回归确认环境正常
+（指纹校验 → Dart_Initialize 返回 NULL → isolate 创建 → runnable 全通过）。随后对 3.14.0 做判定，
+**结论：结构性不支持，无法在不伪造的前提下真机验证**。三重独立证据：
+
+1. **无配套 App 二进制**：3.14.0 样本只有官方 engine `libflutter.so`，没有真实 App 的
+   `libapp.so`。而 e3 启动链（`faee_host.c:1360-1381`）必须 `dlopen` 真实 `libapp.so`
+   取 4 个 AOT 快照符号（APP_SYMS）并喂给 `Dart_Initialize` / `Dart_CreateIsolateGroup`。
+   没有真实 App 快照就无法启动，且不能伪造快照（违反「不伪造」红线）。
+2. **缺 2 个必需符号**：`llvm-nm` 实证 3.14.0 只有 `flag_precompiled_mode` +
+   `flags_initialized` 两个 flag；`vm_isolate`（`Dart::vm_isolate_`）、`null_sentinel`
+   （`dart::Object::null_`）在 Dart 3.11→3.14 内部重构中消失（只剩不同命名空间的
+   `dart::bin::CObject::null_` / `api_null_`，不可混用）。这两个在 host_variant 分级里是
+   **必需项**，缺失即结构化拒绝，变体根本生成不出来——不是降级能覆盖的。
+3. **DART_INIT_FIRST32 指纹随版本变化**：即使强行补偏移，指纹校验也不会过。
+
+**处理方式**：不伪造、不硬凑、不宣称跑通。3.14.0 明确标为静态识别通过、动态不支持。
+若有朝一日要支持，前提是先找到**真实 Dart 3.14.0 App 的 APK**（提取配套 libapp.so），
+再解决 vm_isolate/null_sentinel 在 3.14 上的新定位方式——这是独立的研究任务，不在 E16 范围。
+
+## 8. 边界声明
 
 - 本轮只验证工具链的**静态识别 + 变体生成**（版本、revision、偏移解析、降级），未做真机动态执行。
 - 不宣称 3.0.6 / 3.7.2 / 3.14.0 已完成对象发现或签名分析（无 App libapp.so，未跑）。
 - 降级变体只做过编译验证，未在真机运行（保留的基线 flag 值在 3.14.0 上指向错误地址，
   故降级能力明确标注不可用，禁止依赖）。
+- 3.14.0 真机判定见第 7 节：结构性不支持，非设备/工具 bug。
 - 所有偏移带 `applies_to` + `evidence` 的约束继续遵守。
 - `faee_host.c` 未改动。

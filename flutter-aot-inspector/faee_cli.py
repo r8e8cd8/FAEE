@@ -17,6 +17,23 @@ from runtime.profile import ProfileError, ProfileLoader  # noqa: E402
 from validation.regression import RegressionRunner  # noqa: E402
 
 
+def _diagnose_hint(exc: Exception, cmd: str) -> str:
+    """把常见异常翻译成用户可读的下一步建议（不臆造证据路径）。"""
+    msg = str(exc)
+    if "profile 不存在" in msg or "未登记 offset" in msg:
+        return "profile 不存在或无效。用 `profiles` 列出可用档案，或用 `profile-build` 生成。"
+    if isinstance(exc, FileNotFoundError):
+        return f"文件不存在: {msg}。确认路径；profile 可用 `profiles` 命令查看。"
+    if isinstance(exc, json.JSONDecodeError):
+        return "JSON 解析失败。检查 config/ 或 profiles/ 下对应文件是否被改坏。"
+    if "缺少必需偏移" in msg or "未登记 offset" in msg or "applies_to" in msg:
+        return ("profile 偏移不完整或适用边界不符。"
+                "用 `profile-build` 从 APK 重新生成，勿跨二进制复用偏移。")
+    if cmd == "verify":
+        return "环境核验失败。检查设备 `adb devices` 与 profile 的二进制 SHA-256 是否匹配。"
+    return "检查命令参数与 config/、profiles/ 配置；详见 docs/ 与实验记录.md。"
+
+
 def _load(profile_id: str, logger: EventLogger):
     loader = ProfileLoader(ROOT / "profiles", logger=logger)
     return loader.load(profile_id)
@@ -97,6 +114,85 @@ def cmd_run(args, logger):
     return 0 if report.get("passed") else 1
 
 
+def cmd_test(args, logger):
+    """统一测试入口：离线自检 + 可选端到端。"""
+    from validation.test_runner import run_all
+    report = run_all(include_e2e=args.e2e)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if report["ok"] else 1
+
+
+def cmd_profile_build(args, logger):
+    """从 APK 自动生成 Runtime Profile。"""
+    from runtime import profile_builder
+    out = Path(args.out) if args.out else ROOT / "profiles" / f"{args.profile_id}.json"
+    if out.exists() and not args.force:
+        print(f"profile 已存在: {out}；默认拒绝覆盖，确认重建请加 --force", file=sys.stderr)
+        return 1
+    try:
+        profile = profile_builder.build_profile(
+            Path(args.apk), args.profile_id, args.app_name, args.app_version,
+            package=args.package, work_dir=Path(args.work_dir),
+            symbols_zip=Path(args.symbols_zip) if args.symbols_zip else None,
+            nm=args.nm,
+        )
+    except (profile_builder.ProfileBuildError, FileNotFoundError) as exc:
+        print(f"画像构建失败: {exc}", file=sys.stderr)
+        return 1
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(profile, f, ensure_ascii=False, indent=2)
+    print(f"已生成 profile: {out}")
+    print(f"Dart {profile['runtime']['dart_vm']} | engine {profile['runtime']['engine_revision'][:12]}")
+    print(f"偏移 {len(profile['offsets'])} 项")
+    return 0
+
+
+def cmd_deploy(args, logger):
+    """一键部署：APK -> profile -> 变体 -> 编译 -> 推送 -> e3 冒烟。"""
+    from runtime.deployer import DeployError, Deployer
+    work = Path(args.work_dir)
+    work.mkdir(parents=True, exist_ok=True)
+    dep = Deployer(work, adb=args.adb, serial=args.serial, clang=args.clang)
+    try:
+        if args.profile:
+            profile_path = Path(args.profile)
+            profile_id = profile_path.stem
+        else:
+            if not all([args.apk, args.profile_id, args.app_name, args.app_version]):
+                raise DeployError("自动生成 profile 需 --apk --profile-id --app-name --app-version，或改用 --profile")
+            profile_path = dep.build_profile(
+                Path(args.apk), args.profile_id, args.app_name, args.app_version,
+                package=args.package, symbols_zip=Path(args.symbols_zip) if args.symbols_zip else None,
+                nm=args.nm, force=args.force,
+            )
+            profile_id = args.profile_id
+        variant = dep.build_variant(profile_id, profile_path)
+        binary = dep.compile(variant)
+        # 从 APK 提取的 so（profile_builder 已放到 work/binaries）
+        so_dir = work / "binaries" / "lib" / "arm64-v8a"
+        flutter_so = so_dir / "libflutter.so"
+        app_so = so_dir / "libapp.so"
+        if not flutter_so.exists() or not app_so.exists():
+            raise DeployError(f"未找到提取的 so: {so_dir}（使用 --profile 时需 --apk 提供 so）")
+        remote_dir = args.remote_dir
+        if not remote_dir:
+            with open(profile_path, encoding="utf-8") as f:
+                pdata = json.load(f)
+            remote_dir = pdata["target"].get("host_lib_dir", "/data/local/tmp/faee")
+        dep.push(binary, flutter_so, app_so, remote_dir)
+        smoke = dep.smoke(remote_dir, stage=args.stage)
+        result = dep.result()
+        result["smoke"] = smoke
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0 if result["ok"] else 1
+    except DeployError as exc:
+        result = dep.result()
+        result["error"] = str(exc)
+        print(json.dumps(result, ensure_ascii=False, indent=2), file=sys.stderr)
+        return 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="faee_cli",
                                  description="flutter-aot-inspector 工程化入口")
@@ -124,6 +220,41 @@ def main(argv=None) -> int:
     sp.add_argument("--serial")
     sp.set_defaults(func=cmd_regress)
 
+    sp = sub.add_parser("test", help="统一测试入口（离线自检；--e2e 加端到端）")
+    sp.add_argument("--e2e", action="store_true", help="额外跑端到端 9 组（需设备在线）")
+    sp.set_defaults(func=cmd_test)
+
+    sp = sub.add_parser("profile-build", help="从 APK 自动生成 Runtime Profile")
+    sp.add_argument("apk", help="Flutter AOT APK 路径")
+    sp.add_argument("--profile-id", required=True)
+    sp.add_argument("--app-name", required=True)
+    sp.add_argument("--app-version", required=True)
+    sp.add_argument("--package", default="")
+    sp.add_argument("--work-dir", default=str(ROOT.parent / "analysis" / "autobuild"))
+    sp.add_argument("--symbols-zip", help="本地符号包（指定则跳过下载）")
+    sp.add_argument("--nm", help="llvm-nm 路径")
+    sp.add_argument("--out", help="输出 profile 路径")
+    sp.add_argument("--force", action="store_true", help="允许覆盖已存在的 profile")
+    sp.set_defaults(func=cmd_profile_build)
+
+    sp = sub.add_parser("deploy", help="一键部署 APK 到设备并冒烟")
+    sp.add_argument("--apk", help="Flutter AOT APK 路径")
+    sp.add_argument("--profile-id", help="profile id（自动生成时用）")
+    sp.add_argument("--app-name", help="App 名称（自动生成时用）")
+    sp.add_argument("--app-version", help="App 版本（自动生成时用）")
+    sp.add_argument("--package", default="")
+    sp.add_argument("--profile", help="使用已有 profile json（跳过自动生成）")
+    sp.add_argument("--work-dir", default=str(ROOT.parent / "analysis" / "autobuild"))
+    sp.add_argument("--symbols-zip", help="本地符号包（指定则跳过下载）")
+    sp.add_argument("--nm", help="llvm-nm 路径")
+    sp.add_argument("--force", action="store_true", help="允许覆盖已存在的 profile")
+    sp.add_argument("--adb", default="adb")
+    sp.add_argument("--serial")
+    sp.add_argument("--clang", default="D:/androidsdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android24-clang.cmd")
+    sp.add_argument("--remote-dir", help="设备目标目录，默认取 profile 的 host_lib_dir")
+    sp.add_argument("--stage", default="e3")
+    sp.set_defaults(func=cmd_deploy)
+
     sp = sub.add_parser("run", help="走一遍执行流水线")
     sp.add_argument("function", help="目标函数名子串")
     sp.add_argument("arg", nargs="*", help="参数，如 s:xxx / i:7 / n:1")
@@ -141,7 +272,14 @@ def main(argv=None) -> int:
     try:
         return args.func(args, logger)
     except (ProfileError, FileNotFoundError, json.JSONDecodeError) as exc:
-        print(f"配置错误: {exc}", file=sys.stderr)
+        # 诊断三要素：原因 + 证据来源 + 下一步建议
+        diag = {
+            "ok": False,
+            "error_type": type(exc).__name__,
+            "reason": str(exc),
+            "hint": _diagnose_hint(exc, args.cmd),
+        }
+        print(json.dumps(diag, ensure_ascii=False, indent=2), file=sys.stderr)
         return 2
 
 

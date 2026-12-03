@@ -192,26 +192,33 @@ common (L0)
 ```bash
 cd flutter-aot-inspector
 
-# 离线自检（不依赖设备）
-python tests/test_smoke.py
+# 统一测试入口：离线自检 23 项（不依赖设备）
+python faee_cli.py test
+# 含端到端 9 组（需设备在线）→ 共 32 项
+python faee_cli.py test --e2e
 
-# 查看能力注册表
+# 查看能力注册表 / 环境档案
 python faee_cli.py capabilities
-
-# 查看 LocalSend 环境档案
 python faee_cli.py profiles localsend-arm64
 
 # 实测环境与 profile 对照（含二进制指纹校验）
 python faee_cli.py verify
 
-# 设备在线时：跑四路基线回归
+# 设备在线时：四路基线回归 / 执行流水线
 python faee_cli.py regress
+python faee_cli.py run _parseEntry "s:feat: add dark mode" --irregexp --validate
 
-# 端到端：扫描→签名→调用→解码→语义验证（九组源码用例）
-python tests/e2e_validate.py
+# 一键部署：APK → 自动画像 → host 变体 → 编译 → 推送 → e3 冒烟
+python faee_cli.py deploy \
+  --apk <app.apk> --profile-id <id> --app-name <name> --app-version <ver>
+# 已有 profile 时跳过自动画像：加 --profile profiles/<id>.json
 ```
 
 CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便于回溯到 `../实验记录.md` 与 `../host/*_raw.log`。
+失败时输出结构化诊断（`reason` + `hint`），不臆造证据。
+
+**Git Bash 路径提示**：`deploy` 默认从 profile 的 `host_lib_dir` 读设备目录，无需环境变量。
+若手动传 `--remote-dir /data/...`，需在命令前加 `MSYS_NO_PATHCONV=1`，否则 MSYS 会误转路径。
 
 ---
 
@@ -243,8 +250,8 @@ CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便�
 | E13 | LocalSend 自有业务函数字段级语义验证 | ✅ 已完成（66fd151） |
 | E14 | 第一个正式执行工作流（扫描→识别→签名→调用→验证自动化） | ✅ 已完成（E14.1=c017466 / E14.2+E14.3=fe29f57）：7 阶段流水线 + 错误分类 + 证据报告 |
 | E15 | 第二个 App 验证（至少完成对象发现与签名分析） | ✅ 已完成（3c47059）：BilldDesk v0.659.0 / Dart 3.10.8，172 对象 + 172 签名；通用偏移自动定位（`docs/E15_UNIVERSAL_LOADER.md`） |
-| E16 | 全面环境建设（多设备/Engine/Dart/ABI/AOT 适配） | 🔄 进行中：5 版本静态识别矩阵验证通过（Dart 3.0.6→3.14.0，engine revision 5/5 正确）；engine_probe 改为「符号包可达性验证」判据；host_variant 支持偏移分级降级（可选缺失降级、必需缺失结构化拒绝，且适用性校验去硬编码）（`docs/E16_VERSION_MATRIX.md`）。动态启动层/多 ABI 待办 |
-| E17 | 正式版本（部署、诊断、错误处理、自动化测试、文档） | 待开始 |
+| E16 | 全面环境建设（多设备/Engine/Dart/ABI/AOT 适配） | ✅ 已完成（边界内）：5 版本静态识别矩阵 5/5、engine_probe 可达性判据、host_variant 分级降级、3.14.0 真机判定为结构性不支持（缺配套 libapp.so + vm_isolate/null_sentinel 重构，未伪造绕过）。**边界**：仅 arm64 单设备、动态层只 BilldDesk/LocalSend 两 App 验证（`docs/E16_VERSION_MATRIX.md`） |
+| E17 | 正式版本（部署、诊断、错误处理、自动化测试、文档） | ✅ 已完成：`profile-build`（APK→画像）+ `deploy`（画像→变体→编译→推送→e3 冒烟，真机 5/5 通过）+ `test`（离线 23/23、含 e2e 32/32）+ 结构化诊断输出 |
 
 ### 工程化启动 ≠ 正式版本完成（必须区分）
 
@@ -264,7 +271,14 @@ CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便�
 
 不要求第二个 App 已实现全部调用能力（E15 只要求发现 + 签名分析）。
 
-**结论**：工程化启动四项门槛已全部达成。但**仍不得宣布"正式版本完成"**——E16 全面环境适配（多设备/ABI/Engine）与 E17 正式版本（部署/诊断/自动化测试/文档）尚未执行。第二 App 的完整调用能力也未验证（标 untested）。
+**结论**：工程化启动四项门槛全部达成。E16（静态识别矩阵 + 3.14.0 边界判定）与 E17（部署/诊断/测试/文档）亦已完成，可发布 **v1.0.0**。
+
+**发布边界（必须随版本声明，不得夸大）**：
+- 平台：仅 arm64-v8a / 单设备（Seeker, Android 16）实测；多 ABI/多设备未验证。
+- 动态层：仅 LocalSend 3.11.5 与 BilldDesk 3.10.8 完成启动链；Dart 3.0.6/3.7.2/3.14.0 只做静态识别。
+- 3.14.0：结构性不支持（缺配套 libapp.so + vm_isolate/null_sentinel 重构），未伪造绕过。
+- 能力限制：命名参数 unsupported、getter receiver untested、regexp flag 跨版本 limited、第二 App 完整调用能力 untested。
+- 详见 `CHANGELOG.md` 与 `docs/E16_VERSION_MATRIX.md`。
 
 ---
 
