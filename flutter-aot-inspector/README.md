@@ -1,5 +1,7 @@
 ![FAEE — flutter-aot-inspector](docs/assets/logo.svg)
 
+> **Language / 语言**: English | [简体中文](README.zh-CN.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Tests](https://img.shields.io/badge/tests-32%2F32-brightgreen)
@@ -8,266 +10,271 @@
 
 # flutter-aot-inspector
 
-在真实 Android 设备上，对 Flutter / Dart AOT 应用做**对象发现、签名分析与业务语义验证**——不修改目标 App、不伪造结果，每条结论都可回溯到实验证据。
+On a real Android device, perform **object discovery, signature analysis, and business-semantic validation** on Flutter / Dart AOT apps — no app modification, no fabricated results, and every conclusion traceable to experimental evidence.
 
 ## What you can do
 
-- **执行真实 Closure** — 让目标 App 自己的 Dart 函数在 AOT 环境里跑起来，不是模拟、不是重写（E9.3 / E11）。
-- **发现 AOT 堆里的对象** — 扫描 Library / Closure / Function，解析参数签名与入口点（E9 / E10；第二 App BilldDesk 实测 172 对象 + 172 签名全解析）。
-- **验证业务语义** — 调用 App 自有解析器拿到返回对象，逐字段与源码预期比对（E12 / E13）。
-- **从任意 APK 一键部署** — `profile-build` 自动画像 → `deploy` 编译推送 → 真机 e3 冒烟，换机器也能跑（E17）。
+- **Execute real Closures** — run the target app's own Dart functions in the AOT environment, not simulated or rewritten (E9.3 / E11).
+- **Discover objects in the AOT heap** — scan Library / Closure / Function, resolve parameter signatures and entry points (E9 / E10; second app BilldDesk: 172 objects + 172 signatures fully resolved).
+- **Validate business semantics** — call the app's own parser to obtain return objects, compare field by field against source-derived expectations (E12 / E13).
+- **One-command deploy from any APK** — `profile-build` auto-profiling → `deploy` compile and push → on-device e3 smoke test; works on a fresh machine (E17).
 
-## 30 秒上手
+![FAEE workflow — from APK to verified business semantics](docs/assets/workflow.svg)
+
+## 30-second quick start
 
 ```bash
 cd flutter-aot-inspector
-python faee_cli.py test        # 离线自检 23/23，先确认环境
+python faee_cli.py test        # offline self-check 23/23, verify environment first
 python faee_cli.py deploy --apk <app.apk> --profile-id <id> \
   --app-name <name> --app-version <ver>
 ```
 
-一条真实的分析命令（7 阶段全 ok，`passed: true`）：
+A real analysis command (all 7 stages ok, `passed: true`):
 
 ```text
 $ python faee_cli.py run _parseEntry "s:feat: add dark mode" --irrexpreg --validate
-[INFO] profile 已加载 id=localsend-arm64 offsets=11
-[INFO] 环境与 profile 一致 id=localsend-arm64
-[INFO] 候选扫描完成 count=1 name_filter=_parseEntry
-[INFO] 签名分析完成 fn=_parseEntry value=1 named=0 reachable=ok
+[INFO] profile loaded id=localsend-arm64 offsets=11
+[INFO] environment matches profile id=localsend-arm64
+[INFO] candidate scan done count=1 name_filter=_parseEntry
+[INFO] signature analysis done fn=_parseEntry value=1 named=0 reachable=ok
 passed: True
 environment ok · discover ok · signature ok · capability ok · execute ok · decode ok · validate ok
 ```
 
-> **第一次使用？** 先读 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)——从环境准备、NDK 探测到
-> 分析自己 App 的完整步骤，零 Python 三方依赖，照做即可跑通。
+> **First time?** Read [`docs/QUICKSTART.md`](docs/QUICKSTART.md) — environment setup, NDK detection, and the full steps to analyze your own app. Zero third-party Python dependencies.
 
-**当前版本 v1.0.0** · 支持矩阵与已知限制见下方 [Limitations](#limitations) 与 [`CHANGELOG.md`](CHANGELOG.md)。
+**Current version v1.0.0** · See [Limitations](#limitations) below and [`CHANGELOG.md`](CHANGELOG.md) for the support matrix and known limitations.
 
 ---
 
-## 定位与原则
+## Positioning and principles
 
-Flutter/Dart AOT 独立执行与运行时分析框架（正式工程化实现）。
+A standalone Flutter/Dart AOT execution and runtime analysis framework (production engineering implementation).
 
-本项目把 `FAEE_P0` 仓库中 E1–E13 系列实验验证过的能力，封装为可复用、可配置、可回归的工程模块。**实验代码是证据基线，本项目是工程化实现，两者分离，互不覆盖。**
+This project packages the capabilities verified by experiments E1–E13 in the `FAEE_P0` repository into reusable, configurable, regression-tested modules. **Experimental code is the evidence baseline; this project is the engineering implementation — the two are separate and never overwrite each other.**
 
-### 三层能力（已分层坐实，不可合并表述）
+### Three capability tiers (verified separately, must not be merged)
 
-| 层级 | 结论 | 首次达成 |
+| Tier | Conclusion | First achieved |
 |---|---|---|
-| ① 让 Dart VM 执行真实 Closure | 通过 | E9.3 / E11 |
-| ② 让 LocalSend 自有解析器在 AOT 中运行并产出对象 | 通过 | E12 |
-| ③ 理解返回值并独立验证其业务语义 | 通过 | E13 |
+| ① Make the Dart VM execute a real Closure | Passed | E9.3 / E11 |
+| ② Make LocalSend's own parser run in AOT and produce objects | Passed | E12 |
+| ③ Understand the return value and independently verify its business semantics | Passed | E13 |
 
-**尚未验证**：P1 命名参数、P2 getter receiver。跨 App 通用性已在 E15 验证（对象发现 + 签名分析），但第二 App 的完整调用能力未验证。不得提前宣布完成。
+**Not yet verified**: P1 named arguments, P2 getter receiver. Cross-app generality was verified in E15 (object discovery + signature analysis), but the second app's full invocation capability is unverified. Do not claim completion early.
 
-### 五条不可越界原则
+### Five non-negotiable principles
 
-1. **不伪造**：不构造假的 Closure / Function / receiver / signature / kind_tag / 入口点。
-2. **不篡改**：不修改 AOT 快照中的对象、签名、元数据，不补被裁剪的字典条目。
-3. **不改基线**：`../host/faee_host/faee_host.c` 是证据基线，一行不改；现有 stage 行为不变。
-4. **配置化环境**：BSS 偏移、cid、flag 等二进制相关常量写入 `profiles/`，不散落在代码里。
-5. **先封装后迁移**：先薄封装 + 回归通过，再逐步把能力迁入模块；不追求一次性重写。
+1. **No fabrication**: never construct fake Closure / Function / receiver / signature / kind_tag / entry points.
+2. **No tampering**: never modify objects, signatures, or metadata in the AOT snapshot, and never restore pruned dictionary entries.
+3. **No baseline changes**: `../host/faee_host/faee_host.c` is the evidence baseline — not a single line changed; existing stage behavior is unchanged.
+4. **Configured environment**: binary-specific constants such as BSS offsets, cids, and flags live in `profiles/`, never scattered in code.
+5. **Wrap before migrating**: thin wrappers + passing regression first, then gradually migrate capabilities into modules; no big-bang rewrite.
 
 ---
 
-## 快速开始
+## Quick start
 
 ```bash
 cd flutter-aot-inspector
 
-# 统一测试入口：离线自检 23 项（不依赖设备）
+# Unified test entry: offline self-check 23 items (no device needed)
 python faee_cli.py test
-# 含端到端 9 组（需设备在线）→ 共 32 项
+# Including 9 end-to-end cases (device online) -> 32 total
 python faee_cli.py test --e2e
 
-# 查看能力注册表 / 环境档案
+# View capability registry / environment profiles
 python faee_cli.py capabilities
 python faee_cli.py profiles localsend-arm64
 
-# 实测环境与 profile 对照（含二进制指纹校验）
+# Compare measured environment against profile (with binary fingerprint check)
 python faee_cli.py verify
 
-# 设备在线时：四路基线回归 / 执行流水线
+# With device online: four baseline regressions / execution pipeline
 python faee_cli.py regress
-python faee_cli.py run _parseEntry "s:feat: add dark mode" --irregexp --validate
+python faee_cli.py run _parseEntry "s:feat: add dark mode" --irrexpreg --validate
 
-# 一键部署：APK → 自动画像 → host 变体 → 编译 → 推送 → e3 冒烟
+# One-command deploy: APK -> auto profile -> host variant -> compile -> push -> e3 smoke
 python faee_cli.py deploy \
   --apk <app.apk> --profile-id <id> --app-name <name> --app-version <ver>
-# 已有 profile 时跳过自动画像：加 --profile profiles/<id>.json
+# With an existing profile, skip auto-profiling: add --profile profiles/<id>.json
 ```
 
-CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便于回溯到 `../实验记录.md` 与 `../host/*_raw.log`。
-失败时输出结构化诊断（`reason` + `hint`），不臆造证据。
+Every CLI result carries `evidence` (experiment ID + commit), traceable to `../实验记录.md` and `../host/*_raw.log`.
+Failures emit structured diagnostics (`reason` + `hint`) — evidence is never invented.
 
-**Git Bash 路径提示**：`deploy` 默认从 profile 的 `host_lib_dir` 读设备目录，无需环境变量。
-若手动传 `--remote-dir /data/...`，需在命令前加 `MSYS_NO_PATHCONV=1`，否则 MSYS 会误转路径。
+**Git Bash path note**: `deploy` reads the device directory from the profile's `host_lib_dir` by default, with no environment variables needed.
+If you pass `--remote-dir /data/...` manually, prefix the command with `MSYS_NO_PATHCONV=1`, otherwise MSYS will mangle the path.
 
 ---
 
-## 验收结果
+## Validation results
 
-### P0 骨架实跑（2026-12-02）
+### P0 skeleton live run (2026-12-02)
 
-| 验证项 | 结果 |
+| Check | Result |
 |---|---|
-| 离线自检 `tests/test_smoke.py` | **23/23 通过**（统一入口 `faee_cli.py test`） |
-| 环境识别 `verify` | Android 36 / arm64-v8a / Seeker 与档案一致；`libflutter.so`、`libapp.so` SHA-256 均匹配 |
-| 四路基线回归 `regress` | E6-PASS / E8.1-PASS / E9.1 `81207` / E11 `EN_US` 全过 |
-| 端到端九组 `e2e_validate.py` | **9/9 通过**（feat/fix/security/未知前缀/breaking/scopes/perf/i18n/docs），逐字段与源码预期一致 |
-| 基线完整性 | `../host/faee_host/faee_host.c` 未改动；既有 stage 行为不变 |
+| Offline self-check `tests/test_smoke.py` | **23/23 passed** (via `faee_cli.py test`) |
+| Environment `verify` | Android 36 / arm64-v8a / Seeker matches profile; `libflutter.so` and `libapp.so` SHA-256 both match |
+| Four baseline regressions `regress` | E6-PASS / E8.1-PASS / E9.1 `81207` / E11 `EN_US` all passed |
+| Nine end-to-end cases `e2e_validate.py` | **9/9 passed** (feat/fix/security/unknown-prefix/breaking/scopes/perf/i18n/docs), field-by-field match with source expectations |
+| Baseline integrity | `../host/faee_host/faee_host.c` unchanged; existing stage behavior unchanged |
 
-工程层在封装中修正了三处**解析层**问题（不改 agent）：
+The engineering layer fixed three **parsing-layer** issues during wrapping (agent untouched):
 
-1. `e10sig` 数据行有 9 个数字列，正则少匹配一列导致发现阶段崩溃。
-2. `category` 的 index 是 **int32 原始值**（0/1/2/3/4）；agent 的 `SmI=` 行只在偶数时打印且输出 `value>>1`（会把 other=4 误读成 2）。改从 `slots` 行的 `+0x08` 原始 hex 读取。
-3. `scopes` 的底层 Array 有 null 容量余量，必须按 `GrowableObjectArray.length` 截断。
+1. `e10sig` data rows have 9 numeric columns; the regex missed one, crashing the discovery stage.
+2. `category`'s index is a **raw int32 value** (0/1/2/3/4); the agent's `SmI=` line only prints on even values and emits `value>>1` (misreading other=4 as 2). Now read from the `+0x08` raw hex in the `slots` line.
+3. The `scopes` backing Array has null-capacity slack; it must be truncated to `GrowableObjectArray.length`.
 
-这三处都补进了离线自检用例，防止后续回归。详细报告见 `e2e_validation_report.json`。
+All three were added to the offline self-check to prevent regressions. See `e2e_validation_report.json` for the detailed report.
 
 ---
 
-## 核心系统
+## Core systems
 
-### 1. Runtime Profile（环境档案）
+### 1. Runtime Profile (environment profile)
 
-每个 App / 二进制组合一份档案，把"特定二进制的硬编码"变成"环境能力描述"。
+One profile per app / binary combination, turning "binary-specific hardcoding" into an "environment capability description".
 
-- 位置：`profiles/*.json`，schema 见 `config/schema/runtime_profile.schema.json`
-- 内容：target（Android/ABI/设备）、runtime（Engine/VM/AOT）、**offsets**（flag/cid，明确标注"仅适用当前二进制"）、capabilities、evidence
-- 当前档案：`localsend-arm64.json`（LocalSend / Dart VM 3.11.5，arm64-v8a）、`billd-arm64.json`（BilldDesk / Dart VM 3.10.8，arm64-v8a）
+- Location: `profiles/*.json`, schema at `config/schema/runtime_profile.schema.json`
+- Contents: target (Android/ABI/device), runtime (Engine/VM/AOT), **offsets** (flag/cid, explicitly marked "applies only to this binary"), capabilities, evidence
+- Current profiles: `localsend-arm64.json` (LocalSend / Dart VM 3.11.5, arm64-v8a), `billd-arm64.json` (BilldDesk / Dart VM 3.10.8, arm64-v8a)
 
-### 2. Capability Registry（能力注册表）
+### 2. Capability Registry
 
-不只记录"能不能调用"，还记录**为什么**、依据哪次实验、证据在哪。
+Records not just "whether callable" but **why**, from which experiment, and where the evidence is.
 
-- 位置：`config/capability_registry.json`
-- 每条能力含：`status`（verified / limited / unsupported / untested）、`evidence`（实验编号 + commit）、`reason`、`constraint`
-- CLI：`python faee_cli.py capabilities`
+- Location: `config/capability_registry.json`
+- Each capability: `status` (verified / limited / unsupported / untested), `evidence` (experiment ID + commit), `reason`, `constraint`
+- CLI: `python faee_cli.py capabilities`
 
-### 3. Execution Pipeline（执行流水线）
+### 3. Execution Pipeline
 
-把人工流程阶段化。E14 定义的 **7 个阶段**，每阶段都有**独立输入、输出、错误状态、证据记录**：
+Turns the manual workflow into stages. The **7 stages** defined in E14 each have **independent input, output, error state, and evidence record**:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ 01 Environment Detection   输入: profile id + 设备 serial       │
-│    识别设备/ABI/VM/Engine/AOT   输出: verified 环境 + 指纹比对   │
-│                                  错误: 设备离线/指纹不符         │
+│ 01 Environment Detection   in: profile id + device serial       │
+│    identify device/ABI/VM/Engine/AOT  out: verified env + fp    │
+│                                        err: offline / fp mismatch│
 ├─────────────────────────────────────────────────────────────────┤
-│ 02 Runtime Discovery       输入: 已验证环境 + 目标名子串        │
-│    发现 Library/Closure/Function 输出: 候选 Closure 清单         │
-│                                  错误: 无匹配候选               │
+│ 02 Runtime Discovery       in: verified env + name substring    │
+│    discover Library/Closure/Function out: candidate Closures    │
+│                                        err: no candidate        │
 ├─────────────────────────────────────────────────────────────────┤
-│ 03 Signature Analysis      输入: 候选 Closure                   │
-│    解析参数数量/类型/命名参数  输出: Signature + VM 权威 Found 行 │
-│                                  错误: 签名解析失败              │
+│ 03 Signature Analysis      in: candidate Closure                │
+│    resolve param count/type/named  out: Signature + VM Found row│
+│                                        err: signature parse fail │
 ├─────────────────────────────────────────────────────────────────┤
-│ 04 Capability Check        输入: Signature + Registry + Profile │
-│    判断调用条件与环境限制      输出: 可调用/不可调用 + 原因       │
-│                                  错误: 不可调用（命名参数/flag）  │
+│ 04 Capability Check        in: Signature + Registry + Profile   │
+│    judge call conditions/limits   out: callable/not + reason    │
+│                                        err: not callable        │
 ├─────────────────────────────────────────────────────────────────┤
-│ 05 Execution               输入: 候选 + 实参 + flag 决策         │
-│    经合法路径执行真实 Closure  输出: 返回对象 + agent 日志        │
-│                                  错误: agent 非零退出/abort      │
+│ 05 Execution               in: candidate + args + flag decision │
+│    execute real Closure legally  out: return object + agent log │
+│                                        err: agent nonzero/abort │
 ├─────────────────────────────────────────────────────────────────┤
-│ 06 Result Decoding         输入: 返回对象（合法 Handle 持有）    │
-│    只读解析返回值与对象字段    输出: {category,scopes,breaking,text}│
-│                                  错误: 字段未解码/剪枝阻断        │
+│ 06 Result Decoding         in: return object (legal Handle)     │
+│    read-only decode fields       out: {category,scopes,breaking,text}│
+│                                        err: undecoded/pruned    │
 ├─────────────────────────────────────────────────────────────────┤
-│ 07 Validation              输入: 解码字段 + 源码推导预期        │
-│    逐字段对比，生成证据报告    输出: passed + 逐字段差异 + 证据   │
-│                                  错误: 语义不符（字段级）         │
+│ 07 Validation              in: decoded fields + source expected │
+│    field-by-field compare        out: passed + diffs + evidence │
+│                                        err: semantic mismatch   │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**硬约束**：任一阶段失败即停止，后续阶段标记 `skipped`（带原因）；最终报告 `passed` 仅当**所有 7 阶段均 ok**。绝不允许某步失败后仍输出"看似成功"的结果。
+**Hard constraint**: any stage failure stops the pipeline; later stages are marked `skipped` (with reason); the final `passed` is true only when **all 7 stages are ok**. A "successful-looking" result after a failure is never allowed.
 
-**实现程度**：7 阶段流水线已在 E14.1（`c017466`）落地，`_parseEntry` 为端到端样板；E14.2/3（`fe29f57`）补齐错误分类法与证据报告。任一阶段失败即停止、后续阶段标记 skipped，最终 `passed` 仅当 7 阶段全 ok。详见 `docs/E14.1_TASK.md`。
+**Implementation status**: the 7-stage pipeline landed in E14.1 (`c017466`), with `_parseEntry` as the end-to-end example; E14.2/3 (`fe29f57`) added error taxonomy and evidence reports. See `docs/E14.1_TASK.md`.
 
 ---
 
-## 目录结构
+## Directory structure
 
 ```
 flutter-aot-inspector/
-├── README.md                 本文件
-├── CHANGELOG.md              版本变更与已知限制
-├── LICENSE                   MIT 许可证
-├── faee_cli.py               统一 CLI 入口
-├── requirements.txt          依赖（当前零三方依赖）
+├── README.md                 This file (English)
+├── README.zh-CN.md           简体中文版
+├── CHANGELOG.md              Version changes and known limitations
+├── LICENSE                   MIT license
+├── faee_cli.py               Unified CLI entry
+├── requirements.txt          Dependencies (currently zero third-party)
 │
-├── common/                   公共基础设施
-│   ├── logging.py            统一结构化日志
-│   └── result.py             统一结果模型（含证据引用）
+├── common/                   Shared infrastructure
+│   ├── logging.py            Structured logging
+│   └── result.py             Unified result model (with evidence refs)
 │
-├── host/                     Host 控制端：设备连接、命令调度、结果管理
-│   └── device.py             adb 设备封装
+├── host/                     Host controller: device connection, dispatch, results
+│   └── device.py             adb device wrapper
 │
-├── agent/                    目标进程交互：VM API、内存读取、合法调用
-│   └── bridge.py             faee_host agent 二进制调用封装（只读薄封装）
+├── agent/                    Target process interaction: VM API, memory, legal calls
+│   └── bridge.py             faee_host agent binary wrapper (read-only thin wrapper)
 │
-├── runtime/                  Dart VM / Flutter Engine 版本与运行时适配
-│   ├── profile.py            Runtime Profile 加载与校验
-│   ├── detect.py             环境识别（当前由 profile 提供，后续自动探测）
-│   ├── ndk_tools.py          Android NDK 工具链自动探测（去硬编码）
-│   ├── profile_builder.py    APK → profile 自动画像
-│   └── deployer.py           一键部署编排（画像→变体→编译→推送→冒烟）
+├── runtime/                  Dart VM / Flutter Engine version and runtime adaptation
+│   ├── profile.py            Runtime Profile loading and validation
+│   ├── detect.py             Environment detection (profile-backed for now)
+│   ├── ndk_tools.py          Android NDK toolchain auto-detection (no hardcoding)
+│   ├── profile_builder.py    APK -> profile auto-profiling
+│   └── deployer.py           One-command deploy orchestration
 │
-├── discovery/                Library / Closure / Function / 对象发现
-│   └── scanner.py            候选发现接口（对接 e10sig / e9closure）
+├── discovery/                Library / Closure / Function / object discovery
+│   └── scanner.py            Candidate discovery interface (e10sig / e9closure)
 │
-├── analysis/                 签名解析、对象布局、调用条件分析
-│   └── signature.py          签名解析（对接 e10sig 输出）
+├── analysis/                 Signature parsing, object layout, call-condition analysis
+│   └── signature.py          Signature parsing (from e10sig output)
 │
-├── execution/                参数构造、调用调度、返回结果管理
-│   └── pipeline.py           Execution Pipeline（阶段化编排）
+├── execution/                Argument construction, dispatch, result management
+│   └── pipeline.py           Execution Pipeline (stage orchestration)
 │
-├── validation/               结果验证、回归测试、证据记录
-│   ├── semantic.py           字段级语义验证
-│   ├── regression.py         四路基线回归
-│   └── test_runner.py        统一测试入口（离线 + 可选 e2e）
+├── validation/               Result validation, regression, evidence records
+│   ├── semantic.py           Field-level semantic validation
+│   ├── regression.py         Four baseline regressions
+│   └── test_runner.py        Unified test entry (offline + optional e2e)
 │
-├── config/                   配置与 schema
-│   ├── capability_registry.json        能力注册表（状态 + 证据 + 原因）
+├── config/                   Configuration and schemas
+│   ├── capability_registry.json        Capability registry (status + evidence + reason)
 │   └── schema/
 │       ├── runtime_profile.schema.json
 │       └── capability_registry.schema.json
 │
-├── profiles/                 App 与运行环境配置档案
-│   ├── localsend-arm64.json  LocalSend 档案（E13 真实数据）
-│   └── billd-arm64.json      BilldDesk 档案（E15 真实数据）
+├── profiles/                 App and environment profiles
+│   ├── localsend-arm64.json  LocalSend profile (E13 real data)
+│   └── billd-arm64.json      BilldDesk profile (E15 real data)
 │
-├── experiments/              实验基线索引（不复制原始日志，只登记指针）
+├── experiments/              Experiment baseline index (pointers only, no raw logs)
 │   ├── README.md
 │   └── baseline_manifest.json
 │
 ├── docs/
-│   ├── ARCHITECTURE.md       架构设计文档
-│   ├── QUICKSTART.md         从零上手（新人入口）
-│   └── assets/logo.svg       项目 Logo（原创，README 顶部横幅）
+│   ├── ARCHITECTURE.md       Architecture design
+│   ├── QUICKSTART.md         From-zero guide (newcomer entry)
+│   ├── README.zh-CN.md       Chinese version
+│   └── assets/
+│       ├── logo.svg          Project logo (original)
+│       └── workflow.svg      Workflow diagram
 │
 └── tests/
-    └── test_smoke.py         离线自检（不依赖设备）
+    └── test_smoke.py         Offline self-check (no device needed)
 ```
 
-### 模块归属与依赖方向
+### Module ownership and dependency direction
 
-按职责分层，每层只依赖下层，禁止反向引用与跨层调用：
+Layered by responsibility; each layer depends only on the layer below — no reverse references or cross-layer calls:
 
-| 层 | 模块 | 职责 | 明确不做 |
+| Layer | Module | Responsibility | Explicitly not doing |
 |---|---|---|---|
-| L0 基础设施 | `common` | 日志、结果模型 | 不含业务语义 |
-| L1 设备 | `host` | adb 连接、命令下发 | 不懂 Dart/VM |
-| L2 进程交互 | `agent` | stage→命令行映射、stdout 解析 | 不碰对象内存、不实现 VM 逻辑 |
-| L2 环境 | `runtime` | Profile 加载、环境识别、能力查询 | 不执行函数 |
-| L3 领域 | `discovery` / `analysis` | 候选发现、签名与调用条件判断 | 不执行函数 |
-| L3 领域 | `validation` | 语义验证、基线回归 | 不改对象 |
-| L4 编排 | `execution` | 7 阶段流水线编排 | 不实现具体 VM 操作 |
-| L5 入口 | `faee_cli` | 命令分发 | 不含业务逻辑 |
+| L0 Infrastructure | `common` | Logging, result model | No business semantics |
+| L1 Device | `host` | adb connection, command dispatch | No Dart/VM knowledge |
+| L2 Process | `agent` | stage→CLI mapping, stdout parsing | No object memory, no VM logic |
+| L2 Environment | `runtime` | Profile loading, detection, capability query | No function execution |
+| L3 Domain | `discovery` / `analysis` | Candidate discovery, signature and call conditions | No function execution |
+| L3 Domain | `validation` | Semantic validation, baseline regression | No object modification |
+| L4 Orchestration | `execution` | 7-stage pipeline orchestration | No concrete VM operations |
+| L5 Entry | `faee_cli` | Command dispatch | No business logic |
 
-**依赖方向**（单向箭头 = 允许调用，禁止反向）：
+**Dependency direction** (single arrow = call allowed, reverse forbidden):
 
 ```
 faee_cli (L5)
@@ -283,71 +290,71 @@ host (L1)
 common (L0)
 ```
 
-- `agent` 是**唯一**与 `faee_host` 进程交互的模块，上层只见 Python 对象。
-- `runtime` 提供 Profile 与能力查询，`execution` 的 flag 决策必须经它，不得硬编码偏移。
-- 配置（`config/`、`profiles/`）与 schema 是数据，不参与代码依赖，只被 L2 读取。
+- `agent` is the **only** module that interacts with the `faee_host` process; upper layers see only Python objects.
+- `runtime` provides Profiles and capability queries; `execution`'s flag decisions must go through it — no hardcoded offsets.
+- Configuration (`config/`, `profiles/`) and schemas are data, not part of code dependencies; only L2 reads them.
 
-详见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ---
 
-## 开发路线图
+## Roadmap
 
-| 阶段 | 内容 | 状态 |
+| Stage | Content | Status |
 |---|---|---|
-| P0 | 项目骨架、模块边界、统一接口、日志与配置系统 | ✅ 已完成（a00b4bb） |
-| E13 | LocalSend 自有业务函数字段级语义验证 | ✅ 已完成（66fd151） |
-| E14 | 第一个正式执行工作流（扫描→识别→签名→调用→验证自动化） | ✅ 已完成（E14.1=c017466 / E14.2+E14.3=fe29f57）：7 阶段流水线 + 错误分类 + 证据报告 |
-| E15 | 第二个 App 验证（至少完成对象发现与签名分析） | ✅ 已完成（3c47059）：BilldDesk v0.659.0 / Dart 3.10.8，172 对象 + 172 签名；通用偏移自动定位（`docs/E15_UNIVERSAL_LOADER.md`） |
-| E16 | 全面环境建设（多设备/Engine/Dart/ABI/AOT 适配） | ✅ 已完成（边界内）：5 版本静态识别矩阵 5/5、engine_probe 可达性判据、host_variant 分级降级、3.14.0 真机判定为结构性不支持（缺配套 libapp.so + vm_isolate/null_sentinel 重构，未伪造绕过）。**边界**：仅 arm64 单设备、动态层只 BilldDesk/LocalSend 两 App 验证（`docs/E16_VERSION_MATRIX.md`） |
-| E17 | 正式版本（部署、诊断、错误处理、自动化测试、文档） | ✅ 已完成：`profile-build`（APK→画像）+ `deploy`（画像→变体→编译→推送→e3 冒烟，真机 5/5 通过）+ `test`（离线 23/23、含 e2e 32/32）+ 结构化诊断输出 |
+| P0 | Project skeleton, module boundaries, unified interfaces, logging and config | ✅ Done (a00b4bb) |
+| E13 | Field-level semantic validation of LocalSend's own business function | ✅ Done (66fd151) |
+| E14 | First formal execution workflow (scan→discover→sign→call→verify automation) | ✅ Done (E14.1=c017466 / E14.2+E14.3=fe29f57): 7-stage pipeline + error taxonomy + evidence reports |
+| E15 | Second app validation (at least object discovery + signature analysis) | ✅ Done (3c47059): BilldDesk v0.659.0 / Dart 3.10.8, 172 objects + 172 signatures; universal offset auto-location (`docs/E15_UNIVERSAL_LOADER.md`) |
+| E16 | Full environment support (multi-device/Engine/Dart/ABI/AOT adaptation) | ✅ Done (within bounds): 5-version static matrix 5/5, engine_probe reachability criterion, host_variant tiered degradation, 3.14.0 judged structurally unsupported on-device (missing libapp.so + vm_isolate/null_sentinel refactor, no fabrication). **Bounds**: arm64 single device only; dynamic layer verified on BilldDesk/LocalSend only (`docs/E16_VERSION_MATRIX.md`) |
+| E17 | Production release (deploy, diagnostics, error handling, automated tests, docs) | ✅ Done: `profile-build` (APK→profile) + `deploy` (profile→variant→compile→push→e3 smoke, 5/5 on device) + `test` (offline 23/23, with e2e 32/32) + structured diagnostics |
 
-### 工程化启动 ≠ 正式版本完成（必须区分）
+### Engineering start ≠ release complete (must be distinguished)
 
-**"可以进入正式工程开发" 与 "满足全部工程化启动门槛" 是两件事，不得混为一谈：**
+**"Ready to enter formal engineering development" and "all engineering-start gates satisfied" are two different things — do not conflate them:**
 
-| 维度 | 状态 |
+| Dimension | Status |
 |---|---|
-| 正式工程开发是否已启动 | ✅ 已启动（P0 骨架完成） |
-| 工程化启动四项门槛是否全部满足 | ✅ 已满足（4/4） |
+| Formal engineering development started? | ✅ Yes (P0 skeleton complete) |
+| All four engineering-start gates satisfied? | ✅ Yes (4/4) |
 
-**工程化启动四项门槛**（用户定义）：
+**Four engineering-start gates** (user-defined):
 
-1. E13 完成 —— ✅ 已完成（66fd151）
-2. E14 流水线形成（一条命令完成已验证流程）—— ✅ 已完成（c017466 + fe29f57）
-3. 第二个 App 完成对象发现与签名分析 —— ✅ 已完成（E15：BilldDesk Dart 3.10.8，172 对象 + 172 签名，3c47059）
-4. 实验基线可自动回归，重构不破坏已验证能力 —— ✅ 已完成（四路基线回归 + host 变体不改原文件）
+1. E13 done — ✅ done (66fd151)
+2. E14 pipeline formed (one command completes the verified flow) — ✅ done (c017466 + fe29f57)
+3. Second app object discovery + signature analysis done — ✅ done (E15: BilldDesk Dart 3.10.8, 172 objects + 172 signatures, 3c47059)
+4. Experiment baseline auto-regressable, refactoring breaks no verified capability — ✅ done (four baseline regressions + host variant leaves original file unchanged)
 
-不要求第二个 App 已实现全部调用能力（E15 只要求发现 + 签名分析）。
+The second app is not required to have full invocation capability (E15 only requires discovery + signature analysis).
 
-**结论**：工程化启动四项门槛全部达成。E16（静态识别矩阵 + 3.14.0 边界判定）与 E17（部署/诊断/测试/文档）亦已完成，可发布 **v1.0.0**。
+**Conclusion**: all four engineering-start gates are met. E16 (static matrix + 3.14.0 boundary judgment) and E17 (deploy/diagnostics/tests/docs) are also done — **v1.0.0** is ready to release.
 
 ---
 
 ## Limitations
 
-**发布边界（必须随版本声明，不得夸大）**：
+**Release boundaries must be declared with every version; no overclaiming**:
 
-- 平台：仅 arm64-v8a / 单设备（Seeker, Android 16）实测；多 ABI/多设备未验证。
-- 动态层：仅 LocalSend 3.11.5 与 BilldDesk 3.10.8 完成启动链；Dart 3.0.6/3.7.2/3.14.0 只做静态识别。
-- 3.14.0：结构性不支持（缺配套 libapp.so + vm_isolate/null_sentinel 重构），未伪造绕过。
-- 能力限制：命名参数 unsupported、getter receiver untested、regexp flag 跨版本 limited、第二 App 完整调用能力 untested。
-- 详见 `CHANGELOG.md` 与 `docs/E16_VERSION_MATRIX.md`。
+- Platform: only arm64-v8a / single device (Seeker, Android 16) tested; multi-ABI / multi-device unverified.
+- Dynamic layer: only LocalSend 3.11.5 and BilldDesk 3.10.8 completed the startup chain; Dart 3.0.6/3.7.2/3.14.0 are static-recognition only.
+- 3.14.0: structurally unsupported (missing libapp.so + vm_isolate/null_sentinel refactor), not worked around by fabrication.
+- Capability limits: named arguments unsupported, getter receiver untested, regexp flag cross-version limited, second app full invocation untested.
+- See `CHANGELOG.md` and `docs/E16_VERSION_MATRIX.md`.
 
 ---
 
-## 内部治理
+## Internal governance
 
-### 精力分配（用户 2026-12-02 决策）
+### Effort allocation (user decision, 2026-12-02)
 
-- 30% 底层实验突破（E14 之后继续 P1/P2/第二 App）
-- 50% 正式项目构造（本骨架 → E14 执行流水线）
-- 20% 环境识别与兼容设计（Profile / Capability 抽象）
+- 30% low-level experiment breakthroughs (continue P1/P2 / second app after E14)
+- 50% formal project construction (this skeleton → E14 execution pipeline)
+- 20% environment recognition and compatibility design (Profile / Capability abstraction)
 
-### 与证据基线的关系
+### Relationship to the evidence baseline
 
-- 原始实验代码：`../host/faee_host/faee_host.c`（169KB，E1–E13 累积，冻结）
-- 原始日志：`../host/*_raw.log`、`../host/e13_*.log`
-- 实验记录：`../实验记录.md`
-- 本骨架只通过 `agent/bridge.py` **按 stage 调用**已有 agent 二进制，不复制、不重写、不重构其逻辑。
-- 基线 commit：`c56f341`（E10+E11 稳定基线）、`66fd151`（E13 当前 HEAD）。
+- Original experiment code: `../host/faee_host/faee_host.c` (169KB, accumulated E1–E13, frozen)
+- Original logs: `../host/*_raw.log`, `../host/e13_*.log`
+- Experiment record: `../实验记录.md`
+- This skeleton calls the existing agent binary **by stage** via `agent/bridge.py` — no copying, rewriting, or refactoring of its logic.
+- Baseline commits: `c56f341` (E10+E11 stable baseline), `66fd151` (E13 current HEAD).
