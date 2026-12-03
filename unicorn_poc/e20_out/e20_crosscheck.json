@@ -1,0 +1,143 @@
+{
+  "experiment": "E20: Unicorn vs 真机 AOT 逐值对照 (E18 叶子函数)",
+  "time": "2026-12-03T17:58:03",
+  "device": "Seeker",
+  "unicorn_source": "unicorn_poc/e18_out/e18_report.json",
+  "verdict": "PASS",
+  "matched": 14,
+  "total": 14,
+  "cases": [
+    {
+      "a": 3,
+      "b": 9,
+      "unicorn": "0x9",
+      "native": "0x9",
+      "native_signed": 9,
+      "match": true
+    },
+    {
+      "a": 9,
+      "b": 3,
+      "unicorn": "0x9",
+      "native": "0x9",
+      "native_signed": 9,
+      "match": true
+    },
+    {
+      "a": -5,
+      "b": 5,
+      "unicorn": "0x5",
+      "native": "0x5",
+      "native_signed": 5,
+      "match": true
+    },
+    {
+      "a": -9223372036854775808,
+      "b": 9223372036854775807,
+      "unicorn": "0x7fffffffffffffff",
+      "native": "0x7fffffffffffffff",
+      "native_signed": 9223372036854775807,
+      "match": true
+    },
+    {
+      "a": 0,
+      "b": 0,
+      "unicorn": "0x0",
+      "native": "0x0",
+      "native_signed": 0,
+      "match": true
+    },
+    {
+      "a": 9223372036854775807,
+      "b": -1,
+      "unicorn": "0x7fffffffffffffff",
+      "native": "0x7fffffffffffffff",
+      "native_signed": 9223372036854775807,
+      "match": true
+    },
+    {
+      "target": "B06 0x37ed40",
+      "args": [
+        1,
+        2,
+        0
+      ],
+      "unicorn": "0x58c89f8",
+      "native": "0x58c89f8",
+      "match": true
+    },
+    {
+      "target": "B06 0x37ed40",
+      "args": [
+        123456789,
+        987654321,
+        0
+      ],
+      "unicorn": "0x10562f84",
+      "native": "0x10562f84",
+      "match": true
+    },
+    {
+      "target": "B06 0x37ed40",
+      "args": [
+        0,
+        0,
+        0
+      ],
+      "unicorn": "0x0",
+      "native": "0x0",
+      "match": true
+    },
+    {
+      "target": "B06 0x37ed40",
+      "args": [
+        4294967295,
+        4294967295,
+        0
+      ],
+      "unicorn": "0x1080e246",
+      "native": "0x1080e246",
+      "match": true
+    },
+    {
+      "target": "B06 0x37ed40",
+      "args": [
+        2147483647,
+        305419896,
+        703710
+      ],
+      "unicorn": "0x4b3e518",
+      "native": "0x4b3e518",
+      "match": true
+    },
+    {
+      "target": "B06 0x37ed40",
+      "args": [
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "unicorn": "0xb303cb",
+      "native": "0xb303cb",
+      "match": true
+    },
+    {
+      "target": "B06 0x37ed40",
+      "args": [
+        3,
+        5,
+        1240026468
+      ],
+      "unicorn": "0x1bec7547",
+      "native": "0x1bec7547",
+      "match": true
+    },
+    {
+      "target": "B01 0x692e84",
+      "args": [],
+      "unicorn": "0x2",
+      "native": "0x2",
+      "match": true
+    }
+  ]
+}

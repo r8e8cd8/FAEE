@@ -1,0 +1,52 @@
+E18c —— 深测第二轮(读集提取 / seed 穷举差分 / P2 诊断与 Smi 布局重试)
+时间: 2026-12-03T15:40:32
+输入: C:\Users\yfh\Desktop\FAEE_P0\analysis\billd\lib\arm64-v8a\libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
+
+=== P1v2 纯寄存器叶子:按读集构造输入,穷举 seed 位置 ===
+  [1] 0x37eae8 insns=59 读寄存器=['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7']
+        -> semantic-unknown(行为通过,语义未识别)
+  [2] 0x37ebd4 insns=50 读寄存器=['x1', 'x2', 'x3', 'x4', 'x5', 'x6']
+        -> semantic-unknown(行为通过,语义未识别)
+  [3] 0x37ec9c insns=41 读寄存器=['x1', 'x2', 'x3', 'x4', 'x5']
+        -> semantic-unknown(行为通过,语义未识别)
+  [4] 0x37ed40 insns=32 读寄存器=['x1', 'x2', 'x3']
+        -> semantic-unknown(行为通过,语义未识别)
+  [5] 0x47c01c insns=6 读寄存器=['x1', 'x2']
+        -> semantic-unknown(行为通过,语义未识别)
+  [6] 0x692e84 insns=2 读寄存器=[]
+        -> semantic-unknown(行为通过,语义未识别)
+  [7] 0x6ad1e0 insns=2 读寄存器=[]
+        -> semantic-unknown(行为通过,语义未识别)
+  [8] 0x6ad7f4 insns=2 读寄存器=[]
+        -> semantic-unknown(行为通过,语义未识别)
+  [9] 0x6b1fe0 insns=2 读寄存器=['x1']
+        -> semantic-unknown(行为通过,语义未识别)
+
+=== P2v2 只读内存叶子:失败原因诊断 + 合法 Smi 对象布局重试 ===
+  [ 1] 0x37ca54 insns=209  mem_ops=15   随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=120
+  [ 2] 0x37cd98 insns=199  mem_ops=14   随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=112
+  [ 3] 0x37d0b4 insns=189  mem_ops=13   随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=104
+  [ 4] 0x37d3a8 insns=179  mem_ops=12   随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=96
+  [ 5] 0x37d674 insns=169  mem_ops=11   随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=88
+  [ 6] 0x37d918 insns=159  mem_ops=10   随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=80
+  [ 7] 0x37db94 insns=149  mem_ops=9    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=72
+  [ 8] 0x37dde8 insns=139  mem_ops=8    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=64
+  [ 9] 0x37e014 insns=129  mem_ops=7    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=56
+  [10] 0x37e218 insns=119  mem_ops=6    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=48
+  [11] 0x37e3f4 insns=109  mem_ops=5    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=40
+  [12] 0x37e5a8 insns=99   mem_ops=4    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=32
+  [13] 0x37e734 insns=89   mem_ops=3    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=24
+  [14] 0x37e898 insns=79   mem_ops=2    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=16
+  [15] 0x37e9d4 insns=69   mem_ops=1    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=8
+  [16] 0x3d6710 insns=13   mem_ops=1    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=0
+  [17] 0x6450a0 insns=2    mem_ops=1    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=8
+  [18] 0x6be3d0 insns=3    mem_ops=2    随机:{'err:读越界(非scratch)': 8}  Smi:{'err:读越界(非scratch)': 8}  reads越界=8
+  [19] 0x79e914 insns=3    mem_ops=2    随机:{'err:读越界(非scratch)': 8}  Smi:{'err:读越界(非scratch)': 8}  reads越界=8
+  [20] 0x7b7d74 insns=8    mem_ops=1    随机:{'pass': 8}  Smi:{'pass': 8}  reads越界=8
+
+=== 汇总 ===
+
+说明:识别使用差分对照(6 组随机输入,含 seed 位置穷举),不依赖常数猜测;
+      未识别的函数如实标注 semantic-unknown,不宣称语义。
+
+报告: unicorn_poc/e18c_out\e18c_report.json

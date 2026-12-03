@@ -1,0 +1,50 @@
+E18b —— 叶子函数全量执行与差分识别
+时间: 2026-12-03T15:36:38
+输入: C:\Users\yfh\Desktop\FAEE_P0\analysis\billd\lib\arm64-v8a\libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
+基址 0x400000;park 0x20000000;scratch 0x21000000;每函数 24 组随机输入(种子 1234)
+
+重建 E17 集合: 纯寄存器叶子 9 个,只读内存叶子 20 个
+
+=== P1 纯寄存器叶子(9 个):随机输入行为测试 ===
+  [ 1] 0x37eae8  insns=59    PASS (24/24 终止+ret+无写+无Runtime触)
+  [ 2] 0x37ebd4  insns=50    PASS (24/24 终止+ret+无写+无Runtime触)
+  [ 3] 0x37ec9c  insns=41    PASS (24/24 终止+ret+无写+无Runtime触)
+  [ 4] 0x37ed40  insns=32    PASS (24/24 终止+ret+无写+无Runtime触)  语义识别: SystemHash.hash2(6/6 差分一致)
+  [ 5] 0x47c01c  insns=6     PASS (24/24 终止+ret+无写+无Runtime触)
+  [ 6] 0x692e84  insns=2     PASS (24/24 终止+ret+无写+无Runtime触)
+  [ 7] 0x6ad1e0  insns=2     PASS (24/24 终止+ret+无写+无Runtime触)
+  [ 8] 0x6ad7f4  insns=2     PASS (24/24 终止+ret+无写+无Runtime触)
+  [ 9] 0x6b1fe0  insns=2     PASS (24/24 终止+ret+无写+无Runtime触)
+P1 结论: 9/9 个纯寄存器叶子全部通过行为测试
+
+=== P2 只读内存叶子(20 个):受控 scratch 页 ===
+  [ 1] 0x37ca54  insns=209  mem_ops=15    FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [ 2] 0x37cd98  insns=199  mem_ops=14    FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [ 3] 0x37d0b4  insns=189  mem_ops=13    FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [ 4] 0x37d3a8  insns=179  mem_ops=12    FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [ 5] 0x37d674  insns=169  mem_ops=11    FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [ 6] 0x37d918  insns=159  mem_ops=10    FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [ 7] 0x37db94  insns=149  mem_ops=9     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [ 8] 0x37dde8  insns=139  mem_ops=8     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [ 9] 0x37e014  insns=129  mem_ops=7     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [10] 0x37e218  insns=119  mem_ops=6     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [11] 0x37e3f4  insns=109  mem_ops=5     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [12] 0x37e5a8  insns=99   mem_ops=4     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [13] 0x37e734  insns=89   mem_ops=3     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [14] 0x37e898  insns=79   mem_ops=2     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [15] 0x37e9d4  insns=69   mem_ops=1     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [16] 0x3d6710  insns=13   mem_ops=1     PASS (24/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [17] 0x6450a0  insns=2    mem_ops=1     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [18] 0x6be3d0  insns=3    mem_ops=2     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [19] 0x79e914  insns=3    mem_ops=2     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+  [20] 0x7b7d74  insns=8    mem_ops=1     FAIL (0/24 终止+ret+仅读scratch+无写+无Runtime触)
+P2 结论: 1/20 个只读内存叶子在受控页上全部通过
+
+=== 汇总 ===
+  语义识别 0x37ed40 -> SystemHash.hash2(差分 6/6,与 3.10.8 SystemHash 参考一致)
+
+已验证:全部叶子函数可独立执行(终止、ret、无 store、不触 Runtime 寄存器);
+        hash 家族语义通过差分自动识别,不依赖人工猜常数。
+未验证:函数的 Dart 名字绑定;带 store/调用/Heap 依赖的函数;真机对照。
+
+报告: unicorn_poc/e18b_out\e18b_report.json

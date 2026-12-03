@@ -1,0 +1,102 @@
+{
+ "generated": "2026-12-03T18:17:33",
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\billd\\lib\\arm64-v8a\\libapp.so",
+  "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+  "seed": 1234
+ },
+ "heap": {
+  "base": "0x22000000",
+  "size": "0x100000",
+  "tag": "untag+1"
+ },
+ "cases_pass": 17,
+ "cases_total": 17,
+ "cases": [
+  {
+   "name": "0x6be3d0 字段 untag+8 加载(20 组随机)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0x79e914 字段 untag+12 加载(20 组随机)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0x3d6710 Smi 输入 49 组(含 0x40/0x41/0x5A/0x5B/负数边界)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0x3d6710 堆对象输入 9 组(64 位字段,含边界)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0x7a1514 hash(b'')",
+   "ok": true,
+   "detail": "ret=0x2 want=0x2 header_cache=0x1 want_cache=0x1"
+  },
+  {
+   "name": "0x7a1514 hash(b'a')",
+   "ok": true,
+   "detail": "ret=0x145d2884 want=0x145d2884 header_cache=0xa2e9442 want_cache=0xa2e9442"
+  },
+  {
+   "name": "0x7a1514 hash(b'hello world')",
+   "ok": true,
+   "detail": "ret=0x7c94b4ae want=0x7c94b4ae header_cache=0x3e4a5a57 want_cache=0x3e4a5a57"
+  },
+  {
+   "name": "0x7a1514 hash(b'feat: add dark mode')",
+   "ok": true,
+   "detail": "ret=0x6cdbf024 want=0x6cdbf024 header_cache=0x366df812 want_cache=0x366df812"
+  },
+  {
+   "name": "0x7a1514 hash(b'N\\x10\\xd1[\\x89(\\x80\\xe9\\xc6\\xf4\\x8dyV$\"\\r\\xa0+\\xed&')",
+   "ok": true,
+   "detail": "ret=0x4aa06a62 want=0x4aa06a62 header_cache=0x25503531 want_cache=0x25503531"
+  },
+  {
+   "name": "0x400814 计数器 0x0:写回 0x1,返回旧值",
+   "ok": true,
+   "detail": "ret=0x0(want 旧值) mem=0x1(want 0x1)"
+  },
+  {
+   "name": "0x400814 计数器 0x5:写回 0x6,返回旧值",
+   "ok": true,
+   "detail": "ret=0x5(want 旧值) mem=0x6(want 0x6)"
+  },
+  {
+   "name": "0x400814 计数器 0xffffffffffffffff:写回 0x0,返回旧值",
+   "ok": true,
+   "detail": "ret=0xffffffffffffffff(want 旧值) mem=0x0(want 0x0)"
+  },
+  {
+   "name": "0x24fc5c 压缩指针写入 store+旧值返回",
+   "ok": true,
+   "detail": "stored=0x220017a1 want=0x220017a1 ret=0xabcdef1 want_ret=0xABCDEF1"
+  },
+  {
+   "name": "0x514ffc (v-clamp)~/1000 带栈帧执行,8 组(含 63 位边界)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0x6d35e0 快路径:分配 0x10 字节,header=0x115f11c,null 填充",
+   "ok": true,
+   "detail": "ret=0x220019a1 want=0x220019a1 top+=0x10 hdr=0x115f11c body=0x2200010122000101"
+  },
+  {
+   "name": "0x6d35e0 快路径第二次:分配 0x10 字节,header=0x115f11c,null 填充",
+   "ok": true,
+   "detail": "ret=0x220019a1 want=0x220019a1 top+=0x10 hdr=0x115f11c body=0x2200010122000101"
+  },
+  {
+   "name": "0x6d35e0 慢路径(预留不足)→ br [THR+0x230],top 不动",
+   "ok": true,
+   "detail": "pc=0x1fc00000 new_top=0x220019a0"
+  }
+ ]
+}

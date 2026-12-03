@@ -1,0 +1,159 @@
+{
+ "experiment": "E18",
+ "stage": "independent_execution",
+ "verdict": "PASS",
+ "generated": "2026-12-03T15:13:22",
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\billd\\lib\\arm64-v8a\\libapp.so",
+  "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846"
+ },
+ "load_base": "0x400000",
+ "reference": "sdk/lib/internal/internal.dart @3.10.8 (unicorn_poc/ref/internal.dart.3.10.8)",
+ "criteria": {
+  "B06_hash2_all_cases_match": true,
+  "B05_max_all_cases_match": true,
+  "B01_const_match": true,
+  "no_runtime_register_touched": true,
+  "returned_via_ret_to_park": true
+ },
+ "results": {
+  "B06_hash2": {
+   "verdict": "PASS",
+   "cases": [
+    {
+     "v1": "0x1",
+     "v2": "0x2",
+     "seed": "0x0",
+     "unicorn": "0x58c89f8",
+     "reference": "0x58c89f8",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "v1": "0x75bcd15",
+     "v2": "0x3ade68b1",
+     "seed": "0x0",
+     "unicorn": "0x10562f84",
+     "reference": "0x10562f84",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "v1": "0x0",
+     "v2": "0x0",
+     "seed": "0x0",
+     "unicorn": "0x0",
+     "reference": "0x0",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "v1": "0xffffffff",
+     "v2": "0xffffffff",
+     "seed": "0x0",
+     "unicorn": "0x1080e246",
+     "reference": "0x1080e246",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "v1": "0x7fffffff",
+     "v2": "0x12345678",
+     "seed": "0xabcde",
+     "unicorn": "0x4b3e518",
+     "reference": "0x4b3e518",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "v1": "0xffffffff",
+     "v2": "0xffffffff",
+     "seed": "0xffffffff",
+     "unicorn": "0xb303cb",
+     "reference": "0xb303cb",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "v1": "0x3",
+     "v2": "0x5",
+     "seed": "0x49e94d64",
+     "unicorn": "0x1bec7547",
+     "reference": "0x1bec7547",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    }
+   ]
+  },
+  "B05_max": {
+   "verdict": "PASS",
+   "cases": [
+    {
+     "a": 3,
+     "b": 9,
+     "unicorn": "0x9",
+     "reference": "0x9",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "a": 9,
+     "b": 3,
+     "unicorn": "0x9",
+     "reference": "0x9",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "a": -5,
+     "b": 5,
+     "unicorn": "0x5",
+     "reference": "0x5",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "a": -9223372036854775808,
+     "b": 9223372036854775807,
+     "unicorn": "0x7fffffffffffffff",
+     "reference": "0x7fffffffffffffff",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "a": 0,
+     "b": 0,
+     "unicorn": "0x0",
+     "reference": "0x0",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    },
+    {
+     "a": 9223372036854775807,
+     "b": -1,
+     "unicorn": "0x7fffffffffffffff",
+     "reference": "0x7fffffffffffffff",
+     "match": true,
+     "runtime_regs_touched": [],
+     "end_pc": "0x1fc00000"
+    }
+   ]
+  },
+  "B01_const2": {
+   "verdict": "PASS",
+   "unicorn": "0x2"
+  }
+ }
+}

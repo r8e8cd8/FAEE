@@ -1,0 +1,62 @@
+E18e —— hash 家族结构解码 + 差分验证(收官轮)
+时间: 2026-12-03T16:29:33
+输入: C:\Users\yfh\Desktop\FAEE_P0\analysis\billd\lib\arm64-v8a\libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
+叶子函数: 纯寄存器 9, 触内存 36
+
+=== hash 家族(结构解码 + 差分) ===
+  0x37ca54  SystemHash.hash20 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x70],[x15+0x68],[x15+0x60],[x15+0x58],[x15+0x50],[x15+0x48],[x15+0x40],[x15+0x38],[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37cd98  SystemHash.hash19 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x68],[x15+0x60],[x15+0x58],[x15+0x50],[x15+0x48],[x15+0x40],[x15+0x38],[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37d0b4  SystemHash.hash18 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x60],[x15+0x58],[x15+0x50],[x15+0x48],[x15+0x40],[x15+0x38],[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37d3a8  SystemHash.hash17 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x58],[x15+0x50],[x15+0x48],[x15+0x40],[x15+0x38],[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37d674  SystemHash.hash16 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x50],[x15+0x48],[x15+0x40],[x15+0x38],[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37d918  SystemHash.hash15 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x48],[x15+0x40],[x15+0x38],[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37db94  SystemHash.hash14 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x40],[x15+0x38],[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37dde8  SystemHash.hash13 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x38],[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37e014  SystemHash.hash12 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x30],[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37e218  SystemHash.hash11 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x28],[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37e3f4  SystemHash.hash10 参数槽 x1,x2,x3,x5,x6,x7,[x15+0x20],[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37e5a8  SystemHash.hash9  参数槽 x1,x2,x3,x5,x6,x7,[x15+0x18],[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37e734  SystemHash.hash8  参数槽 x1,x2,x3,x5,x6,x7,[x15+0x10],[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37e898  SystemHash.hash7  参数槽 x1,x2,x3,x5,x6,x7,[x15+0x8],[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37e9d4  SystemHash.hash6  参数槽 x1,x2,x3,x5,x6,x7,[x15+0x0](seed)   差分 200/200   槽位与SDK签名吻合   等价seed=[x15+0x0]/x1
+  0x37eae8  SystemHash.hash5  参数槽 x1,x2,x3,x5,x6,x7(seed)   差分 200/200   槽位与SDK签名吻合   等价seed=x1/x7
+  0x37ebd4  SystemHash.hash4  参数槽 x1,x2,x3,x5,x6(seed)   差分 200/200   槽位与SDK签名吻合   等价seed=x1/x6
+  0x37ec9c  SystemHash.hash3  参数槽 x1,x2,x3,x5(seed)   差分 200/200   槽位与SDK签名吻合   等价seed=x1/x5
+  0x37ed40  SystemHash.hash2  参数槽 x1,x2,x3(seed)   差分 200/200   槽位与SDK签名吻合   等价seed=x1/x3
+家族成员识别: 19 个
+
+=== 其余叶子 ===
+  0x24fc5c  insns=4   行为 0/200  形态: orr x3, x2, #1; stur x3, [x1, #0x17]; ldur x0, [x1, #0x27]; ret   失败原因: 访存异常(需真实对象/栈) 200
+  0x250268  insns=12  行为 0/200  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; lsl x4, x2, #2; mov x16, #0x11  失败原因: 访存异常(需真实对象/栈) 200
+  0x349168  insns=35  行为 0/200  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; sub x2, x1, #0x7b2; mov x16, #0x16d  失败原因: 有store 200
+  0x3d6710  insns=13  行为 90/200  形态: sbfx x2, x1, #1, #0x1f; tbz w1, #0, #0x3d671c; ldur x2, [x1, #7]; cmp x2, #0x41  失败原因: 访存异常(需真实对象/栈) 110
+  0x3da838  insns=19  行为 0/200  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; sub x2, x1, #1; asr x1, x2, #1  失败原因: 有store 200
+  0x400814  insns=4   行为 0/200  形态: ldur x0, [x1, #7]; add x2, x0, #1; stur x2, [x1, #7]; ret   失败原因: 访存异常(需真实对象/栈) 200
+  0x476f60  insns=43  行为 0/200  形态: ldp x0, x1, [x15, #0x28]; sxtw x0, w0; add x1, x1, x0, lsl #1; ldur x3, [x1, #0x17]  失败原因: 访存异常(需真实对象/栈) 200
+  0x47700c  insns=57  行为 0/200  形态: ldr x4, [x15, #0x10]; ldur x3, [x4, #0x17]; ldp x0, x1, [x15]; sxtw x0, w0  失败原因: 访存异常(需真实对象/栈) 200
+  0x478c94  insns=46  行为 0/200  形态: ldp x2, x3, [x15, #0x10]; sxtw x2, w2; add x3, x3, x2, lsl #1; add x4, x3, #0x17  失败原因: 访存异常(需真实对象/栈) 200
+  0x479178  insns=10  行为 0/200  形态: ldr x4, [x15, #0x10]; ldur x3, [x4, #0x1f]; ldp x0, x1, [x15]; sxtw x0, w0  失败原因: 访存异常(需真实对象/栈) 200
+  0x47c01c  insns=6   行为 200/200  形态: cmp x1, x2; b.le #0x47c02c; mov x0, x1; b #0x47c030
+  0x508fe4  insns=6   行为 0/200  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x0, #1; mov x15, x29  失败原因: 有store 200
+  0x514ffc  insns=13  行为 0/200  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; ldur x2, [x1, #0xb]; tbz x2, #0x3f, #0x515014  失败原因: 访存异常(需真实对象/栈) 198  有store 2
+  0x5e1e0c  insns=4   行为 0/200  形态: orr x3, x2, #1; stur x3, [x1, #0x17]; ldur x0, [x1, #0x2b]; ret   失败原因: 访存异常(需真实对象/栈) 198  有store 2
+  0x5e245c  insns=12  行为 0/200  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; lsl x4, x2, #2; mov x16, #0x11  失败原因: 访存异常(需真实对象/栈) 200
+  0x6450a0  insns=2   行为 200/200  形态: ldr x0, [x15]; ret 
+  0x692e84  insns=2   行为 200/200  形态: mov x0, #2; ret 
+  0x69b24c  insns=17  行为 0/200  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x1, x2; ubfx x1, x1, #0, #0x20  失败原因: 有store 200
+  0x69b2f0  insns=9   行为 0/200  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; ubfx x2, x2, #0, #0x20; and w3, w2, #0x1f  失败原因: 有store 200
+  0x6ad1e0  insns=2   行为 200/200  形态: mov x0, #8; ret 
+  0x6ad7f4  insns=2   行为 200/200  形态: mov x0, #0x10; ret 
+  0x6b1fe0  insns=2   行为 200/200  形态: mov x0, x1; ret 
+  0x6be3d0  insns=3   行为 2/200  形态: ldr x1, [x15]; ldur w0, [x1, #7]; ret   失败原因: 访存异常(需真实对象/栈) 198
+  0x79e914  insns=3   行为 0/200  形态: ldr x1, [x15]; ldur w0, [x1, #0xb]; ret   失败原因: 访存异常(需真实对象/栈) 200
+  0x7a1514  insns=32  行为 1/200  形态: ldr x1, [x15]; ldur w0, [x1, #3]; adds x0, x0, x0; b.eq #0x7a1528  失败原因: 访存异常(需真实对象/栈) 199
+  0x7b7d74  insns=8   行为 200/200  形态: ldr x0, [x15]; sbfx x0, x0, #1, #0x1f; eor w0, w0, w0, asr #31; clz w0, w0
+
+=== 结论 ===
+已验证:hash 家族全部成员的 SystemHash 语义;参数槽位 = x1,x2,x3,x5,x6,x7 后接栈,seed 为最后一个参数
+        (寄存器表与 ARGS_DESC_REG=R4 见 constants_arm64.h:638/152,调用点 0x378804/0x378918/0x378c1c 同证)。
+注意:seed 与 v1 在差分上可互换(combine 首步对称),日志按 SDK 签名取 seed=末位参数。
+未验证:Dart 名字绑定;0x6be3d0/0x79e914 需要真实 tagged 对象(Heap 依赖)。
+
+报告: unicorn_poc/e18e_out\e18e_report.json

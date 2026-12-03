@@ -1,0 +1,16 @@
+E20b —— dispatch(x21) 最小模型
+输入: analysis/billd/lib/arm64-v8a/libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
+THR=0x25000000 DISPATCH=0x26000000 MOCK=0x27000000
+目标 0x5dfbc0: cid = header[12..31], idx = cid+0xd72, target = *(x21+idx*8)
+
+  cid=0x0      idx=0xd72    -> x0=0x0(want 0x0) mock=True PASS
+  cid=0x1      idx=0xd73    -> x0=0x1(want 0x1) mock=True PASS
+  cid=0x5      idx=0xd77    -> x0=0x5(want 0x5) mock=True PASS
+  cid=0xa      idx=0xd7c    -> x0=0xa(want 0xa) mock=True PASS
+  cid=0x100    idx=0xe72    -> x0=0x100(want 0x100) mock=True PASS
+  cid=0x800    idx=0x1572   -> x0=0x800(want 0x800) mock=True PASS
+
+=== E20b 结论: PASS  6/6 ===
+最小 dispatch 模型(x21=uint64* 表 + THR 栈阈值)让真实 Dart AOT 机器码
+完成 cid 提取 -> 表查找 -> blr 调用 -> 返回全链路。
+未验证:dispatch 表项的真实来源(快照对象池)、多态分派的选择逻辑。

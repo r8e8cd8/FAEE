@@ -1,0 +1,44 @@
+E19 —— 最小 tagged 堆
+时间: 2026-12-03T18:17:33
+输入: C:\Users\yfh\Desktop\FAEE_P0\analysis\billd\lib\arm64-v8a\libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
+堆: 0x22000000 大小 0x100000(tagged = untag+1)
+
+=== E19.1 最小对象字段加载 ===
+  [PASS] 0x6be3d0 字段 untag+8 加载(20 组随机)
+  [PASS] 0x79e914 字段 untag+12 加载(20 组随机)
+
+=== E19.2 0x3d6710 单字符转换(模型差分) ===
+  [PASS] 0x3d6710 Smi 输入 49 组(含 0x40/0x41/0x5A/0x5B/负数边界)
+  [PASS] 0x3d6710 堆对象输入 9 组(64 位字段,含边界)
+
+=== E19.3 0x7a1514 String.hashCode(header hash 缓存) ===
+  [PASS] 0x7a1514 hash(b'')  ret=0x2 want=0x2 header_cache=0x1 want_cache=0x1
+  [PASS] 0x7a1514 hash(b'a')  ret=0x145d2884 want=0x145d2884 header_cache=0xa2e9442 want_cache=0xa2e9442
+  [PASS] 0x7a1514 hash(b'hello world')  ret=0x7c94b4ae want=0x7c94b4ae header_cache=0x3e4a5a57 want_cache=0x3e4a5a57
+  [PASS] 0x7a1514 hash(b'feat: add dark mode')  ret=0x6cdbf024 want=0x6cdbf024 header_cache=0x366df812 want_cache=0x366df812
+  [PASS] 0x7a1514 hash(b'N\x10\xd1[\x89(\x80\xe9\xc6\xf4\x8dyV$"\r\xa0+\xed&')  ret=0x4aa06a62 want=0x4aa06a62 header_cache=0x25503531 want_cache=0x25503531
+
+=== E19.4 含 store 的叶子(可写堆) ===
+  [PASS] 0x400814 计数器 0x0:写回 0x1,返回旧值  ret=0x0(want 旧值) mem=0x1(want 0x1)
+  [PASS] 0x400814 计数器 0x5:写回 0x6,返回旧值  ret=0x5(want 旧值) mem=0x6(want 0x6)
+  [PASS] 0x400814 计数器 0xffffffffffffffff:写回 0x0,返回旧值  ret=0xffffffffffffffff(want 旧值) mem=0x0(want 0x0)
+  [PASS] 0x24fc5c 压缩指针写入 store+旧值返回  stored=0x220017a1 want=0x220017a1 ret=0xabcdef1 want_ret=0xABCDEF1
+
+=== E19.5 带栈帧函数(stp/ldp 走 x15) ===
+  [PASS] 0x514ffc (v-clamp)~/1000 带栈帧执行,8 组(含 63 位边界)
+
+=== E19.6 真实 VM 分配 stub(0x6d35e0) ===
+  [PASS] 0x6d35e0 快路径:分配 0x10 字节,header=0x115f11c,null 填充  ret=0x220019a1 want=0x220019a1 top+=0x10 hdr=0x115f11c body=0x2200010122000101
+  [PASS] 0x6d35e0 快路径第二次:分配 0x10 字节,header=0x115f11c,null 填充  ret=0x220019a1 want=0x220019a1 top+=0x10 hdr=0x115f11c body=0x2200010122000101
+  [PASS] 0x6d35e0 慢路径(预留不足)→ br [THR+0x230],top 不动  pc=0x1fc00000 new_top=0x220019a0
+
+
+=== 结论 ===
+通过 17/17
+已验证:Dart arm64 tagged 布局(tags+hash+字段+Smi32 长度+OneByteString 数据)足以在 Unicorn 中
+        构造合法对象;字段加载、单字符转换、String.hashCode(含 ldxr/stxr 原子缓存)、
+        压缩指针 store、带栈帧函数全部按模型通过;真实 VM 分配 stub 0x6d35e0 的快/慢路径
+        (THR+0x60 bump 分配、header 写入、压缩 null 填充、预留不足时 br [THR+0x230])逐字节一致。
+未验证:Dart 名字绑定;真机对照。(PP/dispatch 地基已由 E20 补齐:56/56 + 6/6 全过)
+
+报告: unicorn_poc/e19_out\e19_report.json

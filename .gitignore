@@ -41,3 +41,6 @@ host/ref/insn*.o
 host/ref/insn*.s
 host/ref/insn*.bin
 host/ref/dl_tmp/
+
+# Unicorn PoC native probe binary (regenerable from faee_probe.c)
+unicorn_poc/native_probe/faee_probe

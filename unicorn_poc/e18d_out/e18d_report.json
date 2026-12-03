@@ -1,0 +1,354 @@
+{
+ "identifications": {
+  "0x37eae8": {
+   "semantic": null,
+   "read_regs": [
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6",
+    "x7"
+   ],
+   "behavior": "24/24"
+  },
+  "0x37ebd4": {
+   "semantic": null,
+   "read_regs": [
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6"
+   ],
+   "behavior": "24/24"
+  },
+  "0x37ec9c": {
+   "semantic": null,
+   "read_regs": [
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5"
+   ],
+   "behavior": "24/24"
+  },
+  "0x37ed40": {
+   "semantic": "SystemHash.hash2(seed=x1, 值序=x3,x2)",
+   "behavior": "24/24"
+  },
+  "0x47c01c": {
+   "semantic": null,
+   "read_regs": [
+    "x1",
+    "x2"
+   ],
+   "behavior": "24/24"
+  },
+  "0x692e84": {
+   "semantic": null,
+   "read_regs": [],
+   "behavior": "24/24"
+  },
+  "0x6ad1e0": {
+   "semantic": null,
+   "read_regs": [],
+   "behavior": "24/24"
+  },
+  "0x6ad7f4": {
+   "semantic": null,
+   "read_regs": [],
+   "behavior": "24/24"
+  },
+  "0x6b1fe0": {
+   "semantic": null,
+   "read_regs": [
+    "x1"
+   ],
+   "behavior": "24/24"
+  }
+ },
+ "readonly": [
+  {
+   "entry": "0x37ca54",
+   "insns": 209,
+   "mem": 15,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff070": 24,
+    "stack+0xff068": 24,
+    "stack+0xff060": 24,
+    "stack+0xff058": 24
+   }
+  },
+  {
+   "entry": "0x37cd98",
+   "insns": 199,
+   "mem": 14,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff068": 24,
+    "stack+0xff060": 24,
+    "stack+0xff058": 24,
+    "stack+0xff050": 24
+   }
+  },
+  {
+   "entry": "0x37d0b4",
+   "insns": 189,
+   "mem": 13,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff060": 24,
+    "stack+0xff058": 24,
+    "stack+0xff050": 24,
+    "stack+0xff048": 24
+   }
+  },
+  {
+   "entry": "0x37d3a8",
+   "insns": 179,
+   "mem": 12,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff058": 24,
+    "stack+0xff050": 24,
+    "stack+0xff048": 24,
+    "stack+0xff040": 24
+   }
+  },
+  {
+   "entry": "0x37d674",
+   "insns": 169,
+   "mem": 11,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff050": 24,
+    "stack+0xff048": 24,
+    "stack+0xff040": 24,
+    "stack+0xff038": 24
+   }
+  },
+  {
+   "entry": "0x37d918",
+   "insns": 159,
+   "mem": 10,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff048": 24,
+    "stack+0xff040": 24,
+    "stack+0xff038": 24,
+    "stack+0xff030": 24
+   }
+  },
+  {
+   "entry": "0x37db94",
+   "insns": 149,
+   "mem": 9,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff040": 24,
+    "stack+0xff038": 24,
+    "stack+0xff030": 24,
+    "stack+0xff028": 24
+   }
+  },
+  {
+   "entry": "0x37dde8",
+   "insns": 139,
+   "mem": 8,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff038": 24,
+    "stack+0xff030": 24,
+    "stack+0xff028": 24,
+    "stack+0xff020": 24
+   }
+  },
+  {
+   "entry": "0x37e014",
+   "insns": 129,
+   "mem": 7,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff030": 24,
+    "stack+0xff028": 24,
+    "stack+0xff020": 24,
+    "stack+0xff018": 24
+   }
+  },
+  {
+   "entry": "0x37e218",
+   "insns": 119,
+   "mem": 6,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff028": 24,
+    "stack+0xff020": 24,
+    "stack+0xff018": 24,
+    "stack+0xff010": 24
+   }
+  },
+  {
+   "entry": "0x37e3f4",
+   "insns": 109,
+   "mem": 5,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff020": 24,
+    "stack+0xff018": 24,
+    "stack+0xff010": 24,
+    "stack+0xff008": 24
+   }
+  },
+  {
+   "entry": "0x37e5a8",
+   "insns": 99,
+   "mem": 4,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff018": 24,
+    "stack+0xff010": 24,
+    "stack+0xff008": 24
+   }
+  },
+  {
+   "entry": "0x37e734",
+   "insns": 89,
+   "mem": 3,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff010": 24,
+    "stack+0xff008": 24
+   }
+  },
+  {
+   "entry": "0x37e898",
+   "insns": 79,
+   "mem": 2,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24,
+    "stack+0xff008": 24
+   }
+  },
+  {
+   "entry": "0x37e9d4",
+   "insns": 69,
+   "mem": 1,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24
+   }
+  },
+  {
+   "entry": "0x3d6710",
+   "insns": 13,
+   "mem": 1,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {}
+  },
+  {
+   "entry": "0x6450a0",
+   "insns": 2,
+   "mem": 1,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24
+   }
+  },
+  {
+   "entry": "0x6be3d0",
+   "insns": 3,
+   "mem": 2,
+   "passed": 0,
+   "cases": 24,
+   "kinds": {
+    "err:Invalid memory read ": 24
+   },
+   "outside_sample": {
+    "stack+0xff000": 24
+   }
+  },
+  {
+   "entry": "0x79e914",
+   "insns": 3,
+   "mem": 2,
+   "passed": 0,
+   "cases": 24,
+   "kinds": {
+    "err:Invalid memory read ": 24
+   },
+   "outside_sample": {
+    "stack+0xff000": 24
+   }
+  },
+  {
+   "entry": "0x7b7d74",
+   "insns": 8,
+   "mem": 1,
+   "passed": 24,
+   "cases": 24,
+   "kinds": {},
+   "outside_sample": {
+    "stack+0xff000": 24
+   }
+  }
+ ],
+ "generated": "2026-12-03T15:43:15",
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\billd\\lib\\arm64-v8a\\libapp.so",
+  "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+  "seed": 1234
+ }
+}

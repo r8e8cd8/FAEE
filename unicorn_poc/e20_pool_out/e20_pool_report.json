@@ -1,0 +1,608 @@
+{
+  "experiment": "E20: 最小 Object Pool 模型",
+  "time": "2026-12-03T18:17:34",
+  "input": {
+    "libapp": "analysis/billd/lib/arm64-v8a/libapp.so",
+    "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846"
+  },
+  "pp_base": "0x24000000",
+  "verdict": "PASS",
+  "passed": 56,
+  "total": 56,
+  "getters": [
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x0",
+      "want": "0x0",
+      "got": "0x0",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x1",
+      "want": "0x1",
+      "got": "0x1",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x2",
+      "want": "0x2",
+      "got": "0x2",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x10",
+      "want": "0x10",
+      "got": "0x10",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0xffffffff",
+      "want": "0xffffffff",
+      "got": "0xffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x22001001",
+      "want": "0x22001001",
+      "got": "0x22001001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x22002001",
+      "want": "0x22002001",
+      "got": "0x22002001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x22000001",
+      "want": "0x22000001",
+      "got": "0x22000001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0xdeadbeef",
+      "want": "0xdeadbeef",
+      "got": "0xdeadbeef",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x7fffffffffffffff",
+      "want": "0x7fffffffffffffff",
+      "got": "0x7fffffffffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0xffffffffffffffff",
+      "want": "0xffffffffffffffff",
+      "got": "0xffffffffffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2bde10",
+      "pp_slot": "0x2401c0a8",
+      "value": "0x8000000000000001",
+      "want": "0x8000000000000001",
+      "got": "0x8000000000000001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x0",
+      "want": "0x0",
+      "got": "0x0",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x1",
+      "want": "0x1",
+      "got": "0x1",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x2",
+      "want": "0x2",
+      "got": "0x2",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x10",
+      "want": "0x10",
+      "got": "0x10",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0xffffffff",
+      "want": "0xffffffff",
+      "got": "0xffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x22001001",
+      "want": "0x22001001",
+      "got": "0x22001001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x22002001",
+      "want": "0x22002001",
+      "got": "0x22002001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x22000001",
+      "want": "0x22000001",
+      "got": "0x22000001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0xdeadbeef",
+      "want": "0xdeadbeef",
+      "got": "0xdeadbeef",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x7fffffffffffffff",
+      "want": "0x7fffffffffffffff",
+      "got": "0x7fffffffffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0xffffffffffffffff",
+      "want": "0xffffffffffffffff",
+      "got": "0xffffffffffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x2eeb48",
+      "pp_slot": "0x2401c548",
+      "value": "0x8000000000000001",
+      "want": "0x8000000000000001",
+      "got": "0x8000000000000001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x0",
+      "want": "0x0",
+      "got": "0x0",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x1",
+      "want": "0x1",
+      "got": "0x1",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x2",
+      "want": "0x2",
+      "got": "0x2",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x10",
+      "want": "0x10",
+      "got": "0x10",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0xffffffff",
+      "want": "0xffffffff",
+      "got": "0xffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x22001001",
+      "want": "0x22001001",
+      "got": "0x22001001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x22002001",
+      "want": "0x22002001",
+      "got": "0x22002001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x22000001",
+      "want": "0x22000001",
+      "got": "0x22000001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0xdeadbeef",
+      "want": "0xdeadbeef",
+      "got": "0xdeadbeef",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x7fffffffffffffff",
+      "want": "0x7fffffffffffffff",
+      "got": "0x7fffffffffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0xffffffffffffffff",
+      "want": "0xffffffffffffffff",
+      "got": "0xffffffffffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x65ecf8",
+      "pp_slot": "0x2400c9e8",
+      "value": "0x8000000000000001",
+      "want": "0x8000000000000001",
+      "got": "0x8000000000000001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x0",
+      "want": "0x0",
+      "got": "0x0",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x1",
+      "want": "0x1",
+      "got": "0x1",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x2",
+      "want": "0x2",
+      "got": "0x2",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x10",
+      "want": "0x10",
+      "got": "0x10",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0xffffffff",
+      "want": "0xffffffff",
+      "got": "0xffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x22001001",
+      "want": "0x22001001",
+      "got": "0x22001001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x22002001",
+      "want": "0x22002001",
+      "got": "0x22002001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x22000001",
+      "want": "0x22000001",
+      "got": "0x22000001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0xdeadbeef",
+      "want": "0xdeadbeef",
+      "got": "0xdeadbeef",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x7fffffffffffffff",
+      "want": "0x7fffffffffffffff",
+      "got": "0x7fffffffffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0xffffffffffffffff",
+      "want": "0xffffffffffffffff",
+      "got": "0xffffffffffffffff",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    },
+    {
+      "entry": "0x6609f0",
+      "pp_slot": "0x2400c3f8",
+      "value": "0x8000000000000001",
+      "want": "0x8000000000000001",
+      "got": "0x8000000000000001",
+      "pc": "0x1fc00000",
+      "err": null,
+      "pp_touched": [],
+      "ok": true
+    }
+  ],
+  "field_writes": [
+    {
+      "value": "0x0",
+      "field": "0x0",
+      "want": "0x0",
+      "null_field": "0x22000001",
+      "x0": "0x22000001",
+      "ok": true
+    },
+    {
+      "value": "0x1",
+      "field": "0x1",
+      "want": "0x1",
+      "null_field": "0x22000001",
+      "x0": "0x22000001",
+      "ok": true
+    },
+    {
+      "value": "0x2",
+      "field": "0x2",
+      "want": "0x2",
+      "null_field": "0x22000001",
+      "x0": "0x22000001",
+      "ok": true
+    },
+    {
+      "value": "0x10",
+      "field": "0x10",
+      "want": "0x10",
+      "null_field": "0x22000001",
+      "x0": "0x22000001",
+      "ok": true
+    },
+    {
+      "value": "0xffffffff",
+      "field": "0xffffffff",
+      "want": "0xffffffff",
+      "null_field": "0x22000001",
+      "x0": "0x22000001",
+      "ok": true
+    },
+    {
+      "value": "0x22001001",
+      "field": "0x22001001",
+      "want": "0x22001001",
+      "null_field": "0x22000001",
+      "x0": "0x22000001",
+      "ok": true
+    },
+    {
+      "value": "0x22002001",
+      "field": "0x22002001",
+      "want": "0x22002001",
+      "null_field": "0x22000001",
+      "x0": "0x22000001",
+      "ok": true
+    },
+    {
+      "value": "0x22000001",
+      "field": "0x22000001",
+      "want": "0x22000001",
+      "null_field": "0x22000001",
+      "x0": "0x22000001",
+      "ok": true
+    }
+  ]
+}

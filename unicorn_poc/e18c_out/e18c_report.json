@@ -1,0 +1,679 @@
+{
+ "identifications": {},
+ "pure_rows": [
+  {
+   "entry": "0x37eae8",
+   "insns": 59,
+   "read_regs": [
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6",
+    "x7"
+   ],
+   "identification": null
+  },
+  {
+   "entry": "0x37ebd4",
+   "insns": 50,
+   "read_regs": [
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6"
+   ],
+   "identification": null
+  },
+  {
+   "entry": "0x37ec9c",
+   "insns": 41,
+   "read_regs": [
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5"
+   ],
+   "identification": null
+  },
+  {
+   "entry": "0x37ed40",
+   "insns": 32,
+   "read_regs": [
+    "x1",
+    "x2",
+    "x3"
+   ],
+   "identification": null
+  },
+  {
+   "entry": "0x47c01c",
+   "insns": 6,
+   "read_regs": [
+    "x1",
+    "x2"
+   ],
+   "identification": null
+  },
+  {
+   "entry": "0x692e84",
+   "insns": 2,
+   "read_regs": [],
+   "identification": null
+  },
+  {
+   "entry": "0x6ad1e0",
+   "insns": 2,
+   "read_regs": [],
+   "identification": null
+  },
+  {
+   "entry": "0x6ad7f4",
+   "insns": 2,
+   "read_regs": [],
+   "identification": null
+  },
+  {
+   "entry": "0x6b1fe0",
+   "insns": 2,
+   "read_regs": [
+    "x1"
+   ],
+   "identification": null
+  }
+ ],
+ "readonly_rows": [
+  {
+   "entry": "0x37ca54",
+   "insns": 209,
+   "mem_ops": 15,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37cd98",
+   "insns": 199,
+   "mem_ops": 14,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37d0b4",
+   "insns": 189,
+   "mem_ops": 13,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37d3a8",
+   "insns": 179,
+   "mem_ops": 12,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37d674",
+   "insns": 169,
+   "mem_ops": 11,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37d918",
+   "insns": 159,
+   "mem_ops": 10,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37db94",
+   "insns": 149,
+   "mem_ops": 9,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37dde8",
+   "insns": 139,
+   "mem_ops": 8,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37e014",
+   "insns": 129,
+   "mem_ops": 7,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37e218",
+   "insns": 119,
+   "mem_ops": 6,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37e3f4",
+   "insns": 109,
+   "mem_ops": 5,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37e5a8",
+   "insns": 99,
+   "mem_ops": 4,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37e734",
+   "insns": 89,
+   "mem_ops": 3,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37e898",
+   "insns": 79,
+   "mem_ops": 2,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x37e9d4",
+   "insns": 69,
+   "mem_ops": 1,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x3d6710",
+   "insns": 13,
+   "mem_ops": 1,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x6450a0",
+   "insns": 2,
+   "mem_ops": 1,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  },
+  {
+   "entry": "0x6be3d0",
+   "insns": 3,
+   "mem_ops": 2,
+   "layouts": {
+    "random": {
+     "err:读越界(非scratch)": 8
+    },
+    "smi": {
+     "err:读越界(非scratch)": 8
+    }
+   }
+  },
+  {
+   "entry": "0x79e914",
+   "insns": 3,
+   "mem_ops": 2,
+   "layouts": {
+    "random": {
+     "err:读越界(非scratch)": 8
+    },
+    "smi": {
+     "err:读越界(非scratch)": 8
+    }
+   }
+  },
+  {
+   "entry": "0x7b7d74",
+   "insns": 8,
+   "mem_ops": 1,
+   "layouts": {
+    "random": {
+     "pass": 8
+    },
+    "smi": {
+     "pass": 8
+    }
+   }
+  }
+ ],
+ "readonly_diag": {
+  "0x37ca54": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 120
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 120
+   }
+  },
+  "0x37cd98": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 112
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 112
+   }
+  },
+  "0x37d0b4": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 104
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 104
+   }
+  },
+  "0x37d3a8": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 96
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 96
+   }
+  },
+  "0x37d674": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 88
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 88
+   }
+  },
+  "0x37d918": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 80
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 80
+   }
+  },
+  "0x37db94": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 72
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 72
+   }
+  },
+  "0x37dde8": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 64
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 64
+   }
+  },
+  "0x37e014": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 56
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 56
+   }
+  },
+  "0x37e218": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 48
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 48
+   }
+  },
+  "0x37e3f4": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 40
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 40
+   }
+  },
+  "0x37e5a8": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 32
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 32
+   }
+  },
+  "0x37e734": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 24
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 24
+   }
+  },
+  "0x37e898": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 16
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 16
+   }
+  },
+  "0x37e9d4": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   }
+  },
+  "0x3d6710": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 0
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 0
+   }
+  },
+  "0x6450a0": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   }
+  },
+  "0x6be3d0": {
+   "random": {
+    "kinds": {
+     "err:读越界(非scratch)": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   },
+   "smi": {
+    "kinds": {
+     "err:读越界(非scratch)": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   }
+  },
+  "0x79e914": {
+   "random": {
+    "kinds": {
+     "err:读越界(非scratch)": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   },
+   "smi": {
+    "kinds": {
+     "err:读越界(非scratch)": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   }
+  },
+  "0x7b7d74": {
+   "random": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   },
+   "smi": {
+    "kinds": {
+     "pass": 8
+    },
+    "n": 8,
+    "reads_outside": 8
+   }
+  }
+ },
+ "generated": "2026-12-03T15:40:32",
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\billd\\lib\\arm64-v8a\\libapp.so",
+  "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+  "seed": 1234
+ }
+}

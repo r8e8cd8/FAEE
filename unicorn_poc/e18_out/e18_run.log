@@ -1,0 +1,42 @@
+E18 —— Unicorn 独立执行真实 Dart AOT 函数
+时间: 2026-12-03T15:13:22
+输入: C:\Users\yfh\Desktop\FAEE_P0\analysis\billd\lib\arm64-v8a\libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
+加载基址 0x400000,Dart 栈 x15=[0x2ff00000,0x30000000),LR 停靠页 0x20000000
+Runtime 寄存器哨兵 0x5e171a0bcafef00d(执行后必须原样)
+
+[B06 0x37ed40] SystemHash.hash2(v1,v2,seed)  SystemHash.hash2(v1,v2,seed),机器码常数与 internal.dart 一致
+  in=(0x1,0x2,0x0)  Unicorn x0=0x058c89f8  参考=0x058c89f8  PASS
+  in=(0x75bcd15,0x3ade68b1,0x0)  Unicorn x0=0x10562f84  参考=0x10562f84  PASS
+  in=(0x0,0x0,0x0)  Unicorn x0=0x00000000  参考=0x00000000  PASS
+  in=(0xffffffff,0xffffffff,0x0)  Unicorn x0=0x1080e246  参考=0x1080e246  PASS
+  in=(0x7fffffff,0x12345678,0xabcde)  Unicorn x0=0x04b3e518  参考=0x04b3e518  PASS
+  in=(0xffffffff,0xffffffff,0xffffffff)  Unicorn x0=0x00b303cb  参考=0x00b303cb  PASS
+  in=(0x3,0x5,0x49e94d64)  Unicorn x0=0x1bec7547  参考=0x1bec7547  PASS
+  B06 结论: PASS
+
+[B05 0x47c01c] max(x1,x2)  cmp x1,x2; b.le; mov; ret —— 有符号 64 位 max
+  in=(3,9)  Unicorn x0=9  参考=9  PASS
+  in=(9,3)  Unicorn x0=9  参考=9  PASS
+  in=(-5,5)  Unicorn x0=5  参考=5  PASS
+  in=(-9223372036854775808,9223372036854775807)  Unicorn x0=9223372036854775807  参考=9223372036854775807  PASS
+  in=(0,0)  Unicorn x0=0  参考=0  PASS
+  in=(9223372036854775807,-1)  Unicorn x0=9223372036854775807  参考=9223372036854775807  PASS
+  B05 结论: PASS
+
+[B01 0x692e84] 常量  mov x0,#2; ret —— 返回 Smi 标签 2(= Smi 1)
+  Unicorn x0=2 (Smi 解标签 = 1)  PASS
+
+验收
+  B06_hash2_all_cases_match            PASS
+  B05_max_all_cases_match              PASS
+  B01_const_match                      PASS
+  no_runtime_register_touched          PASS
+  returned_via_ret_to_park             PASS
+  E18(第一阶段)结论: PASS
+
+已验证:三个真实 AOT 函数在脱离原 App 的 Unicorn 环境中执行,结果与
+Dart 3.10.8 SDK 参考实现逐点一致,且未触碰任何 Runtime 寄存器。
+未验证:名字<->入口绑定(B06 是否真为 Object.hash 的调用目标)、带对象分配/Heap
+依赖的函数、真机现场对照(设备不在线)。
+
+报告: unicorn_poc/e18_out\e18_report.json

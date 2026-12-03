@@ -1,0 +1,87 @@
+E16 ELF Loader —— analysis/billd/lib/arm64-v8a/libapp.so
+时间: 2026-12-03T14:55:54
+python 3.12.10  unicorn 2.1.4  capstone 5.0.7
+
+输入文件
+  path   : C:\Users\yfh\Desktop\FAEE_P0\analysis\billd\lib\arm64-v8a\libapp.so
+  size   : 8192944 (7.81 MB)
+  sha256 : 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846
+
+ELF Header
+  class=ELF64  type=ET_DYN  machine=183(AArch64=183)  entry=0x0  phnum=7  shnum=11
+
+Program Headers(全部)
+  PHDR       off=0x40      vaddr=0x40        filesz=0x188     memsz=0x188     R-- align=0x8
+  LOAD       off=0x0       vaddr=0x0         filesz=0x203d42  memsz=0x203d42  R-- align=0x10000
+  LOAD       off=0x210000  vaddr=0x210000    filesz=0x5b5440  memsz=0x5b5440  R-X align=0x10000
+  LOAD       off=0x7d0000  vaddr=0x7d0000    filesz=0x90      memsz=0x90      RW- align=0x10000
+  NOTE       off=0x1c8     vaddr=0x1c8       filesz=0x20      memsz=0x20      R-- align=0x4
+  DYNAMIC    off=0x7d0000  vaddr=0x7d0000    filesz=0x60      memsz=0x60      RW- align=0x8
+  GNU_STACK  off=0x0       vaddr=0x0         filesz=0x0       memsz=0x0       RW- align=0x1
+
+加载决策
+  加载基址: 0x400000  (ET_DYN,p_vaddr 为相对地址)
+  重定位段数: 0  (.rela.dyn/.rela.plt 等)
+  DT_NEEDED : 0
+  DT_RELA/JMPREL/INIT/TEXTREL: 0 / 0 / 0 / 0
+  => 本文件无重定位、无外部依赖,复制 LOAD 段内容 + 清零 BSS 即完成全部加载
+
+Unicorn 内存映射
+  模式: AArch64 ARM64, 页大小 0x1000(文件 p_align=0x10000,基址已按其取整)
+  LOAD#1 [0x400000, 0x604000) R--  .note.gnu.build-id .dynstr .dynsym .hash .rodata .eh_frame
+  LOAD#2 [0x610000, 0xbc6000) R-X  .text
+  LOAD#3 [0xbd0000, 0xbd1000) RW-  .dynamic .bss
+  段间空隙保持未映射(越界访问 => UC_ERR_*,不会静默读到 0)
+  dynsym _kDartVmSnapshotInstructions       vaddr=0x210000  size=92480    在已映射段内: YES
+  dynsym _kDartIsolateSnapshotInstructions  vaddr=0x226940  size=5892864  在已映射段内: YES
+  dynsym _kDartVmSnapshotData               vaddr=0x340     size=18256    在已映射段内: YES
+  dynsym _kDartIsolateSnapshotData          vaddr=0x4ac0    size=2093632  在已映射段内: YES
+
+校验
+  LOAD#1 va=0x00400000 memsz=0x203d42  逐字节比对: PASS
+  LOAD#2 va=0x00610000 memsz=0x5b5440  逐字节比对: PASS
+  LOAD#3 va=0x00bd0000 memsz=0x90      逐字节比对: PASS
+  Isolate 指令区 vaddr [0x226940, 0x7c5440),随机抽样 64 条(固定种子): PASS
+    va=0x727b40 off=0x537b40  OK   mov x0, x1  [file=e00301aa uc=e00301aa]
+    va=0x682268 off=0x492268  OK   b.eq #0x6823dc  [file=a00b0054 uc=a00b0054]
+    va=0x78cb08 off=0x59cb08  OK   ldur x3, [x29, #-0x10]  [file=a3035ff8 uc=a3035ff8]
+    va=0x8a20c0 off=0x6b20c0  OK   mov x1, x0  [file=e10300aa uc=e10300aa]
+    va=0x851a68 off=0x661a68  OK   add x30, x27, #0x1c, lsl #12  [file=7e734091 uc=7e734091]
+    va=0x8a0154 off=0x6b0154  OK   bl #0xacd82c  [file=b6b50894 uc=b6b50894]
+    va=0x6d5de4 off=0x4e5de4  OK   stur x1, [x29, #-8]  [file=a1831ff8 uc=a1831ff8]
+    va=0xa7f9a4 off=0x88f9a4  OK   add x1, x27, #8, lsl #12  [file=61234091 uc=61234091]
+    va=0x90f5e4 off=0x71f5e4  OK   blr x30  [file=c0033fd6 uc=c0033fd6]
+    va=0x73236c off=0x54236c  OK   ldur w0, [x1, #0x47]  [file=207044b8 uc=207044b8]
+    va=0x6e5f90 off=0x4f5f90  OK   ldr x2, [x27, #0x5ac0]  [file=62636df9 uc=62636df9]
+    va=0xb37e18 off=0x947e18  OK   stur w16, [x0, #0xf]  [file=10f000b8 uc=10f000b8]
+    ... 其余 52 条见报告 JSON
+    PC=0x727b40 读回=0x727b40  ->  mov x0, x1  PASS
+    PC=0x682268 读回=0x682268  ->  b.eq #0x6823dc  PASS
+    PC=0x78cb08 读回=0x78cb08  ->  ldur x3, [x29, #-0x10]  PASS
+    PC=0x8a20c0 读回=0x8a20c0  ->  mov x1, x0  PASS
+    PC=0x851a68 读回=0x851a68  ->  add x30, x27, #0x1c, lsl #12  PASS
+  PC 写入/读回 64 处: PASS
+  单指令步进 @0x727b40 (mov x0, x1): PC -> 0x727b44  PASS
+  注意:这只是取指/步进验证,没有执行任何完整 Dart 函数
+  权限探针 write_to_RO_rodata: BLOCKED(12)
+  权限探针 write_to_RX_text: BLOCKED(12)
+  权限探针 write_to_RW_bss: ALLOWED
+  权限探针 fetch_from_RO_rodata: BLOCKED(14)
+
+Profile 交叉核对
+  profile libapp.so sha256 = 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846
+  输入文件 sha256          = 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846  => MATCH
+  profile _kDartVmSnapshotInstructions = 0x210000  => MATCH
+  profile _kDartIsolateSnapshotInstructions = 0x226940  => MATCH
+  profile _kDartVmSnapshotData = 0x340  => MATCH
+  profile _kDartIsolateSnapshotData = 0x4ac0  => MATCH
+
+验收
+  load_segments_mapped               PASS
+  code_and_data_content_match        PASS
+  permissions_enforced               PASS
+  aot_insn_readable_at_pc            PASS
+  relocations_handled_or_absent      PASS
+  E16 结论: PASS
+
+报告: unicorn_poc/e16_out\e16_report.json

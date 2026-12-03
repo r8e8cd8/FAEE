@@ -1,0 +1,40 @@
+E18d —— 深测第三轮(差分修正 + 越界读取证)
+时间: 2026-12-03T15:43:13
+输入: C:\Users\yfh\Desktop\FAEE_P0\analysis\billd\lib\arm64-v8a\libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
+
+=== P1 差分识别(seed 位置 × 值排列穷举,5 组探针) ===
+  0x37eae8  semantic-unknown(读寄存器=['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7'])   行为 24/24
+  0x37ebd4  semantic-unknown(读寄存器=['x1', 'x2', 'x3', 'x4', 'x5', 'x6'])   行为 24/24
+  0x37ec9c  semantic-unknown(读寄存器=['x1', 'x2', 'x3', 'x4', 'x5'])   行为 24/24
+  0x37ed40  SystemHash.hash2(seed=x1, 值序=x3,x2)   行为 24/24
+  0x47c01c  semantic-unknown(读寄存器=['x1', 'x2'])   行为 24/24
+  0x692e84  semantic-unknown(读寄存器=-)   行为 24/24
+  0x6ad1e0  semantic-unknown(读寄存器=-)   行为 24/24
+  0x6ad7f4  semantic-unknown(读寄存器=-)   行为 24/24
+  0x6b1fe0  semantic-unknown(读寄存器=['x1'])   行为 24/24
+
+=== P2 越界读取证(指针放页中部 0x21008000,记录 scratch 外的读地址分布) ===
+  0x37ca54 insns=209  mem=15   pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff070': 24, 'stack+0xff068': 24}
+  0x37cd98 insns=199  mem=14   pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff068': 24, 'stack+0xff060': 24}
+  0x37d0b4 insns=189  mem=13   pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff060': 24, 'stack+0xff058': 24}
+  0x37d3a8 insns=179  mem=12   pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff058': 24, 'stack+0xff050': 24}
+  0x37d674 insns=169  mem=11   pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff050': 24, 'stack+0xff048': 24}
+  0x37d918 insns=159  mem=10   pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff048': 24, 'stack+0xff040': 24}
+  0x37db94 insns=149  mem=9    pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff040': 24, 'stack+0xff038': 24}
+  0x37dde8 insns=139  mem=8    pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff038': 24, 'stack+0xff030': 24}
+  0x37e014 insns=129  mem=7    pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff030': 24, 'stack+0xff028': 24}
+  0x37e218 insns=119  mem=6    pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff028': 24, 'stack+0xff020': 24}
+  0x37e3f4 insns=109  mem=5    pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff020': 24, 'stack+0xff018': 24}
+  0x37e5a8 insns=99   mem=4    pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff018': 24, 'stack+0xff010': 24}
+  0x37e734 insns=89   mem=3    pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff010': 24, 'stack+0xff008': 24}
+  0x37e898 insns=79   mem=2    pass 24/24  -  越界读样本: {'stack+0xff000': 24, 'stack+0xff008': 24}
+  0x37e9d4 insns=69   mem=1    pass 24/24  -  越界读样本: {'stack+0xff000': 24}
+  0x3d6710 insns=13   mem=1    pass 24/24  -  越界读样本: {}
+  0x6450a0 insns=2    mem=1    pass 24/24  -  越界读样本: {'stack+0xff000': 24}
+  0x6be3d0 insns=3    mem=2    pass 0/24  {'err:Invalid memory read ': 24}  越界读样本: {'stack+0xff000': 24}
+  0x79e914 insns=3    mem=2    pass 0/24  {'err:Invalid memory read ': 24}  越界读样本: {'stack+0xff000': 24}
+  0x7b7d74 insns=8    mem=1    pass 24/24  -  越界读样本: {'stack+0xff000': 24}
+
+识别 0x37ed40 -> SystemHash.hash2(seed=x1, 值序=x3,x2)
+
+报告: unicorn_poc/e18d_out\e18d_report.json

@@ -1,0 +1,254 @@
+{
+ "experiment": "E18b",
+ "stage": "deep_execution",
+ "generated": "2026-12-03T15:37:38",
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\billd\\lib\\arm64-v8a\\libapp.so",
+  "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+  "seed": 1234,
+  "cases": 24
+ },
+ "p1_pass": 9,
+ "p1_total": 9,
+ "p2_pass": 1,
+ "p2_total": 20,
+ "identifications": {
+  "0x37ed40": "SystemHash.hash2"
+ },
+ "pure": [
+  {
+   "entry": "0x37eae8",
+   "insns": 59,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": null
+  },
+  {
+   "entry": "0x37ebd4",
+   "insns": 50,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": null
+  },
+  {
+   "entry": "0x37ec9c",
+   "insns": 41,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": null
+  },
+  {
+   "entry": "0x37ed40",
+   "insns": 32,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": "SystemHash.hash2"
+  },
+  {
+   "entry": "0x47c01c",
+   "insns": 6,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": null
+  },
+  {
+   "entry": "0x692e84",
+   "insns": 2,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": null
+  },
+  {
+   "entry": "0x6ad1e0",
+   "insns": 2,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": null
+  },
+  {
+   "entry": "0x6ad7f4",
+   "insns": 2,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": null
+  },
+  {
+   "entry": "0x6b1fe0",
+   "insns": 2,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24,
+   "identification": null
+  }
+ ],
+ "readonly": [
+  {
+   "entry": "0x37ca54",
+   "insns": 209,
+   "mem_ops": 15,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37cd98",
+   "insns": 199,
+   "mem_ops": 14,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37d0b4",
+   "insns": 189,
+   "mem_ops": 13,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37d3a8",
+   "insns": 179,
+   "mem_ops": 12,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37d674",
+   "insns": 169,
+   "mem_ops": 11,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37d918",
+   "insns": 159,
+   "mem_ops": 10,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37db94",
+   "insns": 149,
+   "mem_ops": 9,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37dde8",
+   "insns": 139,
+   "mem_ops": 8,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37e014",
+   "insns": 129,
+   "mem_ops": 7,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37e218",
+   "insns": 119,
+   "mem_ops": 6,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37e3f4",
+   "insns": 109,
+   "mem_ops": 5,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37e5a8",
+   "insns": 99,
+   "mem_ops": 4,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37e734",
+   "insns": 89,
+   "mem_ops": 3,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37e898",
+   "insns": 79,
+   "mem_ops": 2,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x37e9d4",
+   "insns": 69,
+   "mem_ops": 1,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x3d6710",
+   "insns": 13,
+   "mem_ops": 1,
+   "verdict": "PASS",
+   "passed": 24,
+   "cases": 24
+  },
+  {
+   "entry": "0x6450a0",
+   "insns": 2,
+   "mem_ops": 1,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x6be3d0",
+   "insns": 3,
+   "mem_ops": 2,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x79e914",
+   "insns": 3,
+   "mem_ops": 2,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  },
+  {
+   "entry": "0x7b7d74",
+   "insns": 8,
+   "mem_ops": 1,
+   "verdict": "FAIL",
+   "passed": 0,
+   "cases": 24
+  }
+ ]
+}

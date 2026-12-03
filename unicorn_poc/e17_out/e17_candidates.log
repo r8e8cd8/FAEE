@@ -1,0 +1,484 @@
+E17 候选函数静态筛选 —— analysis/billd/lib/arm64-v8a/libapp.so
+时间: 2026-12-03T14:55:51
+libapp.so sha256: 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846
+指令区: vaddr [0x2269c0, 0x7c5440),线性反汇编 1473184 条
+bl 直接调用目标(入口候选): 12467 个
+
+Tier B 分类统计(bl 目标入口,按 调用/栈帧/Runtime寄存器/ret)
+  calls | frame   | rt-regs | ret                7119
+  leaf   | noframe | rt-regs | ret               2742
+  calls | frame   | rt-regs | no-ret             2362
+  calls | frame   | no-rt   | ret                 119
+  leaf   | frame   | rt-regs | ret                 42
+  leaf   | frame   | no-rt   | ret                 32
+  leaf   | noframe | no-rt   | ret                 31
+  leaf   | noframe | rt-regs | no-ret              16
+  calls | frame   | no-rt   | no-ret                4
+
+Tier B: 无调用、无 Runtime 寄存器(x26/x27/x22/x28/x21/x24)、以 ret 结束的函数: 45 个
+  其中完全不访存的纯寄存器函数: 9 个
+  只读内存(有 load 无 store): 20 个
+  含 store: 16 个
+
+Tier B 前 12 个候选(按 不访存 > 指令数 排序)
+
+  [B01] entry=0x692e84  范围 [0x692e84,0x692e8c) 8 字节,可达指令 2 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): 
+        名字: 未知(静态无法把名字对应到入口)
+        0x692e84: mov      x0, #2
+        0x692e88: ret      
+        调用点 0x2a4e08(调用前 24 字节):
+            0x2a4df0: mov x17, #0x9b76
+            0x2a4df4: add x30, x0, x17
+            0x2a4df8: ldr x30, [x21, x30, lsl #3]
+            0x2a4dfc: blr x30
+            0x2a4e00: ldur x1, [x29, #-0x10]
+            0x2a4e04: stur x0, [x29, #-0x30]
+            0x2a4e08: bl #0x692e84
+        调用点 0x2a55b0(调用前 24 字节):
+            0x2a5598: mov x17, #0x9b76
+            0x2a559c: add x30, x0, x17
+            0x2a55a0: ldr x30, [x21, x30, lsl #3]
+            0x2a55a4: blr x30
+            0x2a55a8: ldur x1, [x29, #-0x10]
+            0x2a55ac: stur x0, [x29, #-0x30]
+            0x2a55b0: bl #0x692e84
+
+  [B02] entry=0x6ad1e0  范围 [0x6ad1e0,0x6ad1e8) 8 字节,可达指令 2 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): 
+        名字: 未知(静态无法把名字对应到入口)
+        0x6ad1e0: mov      x0, #8
+        0x6ad1e4: ret      
+        调用点 0x6a7a54(调用前 24 字节):
+            0x6a7a3c: b #0x6a7904
+            0x6a7a40: stp x29, x30, [x15, #-0x10]!
+            0x6a7a44: mov x29, x15
+            0x6a7a48: ldr x16, [x26, #0x48]
+            0x6a7a4c: cmp x15, x16
+            0x6a7a50: b.ls #0x6a7a64
+            0x6a7a54: bl #0x6ad1e0
+
+  [B03] entry=0x6ad7f4  范围 [0x6ad7f4,0x6ad7fc) 8 字节,可达指令 2 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): 
+        名字: 未知(静态无法把名字对应到入口)
+        0x6ad7f4: mov      x0, #0x10
+        0x6ad7f8: ret      
+        调用点 0x2a3ad0(调用前 24 字节):
+            0x2a3ab8: mov x17, #0x9b76
+            0x2a3abc: add x30, x0, x17
+            0x2a3ac0: ldr x30, [x21, x30, lsl #3]
+            0x2a3ac4: blr x30
+            0x2a3ac8: ldur x1, [x29, #-0x10]
+            0x2a3acc: stur x0, [x29, #-0x30]
+            0x2a3ad0: bl #0x6ad7f4
+        调用点 0x2a3f68(调用前 24 字节):
+            0x2a3f50: mov x17, #0x9b76
+            0x2a3f54: add x30, x0, x17
+            0x2a3f58: ldr x30, [x21, x30, lsl #3]
+            0x2a3f5c: blr x30
+            0x2a3f60: ldur x1, [x29, #-0x10]
+            0x2a3f64: stur x0, [x29, #-0x30]
+            0x2a3f68: bl #0x6ad7f4
+        调用点 0x2a4400(调用前 24 字节):
+            0x2a43e8: mov x17, #0x9b76
+            0x2a43ec: add x30, x0, x17
+            0x2a43f0: ldr x30, [x21, x30, lsl #3]
+            0x2a43f4: blr x30
+            0x2a43f8: ldur x1, [x29, #-0x10]
+            0x2a43fc: stur x0, [x29, #-0x30]
+            0x2a4400: bl #0x6ad7f4
+
+  [B04] entry=0x6b1fe0  范围 [0x6b1fe0,0x6b1fe8) 8 字节,可达指令 2 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): x1
+        名字: 未知(静态无法把名字对应到入口)
+        0x6b1fe0: mov      x0, x1
+        0x6b1fe4: ret      
+        调用点 0x47779c(调用前 24 字节):
+            0x477784: mov x1, x2
+            0x477788: ldr x16, [x26, #0x48]
+            0x47778c: cmp x15, x16
+            0x477790: b.ls #0x4788f0
+            0x477794: add x2, x27, #0x23, lsl #12
+            0x477798: ldr x2, [x2, #0xc48]
+            0x47779c: bl #0x6b1fe0
+        调用点 0x4777b0(调用前 24 字节):
+            0x477798: ldr x2, [x2, #0xc48]
+            0x47779c: bl #0x6b1fe0
+            0x4777a0: ldur x1, [x29, #-0x10]
+            0x4777a4: add x2, x27, #0x23, lsl #12
+            0x4777a8: ldr x2, [x2, #0xc50]
+            0x4777ac: stur x0, [x29, #-0x10]
+            0x4777b0: bl #0x6b1fe0
+
+  [B05] entry=0x47c01c  范围 [0x47c01c,0x47c034) 24 字节,可达指令 6 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): x1 x2
+        名字: 未知(静态无法把名字对应到入口)
+        0x47c01c: cmp      x1, x2
+        0x47c020: b.le     #0x47c02c
+        0x47c024: mov      x0, x1
+        0x47c028: b        #0x47c030
+        0x47c02c: mov      x0, x2
+        0x47c030: ret      
+        调用点 0x47a0a0(调用前 24 字节):
+            0x47a088: ldur x4, [x1, #0xf]
+            0x47a08c: stur x4, [x29, #-0x10]
+            0x47a090: ldur x5, [x2, #0xf]
+            0x47a094: mov x1, x4
+            0x47a098: mov x2, x5
+            0x47a09c: stur x5, [x29, #-8]
+            0x47a0a0: bl #0x47c01c
+
+  [B06] entry=0x37ed40  范围 [0x37ed40,0x37edc0) 128 字节,可达指令 32 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): x1 x2 x3
+        名字: 未知(静态无法把名字对应到入口)
+        0x37ed40: ubfx     x1, x1, #0, #0x20
+        0x37ed44: ubfx     x3, x3, #0, #0x20
+        0x37ed48: add      w4, w3, w1
+        0x37ed4c: and      w1, w4, #0x1fffffff
+        0x37ed50: and      w3, w1, #0x7ffff
+        0x37ed54: lsl      w4, w3, #0xa
+        0x37ed58: add      w3, w1, w4
+        0x37ed5c: and      w1, w3, #0x1fffffff
+        0x37ed60: lsr      w3, w1, #6
+        0x37ed64: eor      x4, x1, x3
+        0x37ed68: ubfx     x2, x2, #0, #0x20
+        0x37ed6c: add      w1, w4, w2
+        0x37ed70: and      w2, w1, #0x1fffffff
+        0x37ed74: and      w1, w2, #0x7ffff
+        0x37ed78: lsl      w3, w1, #0xa
+        0x37ed7c: add      w1, w2, w3
+        0x37ed80: and      w2, w1, #0x1fffffff
+        0x37ed84: lsr      w1, w2, #6
+        0x37ed88: eor      x3, x2, x1
+        0x37ed8c: and      w1, w3, #0x3ffffff
+        0x37ed90: lsl      w2, w1, #3
+        0x37ed94: add      w1, w3, w2
+        0x37ed98: and      w2, w1, #0x1fffffff
+        0x37ed9c: lsr      w1, w2, #0xb
+        0x37eda0: eor      x3, x2, x1
+        0x37eda4: and      w1, w3, #0x3fff
+        0x37eda8: lsl      w2, w1, #0xf
+        0x37edac: add      w1, w3, w2
+        0x37edb0: and      w2, w1, #0x1fffffff
+        0x37edb4: ubfx     x2, x2, #0, #0x20
+        0x37edb8: mov      x0, x2
+        0x37edbc: ret      
+        调用点 0x378804(调用前 24 字节):
+            0x3787ec: tbz w0, #0, #0x3787f4
+            0x3787f0: ldur x3, [x0, #7]
+            0x3787f4: sbfx x0, x1, #1, #0x1f
+            0x3787f8: mov x1, x2
+            0x3787fc: mov x2, x3
+            0x378800: mov x3, x0
+            0x378804: bl #0x37ed40
+        调用点 0x59d070(调用前 24 字节):
+            0x59d058: mov x4, x0
+            0x59d05c: ldur x2, [x29, #-0x18]
+            0x59d060: b #0x59cf80
+            0x59d064: ldur x2, [x29, #-0x10]
+            0x59d068: ldur x1, [x29, #-8]
+            0x59d06c: mov x3, #0
+            0x59d070: bl #0x37ed40
+
+  [B07] entry=0x37ec9c  范围 [0x37ec9c,0x37ed40) 164 字节,可达指令 41 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): x1 x2 x3 x4 x5
+        名字: 未知(静态无法把名字对应到入口)
+        0x37ec9c: ubfx     x1, x1, #0, #0x20
+        0x37eca0: ubfx     x5, x5, #0, #0x20
+        0x37eca4: add      w4, w5, w1
+        0x37eca8: and      w1, w4, #0x1fffffff
+        0x37ecac: and      w4, w1, #0x7ffff
+        0x37ecb0: lsl      w5, w4, #0xa
+        0x37ecb4: add      w4, w1, w5
+        0x37ecb8: and      w1, w4, #0x1fffffff
+        0x37ecbc: lsr      w4, w1, #6
+        0x37ecc0: eor      x5, x1, x4
+        0x37ecc4: ubfx     x2, x2, #0, #0x20
+        0x37ecc8: add      w1, w5, w2
+        0x37eccc: and      w2, w1, #0x1fffffff
+        0x37ecd0: and      w1, w2, #0x7ffff
+        0x37ecd4: lsl      w4, w1, #0xa
+        0x37ecd8: add      w1, w2, w4
+        0x37ecdc: and      w2, w1, #0x1fffffff
+        0x37ece0: lsr      w1, w2, #6
+        0x37ece4: eor      x4, x2, x1
+        0x37ece8: ubfx     x3, x3, #0, #0x20
+        0x37ecec: add      w1, w4, w3
+        0x37ecf0: and      w2, w1, #0x1fffffff
+        0x37ecf4: and      w1, w2, #0x7ffff
+        0x37ecf8: lsl      w3, w1, #0xa
+        0x37ecfc: add      w1, w2, w3
+        0x37ed00: and      w2, w1, #0x1fffffff
+        0x37ed04: lsr      w1, w2, #6
+        0x37ed08: eor      x3, x2, x1
+        0x37ed0c: and      w1, w3, #0x3ffffff
+        0x37ed10: lsl      w2, w1, #3
+        0x37ed14: add      w1, w3, w2
+        0x37ed18: and      w2, w1, #0x1fffffff
+        0x37ed1c: lsr      w1, w2, #0xb
+        0x37ed20: eor      x3, x2, x1
+        0x37ed24: and      w1, w3, #0x3fff
+        0x37ed28: lsl      w2, w1, #0xf
+        0x37ed2c: add      w1, w3, w2
+        0x37ed30: and      w2, w1, #0x1fffffff
+        0x37ed34: ubfx     x2, x2, #0, #0x20
+        0x37ed38: mov      x0, x2
+        0x37ed3c: ret      
+        调用点 0x378918(调用前 24 字节):
+            0x378900: tbz w0, #0, #0x378908
+            0x378904: ldur x4, [x0, #7]
+            0x378908: sbfx x5, x1, #1, #0x1f
+            0x37890c: mov x1, x2
+            0x378910: mov x2, x3
+            0x378914: mov x3, x4
+            0x378918: bl #0x37ec9c
+
+  [B08] entry=0x37ebd4  范围 [0x37ebd4,0x37ec9c) 200 字节,可达指令 50 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): x1 x2 x3 x4 x5 x6
+        名字: 未知(静态无法把名字对应到入口)
+        0x37ebd4: ubfx     x1, x1, #0, #0x20
+        0x37ebd8: ubfx     x6, x6, #0, #0x20
+        0x37ebdc: add      w4, w6, w1
+        0x37ebe0: and      w1, w4, #0x1fffffff
+        0x37ebe4: and      w4, w1, #0x7ffff
+        0x37ebe8: lsl      w6, w4, #0xa
+        0x37ebec: add      w4, w1, w6
+        0x37ebf0: and      w1, w4, #0x1fffffff
+        0x37ebf4: lsr      w4, w1, #6
+        0x37ebf8: eor      x6, x1, x4
+        0x37ebfc: ubfx     x2, x2, #0, #0x20
+        0x37ec00: add      w1, w6, w2
+        0x37ec04: and      w2, w1, #0x1fffffff
+        0x37ec08: and      w1, w2, #0x7ffff
+        0x37ec0c: lsl      w4, w1, #0xa
+        0x37ec10: add      w1, w2, w4
+        0x37ec14: and      w2, w1, #0x1fffffff
+        0x37ec18: lsr      w1, w2, #6
+        0x37ec1c: eor      x4, x2, x1
+        0x37ec20: ubfx     x3, x3, #0, #0x20
+        0x37ec24: add      w1, w4, w3
+        0x37ec28: and      w2, w1, #0x1fffffff
+        0x37ec2c: and      w1, w2, #0x7ffff
+        0x37ec30: lsl      w3, w1, #0xa
+        0x37ec34: add      w1, w2, w3
+        0x37ec38: and      w2, w1, #0x1fffffff
+        0x37ec3c: lsr      w1, w2, #6
+        0x37ec40: eor      x3, x2, x1
+        0x37ec44: ubfx     x5, x5, #0, #0x20
+        0x37ec48: add      w1, w3, w5
+        0x37ec4c: and      w2, w1, #0x1fffffff
+        0x37ec50: and      w1, w2, #0x7ffff
+        0x37ec54: lsl      w3, w1, #0xa
+        0x37ec58: add      w1, w2, w3
+        0x37ec5c: and      w2, w1, #0x1fffffff
+        0x37ec60: lsr      w1, w2, #6
+        0x37ec64: eor      x3, x2, x1
+        0x37ec68: and      w1, w3, #0x3ffffff
+        0x37ec6c: lsl      w2, w1, #3
+        0x37ec70: add      w1, w3, w2
+        0x37ec74: and      w2, w1, #0x1fffffff
+        0x37ec78: lsr      w1, w2, #0xb
+        0x37ec7c: eor      x3, x2, x1
+        0x37ec80: and      w1, w3, #0x3fff
+        0x37ec84: lsl      w2, w1, #0xf
+        0x37ec88: add      w1, w3, w2
+        0x37ec8c: and      w2, w1, #0x1fffffff
+        0x37ec90: ubfx     x2, x2, #0, #0x20
+        0x37ec94: mov      x0, x2
+        0x37ec98: ret      
+        调用点 0x378a74(调用前 24 字节):
+            0x378a5c: tbz w0, #0, #0x378a64
+            0x378a60: ldur x5, [x0, #7]
+            0x378a64: sbfx x6, x1, #1, #0x1f
+            0x378a68: mov x1, x2
+            0x378a6c: mov x2, x3
+            0x378a70: mov x3, x4
+            0x378a74: bl #0x37ebd4
+
+  [B09] entry=0x37eae8  范围 [0x37eae8,0x37ebd4) 236 字节,可达指令 59 条
+        访存操作数 0(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): x1 x2 x3 x4 x5 x6 x7
+        名字: 未知(静态无法把名字对应到入口)
+        0x37eae8: ubfx     x1, x1, #0, #0x20
+        0x37eaec: ubfx     x7, x7, #0, #0x20
+        0x37eaf0: add      w4, w7, w1
+        0x37eaf4: and      w1, w4, #0x1fffffff
+        0x37eaf8: and      w4, w1, #0x7ffff
+        0x37eafc: lsl      w7, w4, #0xa
+        0x37eb00: add      w4, w1, w7
+        0x37eb04: and      w1, w4, #0x1fffffff
+        0x37eb08: lsr      w4, w1, #6
+        0x37eb0c: eor      x7, x1, x4
+        0x37eb10: ubfx     x2, x2, #0, #0x20
+        0x37eb14: add      w1, w7, w2
+        0x37eb18: and      w2, w1, #0x1fffffff
+        0x37eb1c: and      w1, w2, #0x7ffff
+        0x37eb20: lsl      w4, w1, #0xa
+        0x37eb24: add      w1, w2, w4
+        0x37eb28: and      w2, w1, #0x1fffffff
+        0x37eb2c: lsr      w1, w2, #6
+        0x37eb30: eor      x4, x2, x1
+        0x37eb34: ubfx     x3, x3, #0, #0x20
+        0x37eb38: add      w1, w4, w3
+        0x37eb3c: and      w2, w1, #0x1fffffff
+        0x37eb40: and      w1, w2, #0x7ffff
+        0x37eb44: lsl      w3, w1, #0xa
+        0x37eb48: add      w1, w2, w3
+        0x37eb4c: and      w2, w1, #0x1fffffff
+        0x37eb50: lsr      w1, w2, #6
+        0x37eb54: eor      x3, x2, x1
+        0x37eb58: ubfx     x5, x5, #0, #0x20
+        0x37eb5c: add      w1, w3, w5
+        0x37eb60: and      w2, w1, #0x1fffffff
+        0x37eb64: and      w1, w2, #0x7ffff
+        0x37eb68: lsl      w3, w1, #0xa
+        0x37eb6c: add      w1, w2, w3
+        0x37eb70: and      w2, w1, #0x1fffffff
+        0x37eb74: lsr      w1, w2, #6
+        0x37eb78: eor      x3, x2, x1
+        0x37eb7c: ubfx     x6, x6, #0, #0x20
+        0x37eb80: add      w1, w3, w6
+        0x37eb84: and      w2, w1, #0x1fffffff
+        0x37eb88: and      w1, w2, #0x7ffff
+        0x37eb8c: lsl      w3, w1, #0xa
+        0x37eb90: add      w1, w2, w3
+        0x37eb94: and      w2, w1, #0x1fffffff
+        0x37eb98: lsr      w1, w2, #6
+        0x37eb9c: eor      x3, x2, x1
+        0x37eba0: and      w1, w3, #0x3ffffff
+        0x37eba4: lsl      w2, w1, #3
+        0x37eba8: add      w1, w3, w2
+        0x37ebac: and      w2, w1, #0x1fffffff
+        0x37ebb0: lsr      w1, w2, #0xb
+        0x37ebb4: eor      x3, x2, x1
+        0x37ebb8: and      w1, w3, #0x3fff
+        0x37ebbc: lsl      w2, w1, #0xf
+        0x37ebc0: add      w1, w3, w2
+        0x37ebc4: and      w2, w1, #0x1fffffff
+        0x37ebc8: ubfx     x2, x2, #0, #0x20
+        0x37ebcc: mov      x0, x2
+        0x37ebd0: ret      
+        调用点 0x378c1c(调用前 24 字节):
+            0x378c04: tbz w0, #0, #0x378c0c
+            0x378c08: ldur x6, [x0, #7]
+            0x378c0c: sbfx x7, x1, #1, #0x1f
+            0x378c10: mov x1, x2
+            0x378c14: mov x2, x3
+            0x378c18: mov x3, x4
+            0x378c1c: bl #0x37eae8
+
+  [B10] entry=0x6450a0  范围 [0x6450a0,0x6450a8) 8 字节,可达指令 2 条
+        访存操作数 1(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): 
+        名字: 未知(静态无法把名字对应到入口)
+        0x6450a0: ldr      x0, [x15]
+        0x6450a4: ret      
+        调用点 0x7850fc(调用前 24 字节):
+            0x7850e4: ldur w1, [x0, #0xb]
+            0x7850e8: add x1, x1, x28, lsl #32
+            0x7850ec: stur x1, [x29, #-0xe8]
+            0x7850f0: ldur w2, [x1, #0x17]
+            0x7850f4: add x2, x2, x28, lsl #32
+            0x7850f8: str x2, [x15]
+            0x7850fc: bl #0x6450a0
+
+  [B11] entry=0x6be3d0  范围 [0x6be3d0,0x6be3dc) 12 字节,可达指令 3 条
+        访存操作数 2(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): x1
+        名字: 未知(静态无法把名字对应到入口)
+        0x6be3d0: ldr      x1, [x15]
+        0x6be3d4: ldur     w0, [x1, #7]
+        0x6be3d8: ret      
+        调用点 0x73d778(调用前 24 字节):
+            0x73d760: add x16, x27, #0x1d, lsl #12
+            0x73d764: ldr x16, [x16, #0xc18]
+            0x73d768: stur w16, [x0, #0xf]
+            0x73d76c: mov x17, #-0x150
+            0x73d770: ldr x16, [x29, x17]
+            0x73d774: str x16, [x15]
+            0x73d778: bl #0x6be3d0
+
+  [B12] entry=0x79e914  范围 [0x79e914,0x79e920) 12 字节,可达指令 3 条
+        访存操作数 2(含 store 0)  调用: 无  Runtime 寄存器: 无  ret: 1 处
+        读到的参数寄存器(按 Dart 约定推断): x1
+        名字: 未知(静态无法把名字对应到入口)
+        0x79e914: ldr      x1, [x15]
+        0x79e918: ldur     w0, [x1, #0xb]
+        0x79e91c: ret      
+        调用点 0x33a4e0(调用前 24 字节):
+            0x33a4c8: bl #0x6bd18c
+            0x33a4cc: mov x1, x0
+            0x33a4d0: ldur x0, [x29, #-0x20]
+            0x33a4d4: stur x1, [x29, #-0x28]
+            0x33a4d8: stur w0, [x1, #0xb]
+            0x33a4dc: str x0, [x15]
+            0x33a4e0: bl #0x79e914
+        调用点 0x3be658(调用前 24 字节):
+            0x3be640: bl #0x227464
+            0x3be644: ldur x1, [x29, #-8]
+            0x3be648: str x0, [x1, #0x18]
+            0x3be64c: b #0x3be654
+            0x3be650: mov x1, x3
+            0x3be654: str x0, [x15]
+            0x3be658: bl #0x79e914
+        调用点 0x3be6d8(调用前 24 字节):
+            0x3be6c0: bl #0x2a76cc
+            0x3be6c4: ldur x0, [x29, #-8]
+            0x3be6c8: ldr x1, [x0, #0x18]
+            0x3be6cc: cmp w1, w22
+            0x3be6d0: b.eq #0x3be724
+            0x3be6d4: str x1, [x15]
+            0x3be6d8: bl #0x79e914
+
+Tier A: 有名字/签名、入口未知的候选(来源 analysis/billd_e10sig.log,共 172 个闭包 function)
+  筛选规则:非混淆名 或 dart: 标准库名;value_params<=2;优先可能为整数语义
+  name                                         value  fixed  named  lib
+  ICb                                          1      2      1      dart:_http
+  Qk                                           2      3      0      dart:core
+  ocb                                          1      2      1      dart:core
+  pcb                                          1      2      0      dart:core
+  Awf                                          0      1      0      Bdi
+  Dwc                                          2      3      0      qki
+  FGd                                          2      3      0      Dmi
+  Gag                                          2      3      0      Uqi
+  Iag                                          2      3      0      Vqi
+  Lac                                          1      2      1      Qfi
+  Lyd                                          1      2      1      omi
+  Qcc                                          1      2      1      dgi
+  WCf                                          2      3      1      qei
+  _JUa@0150898                                 0      1      0      dart:core
+  _Rfb@1026248                                 1      2      0      dart:isolate
+  _Rk@4220832                                  2      3      0      dart:collection
+  _Tl@3099033                                  0      1      0      dart:_compact_hash
+  _Tl@3099033                                  0      1      0      dart:_compact_hash
+  _handleMessage@1026248                       1      2      0      dart:isolate
+  cdg                                          1      2      0      pri
+  ddg                                          1      2      0      pri
+  ezf                                          1      2      0      pri
+  fzf                                          1      2      0      pri
+  hqe                                          0      1      1      Nki
+  identical                                    2      3      0      ?
+  identityHashCode                             1      2      0      ?
+  lNe                                          1      2      1      Spi
+  maf                                          1      2      0      uei
+  main                                         0      1      0      Rbi
+  max                                          2      3      0      ?
+  pGd                                          1      2      0      Dmi
+  qGd                                          1      2      0      Dmi
+  rGd                                          1      2      0      Dmi
+  tnb                                          1      2      0      ?
+  xRd                                          1      2      0      hmi
+  zdc                                          1      2      0      fgi
+  zie                                          2      3      0      qki
+  _startMainIsolate@1026248                    2      3      0      ?
+  _uriBaseClosure@15069316                     0      1      0      ?
+
+报告: unicorn_poc/e17_out\e17_report.json
