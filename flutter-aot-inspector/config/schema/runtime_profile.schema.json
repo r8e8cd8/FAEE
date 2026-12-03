@@ -17,12 +17,13 @@
       "properties": {
         "name": { "type": "string" },
         "package": { "type": "string" },
-        "source": { "type": "string", "description": "App 源码参照，用于语义预期推导" }
+        "source": { "type": "string", "description": "App 源码参照，用于语义预期推导" },
+        "apk": { "type": "string", "description": "APK 文件名（只记 basename，不写本机绝对路径，保证可分发）" }
       }
     },
     "target": {
       "type": "object",
-      "required": ["android_api", "abi", "device_model"],
+      "required": ["android_api", "abi"],
       "additionalProperties": false,
       "properties": {
         "android_api": { "type": "integer" },
@@ -42,6 +43,10 @@
         "snapshot_hash": { "type": "string" },
         "precompiled": { "type": "boolean" },
         "engine_symbol_source": { "type": "string" },
+        "engine_revision": { "type": "string" },
+        "dart_build_date": { "type": "string" },
+        "dart_init_fingerprint_hex": { "type": "string" },
+        "symbol_package_url": { "type": "string" },
         "binaries": {
           "type": "object",
           "description": "二进制指纹，用于确认 profile 与当前工件匹配",
@@ -98,14 +103,20 @@
     },
     "evidence": {
       "type": "object",
-      "required": ["app", "experiments", "status", "baseline_commit"],
+      "required": ["status"],
       "additionalProperties": false,
       "properties": {
         "app": { "type": "string" },
         "experiments": { "type": "array", "items": { "type": "string" } },
-        "status": { "type": "string", "enum": ["verified", "partial", "experimental"] },
+        "status": { "type": "string", "enum": ["verified", "partial", "experimental", "static-identified"] },
         "baseline_commit": { "type": "string" },
-        "record": { "type": "string", "description": "实验记录路径（相对仓库根）" }
+        "record": { "type": "string", "description": "实验记录路径（相对仓库根）" },
+        "note": { "type": "string" },
+        "source": { "type": "string" },
+        "engine_revision": { "type": "string" },
+        "verification": { "type": "string" },
+        "built_at": { "type": "string" },
+        "degraded": { "type": "array", "items": { "type": "string" } }
       }
     }
   }

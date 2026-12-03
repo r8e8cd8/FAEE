@@ -134,7 +134,7 @@ def cmd_profile_build(args, logger):
             Path(args.apk), args.profile_id, args.app_name, args.app_version,
             package=args.package, work_dir=Path(args.work_dir),
             symbols_zip=Path(args.symbols_zip) if args.symbols_zip else None,
-            nm=args.nm,
+            nm=args.nm, ndk=args.ndk,
         )
     except (profile_builder.ProfileBuildError, FileNotFoundError) as exc:
         print(f"画像构建失败: {exc}", file=sys.stderr)
@@ -153,7 +153,8 @@ def cmd_deploy(args, logger):
     from runtime.deployer import DeployError, Deployer
     work = Path(args.work_dir)
     work.mkdir(parents=True, exist_ok=True)
-    dep = Deployer(work, adb=args.adb, serial=args.serial, clang=args.clang)
+    dep = Deployer(work, adb=args.adb, serial=args.serial,
+                   clang=args.clang, ndk=args.ndk, nm=args.nm)
     try:
         if args.profile:
             profile_path = Path(args.profile)
@@ -164,7 +165,7 @@ def cmd_deploy(args, logger):
             profile_path = dep.build_profile(
                 Path(args.apk), args.profile_id, args.app_name, args.app_version,
                 package=args.package, symbols_zip=Path(args.symbols_zip) if args.symbols_zip else None,
-                nm=args.nm, force=args.force,
+                nm=args.nm, ndk=args.ndk, force=args.force,
             )
             profile_id = args.profile_id
         variant = dep.build_variant(profile_id, profile_path)
@@ -232,7 +233,8 @@ def main(argv=None) -> int:
     sp.add_argument("--package", default="")
     sp.add_argument("--work-dir", default=str(ROOT.parent / "analysis" / "autobuild"))
     sp.add_argument("--symbols-zip", help="本地符号包（指定则跳过下载）")
-    sp.add_argument("--nm", help="llvm-nm 路径")
+    sp.add_argument("--nm", help="llvm-nm 路径（默认自动探测 NDK）")
+    sp.add_argument("--ndk", help="NDK 根目录（默认读 ANDROID_NDK_HOME / ANDROID_HOME）")
     sp.add_argument("--out", help="输出 profile 路径")
     sp.add_argument("--force", action="store_true", help="允许覆盖已存在的 profile")
     sp.set_defaults(func=cmd_profile_build)
@@ -246,11 +248,12 @@ def main(argv=None) -> int:
     sp.add_argument("--profile", help="使用已有 profile json（跳过自动生成）")
     sp.add_argument("--work-dir", default=str(ROOT.parent / "analysis" / "autobuild"))
     sp.add_argument("--symbols-zip", help="本地符号包（指定则跳过下载）")
-    sp.add_argument("--nm", help="llvm-nm 路径")
+    sp.add_argument("--nm", help="llvm-nm 路径（默认自动探测 NDK）")
+    sp.add_argument("--ndk", help="NDK 根目录（默认读 ANDROID_NDK_HOME / ANDROID_HOME）")
     sp.add_argument("--force", action="store_true", help="允许覆盖已存在的 profile")
     sp.add_argument("--adb", default="adb")
     sp.add_argument("--serial")
-    sp.add_argument("--clang", default="D:/androidsdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android24-clang.cmd")
+    sp.add_argument("--clang", help="NDK clang 路径（默认从 ANDROID_HOME/ndk 自动探测）")
     sp.add_argument("--remote-dir", help="设备目标目录，默认取 profile 的 host_lib_dir")
     sp.add_argument("--stage", default="e3")
     sp.set_defaults(func=cmd_deploy)

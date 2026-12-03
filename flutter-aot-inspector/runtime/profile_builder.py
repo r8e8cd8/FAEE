@@ -146,6 +146,7 @@ def build_profile(
     work_dir: Path = DEFAULT_WORK,
     symbols_zip: Optional[Path] = None,
     nm: Optional[str] = None,
+    ndk: Optional[str] = None,
 ) -> Dict:
     """构建 profile 数据字典；缺必需偏移时抛 ProfileBuildError。"""
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -176,7 +177,7 @@ def build_profile(
     symbolized_so = extract_symbolized_so(zip_path, work_dir)
 
     # 3) 解析偏移 / 指纹 / APP_SYMS
-    nm_path = symbol_resolver.find_nm(nm)
+    nm_path = symbol_resolver.find_nm(nm, ndk)
     resolved = symbol_resolver.resolve(symbolized_so, nm_path)
     fp = symbol_resolver.extract_init_fingerprint(symbolized_so, nm_path)
     if fp is None:
@@ -230,7 +231,8 @@ def build_profile(
         "app": {
             "name": app_name,
             "package": package,
-            "apk": str(apk),
+            # 只记文件名，不写本机绝对路径（profile 必须可跨机器分发）
+            "apk": apk.name,
         },
         "target": {
             "android_api": 36,
@@ -279,7 +281,8 @@ def main() -> int:
     ap.add_argument("--package", default="")
     ap.add_argument("--work-dir", default=str(DEFAULT_WORK))
     ap.add_argument("--symbols-zip", help="本地符号包 zip（指定则跳过下载）")
-    ap.add_argument("--nm", help="llvm-nm 路径")
+    ap.add_argument("--nm", help="llvm-nm 路径（默认自动探测 NDK）")
+    ap.add_argument("--ndk", help="NDK 根目录（默认读 ANDROID_NDK_HOME / ANDROID_HOME）")
     ap.add_argument("--out", help="输出 profile 路径，默认 profiles/<profile-id>.json")
     args = ap.parse_args()
 
@@ -289,7 +292,7 @@ def main() -> int:
             Path(args.apk), args.profile_id, args.app_name, args.app_version,
             package=args.package, work_dir=Path(args.work_dir),
             symbols_zip=Path(args.symbols_zip) if args.symbols_zip else None,
-            nm=args.nm,
+            nm=args.nm, ndk=args.ndk,
         )
     except (ProfileBuildError, FileNotFoundError, zipfile.BadZipFile) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

@@ -14,10 +14,11 @@ from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 
-DEFAULT_NDK_CLANG = (
-    "D:/androidsdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/"
-    "windows-x86_64/bin/aarch64-linux-android24-clang.cmd"
-)
+try:
+    from . import ndk_tools
+except ImportError:  # 作为独立脚本运行
+    import ndk_tools  # type: ignore
+
 DEFAULT_HOST_SOURCE = ROOT.parent / "host" / "faee_host" / "faee_host.c"
 DEFAULT_DART_HEADER = ROOT.parent / "host" / "ref" / "dart_api_3.11.5.h"
 
@@ -35,11 +36,14 @@ def _run(cmd: List[str], timeout: int = 300,
 
 class Deployer:
     def __init__(self, work_dir: Path, adb: str = "adb", serial: Optional[str] = None,
-                 clang: str = DEFAULT_NDK_CLANG):
+                 clang: Optional[str] = None, ndk: Optional[str] = None,
+                 nm: Optional[str] = None):
         self.work_dir = work_dir
         self.adb = adb
         self.serial = serial
-        self.clang = clang
+        self.ndk = ndk
+        self.nm = nm
+        self.clang = clang or ndk_tools.find_clang(ndk=ndk)
         self.steps: List[Dict] = []
 
     def _record(self, step: str, ok: bool, detail: str = ""):
@@ -59,6 +63,7 @@ class Deployer:
                       app_version: str, package: str = "",
                       symbols_zip: Optional[Path] = None,
                       nm: Optional[str] = None,
+                      ndk: Optional[str] = None,
                       out: Optional[Path] = None,
                       force: bool = False) -> Path:
         """步骤 1：从 APK 生成 profile。默认不覆盖已存在的 profile。"""
@@ -73,7 +78,8 @@ class Deployer:
         try:
             profile = profile_builder.build_profile(
                 apk, profile_id, app_name, app_version, package=package,
-                work_dir=self.work_dir, symbols_zip=symbols_zip, nm=nm,
+                work_dir=self.work_dir, symbols_zip=symbols_zip,
+                nm=nm or self.nm, ndk=ndk or self.ndk,
             )
         except Exception as exc:
             self._record("profile", False, str(exc))

@@ -6,7 +6,7 @@
     "name": "BilldDesk",
     "package": "com.hsslive.billd_desk_flutter_pro",
     "source": "https://github.com/galaxy-s10/billd-desk",
-    "apk": "C:/Users/yfh/Desktop/BilldDesk_v0.659.0.APK"
+    "apk": "BilldDesk_v0.659.0.APK"
   },
   "target": {
     "android_api": 36,

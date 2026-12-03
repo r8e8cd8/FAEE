@@ -49,19 +49,15 @@ MANGLED_FLAGS = {
     "_ZN4dart6Object5null_E": "null_sentinel",  # faee_host.c 的 NULL_SENTINEL
 }
 
-DEFAULT_NDK_NM = "D:/androidsdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-nm.exe"
+try:
+    from . import ndk_tools
+except ImportError:  # 作为独立脚本运行
+    import ndk_tools  # type: ignore
 
 
-def find_nm(explicit: Optional[str]) -> str:
-    if explicit:
-        return explicit
-    if Path(DEFAULT_NDK_NM).exists():
-        return DEFAULT_NDK_NM
-    for c in ("llvm-nm", "nm"):
-        p = shutil.which(c)
-        if p:
-            return p
-    raise FileNotFoundError("未找到 llvm-nm，请用 --nm 指定")
+def find_nm(explicit: Optional[str], ndk: Optional[str] = None) -> str:
+    """定位 llvm-nm（显式参数 > NDK 环境变量 > PATH）。"""
+    return ndk_tools.find_nm(explicit, ndk)
 
 
 def parse_nm(nm: str, so: Path) -> Dict[str, int]:

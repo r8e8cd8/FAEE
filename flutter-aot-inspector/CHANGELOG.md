@@ -5,6 +5,22 @@
 
 ---
 
+## Unreleased — 2026-12-03（对外分发准备）
+
+让代码在别人的机器上也能跑起来，补齐"发布"的最后一公里：
+
+- **去硬编码**：新增 `runtime/ndk_tools.py`，clang / llvm-nm 按
+  `--ndk` → `ANDROID_NDK_HOME` / `ANDROID_NDK_ROOT` → `ANDROID_HOME/ndk/*` → PATH
+  自动探测；Windows 自动选 `.cmd` / `.exe` 包装器。移除所有 NDK 绝对路径。
+  `profile-build` / `deploy` 均支持 `--ndk` / `--clang` / `--nm`。
+- **profile 可分发**：自动画像不再写入本机 APK 绝对路径（只记文件名）；
+  schema 补齐自动生成 profile 的字段并放宽 `device_model` 必填；
+  两份已有 profile 的 `device_serial` 保留为证据字段，不作为运行前提。
+- **LICENSE**：仓库根新增 MIT 许可证，明确使用 / 修改 / 分发权利。
+- **文档**：新增 `docs/QUICKSTART.md`（从零上手：环境、NDK、设备、分析自己的 App、
+  常见问题）；README 修正过时描述（23/23、E14 状态）并补新增文件索引。
+- **验证**：自动探测工具链下真机一键部署 5/5 通过；离线自检 23/23。
+
 ## v1.0.0 — 2026-12-03
 
 首个可发布版本。完成"通用加载任意 Flutter AOT App"的闭环：从 APK 自动画像到真机启动，

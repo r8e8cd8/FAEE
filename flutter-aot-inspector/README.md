@@ -39,6 +39,8 @@ Flutter/Dart AOT 独立执行与运行时分析框架（正式工程化实现）
 ```
 flutter-aot-inspector/
 ├── README.md                 本文件
+├── CHANGELOG.md              版本变更与已知限制
+├── LICENSE                   MIT 许可证
 ├── faee_cli.py               统一 CLI 入口
 ├── requirements.txt          依赖（当前零三方依赖）
 │
@@ -54,7 +56,10 @@ flutter-aot-inspector/
 │
 ├── runtime/                  Dart VM / Flutter Engine 版本与运行时适配
 │   ├── profile.py            Runtime Profile 加载与校验
-│   └── detect.py             环境识别（当前由 profile 提供，后续自动探测）
+│   ├── detect.py             环境识别（当前由 profile 提供，后续自动探测）
+│   ├── ndk_tools.py          Android NDK 工具链自动探测（去硬编码）
+│   ├── profile_builder.py    APK → profile 自动画像
+│   └── deployer.py           一键部署编排（画像→变体→编译→推送→冒烟）
 │
 ├── discovery/                Library / Closure / Function / 对象发现
 │   └── scanner.py            候选发现接口（对接 e10sig / e9closure）
@@ -67,7 +72,8 @@ flutter-aot-inspector/
 │
 ├── validation/               结果验证、回归测试、证据记录
 │   ├── semantic.py           字段级语义验证
-│   └── regression.py         四路基线回归
+│   ├── regression.py         四路基线回归
+│   └── test_runner.py        统一测试入口（离线 + 可选 e2e）
 │
 ├── config/                   配置与 schema
 │   ├── capability_registry.json        能力注册表（状态 + 证据 + 原因）
@@ -84,7 +90,8 @@ flutter-aot-inspector/
 │   └── baseline_manifest.json
 │
 ├── docs/
-│   └── ARCHITECTURE.md       架构设计文档
+│   ├── ARCHITECTURE.md       架构设计文档
+│   └── QUICKSTART.md         从零上手（新人入口）
 │
 └── tests/
     └── test_smoke.py         离线自检（不依赖设备）
@@ -183,11 +190,14 @@ common (L0)
 
 **硬约束**：任一阶段失败即停止，后续阶段标记 `skipped`（带原因）；最终报告 `passed` 仅当**所有 7 阶段均 ok**。绝不允许某步失败后仍输出"看似成功"的结果。
 
-**实现程度**：`execution/pipeline.py` 目前是阶段接口 + 已验证路径封装；P0 的 `run()` 已能串联部分阶段，但阶段 03/06 尚未独立暴露、失败时未执行阶段未标记 skipped、阶段 04 未真正查 Capability Registry。E14.1 将补齐这些，使 `_parseEntry` 成为第一个端到端样板。详见 `docs/E14.1_TASK.md`。
+**实现程度**：7 阶段流水线已在 E14.1（`c017466`）落地，`_parseEntry` 为端到端样板；E14.2/3（`fe29f57`）补齐错误分类法与证据报告。任一阶段失败即停止、后续阶段标记 skipped，最终 `passed` 仅当 7 阶段全 ok。详见 `docs/E14.1_TASK.md`。
 
 ---
 
 ## 四、快速开始
+
+> **第一次使用？** 先读 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)——从环境准备、NDK 探测到
+> 分析自己 App 的完整步骤，零 Python 三方依赖，照做即可跑通。
 
 ```bash
 cd flutter-aot-inspector
@@ -226,7 +236,7 @@ CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便�
 
 | 验证项 | 结果 |
 |---|---|
-| 离线自检 `tests/test_smoke.py` | **13/13 通过** |
+| 离线自检 `tests/test_smoke.py` | **23/23 通过**（统一入口 `faee_cli.py test`） |
 | 环境识别 `verify` | Android 36 / arm64-v8a / Seeker 与档案一致；`libflutter.so`、`libapp.so` SHA-256 均匹配 |
 | 四路基线回归 `regress` | E6-PASS / E8.1-PASS / E9.1 `81207` / E11 `EN_US` 全过 |
 | 端到端九组 `e2e_validate.py` | **9/9 通过**（feat/fix/security/未知前缀/breaking/scopes/perf/i18n/docs），逐字段与源码预期一致 |
