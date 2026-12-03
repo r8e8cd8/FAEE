@@ -1,9 +1,9 @@
 {
   "experiment": "E22: 真机 dump -> Unicorn PP getter -> decode",
-  "time": "2026-12-03T18:23:32",
+  "time": "2026-12-03T18:24:40",
   "verdict": "PASS",
-  "passed": 2,
-  "total": 2,
+  "passed": 3,
+  "total": 3,
   "cases": [
     {
       "source": "e21_dump.log",
@@ -22,7 +22,7 @@
         "pp_getter_returned_tagged": true,
         "reached_park": true,
         "no_error": true,
-        "decoded_cid_94": true,
+        "decoded_cid_supported": true,
         "decoded_value_matches_truth": true
       },
       "ok": true
@@ -44,7 +44,29 @@
         "pp_getter_returned_tagged": true,
         "reached_park": true,
         "no_error": true,
-        "decoded_cid_94": true,
+        "decoded_cid_supported": true,
+        "decoded_value_matches_truth": true
+      },
+      "ok": true
+    },
+    {
+      "source": "e21_dump3.log",
+      "truth": "中文-unicode-42",
+      "reloc_tagged": "0x22010201",
+      "pp_getter_x0": "0x22010201",
+      "decoded": {
+        "ok": true,
+        "cid": 95,
+        "length": 13,
+        "value": "中文-unicode-42",
+        "header": "0x5f35c",
+        "raw_bytes": "2d4e87652d0075006e00690063006f00640065002d0034003200"
+      },
+      "checks": {
+        "pp_getter_returned_tagged": true,
+        "reached_park": true,
+        "no_error": true,
+        "decoded_cid_supported": true,
         "decoded_value_matches_truth": true
       },
       "ok": true

@@ -85,14 +85,14 @@ def main():
         x0 = uc.reg_read(AC.UC_ARM64_REG_X0)
         pc = uc.reg_read(AC.UC_ARM64_REG_PC)
 
-        raw = bytes(uc.mem_read(obj, 32))
-        got_slots = {i: struct.unpack("<I", raw[i * 4:i * 4 + 4])[0] for i in range(8)}
+        raw = bytes(uc.mem_read(obj, 64))
+        got_slots = {i: struct.unpack("<I", raw[i * 4:i * 4 + 4])[0] for i in range(16)}
         dec = decode_onebyte(got_slots)
         checks = {
             "pp_getter_returned_tagged": x0 == tagged,
             "reached_park": pc == PARK,
             "no_error": err is None,
-            "decoded_cid_94": dec.get("cid") == 94,
+            "decoded_cid_supported": dec.get("cid") in (94, 95),
             "decoded_value_matches_truth": dec.get("value") == truth,
         }
         ok = all(checks.values())

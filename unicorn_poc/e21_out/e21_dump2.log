@@ -1,21 +1,21 @@
 [FAEE] stage=e21dump dir=/data/local/tmp/faee_billd
 [FAEE] dlopen libflutter.so + libapp.so OK
-[FAEE] bias(flutter)=0x6eed727000 bias(app)=0x6ec6629000
+[FAEE] bias(flutter)=0x723dc2c000 bias(app)=0x722b621000
 [FAEE] Dart_Initialize 指纹校验通过
 [FAEE] Flags::initialized_ 0 -> 1
 [FAEE] FLAG_precompiled_mode 0 -> 1
 [FAEE] Dart_Initialize ...
 [FAEE] Dart_Initialize 返回 NULL
-[FAEE] BSS(VM): bss_offset=0x5c0060 bss=0x6ec6df9060
-[FAEE]   slot[0] 0x6eee05fcf0 -> 0x6eee08d794
-[FAEE]   slot[1] 0x6eee060220 -> 0x6eee08dcc4
-[FAEE]   slot[2] 0x6eee060180 -> 0x6eee08dc24
-[FAEE] BSS(ISO): bss_offset=0x5a9738 bss=0x6ec6df9078
-[FAEE]   slot[0] 0x0 -> 0x6eee08d794
-[FAEE]   slot[1] 0x0 -> 0x6eee08dcc4
-[FAEE]   slot[2] 0x0 -> 0x6eee08dc24
+[FAEE] BSS(VM): bss_offset=0x5c0060 bss=0x722bdf1060
+[FAEE]   slot[0] 0x723e564cf0 -> 0x723e592794
+[FAEE]   slot[1] 0x723e565220 -> 0x723e592cc4
+[FAEE]   slot[2] 0x723e565180 -> 0x723e592c24
+[FAEE] BSS(ISO): bss_offset=0x5a9738 bss=0x722bdf1078
+[FAEE]   slot[0] 0x0 -> 0x723e592794
+[FAEE]   slot[1] 0x0 -> 0x723e592cc4
+[FAEE]   slot[2] 0x0 -> 0x723e592c24
 [FAEE] Dart_CreateIsolateGroup ...
-[FAEE] isolate=0xb400007015e9b260
+[FAEE] isolate=0xb400007322207730
 [FAEE] EnterScope OK
 
 ----- E3-5 元数据探测 -----
@@ -26,7 +26,7 @@
 [FAEE] Dart_ExitIsolate -> current NULL
 [FAEE] Dart_IsolateMakeRunnable 返回 NULL
 [FAEE] runnable 后 EnterIsolate OK
-[E21DUMP] hb=0x6d00000000 null=0x6d00008081 tagged=0x6d00680389 untagged=0x6d00680388 cid=94
+[E21DUMP] hb=0x7100000000 null=0x7100008081 tagged=0x7100680389 untagged=0x7100680388 cid=94
 [E21DUMP] truth="second-probe-42" len=15
 [E21DUMP] slot[0]=0x0005e25c
 [E21DUMP] slot[1]=0x00000000
@@ -36,3 +36,11 @@
 [E21DUMP] slot[5]=0x702d646e
 [E21DUMP] slot[6]=0x65626f72
 [E21DUMP] slot[7]=0x0032342d
+[E21DUMP] slot[8]=0x00000000
+[E21DUMP] slot[9]=0x00000000
+[E21DUMP] slot[10]=0x00000000
+[E21DUMP] slot[11]=0x00000000
+[E21DUMP] slot[12]=0x00000000
+[E21DUMP] slot[13]=0x00000000
+[E21DUMP] slot[14]=0x00000000
+[E21DUMP] slot[15]=0x00000000

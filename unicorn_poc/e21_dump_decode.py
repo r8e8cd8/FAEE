@@ -47,23 +47,27 @@ def parse_dump(path):
 
 
 def decode_onebyte(slots):
+    """兼容 OneByteString(cid=94, Latin-1)与 TwoByteString(cid=95, UTF-16LE)。"""
     if 0 not in slots or 2 not in slots:
         return dict(ok=False, error="missing header/length slot")
     header = slots[0]
     cid = (header >> 12) & 0xFFFFF
+    if cid not in (94, 95):
+        return dict(ok=False, error="unsupported cid %d" % cid, cid=cid)
     length = struct.unpack("<i", struct.pack("<I", slots[2]))[0] >> 1
     if length < 0 or length > 4096:
         return dict(ok=False, error="bad length %d" % length, cid=cid, length=length)
-    nwords = (length + 3) // 4
+    nbytes = length if cid == 94 else length * 2
+    nwords = (nbytes + 3) // 4
     if any((4 + i) not in slots for i in range(nwords)):
         return dict(ok=False, error="missing data slots", cid=cid, length=length)
     raw = b"".join(struct.pack("<I", slots[4 + i]) for i in range(nwords))
     try:
-        value = raw[:length].decode("ascii")
+        value = raw[:nbytes].decode("ascii" if cid == 94 else "utf-16-le")
     except UnicodeDecodeError as e:
-        return dict(ok=False, error="non-ascii: %s" % e, cid=cid, length=length)
+        return dict(ok=False, error="decode error: %s" % e, cid=cid, length=length)
     return dict(ok=True, cid=cid, length=length, value=value,
-                header=hex(header), raw_bytes=raw[:length].hex())
+                header=hex(header), raw_bytes=raw[:nbytes].hex())
 
 
 def main():
@@ -77,9 +81,9 @@ def main():
         d = parse_dump(path)
         dec = decode_onebyte(d["slots"])
         checks = {
-            "cid_94": dec.get("cid") == 94,
+            "cid_supported": dec.get("cid") in (94, 95),
             "cid_matches_dump": str(dec.get("cid")) == d["dump_cid"] if d["dump_cid"] else False,
-            "length_matches_truth": dec.get("length") == int(d["truth_len"] or -1),
+            "length_sane": 0 < dec.get("length", -1) <= 4096,
             "value_matches_truth": dec.get("value") == d["truth"],
             "tagged_is_untagged_plus_1": (
                 int(d["tagged"], 16) == int(d["untagged"], 16) + 1

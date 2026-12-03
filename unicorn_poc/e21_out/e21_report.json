@@ -1,17 +1,17 @@
 {
   "experiment": "E21: 真机 dump -> 离线 decode 最小闭环",
-  "time": "2026-12-03T18:22:35",
+  "time": "2026-12-03T18:24:31",
   "verdict": "PASS",
-  "passed": 2,
-  "total": 2,
+  "passed": 3,
+  "total": 3,
   "cases": [
     {
       "dump": {
         "source": "e21_dump.log",
-        "hb": "6d00000000",
+        "hb": "7300000000",
         "null": null,
-        "tagged": "6d00680389",
-        "untagged": "6d00680388",
+        "tagged": "7300680389",
+        "untagged": "7300680388",
         "dump_cid": "94",
         "truth": "FAEE-E21-object",
         "truth_len": "15",
@@ -23,7 +23,15 @@
           "4": 1162166598,
           "5": 825378093,
           "6": 1784835885,
-          "7": 7627621
+          "7": 7627621,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0
         }
       },
       "decoded": {
@@ -35,9 +43,9 @@
         "raw_bytes": "464145452d4532312d6f626a656374"
       },
       "checks": {
-        "cid_94": true,
+        "cid_supported": true,
         "cid_matches_dump": true,
-        "length_matches_truth": true,
+        "length_sane": true,
         "value_matches_truth": true,
         "tagged_is_untagged_plus_1": true
       },
@@ -46,10 +54,10 @@
     {
       "dump": {
         "source": "e21_dump2.log",
-        "hb": "6d00000000",
+        "hb": "7100000000",
         "null": null,
-        "tagged": "6d00680389",
-        "untagged": "6d00680388",
+        "tagged": "7100680389",
+        "untagged": "7100680388",
         "dump_cid": "94",
         "truth": "second-probe-42",
         "truth_len": "15",
@@ -61,7 +69,15 @@
           "4": 1868785011,
           "5": 1882023022,
           "6": 1700949874,
-          "7": 3290157
+          "7": 3290157,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0
         }
       },
       "decoded": {
@@ -73,9 +89,55 @@
         "raw_bytes": "7365636f6e642d70726f62652d3432"
       },
       "checks": {
-        "cid_94": true,
+        "cid_supported": true,
         "cid_matches_dump": true,
-        "length_matches_truth": true,
+        "length_sane": true,
+        "value_matches_truth": true,
+        "tagged_is_untagged_plus_1": true
+      },
+      "ok": true
+    },
+    {
+      "dump": {
+        "source": "e21_dump3.log",
+        "hb": "7300000000",
+        "null": null,
+        "tagged": "7300680389",
+        "untagged": "7300680388",
+        "dump_cid": "95",
+        "truth": "中文-unicode-42",
+        "truth_len": "17",
+        "slots": {
+          "0": 389980,
+          "1": 0,
+          "2": 26,
+          "3": 0,
+          "4": 1703366189,
+          "5": 7667757,
+          "6": 6881390,
+          "7": 7274595,
+          "8": 6619236,
+          "9": 3407917,
+          "10": 50,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0
+        }
+      },
+      "decoded": {
+        "ok": true,
+        "cid": 95,
+        "length": 13,
+        "value": "中文-unicode-42",
+        "header": "0x5f35c",
+        "raw_bytes": "2d4e87652d0075006e00690063006f00640065002d0034003200"
+      },
+      "checks": {
+        "cid_supported": true,
+        "cid_matches_dump": true,
+        "length_sane": true,
         "value_matches_truth": true,
         "tagged_is_untagged_plus_1": true
       },

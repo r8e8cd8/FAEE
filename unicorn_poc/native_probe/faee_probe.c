@@ -1593,7 +1593,7 @@ int main(int argc, char** argv) {
                (unsigned long long)op, (unsigned long long)u,
                (int)((*(uint32_t*)u >> 12) & 0xFFFFF));
         printf("[E21DUMP] truth=\"%s\" len=%d\n", cs ? cs : "?", cs ? (int)strlen(cs) : -1);
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < 16; i++)
             printf("[E21DUMP] slot[%d]=0x%08x\n", i, *(uint32_t*)(u + i*4));
         FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
         return 0;
