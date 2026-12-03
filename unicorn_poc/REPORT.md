@@ -391,3 +391,16 @@ NORTH_STAR 第一阶段两个缺口(端到端执行、断点查看)首次同时�
 - **P2 包装层验证 7/7**（`p1_p2_out/p1_p2_report.json`）：用真机绑定的 `main@0x6ba69c` 实际执行 wrapper，入口/body/返回后三断点、单步、无错误、返回值带回。
 
 **严格边界**：`main` body `0x7bf780` 被替换为 `mov x0,#2; ret` 验证桩，只验证包装层调用链，不是 body 业务语义；PP/dispatch 表由沙箱显式构造；设备离线，未与真机结果对照。真实业务函数语义执行仍依赖真机快照与新 e9closure 绑定。
+
+## E24 —— App 私有业务函数真实语义端到端（M1 达成，2026-12-03 22:20）
+
+**新设备**（小米 nabu / 792884ac / Android 11 API 30，旧设备是 API 36）上线，完成真机取证 + 端到端闭环。这解决了上面"真实业务函数语义执行仍依赖真机快照与新 e9closure 绑定"的缺口。
+
+1. **环境实证**：部署 host + so 到新设备，`e3` 冒烟全通（Dart_Initialize 指纹校验、CreateIsolateGroup、runnable、RootLibrary=Rbi）——profile 的 so 内部偏移跨设备通用，与 API 版本无关。
+2. **e9closure 取证**：529 实例 / 172 去重 / 0 SEGV。`main=fn003d1ac1@0x6ba69c` 与旧设备逐字一致；筛出 App 私有库 `pri` 的小函数 **`ddg`（fn=00398381，入口 0x3d66c8，值参数 1、无 named）**。
+3. **真机 truth**：`e9invoke ddg n:1 i:<v>` 18 组逐值验证。静态反汇编 inner `0x3d6710` 独立得出语义是 **ASCII 大写转小写**（`cmp #0x41/#0x5a`，`A<=x<=Z` 时 `x+=0x20`），真机逐值完全吻合：`ddg(65)=97(A→a)`、`ddg(90)=122(Z→z)`、小写与非字母不变、负数与大整数保持。
+4. **E24 端到端**：脚本 `e24_business_e2e.py` 在 Unicorn 里执行 `ddg` + inner `0x3d6710` 的**真实机器码**（非验证桩），Sm i 编解码参数/返回（`x1=value<<1` 传入，`x0=result<<1` 解码），每轮独立 Unicorn 实例。**18/18 与真机逐值一致**，断点快照记录 entry/inner 两处内部寄存器（`smi_arg` 正确解析）。报告 `e24_out/e24_report.json`。
+
+**这是第一个"App 私有业务函数 + 真实语义 + 真机逐值对照"三合一的 M1 里程碑**，比 E23（core 函数 identityHashCode + 验证桩 dispatch 表项，只证明调用链）实质性更强。
+
+**边界**：`ddg` 是纯整数函数（Smi 编解码），不依赖 PP/dispatch/对象池；boxing 路径 `0x7ba44c`（堆分配返回）小整数未走到；带复杂对象参数、依赖真实对象池的函数（`main` body 803 指令）仍未端到端执行。证据日志：`analysis/new_device/`（e3_smoke / e9closure / e10sig / e9invoke_trials / ddg_truth / ddg_letters）。

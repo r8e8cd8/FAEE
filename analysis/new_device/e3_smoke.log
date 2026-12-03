@@ -1,0 +1,20 @@
+[FAEE] BSS(ISO): bss_offset=0x5a9738 bss=0x756755c078
+[FAEE]   slot[0] 0x0 -> 0x756a653794
+[FAEE]   slot[1] 0x0 -> 0x756a653cc4
+[FAEE]   slot[2] 0x0 -> 0x756a653c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb4000075ede8f700
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "Rbi" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E3-PASS-CANDIDATE] runnable 达成（待真机复现确认）
+
+[FAEE] 完成 stage=e3。本轮仅编译验证，未上真机。

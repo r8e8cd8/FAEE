@@ -30,6 +30,7 @@
 | E19 / E20 | tagged 堆、THR、PP getter 56/56、dispatch 6/6 | 恢复运行时状态的最小子集 |
 | E21 / E22 | 真机 dump → 离线 decode → Unicorn 重放，3/3 | 对象快照进入沙箱 |
 | E23 | 带调用链的真实函数端到端执行 + 6 个断点快照，7/7 | 端到端机制 + 断点调试首通 |
+| **E24** | **App 私有业务函数 `ddg` 真实语义端到端，18/18 与真机逐值一致** | **M1：独立执行真实业务函数 + 语义正确** |
 | P0 | `target_function.json`：真机绑定的 App 私有函数 `main@0x6ba69c` + 依赖清单 | 阶段 1 目标函数选定 |
 | P1/P2/P3 | `fae_engine.py` 模块化；引擎自测 5/5、`main` wrapper 执行 7/7（body 为验证桩）、调试器 7/7 | 加载器/RuntimeContext/调用引擎/Debugger/ObjectViewer 首版 |
 | P4（部分） | LocalSend `libapp.so` 3 个 PT_LOAD 逐字节一致、snapshot 符号可解析 | 跨 App 加载器适配（不含函数执行） |
@@ -51,9 +52,20 @@
 
 边界：`main` body 被替换成 `mov x0,#2; ret` 验证桩，只验证包装层调用链，不验证业务语义；PP/dispatch 表仍由沙箱显式构造；设备离线，未与真机结果对照。调试器已补齐条件断点、逐指令 Trace、调用记录、改寄存器后继续、暂停/继续/重置（7/7），但仍是 ARM64 机器码级，不映射到 Dart 变量。LocalSend 只完成加载器适配，未执行函数。
 
+### E24 —— M1 达成（2026-12-03 22:20，新设备 792884ac）
+
+新设备（小米 nabu / Android 11）上线后完成真机取证 + 端到端闭环：
+
+- **环境实证**：`e3` 冒烟全通（Dart_Initialize 指纹校验、CreateIsolateGroup、runnable、RootLibrary=Rbi），证明 profile 的 so 内部偏移跨设备通用（旧设备 API 36 → 新设备 API 30）。
+- **e9closure**：529 实例 / 172 去重 / 0 SEGV，`main=fn003d1ac1` 与旧设备逐字一致；`ddg=fn00398381@0x3d66c8`（lib=pri，App 私有库）。
+- **真机 truth**：`e9invoke ddg` 18 组逐值验证，发现真实语义是 ASCII 大写转小写（`ddg(65)=97`、`ddg(90)=122`、非字母不变）。
+- **E24 端到端**：Unicorn 执行 `ddg` + inner `0x3d6710` 的**真实机器码**（非验证桩），18/18 与真机逐值一致，含断点快照记录内部寄存器。这是第一个"App 私有业务函数 + 真实语义 + 真机对照"三合一的 M1 里程碑，彻底超越 E23 的 core 函数 + 验证桩。
+
+边界：`ddg` 是纯整数函数（Smi 编解码），不依赖 PP/dispatch/对象池；带复杂对象参数、依赖真实对象池的函数（如 `main` body 803 指令）仍未端到端执行。
+
 ### 仍缺的核心一环（更新后）
 
-- **App 私有业务函数的真实语义执行**：设备在线扫 `e9closure` 拿更小的业务函数绑定，并把真实 dispatch 表/对象池内容填进沙箱；`main` body 这类 803 指令的大函数放在最后。
+- **复杂对象参数函数**：`main` body 这类依赖真实 PP/dispatch/对象池内容的大函数，需快照反序列化。
 - **跨 App 端到端**：LocalSend 加载器已验证，但缺真机入口绑定和该版本的 PP/dispatch/对象布局适配。
 - **Dart 级对象覆盖**：目前只解 String cid 94/95，Array/List/Map/Instance 未做。
 

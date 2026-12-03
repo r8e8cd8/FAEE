@@ -1,0 +1,206 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+[FAEE] stage=e9closure dir=/data/local/tmp/faee_billd
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x73aa76d000 bias(app)=0x73a7b69000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x5c0060 bss=0x73a8339060
+[FAEE]   slot[0] 0x73ab0a5cf0 -> 0x73ab0d3794
+[FAEE]   slot[1] 0x73ab0a6220 -> 0x73ab0d3cc4
+[FAEE]   slot[2] 0x73ab0a6180 -> 0x73ab0d3c24
+[FAEE] BSS(ISO): bss_offset=0x5a9738 bss=0x73a8339078
+[FAEE]   slot[0] 0x0 -> 0x73ab0d3794
+[FAEE]   slot[1] 0x0 -> 0x73ab0d3cc4
+[FAEE]   slot[2] 0x0 -> 0x73ab0d3c24
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb40000742ec8f700
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "Rbi" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3] ===== Closure 对象取证（只读）=====
+[E9.3] heap_base=0x7200000000 filter=""
+[E9.3] Closure 实例 529 个，去重 172 个（按 function），SEGV段 0
+[E9.3]   _lUa@10040228                            fn=00371181 entry=0x73a7d91e10 prag=0 code=1 x3 lib=?
+[E9.3]   _Bnb@5048458                             fn=003721c1 entry=0x73a7d98878 prag=0 code=1 x3 lib=?
+[E9.3]   _Wnb@5048458                             fn=00372241 entry=0x73a81ae0a0 prag=0 code=1 x4 lib=?
+[E9.3]   _Unb@5048458                             fn=00372701 entry=0x73a7d9a284 prag=0 code=1 x4 lib=?
+[E9.3]   _Vnb@5048458                             fn=00372741 entry=0x73a7d9a318 prag=0 code=1 x4 lib=?
+[E9.3]   _Tnb@5048458                             fn=00372841 entry=0x73a7d9a62c prag=0 code=1 x4 lib=?
+[E9.3]   _mkb@15069316                            fn=00372981 entry=0x73a7d9ac7c prag=0 code=1 x3 lib=?
+[E9.3]   _qxb@15069316                            fn=00372a81 entry=0x73a7d9ae10 prag=0 code=1 x3 lib=?
+[E9.3]   _uriBaseClosure@15069316                 fn=00372b81 entry=0x73a7d9af9c prag=0 code=1 x3 lib=?
+[E9.3]   _tyb@15069316                            fn=00373341 entry=0x73a7da384c prag=0 code=1 x3 lib=?
+[E9.3]   _eRa@0150898                             fn=003743c1 entry=0x73a7da5808 prag=0 code=1 x3 lib=?
+[E9.3]   identityHashCode                         fn=00374b01 entry=0x73a7da70d8 prag=0 code=1 x3 lib=?
+[E9.3]   _ldb@0150898                             fn=00374b81 entry=0x73a8219734 prag=0 code=1 x3 lib=?
+[E9.3]   _handleMessage@1026248                   fn=00375081 entry=0x73a7daae3c prag=0 code=1 x3 lib=dart:isolate
+[E9.3]   _Rcc@42110992                            fn=00375481 entry=0x73a7dac918 prag=0 code=1 x3 lib=dgi
+[E9.3]   zdc                                      fn=003759c1 entry=0x73a7daff68 prag=0 code=1 x3 lib=fgi
+[E9.3]   _Kac@28022608                            fn=00375cc1 entry=0x73a81ae0a0 prag=0 code=1 x3 lib=Qfi
+[E9.3]   Qcc                                      fn=00375d41 entry=0x73a7db0de0 prag=0 code=1 x3 lib=dgi
+[E9.3]   Lac                                      fn=00375dc1 entry=0x73a7db0ea4 prag=0 code=1 x3 lib=Qfi
+[E9.3]   _Nkb@17065589                            fn=00376201 entry=0x73a7db25f0 prag=0 code=1 x3 lib=?
+[E9.3]   _Mkb@17065589                            fn=00376f81 entry=0x73a7dba044 prag=0 code=1 x3 lib=?
+[E9.3]   qGd                                      fn=00379181 entry=0x73a7dcdc64 prag=0 code=1 x3 lib=Dmi
+[E9.3]   _SRc@206331911                           fn=003795c1 entry=0x73a7dcfa04 prag=0 code=1 x3 lib=iii
+[E9.3]   rGd                                      fn=0037d441 entry=0x73a7deb9ec prag=0 code=1 x3 lib=Dmi
+[E9.3]   pGd                                      fn=0037d481 entry=0x73a7deba24 prag=0 code=1 x3 lib=Dmi
+[E9.3]   Ht._@17065589                            fn=0037df81 entry=0x73a7df80f8 prag=0 code=1 x3 lib=dart:ui
+[E9.3]   ot._@17065589                            fn=0037dfc1 entry=0x73a7df8180 prag=0 code=1 x3 lib=dart:ui
+[E9.3]   Lyd                                      fn=00380501 entry=0x73a7dfb658 prag=0 code=1 x3 lib=omi
+[E9.3]   _Qwd@280042876                           fn=00380581 entry=0x73a7dfc0a8 prag=0 code=1 x3 lib=mmi
+[E9.3]   _Rk@4220832                              fn=003815c1 entry=0x73a7e0c480 prag=0 code=1 x3 lib=dart:collection
+[E9.3]   zie                                      fn=00383801 entry=0x73a7e20e58 prag=0 code=1 x3 lib=qki
+[E9.3]   _hLc@188019562                           fn=00383841 entry=0x73a7e20e8c prag=0 code=1 x3 lib=Ohi
+[E9.3]   Xwc                                      fn=00383881 entry=0x73a7e21de0 prag=0 code=1 x3 lib=qki
+[E9.3]   max                                      fn=00384141 entry=0x73a7e2e4f0 prag=0 code=1 x6 lib=?
+[E9.3]   _NDd@300282460                           fn=00387681 entry=0x73a8219734 prag=0 code=1 x3 lib=Ami
+[E9.3]   _Vdd@283042623                           fn=00388a41 entry=0x73a7e6d6f8 prag=0 code=1 x3 lib=Tli
+[E9.3]   Dwc                                      fn=00388bc1 entry=0x73a7e74e50 prag=0 code=1 x3 lib=qki
+[E9.3]   _oed@283042623                           fn=00388d41 entry=0x73a7e78438 prag=0 code=1 x3 lib=Tli
+[E9.3]   _Dzd@283042623                           fn=00388d81 entry=0x73a7e78468 prag=0 code=1 x3 lib=Tli
+[E9.3]   _zzd@283042623                           fn=00388e41 entry=0x73a7e78508 prag=0 code=1 x3 lib=Tli
+[E9.3]   _fLc@188019562                           fn=00389101 entry=0x73a7e7d3e0 prag=0 code=1 x3 lib=Ohi
+[E9.3]   _nNc@189247952                           fn=00389141 entry=0x73a7e7d62c prag=0 code=1 x3 lib=Qhi
+[E9.3]   kLc                                      fn=00389181 entry=0x73a7e7d660 prag=0 code=1 x3 lib=qki
+[E9.3]   _Toe@415302920                           fn=00389381 entry=0x73a7e83910 prag=0 code=1 x3 lib=Mki
+[E9.3]   _Uoe@415302920                           fn=003893c1 entry=0x73a7e83940 prag=0 code=1 x3 lib=Mki
+[E9.3]   _FFd@444296176                           fn=003895c1 entry=0x73a821b254 prag=0 code=1 x3 lib=zgi
+[E9.3]   _FFd@437232524                           fn=003897c1 entry=0x73a7e880ac prag=0 code=1 x3 lib=sgi
+[E9.3]   _GJd@307319124                           fn=00389901 entry=0x73a7e8a4a0 prag=0 code=1 x3 lib=Hmi
+[E9.3]   identical                                fn=0038af41 entry=0x73a7e9f680 prag=0 code=1 x3 lib=?
+[E9.3]   _hDf@819206049                           fn=0038b541 entry=0x73a7ea0f40 prag=0 code=1 x3 lib=Eei
+[E9.3]   WCf                                      fn=0038b581 entry=0x73a7ea0f70 prag=0 code=1 x3 lib=qei
+[E9.3]   _XCf@814363018                           fn=0038b8c1 entry=0x73a7ea1dac prag=0 code=1 x3 lib=qei
+[E9.3]   _obf@645165596                           fn=0038c4c1 entry=0x73a7ead09c prag=0 code=1 x3 lib=Xpi
+[E9.3]   tnb                                      fn=0038d001 entry=0x73a7eb004c prag=0 code=1 x3 lib=?
+[E9.3]   ICb                                      fn=0038fc41 entry=0x73a7ec5b78 prag=0 code=1 x3 lib=dart:_http
+[E9.3]   ocb                                      fn=0038fd41 entry=0x73a7ec6b84 prag=0 code=1 x3 lib=dart:core
+[E9.3]   _cbf@640184022                           fn=003903c1 entry=0x73a7ec9ac8 prag=0 code=1 x3 lib=yei
+[E9.3]   _Ybe@382452173                           fn=00390801 entry=0x73a8219734 prag=0 code=1 x3 lib=fki
+[E9.3]   _Rfb@1026248                             fn=00390a01 entry=0x73a7ed246c prag=0 code=1 x3 lib=dart:isolate
+[E9.3]   _jec@51240726                            fn=00390b01 entry=0x73a7ed2ca4 prag=0 code=1 x3 lib=Zki
+[E9.3]   _Bzd@283042623                           fn=00391a41 entry=0x73a7edceb4 prag=0 code=1 x3 lib=Tli
+[E9.3]   _cqe@424222615                           fn=003928c1 entry=0x73a814235c prag=0 code=1 x3 lib=Nki
+[E9.3]   hqe                                      fn=00392901 entry=0x73a7ef1f54 prag=0 code=1 x3 lib=Nki
+[E9.3]   lNe                                      fn=00393041 entry=0x73a7ef388c prag=0 code=1 x3 lib=Spi
+[E9.3]   _gEc@503408280                           fn=00394501 entry=0x73a7f0a75c prag=0 code=1 x3 lib=Kfi
+[E9.3]   _gEc@241142888                           fn=00394681 entry=0x73a7f0b4d8 prag=0 code=1 x3 lib=Uii
+[E9.3]   _yyc@380099430                           fn=003947c1 entry=0x73a7f14840 prag=0 code=1 x3 lib=Zni
+[E9.3]   xRd                                      fn=00395181 entry=0x73a7f17b08 prag=0 code=1 x3 lib=hmi
+[E9.3]   _FFd@439099969                           fn=00395381 entry=0x73a7f19f04 prag=0 code=1 x3 lib=ugi
+[E9.3]   _JUd@439099969                           fn=003953c1 entry=0x73a7f19f1c prag=0 code=1 x3 lib=ugi
+[E9.3]   _FFd@441391311                           fn=00395501 entry=0x73a7f19f04 prag=0 code=1 x3 lib=wgi
+[E9.3]   _FFd@440470698                           fn=00395b81 entry=0x73a7f19f04 prag=0 code=1 x3 lib=vgi
+[E9.3]   oIb                                      fn=00397401 entry=0x73a7f2b808 prag=0 code=1 x3 lib=oji
+[E9.3]   oIb                                      fn=00397441 entry=0x73a7f2b948 prag=0 code=1 x3 lib=dart:ui
+[E9.3]   oIb                                      fn=00397481 entry=0x73a7f2b980 prag=0 code=1 x3 lib=Bji
+[E9.3]   SC                                       fn=00397541 entry=0x73a7f2c880 prag=0 code=1 x3 lib=?
+[E9.3]   oIb                                      fn=00397581 entry=0x73a7f2c8b8 prag=0 code=1 x3 lib=dart:ui
+[E9.3]   oIb                                      fn=003975c1 entry=0x73a7f2c8f0 prag=0 code=1 x3 lib=Wji
+[E9.3]   _tZc@220072678                           fn=00397601 entry=0x73a7f3225c prag=0 code=1 x3 lib=zii
+[E9.3]   _Tl@3099033                              fn=00397a41 entry=0x73a7f37b88 prag=0 code=1 x3 lib=dart:_compact_hash
+[E9.3]   _Tl@3099033                              fn=00397ac1 entry=0x73a7f37c50 prag=0 code=1 x3 lib=dart:_compact_hash
+[E9.3]   ddg                                      fn=00398381 entry=0x73a7f3f6c8 prag=0 code=1 x3 lib=pri
+[E9.3]   cdg                                      fn=003983c1 entry=0x73a7f3f744 prag=0 code=1 x3 lib=pri
+[E9.3]   ezf                                      fn=00398601 entry=0x73a7f42aac prag=0 code=1 x3 lib=pri
+[E9.3]   fzf                                      fn=00398641 entry=0x73a7f42b2c prag=0 code=1 x3 lib=pri
+[E9.3]   _Xib@4220832                             fn=00399741 entry=0x73a7f5c834 prag=0 code=1 x3 lib=?
+[E9.3]   Qk                                       fn=00399781 entry=0x73a7f5c908 prag=0 code=1 x3 lib=dart:core
+[E9.3]   _VWf@1032309310                          fn=0039b481 entry=0x73a7f7776c prag=0 code=1 x3 lib=Jri
+[E9.3]   _Rad@238181401                           fn=0039d301 entry=0x73a7f9c83c prag=0 code=1 x3 lib=Rii
+[E9.3]   _Rad@224286899                           fn=0039e301 entry=0x73a7fa5534 prag=0 code=1 x3 lib=Dii
+[E9.3]   _Cae@372170175                           fn=003a0a41 entry=0x73a7fbd608 prag=0 code=1 x3 lib=Rni
+[E9.3]   _tRd@333070758                           fn=003a1341 entry=0x73a81ae0a0 prag=0 code=1 x3 lib=kni
+[E9.3]   _Olg@1154069709                          fn=003a5501 entry=0x73a7fe6550 prag=0 code=1 x3 lib=nvi
+[E9.3]   _uIf@931117017                           fn=003a5641 entry=0x73a7fe89c4 prag=0 code=1 x3 lib=lvi
+[E9.3]   _uIf@930249435                           fn=003a5701 entry=0x73a7fe8b54 prag=0 code=1 x3 lib=kvi
+[E9.3]   _uIf@929493561                           fn=003a57c1 entry=0x73a7fe8ce4 prag=0 code=1 x3 lib=jvi
+[E9.3]   _uIf@928069956                           fn=003a5881 entry=0x73a7fe8e5c prag=0 code=1 x3 lib=ivi
+[E9.3]   _uIf@927309820                           fn=003a5941 entry=0x73a7fe8fec prag=0 code=1 x3 lib=hvi
+[E9.3]   _uIf@926009234                           fn=003a5a01 entry=0x73a7fe9164 prag=0 code=1 x3 lib=gvi
+[E9.3]   _uIf@925226699                           fn=003a5ac1 entry=0x73a7fe92f4 prag=0 code=1 x3 lib=fvi
+[E9.3]   _uIf@924159089                           fn=003a5b81 entry=0x73a7fe946c prag=0 code=1 x3 lib=evi
+[E9.3]   _uIf@923166658                           fn=003a5c41 entry=0x73a7fe95fc prag=0 code=1 x3 lib=dvi
+[E9.3]   _uIf@922308126                           fn=003a5d01 entry=0x73a7fe978c prag=0 code=1 x3 lib=cvi
+[E9.3]   _uIf@921280080                           fn=003a5dc1 entry=0x73a7fe9904 prag=0 code=1 x3 lib=bvi
+[E9.3]   _uIf@920417788                           fn=003a5e81 entry=0x73a7fe9a94 prag=0 code=1 x3 lib=avi
+[E9.3]   _uIf@919377861                           fn=003a5f41 entry=0x73a7fe9c24 prag=0 code=1 x3 lib=Zui
+[E9.3]   _uIf@918397283                           fn=003a6001 entry=0x73a7fe9db4 prag=0 code=1 x3 lib=Yui
+[E9.3]   _uIf@917485455                           fn=003a60c1 entry=0x73a7fe9f44 prag=0 code=1 x3 lib=Xui
+[E9.3]   _uIf@916383858                           fn=003a6181 entry=0x73a7fea0d4 prag=0 code=1 x3 lib=Wui
+[E9.3]   _uIf@915315396                           fn=003a6241 entry=0x73a7fea264 prag=0 code=1 x3 lib=Vui
+[E9.3]   _uIf@914456944                           fn=003a6301 entry=0x73a7fea3f4 prag=0 code=1 x3 lib=Uui
+[E9.3]   _uIf@913209703                           fn=003a63c1 entry=0x73a7fea584 prag=0 code=1 x3 lib=Tui
+[E9.3]   _uIf@912166994                           fn=003a6481 entry=0x73a7fea714 prag=0 code=1 x3 lib=Sui
+[E9.3]   _uIf@911358284                           fn=003a6541 entry=0x73a7fea8a4 prag=0 code=1 x3 lib=Rui
+[E9.3]   _uIf@910050614                           fn=003a6601 entry=0x73a7feaa34 prag=0 code=1 x3 lib=Qui
+[E9.3]   _uIf@909510465                           fn=003a66c1 entry=0x73a7feabb0 prag=0 code=1 x3 lib=Pui
+[E9.3]   _uIf@908493575                           fn=003a6781 entry=0x73a7fead2c prag=0 code=1 x3 lib=Oui
+[E9.3]   _uIf@907029833                           fn=003a6841 entry=0x73a7feaea8 prag=0 code=1 x3 lib=Nui
+[E9.3]   _uIf@906271363                           fn=003a6901 entry=0x73a7feb024 prag=0 code=1 x3 lib=Mui
+[E9.3]   _uIf@905201361                           fn=003a69c1 entry=0x73a7feb1a0 prag=0 code=1 x3 lib=Lui
+[E9.3]   _uIf@904113648                           fn=003a6a81 entry=0x73a7feb31c prag=0 code=1 x3 lib=Kui
+[E9.3]   _uIf@903215992                           fn=003a6b41 entry=0x73a7feb498 prag=0 code=1 x3 lib=Jui
+[E9.3]   _uIf@902104730                           fn=003a6c01 entry=0x73a7feb614 prag=0 code=1 x3 lib=Iui
+[E9.3]   _uIf@901278996                           fn=003a6cc1 entry=0x73a7feb790 prag=0 code=1 x3 lib=Hui
+[E9.3]   _uIf@900083086                           fn=003a6d81 entry=0x73a7feb90c prag=0 code=1 x3 lib=Gui
+[E9.3]   _uIf@899072419                           fn=003a6e41 entry=0x73a7feba88 prag=0 code=1 x3 lib=Fui
+[E9.3]   _uIf@898262991                           fn=003a6f01 entry=0x73a7febc04 prag=0 code=1 x3 lib=Eui
+[E9.3]   _uIf@897275808                           fn=003a6fc1 entry=0x73a7febd80 prag=0 code=1 x3 lib=Dui
+[E9.3]   _uIf@896044209                           fn=003a7081 entry=0x73a7febefc prag=0 code=1 x3 lib=Cui
+[E9.3]   _uIf@895447697                           fn=003a7141 entry=0x73a7fec0d4 prag=0 code=1 x3 lib=Bui
+[E9.3]   _uIf@894366774                           fn=003a7201 entry=0x73a7fec250 prag=0 code=1 x3 lib=Aui
+[E9.3]   _uIf@893452040                           fn=003a72c1 entry=0x73a7fec3cc prag=0 code=1 x3 lib=zui
+[E9.3]   _uIf@892372507                           fn=003a7381 entry=0x73a7fec548 prag=0 code=1 x3 lib=yui
+[E9.3]   _uIf@891296239                           fn=003a7441 entry=0x73a7fec6c4 prag=0 code=1 x3 lib=xui
+[E9.3]   _Ynb@5048458                             fn=003a9141 entry=0x73a81ae0a0 prag=0 code=1 x4 lib=?
+[E9.3]   _lOd@320353336                           fn=003b34c1 entry=0x73a804e110 prag=0 code=1 x3 lib=Tmi
+[E9.3]   _jOd@320353336                           fn=003b3501 entry=0x73a804e140 prag=0 code=1 x3 lib=Tmi
+[E9.3]   _Eae@372170175                           fn=003b3ec1 entry=0x73a8053c3c prag=0 code=1 x3 lib=Rni
+[E9.3]   _zyc@380099430                           fn=003b49c1 entry=0x73a805a5dc prag=0 code=1 x3 lib=Zni
+[E9.3]   FGd                                      fn=003b5341 entry=0x73a805e000 prag=0 code=1 x3 lib=Dmi
+[E9.3]   _bre@433518508                           fn=003b6c01 entry=0x73a806eff8 prag=0 code=1 x3 lib=ogi
+[E9.3]   _FZb@17065589                            fn=003be541 entry=0x73a80a23c8 prag=0 code=1 x3 lib=?
+[E9.3]   _qed@283042623                           fn=003c1e81 entry=0x73a80d6940 prag=0 code=1 x3 lib=Tli
+[E9.3]   maf                                      fn=003c2101 entry=0x73a80e0394 prag=0 code=1 x3 lib=uei
+[E9.3]   _mog@1196207135                          fn=003c3601 entry=0x73a8108bd0 prag=0 code=1 x3 lib=Kxi
+[E9.3]   _Btb@11003594                            fn=003c61c1 entry=0x73a8162a04 prag=0 code=1 x3 lib=?
+[E9.3]   _Hnb@5048458                             fn=003c6201 entry=0x73a8163d08 prag=0 code=1 x3 lib=?
+[E9.3]   _Inb@5048458                             fn=003c6241 entry=0x73a8219734 prag=0 code=1 x3 lib=?
+[E9.3]   _Gnb@5048458                             fn=003c6441 entry=0x73a8219734 prag=0 code=1 x3 lib=?
+[E9.3]   Awf                                      fn=003c7901 entry=0x73a817a874 prag=0 code=1 x3 lib=Bdi
+[E9.3]   RPc                                      fn=003c84c1 entry=0x73a8187534 prag=0 code=1 x3 lib=Hfi
+[E9.3]   pcb                                      fn=003c8941 entry=0x73a819e458 prag=0 code=1 x3 lib=dart:core
+[E9.3]   _dob@5048458                             fn=003c8a01 entry=0x73a81a0d74 prag=0 code=1 x4 lib=?
+[E9.3]   _fob@5048458                             fn=003c8b41 entry=0x73a81a11b8 prag=0 code=1 x4 lib=?
+[E9.3]   _Qnb@5048458                             fn=003c8b81 entry=0x73a81a13ec prag=0 code=1 x3 lib=?
+[E9.3]   _cob@5048458                             fn=003c8bc1 entry=0x73a81a1424 prag=0 code=1 x4 lib=?
+[E9.3]   _bob@5048458                             fn=003c8c01 entry=0x73a81a16ac prag=0 code=1 x4 lib=?
+[E9.3]   _aob@5048458                             fn=003c8c81 entry=0x73a81a181c prag=0 code=1 x4 lib=?
+[E9.3]   _Znb@5048458                             fn=003c8cc1 entry=0x73a8219734 prag=0 code=1 x3 lib=?
+[E9.3]   _Xnb@5048458                             fn=003c8d01 entry=0x73a81ae0a0 prag=0 code=1 x4 lib=?
+[E9.3]   _eob@5048458                             fn=003c8dc1 entry=0x73a81a1a20 prag=0 code=1 x3 lib=?
+[E9.3]   _JUa@0150898                             fn=003c9601 entry=0x73a81ac4dc prag=0 code=1 x3 lib=dart:core
+[E9.3]   _wRa@0150898                             fn=003c9641 entry=0x73a81ac53c prag=0 code=1 x3 lib=?
+[E9.3]   _Ica@48287047.Pdc                        fn=003ca7c1 entry=0x73a81bb56c prag=0 code=1 x3 lib=Wki
+[E9.3]   _AMf@981173424                           fn=003cd5c1 entry=0x73a81ef448 prag=0 code=1 x3 lib=vxi
+[E9.3]   _tMf@980226320                           fn=003cdd81 entry=0x73a81f31b0 prag=0 code=1 x3 lib=gxi
+[E9.3]   Iag                                      fn=003d17c1 entry=0x73a8221ca0 prag=0 code=1 x3 lib=Vqi
+[E9.3]   Gag                                      fn=003d1841 entry=0x73a8221cec prag=0 code=1 x3 lib=Uqi
+[E9.3]   _Ofb@1026248                             fn=003d1b81 entry=0x73a822374c prag=0 code=1 x3 lib=dart:isolate
+[E9.3]   _startMainIsolate@1026248                fn=003d1c81 entry=0x73a8223b04 prag=0 code=1 x3 lib=?
+[E9.3]   _Ygb@1026248                             fn=003d1d41 entry=0x73a8223b88 prag=0 code=1 x3 lib=?
+[E9.3]   main                                     fn=003d1ac1 entry=0x73a822369c prag=0 code=1 x2 lib=Rbi

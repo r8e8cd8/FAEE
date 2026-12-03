@@ -1,0 +1,8 @@
+  ddg(65) -> result: integer = 97
+  ddg(66) -> result: integer = 98
+  ddg(90) -> result: integer = 122
+  ddg(97) -> result: integer = 97
+  ddg(122) -> result: integer = 122
+  ddg(64) -> result: integer = 64
+  ddg(91) -> result: integer = 91
+  ddg(32) -> result: integer = 32

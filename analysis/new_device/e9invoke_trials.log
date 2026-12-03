@@ -1,0 +1,44 @@
+=== zdc n:1 i:7 ===
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] selected Closure ObjectPtr=0x73003d3dd1 name=zdc nfix=2
+[E9.3b] Dart_InvokeClosure(zdc, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b-FAIL] Unhandled exception:
+=== qGd n:1 i:7 ===
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] selected Closure ObjectPtr=0x76003d3ef1 name=qGd nfix=2
+[E9.3b] Dart_InvokeClosure(qGd, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b-FAIL] Unhandled exception:
+=== ddg n:1 i:7 ===
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] selected Closure ObjectPtr=0x75003d4a91 name=ddg nfix=2
+[E9.3b] Dart_InvokeClosure(ddg, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b] result: integer = 7
+[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）
+=== cdg n:1 i:7 ===
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] selected Closure ObjectPtr=0x78003d4ac1 name=cdg nfix=2
+[E9.3b] Dart_InvokeClosure(cdg, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b] result: <other>
+[E9.3b-PASS] 真实 Closure -> Dart_InvokeClosure -> 真实返回值（未改任何元数据）
+=== ezf n:1 i:7 ===
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] selected Closure ObjectPtr=0x6f003d4af1 name=ezf nfix=2
+[E9.3b] Dart_InvokeClosure(ezf, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b-FAIL] Unhandled exception:
+=== fzf n:1 i:7 ===
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] selected Closure ObjectPtr=0x76003d4b21 name=fzf nfix=2
+[E9.3b] Dart_InvokeClosure(fzf, 1 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b-FAIL] Unhandled exception:
+=== zie n:2 i:3 i:4 ===
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] selected Closure ObjectPtr=0x74003d40a1 name=zie nfix=3
+[E9.3b] Dart_InvokeClosure(zie, 2 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b-FAIL] Unhandled exception:

@@ -1,0 +1,266 @@
+{
+  "experiment": "E24: App 私有业务函数真实语义端到端执行 (M1)",
+  "time": "2026-12-03T22:17:06",
+  "verdict": "PASS",
+  "passed": 18,
+  "total": 18,
+  "input": {
+    "libapp": "C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so",
+    "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846"
+  },
+  "target": {
+    "name": "ddg",
+    "fn": "00398381",
+    "lib": "pri",
+    "entry": "0x3d66c8",
+    "inner": "0x3d6710",
+    "semantic": "ASCII uppercase->lowercase"
+  },
+  "truth_source": "analysis/new_device/ddg_truth.log, ddg_letters.log (真机 e9invoke 18 组)",
+  "cases": [
+    {
+      "input": 0,
+      "want": 0,
+      "note": "zero",
+      "got": 0,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x0",
+      "trace": [
+        {
+          "bp": "ddg.entry",
+          "va": "0x3d66c8",
+          "x0": 40960,
+          "x1": 40961,
+          "x2": 40962,
+          "x15": 805302272,
+          "x29": 40989,
+          "x30": 536870912
+        },
+        {
+          "bp": "ddg.inner.semantics",
+          "va": "0x3d6710",
+          "x0": 40960,
+          "x1": 0,
+          "x2": 40962,
+          "x15": 805302256,
+          "x29": 805302256,
+          "x30": 8218340,
+          "smi_arg": 0
+        }
+      ]
+    },
+    {
+      "input": 1,
+      "want": 1,
+      "note": "identity small",
+      "got": 1,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x2",
+      "trace": []
+    },
+    {
+      "input": 2,
+      "want": 2,
+      "note": "identity small",
+      "got": 2,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x4",
+      "trace": []
+    },
+    {
+      "input": 7,
+      "want": 7,
+      "note": "identity small",
+      "got": 7,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xe",
+      "trace": []
+    },
+    {
+      "input": 42,
+      "want": 42,
+      "note": "identity mid",
+      "got": 42,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x54",
+      "trace": []
+    },
+    {
+      "input": -5,
+      "want": -5,
+      "note": "negative",
+      "got": -5,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xfffffffffffffff6",
+      "trace": []
+    },
+    {
+      "input": 100,
+      "want": 100,
+      "note": "identity",
+      "got": 100,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xc8",
+      "trace": []
+    },
+    {
+      "input": 255,
+      "want": 255,
+      "note": "identity",
+      "got": 255,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x1fe",
+      "trace": []
+    },
+    {
+      "input": 1000,
+      "want": 1000,
+      "note": "identity",
+      "got": 1000,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x7d0",
+      "trace": []
+    },
+    {
+      "input": 65536,
+      "want": 65536,
+      "note": "identity large",
+      "got": 65536,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x20000",
+      "trace": []
+    },
+    {
+      "input": 65,
+      "want": 97,
+      "note": "A->a",
+      "got": 97,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xc2",
+      "trace": []
+    },
+    {
+      "input": 66,
+      "want": 98,
+      "note": "B->b",
+      "got": 98,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xc4",
+      "trace": []
+    },
+    {
+      "input": 90,
+      "want": 122,
+      "note": "Z->z",
+      "got": 122,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xf4",
+      "trace": []
+    },
+    {
+      "input": 97,
+      "want": 97,
+      "note": "a stays",
+      "got": 97,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xc2",
+      "trace": []
+    },
+    {
+      "input": 122,
+      "want": 122,
+      "note": "z stays",
+      "got": 122,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xf4",
+      "trace": []
+    },
+    {
+      "input": 64,
+      "want": 64,
+      "note": "@ unchanged",
+      "got": 64,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x80",
+      "trace": []
+    },
+    {
+      "input": 91,
+      "want": 91,
+      "note": "[ unchanged",
+      "got": 91,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0xb6",
+      "trace": []
+    },
+    {
+      "input": 32,
+      "want": 32,
+      "note": "space unchanged",
+      "got": 32,
+      "ok": true,
+      "reached_park": true,
+      "inner_hit": true,
+      "err": null,
+      "x0": "0x40",
+      "trace": []
+    }
+  ],
+  "limits": [
+    "ddg 是纯整数函数,不依赖 PP/dispatch/对象池;复杂对象参数函数未覆盖",
+    "输入/输出为 Smi 编码;堆分配对象返回值(boxing 路径 0x7ba44c)未走到",
+    "真机 truth 来自同版本 libapp.so,跨版本偏移需重新 profile-build",
+    "断点查看 ARM64 寄存器,非 Dart 变量"
+  ]
+}

@@ -1,0 +1,10 @@
+  ddg(0) -> result: integer = 0
+  ddg(1) -> result: integer = 1
+  ddg(2) -> result: integer = 2
+  ddg(7) -> result: integer = 7
+  ddg(42) -> result: integer = 42
+  ddg(-5) -> result: integer = -5
+  ddg(100) -> result: integer = 100
+  ddg(255) -> result: integer = 255
+  ddg(1000) -> result: integer = 1000
+  ddg(65536) -> result: integer = 65536

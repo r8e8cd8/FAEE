@@ -1,0 +1,29 @@
+E24 —— App 私有业务函数 ddg 真实语义端到端执行 (M1)
+输入: C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so (sha256 6bed9441a6d63241)
+目标: ddg @ 0x3d66c8 (fn=00398381, lib=pri, 真机 e9closure 入口)
+内层: 0x3d6710 (大写转小写真实语义)
+逐值对照: 18 组真机 e9invoke truth
+
+  ddg(0) -> 0 (want 0, zero) ok  [0x0]
+    --- 断点快照(value=0) ---
+      [ddg.entry] va=0x3d66c8 x0=0xa000 x1=0xa001 x2=0xa002 x29=0xa01d x30=0x20000000
+      [ddg.inner.semantics] va=0x3d6710 x0=0xa000 x1=0x0 x2=0xa002 x29=0x2fffeff0 x30=0x7d66e4 smi_arg=0
+  ddg(1) -> 1 (want 1, identity small) ok  [0x2]
+  ddg(2) -> 2 (want 2, identity small) ok  [0x4]
+  ddg(7) -> 7 (want 7, identity small) ok  [0xe]
+  ddg(42) -> 42 (want 42, identity mid) ok  [0x54]
+  ddg(-5) -> -5 (want -5, negative) ok  [0xfffffffffffffff6]
+  ddg(100) -> 100 (want 100, identity) ok  [0xc8]
+  ddg(255) -> 255 (want 255, identity) ok  [0x1fe]
+  ddg(1000) -> 1000 (want 1000, identity) ok  [0x7d0]
+  ddg(65536) -> 65536 (want 65536, identity large) ok  [0x20000]
+  ddg(65) -> 97 (want 97, A->a) ok  [0xc2]
+  ddg(66) -> 98 (want 98, B->b) ok  [0xc4]
+  ddg(90) -> 122 (want 122, Z->z) ok  [0xf4]
+  ddg(97) -> 97 (want 97, a stays) ok  [0xc2]
+  ddg(122) -> 122 (want 122, z stays) ok  [0xf4]
+  ddg(64) -> 64 (want 64, @ unchanged) ok  [0x80]
+  ddg(91) -> 91 (want 91, [ unchanged) ok  [0xb6]
+  ddg(32) -> 32 (want 32, space unchanged) ok  [0x40]
+
+=== E24 结论: PASS (18/18) ===
