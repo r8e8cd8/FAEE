@@ -1094,6 +1094,169 @@ static void snap_trap_handler(int sig, siginfo_t* si, void* uc) {
     if (g_snap_jmp) siglongjmp(*g_snap_jmp, 1);
 }
 
+/* ==== E26GRAPH: 从 PP 槽 dump 直接引用的堆对象 ====
+ * 对象头(Dart 3.10.8 arm64 compressed pointer):
+ *   tags bits[7:0]   = barrier/GC 标志
+ *   tags bits[11:8]  = size_tag,对象大小 = size_tag * 16 字节
+ *   tags bits[31:12] = cid (20 位)
+ * size_tag==0 说明对象大小超出 240 字节(变长对象),此处只对已知
+ * OneByteString(cid=94)/TwoByteString(cid=95) 按 length 字段推算;
+ * 其余对象落 fallback 窗口 0x100 字节并置 flags bit1,离线如实标注。
+ *
+ * 二进制记录 e26_objects.bin,每条:
+ *   <Q addr><I cid><I size_tag><I size><I flags><Q offset><Q reserved>
+ *   后接 size 字节对象原始内存。offset 是本记录在数据文件中的起始偏移。
+ */
+typedef struct {
+    uint64_t addr;
+    uint32_t cid;
+    uint32_t size_tag;
+    uint32_t size;
+    uint32_t flags;
+    uint64_t offset;
+    uint64_t reserved;
+} e26_rec_t;
+
+static int cmp_uptr(const void* a, const void* b) {
+    uintptr_t x = *(const uintptr_t*)a, y = *(const uintptr_t*)b;
+    return (x > y) - (x < y);
+}
+
+static int dump_pp_object_graph(const char* dir, uintptr_t pp,
+                                uintptr_t hb, uintptr_t thr) {
+    const size_t pp_len = 0x20000;
+    const size_t nslots = pp_len / 8;
+    const uintptr_t heap_span = 0x100000000ULL;
+    const uint32_t FLAG_TAG_EXACT = 0;
+    const uint32_t FLAG_STRING_INFERRED = 1;
+    const uint32_t FLAG_FALLBACK_WINDOW = 2;
+
+    if (!pp || !is_readable(pp)) {
+        printf("[E26-FAIL] PP 不可读 0x%lx\n", (unsigned long)pp);
+        return 1;
+    }
+
+    uintptr_t* addrs = (uintptr_t*)malloc(nslots * sizeof(uintptr_t));
+    if (!addrs) {
+        printf("[E26-FAIL] malloc 失败\n");
+        return 1;
+    }
+
+    size_t tagged_slots = 0, n = 0;
+    for (size_t i = 0; i < nslots; i++) {
+        uint64_t v = *(volatile uint64_t*)(pp + i * 8);
+        if (!(v & 1)) continue;
+        tagged_slots++;
+        uintptr_t obj = (uintptr_t)(v & ~1ULL);
+        if (hb && (obj < hb || obj >= hb + heap_span)) continue;
+        if (!is_readable(obj) || !is_readable(obj + 8)) continue;
+        addrs[n++] = obj;
+    }
+    qsort(addrs, n, sizeof(uintptr_t), cmp_uptr);
+
+    char objpath[512], idxpath[512], metapath[512];
+    snprintf(objpath, sizeof(objpath), "%s/e26_objects.bin", dir);
+    snprintf(idxpath, sizeof(idxpath), "%s/e26_index.tsv", dir);
+    snprintf(metapath, sizeof(metapath), "%s/e26_meta.txt", dir);
+
+    FILE* fobj = fopen(objpath, "wb");
+    FILE* fidx = fopen(idxpath, "w");
+    if (!fobj || !fidx) {
+        printf("[E26-FAIL] 无法写 %s / %s\n", objpath, idxpath);
+        if (fobj) fclose(fobj);
+        if (fidx) fclose(fidx);
+        free(addrs);
+        return 1;
+    }
+    if (fidx) fprintf(fidx, "addr\tcid\tsize_tag\tsize\tflags\toffset\n");
+
+    size_t dumped = 0, bytes_total = 0, fallback = 0, inferred = 0;
+    uintptr_t max_end = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (i > 0 && addrs[i] == addrs[i - 1]) continue;
+        uintptr_t obj = addrs[i];
+        uint32_t tags = *(volatile uint32_t*)obj;
+        uint32_t cid = (tags >> 12) & 0xFFFFFu;
+        uint32_t size_tag = (tags >> 8) & 0xFu;
+        uint32_t size = size_tag ? size_tag * 16 : 0;
+        uint32_t flags = size ? FLAG_TAG_EXACT : FLAG_FALLBACK_WINDOW;
+
+        if (!size && (cid == 94 || cid == 95) && is_readable(obj + 8)) {
+            int32_t smi = (int32_t)*(volatile uint32_t*)(obj + 8);
+            int32_t len = smi >> 1;
+            if (len >= 0 && len < 65536) {
+                uint64_t nbytes = cid == 94 ? (uint64_t)len : (uint64_t)len * 2;
+                size = (uint32_t)(16 + ((nbytes + 15) & ~((uint64_t)15)));
+                flags = FLAG_STRING_INFERRED;
+            }
+        }
+        if (!size) {
+            size = 0x100;
+            flags = FLAG_FALLBACK_WINDOW;
+            fallback++;
+        } else if (flags == FLAG_STRING_INFERRED) {
+            inferred++;
+        }
+        if (size > 0x10000) size = 0x10000;   /* 防止单个异常头拖垮 dump */
+
+        e26_rec_t rec;
+        memset(&rec, 0, sizeof(rec));
+        rec.addr = (uint64_t)obj;
+        rec.cid = cid;
+        rec.size_tag = size_tag;
+        rec.size = size;
+        rec.flags = flags;
+        rec.offset = (uint64_t)ftell(fobj);
+        if (fwrite(&rec, sizeof(rec), 1, fobj) != 1) {
+            printf("[E26-FAIL] 写对象记录失败 0x%lx\n", (unsigned long)obj);
+            break;
+        }
+
+        unsigned char zero[16] = {0};
+        for (uint32_t off = 0; off < size; off += 16) {
+            uint32_t chunk = (size - off < 16) ? (size - off) : 16;
+            const unsigned char* src = zero;
+            if (is_readable(obj + off) && is_readable(obj + off + chunk - 1))
+                src = (const unsigned char*)(obj + off);
+            fwrite(src, 1, chunk, fobj);
+        }
+        fprintf(fidx, "0x%lx\t%u\t%u\t%u\t%u\t%lu\n",
+                (unsigned long)obj, cid, size_tag, size, flags,
+                (unsigned long)rec.offset);
+        dumped++;
+        bytes_total += size;
+        if (obj + size > max_end) max_end = obj + size;
+    }
+    fclose(fobj);
+    fclose(fidx);
+
+    FILE* fmeta = fopen(metapath, "w");
+    if (fmeta) {
+        fprintf(fmeta, "schema=e26.objectgraph/v1\n");
+        fprintf(fmeta, "bias_app=0x%lx\n", (unsigned long)g_bias_app);
+        fprintf(fmeta, "heap_base=0x%lx\n", (unsigned long)hb);
+        fprintf(fmeta, "pp_base=0x%lx\n", (unsigned long)pp);
+        fprintf(fmeta, "thr_base=0x%lx\n", (unsigned long)thr);
+        fprintf(fmeta, "pp_slots=%zu\n", nslots);
+        fprintf(fmeta, "pp_tagged_slots=%zu\n", tagged_slots);
+        fprintf(fmeta, "candidate_objects=%zu\n", n);
+        fprintf(fmeta, "objects_dumped=%zu\n", dumped);
+        fprintf(fmeta, "bytes_total=%zu\n", bytes_total);
+        fprintf(fmeta, "string_inferred=%zu\n", inferred);
+        fprintf(fmeta, "fallback_window=%zu\n", fallback);
+        fprintf(fmeta, "max_end=0x%lx\n", (unsigned long)max_end);
+        fclose(fmeta);
+    }
+
+    printf("[E26GRAPH] PP slots=%zu tagged=%zu unique_readable=%zu dumped=%zu\n",
+           nslots, tagged_slots, n, dumped);
+    printf("[E26GRAPH] bytes=%zu string_inferred=%zu fallback=%zu max_end=0x%lx\n",
+           bytes_total, inferred, fallback, (unsigned long)max_end);
+    printf("[E26GRAPH] WROTE %s / %s / %s\n", objpath, idxpath, metapath);
+    free(addrs);
+    return 0;
+}
+
 /* 打印一个 Dart_Handle 的诊断信息（利用仍存在的 API） */
 static void dump_handle(const char* label, Dart_Handle h) {
     if (FN(S_IS_ERROR, Dart_IsError_fn)(h)) {
@@ -1641,7 +1804,8 @@ int main(int argc, char** argv) {
      *   [E25SNAP] REG x21=0x... x26=0x... x27=0x...
      *   [E25SNAP] MEM <label> 0x<addr>+0x<off>: <16 hex bytes>
      */
-    if (strcmp(stage, "e25snap") == 0) {
+    if (strcmp(stage, "e25snap") == 0 || strcmp(stage, "e26graph") == 0) {
+        int do_graph = (strcmp(stage, "e26graph") == 0);
         const char* want = (argc > 3) ? argv[3] : "ddg";
         static const uintptr_t NULL_SENTINEL = 0xab6e78;
         g_nregs = 0; parse_maps();
@@ -1804,6 +1968,8 @@ int main(int argc, char** argv) {
                 printf("[E25SNAP] PPSLOT 0x2bde10 slot=0x%lx val=0x%lx\n",
                        (unsigned long)slot_addr, (unsigned long)*(volatile uint64_t*)slot_addr);
         }
+        /* E26:在 E25 三块表快照之上,补 PP 指向的堆对象引用图 */
+        if (do_graph) dump_pp_object_graph(dir, bases[0], hb, bases[2]);
         printf("[E25SNAP] DONE\n");
         FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
         return 0;

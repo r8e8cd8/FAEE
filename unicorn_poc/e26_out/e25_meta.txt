@@ -1,0 +1,17 @@
+schema=e25.snapshot/v1
+libapp_sha_hint=device
+bias_app=0x7b4f549000
+bias_flutter=0x7b5345d000
+heap_base=0x7a00000000
+closure=0x7a003d4a91
+entry_vaddr=0x3d66c8
+x21_raw=0xb400007bd675cf80
+x21_untag=0x7bd675cf80
+x26_raw=0xb400007bd66c2000
+x26_untag=0x7bd66c2000
+x27_raw=0x7a00580080
+x27_untag=0x7a00580080
+x15_sp=0x7fc1a3d000
+len_pp=0x20000
+len_dispatch=0x20000
+len_thr=0x200

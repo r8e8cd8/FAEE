@@ -454,3 +454,52 @@ dispatch 逐值：`cid=0x00/0x5e/0x64` 分别命中 `0x70e5dfecbc`、`0x70e5df1d
 - **意义**：真实 isolate 现场的 PP/dispatch/THR 表体已经进入 Unicorn，并由真实 libapp.so 机器码读出真实值。E20/E23/P7 的“手工表/验证桩”限制，在这三张表本体上已经被消除。
 - **边界**：快照来自单设备单次 isolate；PP 中被 tagged 指针引用的堆对象没有整体 dump，未做对象级重定位；dispatch 验证只到 `blr` 命中真实表项，未展开目标函数体；`THR+0x48` 在验证时写 0 以走快路径，其余 THR 字段原样来自快照。
 - **下一步**：补 PP 指向的堆对象引用图，挑战带对象参数、依赖真实 PP/dispatch 的复杂函数（如 `main` body `0x7bf780`）。
+
+## E26 —— PP 指向的堆对象引用图（2026-12-03 23:02）
+
+E25 把三张表本体搬进沙箱，但 PP 槽里的 tagged 指针仍只是裸地址。E26 补齐这些指针直接指向的真实 Dart 堆对象，使 PP getter 返回值能解析到完整对象体。离线回放 **7/7 PASS**。
+
+### 真机侧
+
+`faee_probe` 复用 E25 的 `brk #0` + `SIGTRAP`/`ucontext` 现场捕获，新增 `e26graph` stage。捕获后遍历 0x20000 字节 PP 的 16384 个槽：
+
+- 识别 tagged 堆指针（最低位为 1、落在 `heap_base..heap_base+0x100000000`）；
+- 去 tag 后按地址去重，跳过不可读页；
+- 读对象头：Dart 3.10.8 arm64 compressed pointer 下，`size_tag = (tags >> 8) & 0xF`，对象大小 = `size_tag * 16`；`cid = (tags >> 12) & 0xFFFFF`，与 E21 一致；
+- `size_tag=0` 的变长对象：OneByteString(cid=94)/TwoByteString(cid=95) 按 `length` 字段推算大小，其余落 0x100 fallback 窗口并标记不完整。
+
+写出 `e26_objects.bin`（每条 40 字节定长头 + 对象原始内存）、`e26_index.tsv`、`e26_meta.txt`。本次设备 `792884ac` 结果：PP tagged 槽 15313、去重可读对象 15267、实际 dump 9200 个对象、457680 字节；其中 25 个字符串按长度推算、6 个走 fallback 窗口。
+
+### 离线侧
+
+`unicorn_poc/e26_graph_replay.py`：
+
+- 读取 E25 的 PP/dispatch/THR 快照和 E26 对象图；
+- 用真机 `bias_app=0x7b4f549000` 同地址加载 `libapp.so`；
+- 一次性映射 `heap_base=0x7a00000000` 到 `max_end=0x7a0062f3e0`（约 6.2 MB），把 9200 个对象按真机 untag 地址原样写回；
+- 再写回 PP、dispatch、THR，保证表内绝对地址和 tagged 指针无需重定位。
+
+### 结果
+
+| 验证 | 结果 |
+|---|---|
+| schema / meta 一致 / 对象记录解析完整 | 3/3 |
+| 9200 个对象逐字节一致 | 1/1 |
+| PP 中 15267 个 heap tagged 槽全部解析到对象图 | 1/1 |
+| 4 个真实 PP getter 返回值解析到真实对象体 | 1/1 |
+| 3 个真实 dispatch 表项命中回归 | 1/1 |
+
+PP getter 解析结果：
+
+- `0x2bde10 → 0x7a00466531`，对象 `0x7a00466530`，cid 4581，32 字节；
+- `0x2eeb48 → 0x7a001bcdc1`，cid 95（TwoByteString），32 字节；
+- `0x65ecf8 → 0x7a0045cfc1`，cid 2153，32 字节；
+- `0x6609f0 → 0x7a004605a1`，cid 3665，48 字节。
+
+报告与日志：`e26_out/e26_report.json`、`e26_out/e26_replay.log`、`e26_out/e26graph.log`、脚本 `e26_graph_replay.py`。
+
+### 意义与边界
+
+- **意义**：PP 槽不再只是裸地址；真实 isolate 中的对象体已进入沙箱，并且由真实 PP getter 机器码返回的值可以直接落到对象图里的真实对象。
+- **边界**：这是 PP 直接引用的一跳图（one-hop），未沿对象字段做传递闭包；6 个非字符串变长对象只有 0x100 fallback 窗口；25 个变长字符串按长度推算；dispatch 仍只验证到 `blr` 命中真实表项；所有对象按真机地址原样回写，未做跨设备重定位。
+- **下一步**：沿对象字段补传递闭包，挑战 `main` body 这类带对象参数的复杂函数；随后展开 dispatch 目标函数体、LocalSend 端到端、更多 Dart 对象类型。

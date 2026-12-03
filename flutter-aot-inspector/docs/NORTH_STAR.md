@@ -32,6 +32,7 @@
 | E23 | 带调用链的真实函数端到端执行 + 6 个断点快照，7/7 | 端到端机制 + 断点调试首通 |
 | **E24** | **App 私有业务函数 `ddg` 真实语义端到端，18/18 与真机逐值一致** | **M1：独立执行真实业务函数 + 语义正确** |
 | **E25** | **真机 PP/dispatch/THR 整块快照同地址重放，9/9（PP getter 4/4、dispatch 3/3、字节一致 3/3）** | **真实运行时表进入沙箱，不再依赖手工表** |
+| **E26** | **PP 直接引用的 9200 个堆对象按真机地址回写，7/7；4 个 PP getter 返回值全部解析到真实对象体** | **PP 槽从裸地址升级为可解析对象引用** |
 | P0 | `target_function.json`：真机绑定的 App 私有函数 `main@0x6ba69c` + 依赖清单 | 阶段 1 目标函数选定 |
 | P1/P2/P3 | `fae_engine.py` 模块化；引擎自测 5/5、`main` wrapper 执行 7/7（body 为验证桩）、调试器 7/7 | 加载器/RuntimeContext/调用引擎/Debugger/ObjectViewer 首版 |
 | P4（部分） | LocalSend `libapp.so` 3 个 PT_LOAD 逐字节一致、snapshot 符号可解析 | 跨 App 加载器适配（不含函数执行） |
@@ -72,9 +73,17 @@ E24 之后补齐“表必须是真的”这一环。`faee_probe` 的 `e25snap` s
 
 这消除了 E20/E23/P7 在这三张表上的“手工构造/验证桩”限制：现在 PP/dispatch/THR 表体来自真实 isolate 现场，并由真实 libapp.so 机器码读出真实值。
 
-### 仍缺的核心一环（更新后）
+### E26 —— PP 堆对象引用图一跳闭环（2026-12-03 23:02）
 
-- **PP 指向的堆对象引用图**：E25 已把 PP/dispatch/THR 表本体搬进沙箱，但 PP 中被 tagged 指针引用的堆对象没有整体 dump，也未做对象级重定位；`main` body 这类复杂对象参数函数仍需补这一层。
+E25 之后，PP 槽虽然指向真机地址，但对象体还没进沙箱。E26 在真机 `e26graph` stage 中遍历 PP 的 16384 个槽，按 tagged 指针去重 dump 出 9200 个对象（457680 字节）；对象头用已实证的布局解析：`size_tag=(tags>>8)&0xF`，大小 = `size_tag*16`，`cid=(tags>>12)&0xFFFFF`。变长字符串按 `length` 推算，6 个非字符串变长对象只保留 0x100 fallback 窗口并如实标记。
+
+离线 `e26_graph_replay.py` 在同一个真机基址上映射约 6.2 MB heap，把对象按原地址写回，再写回 PP/dispatch/THR。**7/7 PASS**：对象记录完整、9200 对象逐字节一致、PP 中 15267 个 heap tagged 槽全部解析到对象图、4 个真实 PP getter 返回值全部解析到真实对象体、dispatch 3/3 回归通过。
+
+这让 PP 槽从裸地址升级为可解析的对象引用；但只覆盖一跳，未沿对象字段做传递闭包。
+
+### 仍缺的核心一环（E26 后）
+
+- **对象引用传递闭包**：PP 直接指向的 9200 个对象已经进沙箱，但未沿对象字段继续展开；`main` body 这类复杂对象参数函数仍需完整引用图。
 - **dispatch 目标展开**：目前验证到 `blr` 命中真实表项，尚未展开目标函数体做完整语义回放。
 - **跨 App 端到端**：LocalSend 加载器已验证，但缺真机入口绑定和该版本的 PP/dispatch/对象布局适配。
 - **Dart 级对象覆盖**：目前只解 String cid 94/95，Array/List/Map/Instance 未做。
