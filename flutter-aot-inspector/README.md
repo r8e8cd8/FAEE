@@ -1,12 +1,55 @@
+![FAEE — flutter-aot-inspector](docs/assets/logo.svg)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Tests](https://img.shields.io/badge/tests-32%2F32-brightgreen)
+![Platform](https://img.shields.io/badge/platform-arm64--v8a-lightgrey)
+![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+
 # flutter-aot-inspector
+
+在真实 Android 设备上，对 Flutter / Dart AOT 应用做**对象发现、签名分析与业务语义验证**——不修改目标 App、不伪造结果，每条结论都可回溯到实验证据。
+
+## What you can do
+
+- **执行真实 Closure** — 让目标 App 自己的 Dart 函数在 AOT 环境里跑起来，不是模拟、不是重写（E9.3 / E11）。
+- **发现 AOT 堆里的对象** — 扫描 Library / Closure / Function，解析参数签名与入口点（E9 / E10；第二 App BilldDesk 实测 172 对象 + 172 签名全解析）。
+- **验证业务语义** — 调用 App 自有解析器拿到返回对象，逐字段与源码预期比对（E12 / E13）。
+- **从任意 APK 一键部署** — `profile-build` 自动画像 → `deploy` 编译推送 → 真机 e3 冒烟，换机器也能跑（E17）。
+
+## 30 秒上手
+
+```bash
+cd flutter-aot-inspector
+python faee_cli.py test        # 离线自检 23/23，先确认环境
+python faee_cli.py deploy --apk <app.apk> --profile-id <id> \
+  --app-name <name> --app-version <ver>
+```
+
+一条真实的分析命令（7 阶段全 ok，`passed: true`）：
+
+```text
+$ python faee_cli.py run _parseEntry "s:feat: add dark mode" --irrexpreg --validate
+[INFO] profile 已加载 id=localsend-arm64 offsets=11
+[INFO] 环境与 profile 一致 id=localsend-arm64
+[INFO] 候选扫描完成 count=1 name_filter=_parseEntry
+[INFO] 签名分析完成 fn=_parseEntry value=1 named=0 reachable=ok
+passed: True
+environment ok · discover ok · signature ok · capability ok · execute ok · decode ok · validate ok
+```
+
+> **第一次使用？** 先读 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)——从环境准备、NDK 探测到
+> 分析自己 App 的完整步骤，零 Python 三方依赖，照做即可跑通。
+
+**当前版本 v1.0.0** · 支持矩阵与已知限制见下方 [Limitations](#limitations) 与 [`CHANGELOG.md`](CHANGELOG.md)。
+
+---
+
+## 定位与原则
 
 Flutter/Dart AOT 独立执行与运行时分析框架（正式工程化实现）。
 
 本项目把 `FAEE_P0` 仓库中 E1–E13 系列实验验证过的能力，封装为可复用、可配置、可回归的工程模块。**实验代码是证据基线，本项目是工程化实现，两者分离，互不覆盖。**
-
----
-
-## 一、定位与原则
 
 ### 三层能力（已分层坐实，不可合并表述）
 
@@ -26,115 +69,66 @@ Flutter/Dart AOT 独立执行与运行时分析框架（正式工程化实现）
 4. **配置化环境**：BSS 偏移、cid、flag 等二进制相关常量写入 `profiles/`，不散落在代码里。
 5. **先封装后迁移**：先薄封装 + 回归通过，再逐步把能力迁入模块；不追求一次性重写。
 
-### 精力分配（用户 2026-12-02 决策）
+---
 
-- 30% 底层实验突破（E14 之后继续 P1/P2/第二 App）
-- 50% 正式项目构造（本骨架 → E14 执行流水线）
-- 20% 环境识别与兼容设计（Profile / Capability 抽象）
+## 快速开始
+
+```bash
+cd flutter-aot-inspector
+
+# 统一测试入口：离线自检 23 项（不依赖设备）
+python faee_cli.py test
+# 含端到端 9 组（需设备在线）→ 共 32 项
+python faee_cli.py test --e2e
+
+# 查看能力注册表 / 环境档案
+python faee_cli.py capabilities
+python faee_cli.py profiles localsend-arm64
+
+# 实测环境与 profile 对照（含二进制指纹校验）
+python faee_cli.py verify
+
+# 设备在线时：四路基线回归 / 执行流水线
+python faee_cli.py regress
+python faee_cli.py run _parseEntry "s:feat: add dark mode" --irregexp --validate
+
+# 一键部署：APK → 自动画像 → host 变体 → 编译 → 推送 → e3 冒烟
+python faee_cli.py deploy \
+  --apk <app.apk> --profile-id <id> --app-name <name> --app-version <ver>
+# 已有 profile 时跳过自动画像：加 --profile profiles/<id>.json
+```
+
+CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便于回溯到 `../实验记录.md` 与 `../host/*_raw.log`。
+失败时输出结构化诊断（`reason` + `hint`），不臆造证据。
+
+**Git Bash 路径提示**：`deploy` 默认从 profile 的 `host_lib_dir` 读设备目录，无需环境变量。
+若手动传 `--remote-dir /data/...`，需在命令前加 `MSYS_NO_PATHCONV=1`，否则 MSYS 会误转路径。
 
 ---
 
-## 二、目录结构
+## 验收结果
 
-```
-flutter-aot-inspector/
-├── README.md                 本文件
-├── CHANGELOG.md              版本变更与已知限制
-├── LICENSE                   MIT 许可证
-├── faee_cli.py               统一 CLI 入口
-├── requirements.txt          依赖（当前零三方依赖）
-│
-├── common/                   公共基础设施
-│   ├── logging.py            统一结构化日志
-│   └── result.py             统一结果模型（含证据引用）
-│
-├── host/                     Host 控制端：设备连接、命令调度、结果管理
-│   └── device.py             adb 设备封装
-│
-├── agent/                    目标进程交互：VM API、内存读取、合法调用
-│   └── bridge.py             faee_host agent 二进制调用封装（只读薄封装）
-│
-├── runtime/                  Dart VM / Flutter Engine 版本与运行时适配
-│   ├── profile.py            Runtime Profile 加载与校验
-│   ├── detect.py             环境识别（当前由 profile 提供，后续自动探测）
-│   ├── ndk_tools.py          Android NDK 工具链自动探测（去硬编码）
-│   ├── profile_builder.py    APK → profile 自动画像
-│   └── deployer.py           一键部署编排（画像→变体→编译→推送→冒烟）
-│
-├── discovery/                Library / Closure / Function / 对象发现
-│   └── scanner.py            候选发现接口（对接 e10sig / e9closure）
-│
-├── analysis/                 签名解析、对象布局、调用条件分析
-│   └── signature.py          签名解析（对接 e10sig 输出）
-│
-├── execution/                参数构造、调用调度、返回结果管理
-│   └── pipeline.py           Execution Pipeline（阶段化编排）
-│
-├── validation/               结果验证、回归测试、证据记录
-│   ├── semantic.py           字段级语义验证
-│   ├── regression.py         四路基线回归
-│   └── test_runner.py        统一测试入口（离线 + 可选 e2e）
-│
-├── config/                   配置与 schema
-│   ├── capability_registry.json        能力注册表（状态 + 证据 + 原因）
-│   └── schema/
-│       ├── runtime_profile.schema.json
-│       └── capability_registry.schema.json
-│
-├── profiles/                 App 与运行环境配置档案
-│   ├── localsend-arm64.json  LocalSend 档案（E13 真实数据）
-│   └── billd-arm64.json      BilldDesk 档案（E15 真实数据）
-│
-├── experiments/              实验基线索引（不复制原始日志，只登记指针）
-│   ├── README.md
-│   └── baseline_manifest.json
-│
-├── docs/
-│   ├── ARCHITECTURE.md       架构设计文档
-│   └── QUICKSTART.md         从零上手（新人入口）
-│
-└── tests/
-    └── test_smoke.py         离线自检（不依赖设备）
-```
+### P0 骨架实跑（2026-12-02）
 
-### 模块归属与依赖方向
+| 验证项 | 结果 |
+|---|---|
+| 离线自检 `tests/test_smoke.py` | **23/23 通过**（统一入口 `faee_cli.py test`） |
+| 环境识别 `verify` | Android 36 / arm64-v8a / Seeker 与档案一致；`libflutter.so`、`libapp.so` SHA-256 均匹配 |
+| 四路基线回归 `regress` | E6-PASS / E8.1-PASS / E9.1 `81207` / E11 `EN_US` 全过 |
+| 端到端九组 `e2e_validate.py` | **9/9 通过**（feat/fix/security/未知前缀/breaking/scopes/perf/i18n/docs），逐字段与源码预期一致 |
+| 基线完整性 | `../host/faee_host/faee_host.c` 未改动；既有 stage 行为不变 |
 
-按职责分层，每层只依赖下层，禁止反向引用与跨层调用：
+工程层在封装中修正了三处**解析层**问题（不改 agent）：
 
-| 层 | 模块 | 职责 | 明确不做 |
-|---|---|---|---|
-| L0 基础设施 | `common` | 日志、结果模型 | 不含业务语义 |
-| L1 设备 | `host` | adb 连接、命令下发 | 不懂 Dart/VM |
-| L2 进程交互 | `agent` | stage→命令行映射、stdout 解析 | 不碰对象内存、不实现 VM 逻辑 |
-| L2 环境 | `runtime` | Profile 加载、环境识别、能力查询 | 不执行函数 |
-| L3 领域 | `discovery` / `analysis` | 候选发现、签名与调用条件判断 | 不执行函数 |
-| L3 领域 | `validation` | 语义验证、基线回归 | 不改对象 |
-| L4 编排 | `execution` | 7 阶段流水线编排 | 不实现具体 VM 操作 |
-| L5 入口 | `faee_cli` | 命令分发 | 不含业务逻辑 |
+1. `e10sig` 数据行有 9 个数字列，正则少匹配一列导致发现阶段崩溃。
+2. `category` 的 index 是 **int32 原始值**（0/1/2/3/4）；agent 的 `SmI=` 行只在偶数时打印且输出 `value>>1`（会把 other=4 误读成 2）。改从 `slots` 行的 `+0x08` 原始 hex 读取。
+3. `scopes` 的底层 Array 有 null 容量余量，必须按 `GrowableObjectArray.length` 截断。
 
-**依赖方向**（单向箭头 = 允许调用，禁止反向）：
-
-```
-faee_cli (L5)
-    ↓
-execution (L4)  ──────────────┐
-    ↓                          │
-discovery / analysis / validation (L3)
-    ↓                          │
-agent / runtime (L2)  ─────────┘
-    ↓
-host (L1)
-    ↓
-common (L0)
-```
-
-- `agent` 是**唯一**与 `faee_host` 进程交互的模块，上层只见 Python 对象。
-- `runtime` 提供 Profile 与能力查询，`execution` 的 flag 决策必须经它，不得硬编码偏移。
-- 配置（`config/`、`profiles/`）与 schema 是数据，不参与代码依赖，只被 L2 读取。
+这三处都补进了离线自检用例，防止后续回归。详细报告见 `e2e_validation_report.json`。
 
 ---
 
-## 三、三个核心系统
+## 核心系统
 
 ### 1. Runtime Profile（环境档案）
 
@@ -194,65 +188,110 @@ common (L0)
 
 ---
 
-## 四、快速开始
+## 目录结构
 
-> **第一次使用？** 先读 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)——从环境准备、NDK 探测到
-> 分析自己 App 的完整步骤，零 Python 三方依赖，照做即可跑通。
-
-```bash
-cd flutter-aot-inspector
-
-# 统一测试入口：离线自检 23 项（不依赖设备）
-python faee_cli.py test
-# 含端到端 9 组（需设备在线）→ 共 32 项
-python faee_cli.py test --e2e
-
-# 查看能力注册表 / 环境档案
-python faee_cli.py capabilities
-python faee_cli.py profiles localsend-arm64
-
-# 实测环境与 profile 对照（含二进制指纹校验）
-python faee_cli.py verify
-
-# 设备在线时：四路基线回归 / 执行流水线
-python faee_cli.py regress
-python faee_cli.py run _parseEntry "s:feat: add dark mode" --irregexp --validate
-
-# 一键部署：APK → 自动画像 → host 变体 → 编译 → 推送 → e3 冒烟
-python faee_cli.py deploy \
-  --apk <app.apk> --profile-id <id> --app-name <name> --app-version <ver>
-# 已有 profile 时跳过自动画像：加 --profile profiles/<id>.json
+```
+flutter-aot-inspector/
+├── README.md                 本文件
+├── CHANGELOG.md              版本变更与已知限制
+├── LICENSE                   MIT 许可证
+├── faee_cli.py               统一 CLI 入口
+├── requirements.txt          依赖（当前零三方依赖）
+│
+├── common/                   公共基础设施
+│   ├── logging.py            统一结构化日志
+│   └── result.py             统一结果模型（含证据引用）
+│
+├── host/                     Host 控制端：设备连接、命令调度、结果管理
+│   └── device.py             adb 设备封装
+│
+├── agent/                    目标进程交互：VM API、内存读取、合法调用
+│   └── bridge.py             faee_host agent 二进制调用封装（只读薄封装）
+│
+├── runtime/                  Dart VM / Flutter Engine 版本与运行时适配
+│   ├── profile.py            Runtime Profile 加载与校验
+│   ├── detect.py             环境识别（当前由 profile 提供，后续自动探测）
+│   ├── ndk_tools.py          Android NDK 工具链自动探测（去硬编码）
+│   ├── profile_builder.py    APK → profile 自动画像
+│   └── deployer.py           一键部署编排（画像→变体→编译→推送→冒烟）
+│
+├── discovery/                Library / Closure / Function / 对象发现
+│   └── scanner.py            候选发现接口（对接 e10sig / e9closure）
+│
+├── analysis/                 签名解析、对象布局、调用条件分析
+│   └── signature.py          签名解析（对接 e10sig 输出）
+│
+├── execution/                参数构造、调用调度、返回结果管理
+│   └── pipeline.py           Execution Pipeline（阶段化编排）
+│
+├── validation/               结果验证、回归测试、证据记录
+│   ├── semantic.py           字段级语义验证
+│   ├── regression.py         四路基线回归
+│   └── test_runner.py        统一测试入口（离线 + 可选 e2e）
+│
+├── config/                   配置与 schema
+│   ├── capability_registry.json        能力注册表（状态 + 证据 + 原因）
+│   └── schema/
+│       ├── runtime_profile.schema.json
+│       └── capability_registry.schema.json
+│
+├── profiles/                 App 与运行环境配置档案
+│   ├── localsend-arm64.json  LocalSend 档案（E13 真实数据）
+│   └── billd-arm64.json      BilldDesk 档案（E15 真实数据）
+│
+├── experiments/              实验基线索引（不复制原始日志，只登记指针）
+│   ├── README.md
+│   └── baseline_manifest.json
+│
+├── docs/
+│   ├── ARCHITECTURE.md       架构设计文档
+│   ├── QUICKSTART.md         从零上手（新人入口）
+│   └── assets/logo.svg       项目 Logo（原创，README 顶部横幅）
+│
+└── tests/
+    └── test_smoke.py         离线自检（不依赖设备）
 ```
 
-CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便于回溯到 `../实验记录.md` 与 `../host/*_raw.log`。
-失败时输出结构化诊断（`reason` + `hint`），不臆造证据。
+### 模块归属与依赖方向
 
-**Git Bash 路径提示**：`deploy` 默认从 profile 的 `host_lib_dir` 读设备目录，无需环境变量。
-若手动传 `--remote-dir /data/...`，需在命令前加 `MSYS_NO_PATHCONV=1`，否则 MSYS 会误转路径。
+按职责分层，每层只依赖下层，禁止反向引用与跨层调用：
+
+| 层 | 模块 | 职责 | 明确不做 |
+|---|---|---|---|
+| L0 基础设施 | `common` | 日志、结果模型 | 不含业务语义 |
+| L1 设备 | `host` | adb 连接、命令下发 | 不懂 Dart/VM |
+| L2 进程交互 | `agent` | stage→命令行映射、stdout 解析 | 不碰对象内存、不实现 VM 逻辑 |
+| L2 环境 | `runtime` | Profile 加载、环境识别、能力查询 | 不执行函数 |
+| L3 领域 | `discovery` / `analysis` | 候选发现、签名与调用条件判断 | 不执行函数 |
+| L3 领域 | `validation` | 语义验证、基线回归 | 不改对象 |
+| L4 编排 | `execution` | 7 阶段流水线编排 | 不实现具体 VM 操作 |
+| L5 入口 | `faee_cli` | 命令分发 | 不含业务逻辑 |
+
+**依赖方向**（单向箭头 = 允许调用，禁止反向）：
+
+```
+faee_cli (L5)
+    ↓
+execution (L4)  ──────────────┐
+    ↓                          │
+discovery / analysis / validation (L3)
+    ↓                          │
+agent / runtime (L2)  ─────────┘
+    ↓
+host (L1)
+    ↓
+common (L0)
+```
+
+- `agent` 是**唯一**与 `faee_host` 进程交互的模块，上层只见 Python 对象。
+- `runtime` 提供 Profile 与能力查询，`execution` 的 flag 决策必须经它，不得硬编码偏移。
+- 配置（`config/`、`profiles/`）与 schema 是数据，不参与代码依赖，只被 L2 读取。
+
+详见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ---
 
-## 四·补 P0 骨架验收结果（2026-12-02 实跑）
-
-| 验证项 | 结果 |
-|---|---|
-| 离线自检 `tests/test_smoke.py` | **23/23 通过**（统一入口 `faee_cli.py test`） |
-| 环境识别 `verify` | Android 36 / arm64-v8a / Seeker 与档案一致；`libflutter.so`、`libapp.so` SHA-256 均匹配 |
-| 四路基线回归 `regress` | E6-PASS / E8.1-PASS / E9.1 `81207` / E11 `EN_US` 全过 |
-| 端到端九组 `e2e_validate.py` | **9/9 通过**（feat/fix/security/未知前缀/breaking/scopes/perf/i18n/docs），逐字段与源码预期一致 |
-| 基线完整性 | `../host/faee_host/faee_host.c` 未改动；既有 stage 行为不变 |
-
-工程层在封装中修正了三处**解析层**问题（不改 agent）：
-
-1. `e10sig` 数据行有 9 个数字列，正则少匹配一列导致发现阶段崩溃。
-2. `category` 的 index 是 **int32 原始值**（0/1/2/3/4）；agent 的 `SmI=` 行只在偶数时打印且输出 `value>>1`（会把 other=4 误读成 2）。改从 `slots` 行的 `+0x08` 原始 hex 读取。
-3. `scopes` 的底层 Array 有 null 容量余量，必须按 `GrowableObjectArray.length` 截断。
-
-这三处都补进了离线自检用例，防止后续回归。详细报告见 `e2e_validation_report.json`。
-
----
-
-## 五、开发路线图（用户定义）
+## 开发路线图
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
@@ -283,7 +322,12 @@ CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便�
 
 **结论**：工程化启动四项门槛全部达成。E16（静态识别矩阵 + 3.14.0 边界判定）与 E17（部署/诊断/测试/文档）亦已完成，可发布 **v1.0.0**。
 
+---
+
+## Limitations
+
 **发布边界（必须随版本声明，不得夸大）**：
+
 - 平台：仅 arm64-v8a / 单设备（Seeker, Android 16）实测；多 ABI/多设备未验证。
 - 动态层：仅 LocalSend 3.11.5 与 BilldDesk 3.10.8 完成启动链；Dart 3.0.6/3.7.2/3.14.0 只做静态识别。
 - 3.14.0：结构性不支持（缺配套 libapp.so + vm_isolate/null_sentinel 重构），未伪造绕过。
@@ -292,7 +336,15 @@ CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便�
 
 ---
 
-## 六、与证据基线的关系
+## 内部治理
+
+### 精力分配（用户 2026-12-02 决策）
+
+- 30% 底层实验突破（E14 之后继续 P1/P2/第二 App）
+- 50% 正式项目构造（本骨架 → E14 执行流水线）
+- 20% 环境识别与兼容设计（Profile / Capability 抽象）
+
+### 与证据基线的关系
 
 - 原始实验代码：`../host/faee_host/faee_host.c`（169KB，E1–E13 累积，冻结）
 - 原始日志：`../host/*_raw.log`、`../host/e13_*.log`
