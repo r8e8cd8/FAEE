@@ -89,9 +89,32 @@ flags_initialized），不做模糊匹配，避免把 `CObject::null_` 误当 `O
    APK 并提取 `libapp.so` + `libflutter.so`，再走 e3/e9closure/e10sig。
 4. **P2**：对象布局/cid 常量的版本适配（本轮未触及，但 3.14.0 的结构变化提示这可能是下一个风险点）。
 
-## 6. 边界声明
+## 6. host_variant.py 降级能力（E16 P4，已实现）
 
-- 本轮只验证工具链的**静态识别**（版本、revision、API/flag 偏移解析），未做真机动态执行。
+针对 3.14.0 缺 flag / 3.0.6 缺 `Dart_CurrentIsolate` 的场景，修复 `host_variant.py`：
+
+1. **适用性校验去硬编码**：原 `build_offset_map()` 写死 `"3.10.8"` / `"BilldDesk"` 作为
+   `require_applicability` 提示，换 App/版本必然失败。改为从 profile 自身
+   (`runtime.dart_vm` + `app.name`) 派生提示关键词，逐 offset 交叉校验 `applies_to`。
+2. **偏移分级**：
+   - 必需（缺失即拒绝）：32 VM_SYMS + 4 APP_SYMS + `flags_initialized` +
+     `flag_precompiled_mode` + `vm_isolate` + `null_sentinel`。
+   - 可选（缺失即降级）：`flag_interpret_irregexp`（仅 RegExp 规避用，默认关闭）。
+3. **降级行为**：可选偏移缺失时保留基线值不替换，在生成源码顶部注入
+   `[FAEE-DERIVED] 能力降级声明` 注释，CLI 输出 `能力降级 N 项`；对应能力明示不可用。
+4. **结构化拒绝**：必需偏移缺失抛 `VariantError`，明确列出缺失项与影响，退出码 1，
+   不产出坏文件，原 `faee_host.c` 未改动。
+
+三场景实测：
+- 完整 profile（billd-arm64）→ 正常生成，diff 103 行（与修复前一致）；
+- 缺 `flag_interpret_irregexp`（模拟 3.14.0）→ 降级生成，86K ELF 编译通过；
+- 缺 `vm_isolate`（模拟结构缺口）→ 结构化拒绝，退出码 1，无坏文件。
+
+## 7. 边界声明
+
+- 本轮只验证工具链的**静态识别 + 变体生成**（版本、revision、偏移解析、降级），未做真机动态执行。
 - 不宣称 3.0.6 / 3.7.2 / 3.14.0 已完成对象发现或签名分析（无 App libapp.so，未跑）。
+- 降级变体只做过编译验证，未在真机运行（保留的基线 flag 值在 3.14.0 上指向错误地址，
+  故降级能力明确标注不可用，禁止依赖）。
 - 所有偏移带 `applies_to` + `evidence` 的约束继续遵守。
 - `faee_host.c` 未改动。

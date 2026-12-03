@@ -16,7 +16,7 @@ Flutter/Dart AOT 独立执行与运行时分析框架（正式工程化实现）
 | ② 让 LocalSend 自有解析器在 AOT 中运行并产出对象 | 通过 | E12 |
 | ③ 理解返回值并独立验证其业务语义 | 通过 | E13 |
 
-**尚未验证**：P1 命名参数、P2 getter receiver、跨 App 通用性。不得提前宣布完成。
+**尚未验证**：P1 命名参数、P2 getter receiver。跨 App 通用性已在 E15 验证（对象发现 + 签名分析），但第二 App 的完整调用能力未验证。不得提前宣布完成。
 
 ### 五条不可越界原则
 
@@ -76,7 +76,8 @@ flutter-aot-inspector/
 │       └── capability_registry.schema.json
 │
 ├── profiles/                 App 与运行环境配置档案
-│   └── localsend-arm64.json  LocalSend 档案（E13 真实数据）
+│   ├── localsend-arm64.json  LocalSend 档案（E13 真实数据）
+│   └── billd-arm64.json      BilldDesk 档案（E15 真实数据）
 │
 ├── experiments/              实验基线索引（不复制原始日志，只登记指针）
 │   ├── README.md
@@ -134,7 +135,7 @@ common (L0)
 
 - 位置：`profiles/*.json`，schema 见 `config/schema/runtime_profile.schema.json`
 - 内容：target（Android/ABI/设备）、runtime（Engine/VM/AOT）、**offsets**（flag/cid，明确标注"仅适用当前二进制"）、capabilities、evidence
-- 当前档案：`localsend-arm64.json`（Dart VM 3.11.5，arm64-v8a）
+- 当前档案：`localsend-arm64.json`（LocalSend / Dart VM 3.11.5，arm64-v8a）、`billd-arm64.json`（BilldDesk / Dart VM 3.10.8，arm64-v8a）
 
 ### 2. Capability Registry（能力注册表）
 
@@ -241,8 +242,8 @@ CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便�
 | P0 | 项目骨架、模块边界、统一接口、日志与配置系统 | ✅ 已完成（a00b4bb） |
 | E13 | LocalSend 自有业务函数字段级语义验证 | ✅ 已完成（66fd151） |
 | E14 | 第一个正式执行工作流（扫描→识别→签名→调用→验证自动化） | ✅ 已完成（E14.1=c017466 / E14.2+E14.3=fe29f57）：7 阶段流水线 + 错误分类 + 证据报告 |
-| E15 | 第二个 App 验证（至少完成对象发现与签名分析） | ✅ 已完成（WORKTREE）：BilldDesk v0.659.0 / Dart 3.10.8，172 对象 + 172 签名；通用偏移自动定位（`docs/E15_UNIVERSAL_LOADER.md`） |
-| E16 | 全面环境建设（多设备/Engine/Dart/ABI/AOT 适配） | 🔄 进行中：5 版本静态识别矩阵验证通过（Dart 3.0.6→3.14.0，engine revision 5/5 正确）；engine_probe 修复为「符号包可达性验证」判据（`docs/E16_VERSION_MATRIX.md`）。动态启动层/多 ABI 待办 |
+| E15 | 第二个 App 验证（至少完成对象发现与签名分析） | ✅ 已完成（3c47059）：BilldDesk v0.659.0 / Dart 3.10.8，172 对象 + 172 签名；通用偏移自动定位（`docs/E15_UNIVERSAL_LOADER.md`） |
+| E16 | 全面环境建设（多设备/Engine/Dart/ABI/AOT 适配） | 🔄 进行中：5 版本静态识别矩阵验证通过（Dart 3.0.6→3.14.0，engine revision 5/5 正确）；engine_probe 改为「符号包可达性验证」判据；host_variant 支持偏移分级降级（可选缺失降级、必需缺失结构化拒绝，且适用性校验去硬编码）（`docs/E16_VERSION_MATRIX.md`）。动态启动层/多 ABI 待办 |
 | E17 | 正式版本（部署、诊断、错误处理、自动化测试、文档） | 待开始 |
 
 ### 工程化启动 ≠ 正式版本完成（必须区分）
@@ -258,7 +259,7 @@ CLI 输出的每条结果都携带 `evidence`（实验编号 + commit），便�
 
 1. E13 完成 —— ✅ 已完成（66fd151）
 2. E14 流水线形成（一条命令完成已验证流程）—— ✅ 已完成（c017466 + fe29f57）
-3. 第二个 App 完成对象发现与签名分析 —— ✅ 已完成（E15：BilldDesk Dart 3.10.8，172 对象 + 172 签名，WORKTREE）
+3. 第二个 App 完成对象发现与签名分析 —— ✅ 已完成（E15：BilldDesk Dart 3.10.8，172 对象 + 172 签名，3c47059）
 4. 实验基线可自动回归，重构不破坏已验证能力 —— ✅ 已完成（四路基线回归 + host 变体不改原文件）
 
 不要求第二个 App 已实现全部调用能力（E15 只要求发现 + 签名分析）。
