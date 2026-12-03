@@ -404,3 +404,53 @@ NORTH_STAR 第一阶段两个缺口(端到端执行、断点查看)首次同时�
 **这是第一个"App 私有业务函数 + 真实语义 + 真机逐值对照"三合一的 M1 里程碑**，比 E23（core 函数 identityHashCode + 验证桩 dispatch 表项，只证明调用链）实质性更强。
 
 **边界**：`ddg` 是纯整数函数（Smi 编解码），不依赖 PP/dispatch/对象池；boxing 路径 `0x7ba44c`（堆分配返回）小整数未走到；带复杂对象参数、依赖真实对象池的函数（`main` body 803 指令）仍未端到端执行。证据日志：`analysis/new_device/`（e3_smoke / e9closure / e10sig / e9invoke_trials / ddg_truth / ddg_letters）。
+
+## E25 —— 真机对象池/分发表/THR 快照反序列化（2026-12-03 22:47）
+
+E24 的 `ddg` 是纯整数函数，不依赖 PP/dispatch。M1 之后剩下的核心缺口是：普通 Dart 函数依赖的 `x27`/`x21`/`x26` 三张表此前都是手工构造，真实内容没有进沙箱。E25 完成整块快照抓取与同地址重放，**9/9 PASS**。
+
+### 真机侧
+
+`faee_probe` 新增 `e25snap` stage：
+
+```bash
+/data/local/tmp/faee_billd/faee_probe /data/local/tmp/faee_billd e25snap ddg
+```
+
+- 在 `ddg@0x3d66c8` 入口写 `brk #0`（`0xd4200000`），`SIGTRAP` handler 从 `ucontext` 读取 `x21/x26/x27/sp`，随后恢复原指令。
+- 调用 `Dart_InvokeClosure` 触发真实执行现场，未使用 Frida/root/ptrace，未改 VM 元数据。
+- 写出：`e25_pp.bin`（0x20000）、`e25_dispatch.bin`（0x20000）、`e25_thr.bin`（0x200）、`e25_meta.txt`。
+
+元数据关键值：`bias_app=0x70e5644000`、`heap_base=0x6f00000000`、`x27=0x6f00580080`、`x21=0x716c95c600`、`x26=0x716c8c2000`。
+
+### 离线侧
+
+`unicorn_poc/e25_snapshot.py` 用 meta 里的真机 `bias_app` **同地址加载** `libapp.so`，把三块快照写回真机 untag 地址。因此 dispatch 表里的绝对代码地址与 PP 中的 tagged 指针都不需要重定位。
+
+关键实现修正：
+
+1. 新增 `load_native()`：只要求 4KB 页对齐。真机 `bias_app=0x70e5644000` 对 `0x10000` 取模是 `0x4000`，原 `e16.load()` 的 64KB 对齐断言不适用。
+2. `PARK` 从 `0x10001000` 移到 `0x10020000`，避免与栈映射重叠。
+3. 补 `HEAP` 映射（`heap_base..heap_base+0x200000`），dispatch 用例才能构造 tagged 对象。
+4. `THR+0x48` 必须写 `0` 才能走快路径。若沿用快照里的 `0xffffffffffffffff`，`cmp x15,x16; b.ls cold` 恒成立，根本到不了 `blr`。
+
+### 结果
+
+| 验证 | 结果 |
+|---|---|
+| schema / 快照大小 / 覆盖检查 | 4/4 |
+| PP、dispatch、THR 内存逐字节一致 | 3/3 |
+| 4 个真实 PP getter 读真实快照槽 | 4/4 |
+| 3 个真实 dispatch 表项命中 `blr` 目标 | 3/3 |
+
+PP getter 逐值：`0x2bde10→0x6f00466531`、`0x2eeb48→0x6f001bcdc1`、`0x65ecf8→0x6f0045cfc1`、`0x6609f0→0x6f004605a1`，全部与快照槽原值一致。
+
+dispatch 逐值：`cid=0x00/0x5e/0x64` 分别命中 `0x70e5dfecbc`、`0x70e5df1db0`、`0x70e5c5ec74`，与快照表项逐项一致。
+
+报告与日志：`e25_out/e25_report.json`、`e25_out/e25.log`、脚本 `e25_snapshot.py`。
+
+### 意义与边界
+
+- **意义**：真实 isolate 现场的 PP/dispatch/THR 表体已经进入 Unicorn，并由真实 libapp.so 机器码读出真实值。E20/E23/P7 的“手工表/验证桩”限制，在这三张表本体上已经被消除。
+- **边界**：快照来自单设备单次 isolate；PP 中被 tagged 指针引用的堆对象没有整体 dump，未做对象级重定位；dispatch 验证只到 `blr` 命中真实表项，未展开目标函数体；`THR+0x48` 在验证时写 0 以走快路径，其余 THR 字段原样来自快照。
+- **下一步**：补 PP 指向的堆对象引用图，挑战带对象参数、依赖真实 PP/dispatch 的复杂函数（如 `main` body `0x7bf780`）。

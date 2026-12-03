@@ -31,6 +31,7 @@
 | E21 / E22 | 真机 dump → 离线 decode → Unicorn 重放，3/3 | 对象快照进入沙箱 |
 | E23 | 带调用链的真实函数端到端执行 + 6 个断点快照，7/7 | 端到端机制 + 断点调试首通 |
 | **E24** | **App 私有业务函数 `ddg` 真实语义端到端，18/18 与真机逐值一致** | **M1：独立执行真实业务函数 + 语义正确** |
+| **E25** | **真机 PP/dispatch/THR 整块快照同地址重放，9/9（PP getter 4/4、dispatch 3/3、字节一致 3/3）** | **真实运行时表进入沙箱，不再依赖手工表** |
 | P0 | `target_function.json`：真机绑定的 App 私有函数 `main@0x6ba69c` + 依赖清单 | 阶段 1 目标函数选定 |
 | P1/P2/P3 | `fae_engine.py` 模块化；引擎自测 5/5、`main` wrapper 执行 7/7（body 为验证桩）、调试器 7/7 | 加载器/RuntimeContext/调用引擎/Debugger/ObjectViewer 首版 |
 | P4（部分） | LocalSend `libapp.so` 3 个 PT_LOAD 逐字节一致、snapshot 符号可解析 | 跨 App 加载器适配（不含函数执行） |
@@ -63,9 +64,18 @@
 
 边界：`ddg` 是纯整数函数（Smi 编解码），不依赖 PP/dispatch/对象池；带复杂对象参数、依赖真实对象池的函数（如 `main` body 803 指令）仍未端到端执行。
 
+### E25 —— 真实 PP/dispatch/THR 快照反序列化（2026-12-03 22:47）
+
+E24 之后补齐“表必须是真的”这一环。`faee_probe` 的 `e25snap` stage 在 `ddg` 入口写 `brk #0`，从 `SIGTRAP`/`ucontext` 抓真机 `x21/x26/x27/sp`，dump 出 0x20000 字节 PP、0x20000 字节 dispatch、0x200 字节 THR 以及加载基址/heap_base 元数据，然后恢复原指令。`e25_snapshot.py` 用 meta 里的 `bias_app=0x70e5644000` 同地址加载 `libapp.so`，把三块表写回真机 untag 地址，无需重定位表内绝对代码地址和 tagged 指针。
+
+验证结果 **9/9**：schema/大小/覆盖 4/4；PP/dispatch/THR 内存逐字节一致 3/3；4 个真实 PP getter 读真实快照槽 4/4；3 个真实 dispatch 表项命中 `blr` 目标 3/3。关键修复包括：只要求 4KB 页对齐的 `load_native()`（真机 bias 非 64KB 对齐）、`PARK` 避开栈映射、补 HEAP 映射、`THR+0x48` 写 0 以走快路径而不是沿用快照的 `0xffffffffffffffff` 进冷路径。
+
+这消除了 E20/E23/P7 在这三张表上的“手工构造/验证桩”限制：现在 PP/dispatch/THR 表体来自真实 isolate 现场，并由真实 libapp.so 机器码读出真实值。
+
 ### 仍缺的核心一环（更新后）
 
-- **复杂对象参数函数**：`main` body 这类依赖真实 PP/dispatch/对象池内容的大函数，需快照反序列化。
+- **PP 指向的堆对象引用图**：E25 已把 PP/dispatch/THR 表本体搬进沙箱，但 PP 中被 tagged 指针引用的堆对象没有整体 dump，也未做对象级重定位；`main` body 这类复杂对象参数函数仍需补这一层。
+- **dispatch 目标展开**：目前验证到 `blr` 命中真实表项，尚未展开目标函数体做完整语义回放。
 - **跨 App 端到端**：LocalSend 加载器已验证，但缺真机入口绑定和该版本的 PP/dispatch/对象布局适配。
 - **Dart 级对象覆盖**：目前只解 String cid 94/95，Array/List/Map/Instance 未做。
 

@@ -33,6 +33,7 @@
 #include <ucontext.h>
 #include <setjmp.h>
 #include <unistd.h>
+#include <sys/mman.h>
 
 #include "dart_api_3.11.5.h"
 
@@ -1073,6 +1074,26 @@ static void segv_handler(int sig, siginfo_t* si, void* uc) {
 }
 /* ================= 诊断段结束 ================= */
 
+/* ==== E25SNAP: SIGTRAP 现场捕获 ====
+ * g_snap_regs[0]=x21(DISPATCH) [1]=x26(THR) [2]=x27(PP) [3]=x15(SP)
+ * 用 siglongjmp 逃出 handler(Dart VM 栈已因 brk 暂停,不会继续业务)。 */
+static sigjmp_buf* g_snap_jmp = NULL;
+static volatile uintptr_t g_snap_regs[4] = {0,0,0,0};
+static void snap_trap_handler(int sig, siginfo_t* si, void* uc) {
+    ucontext_t* c = (ucontext_t*)uc;
+    g_snap_regs[0] = (uintptr_t)c->uc_mcontext.regs[21];
+    g_snap_regs[1] = (uintptr_t)c->uc_mcontext.regs[26];
+    g_snap_regs[2] = (uintptr_t)c->uc_mcontext.regs[27];
+    g_snap_regs[3] = (uintptr_t)c->uc_mcontext.sp;
+    char buf[160];
+    int n = snprintf(buf, sizeof(buf), "[E25SNAP] TRAP pc=0x%lx x21=0x%lx x26=0x%lx x27=0x%lx\n",
+                     (unsigned long)c->uc_mcontext.pc,
+                     (unsigned long)g_snap_regs[0], (unsigned long)g_snap_regs[1],
+                     (unsigned long)g_snap_regs[2]);
+    write(1, buf, n);
+    if (g_snap_jmp) siglongjmp(*g_snap_jmp, 1);
+}
+
 /* 打印一个 Dart_Handle 的诊断信息（利用仍存在的 API） */
 static void dump_handle(const char* label, Dart_Handle h) {
     if (FN(S_IS_ERROR, Dart_IsError_fn)(h)) {
@@ -1595,6 +1616,195 @@ int main(int argc, char** argv) {
         printf("[E21DUMP] truth=\"%s\" len=%d\n", cs ? cs : "?", cs ? (int)strlen(cs) : -1);
         for (int i = 0; i < 16; i++)
             printf("[E21DUMP] slot[%d]=0x%08x\n", i, *(uint32_t*)(u + i*4));
+        FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
+        return 0;
+    }
+
+    /* ---- E25SNAP: 真机快照 —— 从真实 Dart AOT 执行现场捕获 PP(x27)/dispatch(x21)/THR(x26) ----
+     * 用法: faee_probe <dir> e25snap [nameSubstr]
+     *
+     * 背景: E20/E22 的 PP 与 E20b 的 dispatch 表都是沙箱构造的最小模型。
+     * 要让真实 caller 读真实常量,必须从"活的 isolate"里拿到:
+     *   - x27 = PP (ObjectPool data base)
+     *   - x21 = dispatch table base
+     *   - x26 = THR (Thread)
+     * 这三者是 Dart AOT arm64 的保留寄存器,只在 Dart 代码真正执行时才有值。
+     * 做法(零伪造、非 ptrace):
+     *   1) 用 e9closure 逻辑扫堆找到目标 Closure(默认 ddg,有真机 truth),
+     *      读 Function.entry_point_ 得到真实 AOT 入口。
+     *   2) 在入口处写一条 `brk #0`(0xd4200000),把覆盖的 4 字节保存;
+     *      __clear_cache + mprotect(PROT_READ|PROT_WRITE|PROT_EXEC) 使代码段可写。
+     *   3) 通过 Dart_InvokeClosure 真机调用 → 命中 brk → SIGTRAP handler 从
+     *      ucontext 读 x21/x26/x27 原样打印,再恢复原指令、把 PC 回退 4 字节。
+     *   4) 打印 PP/dispatch/THR 指针附近内存的十六进制,供离线反序列化重建。
+     * 输出标记:
+     *   [E25SNAP] REG x21=0x... x26=0x... x27=0x...
+     *   [E25SNAP] MEM <label> 0x<addr>+0x<off>: <16 hex bytes>
+     */
+    if (strcmp(stage, "e25snap") == 0) {
+        const char* want = (argc > 3) ? argv[3] : "ddg";
+        static const uintptr_t NULL_SENTINEL = 0xab6e78;
+        g_nregs = 0; parse_maps();
+        uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
+        uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
+        printf("\n[E25SNAP] ===== 真机 PP/dispatch/THR 寄存器快照 (零伪造) =====\n");
+        printf("[E25SNAP] want=\"%s\" heap_base=0x%lx bias_app=0x%lx\n",
+               want, (unsigned long)hb, (unsigned long)g_bias_app);
+
+        /* step 1: 扫堆找 Closure → Function → entry_point_ */
+        FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
+        uintptr_t target_closure = 0, func_entry = 0;
+        char found_nm[128] = {0};
+        for (int r = 0; r < g_nregs && !target_closure; r++) {
+            uintptr_t st = g_regs[r].start, en = g_regs[r].end;
+            if (hb && (st < hb || st >= hb + 0x100000000ULL)) continue;
+            if (en - st > 512u * 1024 * 1024) continue;
+            g_scan_active = 1;
+            if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; continue; }
+            for (uintptr_t p = (st + 3) & ~(uintptr_t)3; p + 4 <= en && !target_closure; p += 4) {
+                uint32_t v = *(uint32_t*)p;
+                if (!(v & 1)) continue;
+                uintptr_t ob = (hb | (uintptr_t)v) - 1;
+                if (!is_readable(ob) || !is_readable(ob + 0x30)) continue;
+                if (((*(uint32_t*)ob >> 12) & 0xFFFFFu) != 57) continue;   /* Closure */
+                uint32_t fc = *(uint32_t*)(ob + 0x14);
+                if (!(fc & 1)) continue;
+                uintptr_t fu = (hb | (uintptr_t)fc) - 1;
+                if (!is_readable(fu) || !is_readable(fu + 0x40)) continue;
+                if (((*(uint32_t*)fu >> 12) & 0xFFFFFu) != 7) continue;     /* Function */
+                char nm[128]; nm[0] = 0;
+                e6_read_string(hb, nul0, *(uint32_t*)(fu + 0x18), nm, sizeof(nm));
+                if (strstr(nm, want) == NULL) continue;
+                target_closure = hb | (uintptr_t)v;
+                func_entry = *(uintptr_t*)(fu + 8);   /* entry_point_ 裸 PC */
+                snprintf(found_nm, sizeof(found_nm), "%s", nm);
+                break;
+            }
+            g_scan_active = 0;
+        }
+        if (!target_closure || !func_entry || !is_readable(func_entry)) {
+            printf("[E25SNAP-FAIL] 找不到 Closure/entry want=%s\n", want);
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        printf("[E25SNAP] closure=0x%lx name=%s entry=0x%lx (vaddr=0x%lx)\n",
+               (unsigned long)target_closure, found_nm, (unsigned long)func_entry,
+               (unsigned long)(func_entry - g_bias_app));
+
+        /* step 2: 在入口写 brk #0,保存原 4 字节 */
+        uint32_t orig_insn = *(volatile uint32_t*)func_entry;
+        uintptr_t page = func_entry & ~((uintptr_t)4095);
+        if (mprotect((void*)page, 4096, PROT_READ|PROT_WRITE|PROT_EXEC) != 0) {
+            printf("[E25SNAP-FAIL] mprotect RWX 失败\n");
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        *(volatile uint32_t*)func_entry = 0xd4200000u;  /* brk #0 */
+        __builtin___clear_cache((char*)func_entry, (char*)func_entry + 4);
+
+        /* step 3: 设置 SIGTRAP handler — 捕获真实寄存器 */
+        static sigjmp_buf snap_jmp;
+        g_snap_regs[0]=g_snap_regs[1]=g_snap_regs[2]=g_snap_regs[3]=0;
+        struct sigaction sa; memset(&sa,0,sizeof(sa));
+        sa.sa_sigaction = snap_trap_handler;
+        sa.sa_flags = SA_SIGINFO | SA_NODEFER;
+        sigaction(SIGTRAP, &sa, NULL);
+
+        uintptr_t slot = target_closure;
+        Dart_Handle ch = faee_handle_from_object(target_closure, &slot);
+        Dart_Handle one = FN(S_NEWINT, Dart_NewInt_fn)(65);
+        Dart_Handle av[1] = { one };
+        printf("[E25SNAP] Dart_InvokeClosure(%s, i:65) ... 等待 SIGTRAP\n", found_nm); fflush(stdout);
+
+        if (sigsetjmp(snap_jmp, 1) == 0) {
+            g_snap_jmp = &snap_jmp;
+            FN(S_INVOKE_CLOSURE, Dart_InvokeClosure_fn)(ch, 1, av);
+            printf("[E25SNAP] InvokeClosure 返回且未触发 SIGTRAP\n");
+        } else {
+            /* 从 handler 的 siglongjmp 返回 */
+        }
+        g_snap_jmp = NULL;
+        signal(SIGTRAP, SIG_DFL);
+
+        /* 恢复原指令 */
+        *(volatile uint32_t*)func_entry = orig_insn;
+        __builtin___clear_cache((char*)func_entry, (char*)func_entry + 4);
+        mprotect((void*)page, 4096, PROT_READ|PROT_EXEC);
+
+        if (!g_snap_regs[2] && !g_snap_regs[0] && !g_snap_regs[1]) {
+            printf("[E25SNAP-FAIL] 未捕获到 SIGTRAP,寄存器快照无效\n");
+            FN(S_EXIT_SCOPE, Dart_ExitScope_fn)(); return 1;
+        }
+        printf("[E25SNAP] REG x21(DISPATCH)=0x%lx x26(THR)=0x%lx x27(PP)=0x%lx x15(SP)=0x%lx\n",
+               (unsigned long)g_snap_regs[0], (unsigned long)g_snap_regs[1],
+               (unsigned long)g_snap_regs[2], (unsigned long)g_snap_regs[3]);
+
+        /* step 4: dump 三块内存 —— 原始值 + 去 tag 后可读地址,写二进制快照文件 */
+        /* x21/x26 是 Android heap tagged pointer(0xb4..),去高字节才可 /proc/self/maps 命中 */
+        uintptr_t raw[3] = { g_snap_regs[2], g_snap_regs[0], g_snap_regs[1] };
+        uintptr_t bases[3];
+        for (int k=0;k<3;k++) {
+            bases[k] = raw[k] & 0x00FFFFFFFFFFFFFFULL;
+            if (raw[k] && !is_readable(bases[k]) && is_readable(raw[k])) bases[k] = raw[k];
+        }
+        const char* labels[3] = { "PP", "DISPATCH", "THR" };
+        const char* files[3]  = { "e25_pp.bin", "e25_dispatch.bin", "e25_thr.bin" };
+        size_t lens[3] = { 0x20000, 0x20000, 0x200 };  /* PP 覆盖 0x1c0a8; dispatch 覆盖 selector*cid 全索引 */
+        printf("[E25SNAP] RAW x27(PP)=0x%lx x21(DISP)=0x%lx x26(THR)=0x%lx\n",
+               (unsigned long)raw[0], (unsigned long)raw[1], (unsigned long)raw[2]);
+        printf("[E25SNAP] UNTAG PP=0x%lx DISP=0x%lx THR=0x%lx\n",
+               (unsigned long)bases[0], (unsigned long)bases[1], (unsigned long)bases[2]);
+        for (int k = 0; k < 3; k++) {
+            uintptr_t b = bases[k];
+            printf("[E25SNAP] DUMP %s base=0x%lx raw=0x%lx len=0x%zx\n",
+                   labels[k], (unsigned long)b, (unsigned long)raw[k], lens[k]);
+            char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/%s",dir,files[k]);
+            FILE* fp = fopen(fpath,"wb");
+            if (!b || !is_readable(b)) { printf("[E25SNAP] DUMP %s <不可读>\n", labels[k]);
+                if(fp) fclose(fp); continue; }
+            /* 逐 16B 写,遇不可读页填 0 保证文件长度固定便于离线解析 */
+            unsigned char zero[16] = {0};
+            for (size_t off = 0; off < lens[k]; off += 16) {
+                const unsigned char* src = (is_readable(b+off) && is_readable(b+off+15))
+                                           ? (const unsigned char*)(b+off) : zero;
+                if (fp) fwrite(src, 1, 16, fp);
+                if (off < 0x200 && src != zero) {
+                    uint64_t w0 = *(const uint64_t*)src, w1 = *(const uint64_t*)(src+8);
+                    printf("[E25SNAP] MEM %s 0x%lx+0x%03zx: %016lx %016lx\n",
+                           labels[k], (unsigned long)b, off,
+                           (unsigned long)w0, (unsigned long)w1);
+                }
+            }
+            if (fp) { fclose(fp); printf("[E25SNAP] WROTE %s (%zu bytes)\n", fpath, lens[k]); }
+        }
+        /* 元数据文件: 供离线反序列化器读取 */
+        {
+            char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_meta.txt",dir);
+            FILE* fp=fopen(fpath,"w");
+            if(fp){
+                fprintf(fp,"schema=e25.snapshot/v1\n");
+                fprintf(fp,"libapp_sha_hint=device\n");
+                fprintf(fp,"bias_app=0x%lx\n",(unsigned long)g_bias_app);
+                fprintf(fp,"bias_flutter=0x%lx\n",(unsigned long)g_bias_flutter);
+                fprintf(fp,"heap_base=0x%lx\n",(unsigned long)hb);
+                fprintf(fp,"closure=0x%lx\n",(unsigned long)target_closure);
+                fprintf(fp,"entry_vaddr=0x%lx\n",(unsigned long)(func_entry-g_bias_app));
+                fprintf(fp,"x21_raw=0x%lx\nx21_untag=0x%lx\n",(unsigned long)raw[1],(unsigned long)bases[1]);
+                fprintf(fp,"x26_raw=0x%lx\nx26_untag=0x%lx\n",(unsigned long)raw[2],(unsigned long)bases[2]);
+                fprintf(fp,"x27_raw=0x%lx\nx27_untag=0x%lx\n",(unsigned long)raw[0],(unsigned long)bases[0]);
+                fprintf(fp,"x15_sp=0x%lx\n",(unsigned long)g_snap_regs[3]);
+                fprintf(fp,"len_pp=0x%zx\nlen_dispatch=0x%zx\nlen_thr=0x%zx\n",
+                        lens[0],lens[1],lens[2]);
+                fclose(fp);
+                printf("[E25SNAP] WROTE %s\n", fpath);
+            }
+        }
+        /* 额外:PP getter 0x2bde10 读取的槽 (PP+0x1c0a8) */
+        if (bases[0]) {
+            uintptr_t slot_addr = bases[0] + 0x1c0a8;
+            if (is_readable(slot_addr))
+                printf("[E25SNAP] PPSLOT 0x2bde10 slot=0x%lx val=0x%lx\n",
+                       (unsigned long)slot_addr, (unsigned long)*(volatile uint64_t*)slot_addr);
+        }
+        printf("[E25SNAP] DONE\n");
         FN(S_EXIT_SCOPE, Dart_ExitScope_fn)();
         return 0;
     }

@@ -1,0 +1,116 @@
+{
+  "experiment": "E25: 真机 PP/dispatch/THR 快照反序列化 + 真实机器码闭环",
+  "time": "2026-12-03T22:48:03",
+  "verdict": "PASS",
+  "passed": 9,
+  "total": 9,
+  "input": {
+    "libapp": "C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so",
+    "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+    "snap_dir": "C:/Users/yfh/Desktop/FAEE_P0/unicorn_poc/e25_out"
+  },
+  "meta": {
+    "schema": "e25.snapshot/v1",
+    "bias_app": 484884889600,
+    "bias_flutter": 484960505856,
+    "heap_base": 476741369856,
+    "closure": 476745386641,
+    "entry_vaddr": 4024008,
+    "x21_raw": 12970367413980087808,
+    "x21_untag": 487153059328,
+    "x26_raw": 12970367413979455488,
+    "x26_untag": 487152427008,
+    "x27_raw": 476747137152,
+    "x27_untag": 476747137152,
+    "x15_sp": 549440413696,
+    "len_pp": 131072,
+    "len_dispatch": 131072,
+    "len_thr": 512
+  },
+  "checks": {
+    "schema_v1": true,
+    "snapshot_sizes": true,
+    "pp_covers_getters": true,
+    "dispatch_covers_cid": true,
+    "pp_bytes_match": true,
+    "dispatch_bytes_match": true,
+    "thr_bytes_match": true,
+    "pp_getters_all": true,
+    "dispatch_all": true
+  },
+  "pp_getters": [
+    {
+      "getter": "0x2bde10",
+      "slot": "0x6f0059c128",
+      "want": "0x6f00466531",
+      "got": "0x6f00466531",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x2eeb48",
+      "slot": "0x6f0059c5c8",
+      "want": "0x6f001bcdc1",
+      "got": "0x6f001bcdc1",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x65ecf8",
+      "slot": "0x6f0058ca68",
+      "want": "0x6f0045cfc1",
+      "got": "0x6f0045cfc1",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x6609f0",
+      "slot": "0x6f0058c478",
+      "want": "0x6f004605a1",
+      "got": "0x6f004605a1",
+      "err": null,
+      "ok": true
+    }
+  ],
+  "dispatch": [
+    {
+      "cid": "0x0",
+      "index": "0xd72",
+      "want_target": "0x70e5dfecbc",
+      "hit": true,
+      "hits": [
+        "0x70e5dfecbc"
+      ],
+      "err": null,
+      "ok": true
+    },
+    {
+      "cid": "0x5e",
+      "index": "0xdd0",
+      "want_target": "0x70e5df1db0",
+      "hit": true,
+      "hits": [
+        "0x70e5df1db0"
+      ],
+      "err": null,
+      "ok": true
+    },
+    {
+      "cid": "0x64",
+      "index": "0xdd6",
+      "want_target": "0x70e5c5ec74",
+      "hit": true,
+      "hits": [
+        "0x70e5c5ec74"
+      ],
+      "err": null,
+      "ok": true
+    }
+  ],
+  "limits": [
+    "快照来自单台设备单次 isolate;PP 中被 tagged 指针引用的堆对象未整体 dump,未做对象级重定位",
+    "dispatch 验证只到 blr 命中真实表项地址,未展开目标函数体",
+    "THR+0x48 栈检查阈值在验证时写 0 以走快路径,其余 THR 字段原样来自快照",
+    "断点捕获修改了 libapp.so 入口 4 字节并已恢复;未使用 Frida/root/ptrace"
+  ]
+}

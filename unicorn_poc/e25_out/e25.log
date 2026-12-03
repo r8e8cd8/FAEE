@@ -1,0 +1,24 @@
+E25 —— 真机对象池/分发表/THR 快照反序列化 (同地址重放)
+快照 schema=e25.snapshot/v1  libapp sha256=6bed9441a6d63241
+bias_app=0x70e5644000 heap_base=0x6f00000000 PP=0x6f00580080 DISP=0x716c95c600 THR=0x716c8c2000
+快照大小 PP=131072 DISP=131072 THR=512
+  同地址加载 libapp.so @0x70e5644000 (3 个 PT_LOAD)
+  映射 STACK    0xfff3000..0x10013000 (131072 bytes)
+  映射 PARK     0x10020000..0x10021000 (4096 bytes)
+  映射 HEAP     0x6f00000000..0x6f00200000 (2097152 bytes)
+  映射 PP       0x6f00580000..0x6f005a1000 (135168 bytes)
+  映射 DISPATCH 0x716c95c000..0x716c97d000 (135168 bytes)
+  映射 THR      0x716c8c2000..0x716c8c3000 (4096 bytes)
+
+=== 验证 1: 真实 PP getter 读真实快照槽 ===
+  0x2bde10 slot=0x6f0059c128 want=0x6f00466531 got=0x6f00466531 PASS
+  0x2eeb48 slot=0x6f0059c5c8 want=0x6f001bcdc1 got=0x6f001bcdc1 PASS
+  0x65ecf8 slot=0x6f0058ca68 want=0x6f0045cfc1 got=0x6f0045cfc1 PASS
+  0x6609f0 slot=0x6f0058c478 want=0x6f004605a1 got=0x6f004605a1 PASS
+
+=== 验证 2: 真实 dispatch 调用链读真实分发表 ===
+  cid=0x0    idx=0xd72   target=0x70e5dfecbc hit=True PASS
+  cid=0x5e   idx=0xdd0   target=0x70e5df1db0 hit=True PASS
+  cid=0x64   idx=0xdd6   target=0x70e5c5ec74 hit=True PASS
+
+=== E25 结论: PASS (9/9 checks) ===
