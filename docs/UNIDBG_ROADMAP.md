@@ -21,9 +21,9 @@ Unidbg 侧（本路线图 U1–U10）**全部未开始**：
 
 | 里程碑 | 状态 |
 | --- | --- |
-| U1 Unidbg 独立执行 ARM64 | ⬜ ← 当前任务 |
-| U2 加载 Flutter SO | ⬜ |
-| U3 恢复真实 Dart 对象 | ⬜ |
+| U1 Unidbg 独立执行 ARM64 | ✅（2026-12-04，docs/U1_ACCEPTANCE.md） |
+| U2 加载 Flutter SO | ✅（2026-12-04，docs/U2_ACCEPTANCE.md） |
+| U3 恢复真实 Dart 对象 | ⬜ ← 当前任务 |
 | U4 独立执行真实 Dart 函数 | ⬜ |
 | U5 参数和返回值正确 | ⬜ |
 | U6 断点和单步调试 | ⬜ |
