@@ -45,8 +45,11 @@ host/ref/dl_tmp/
 # Unicorn PoC native probe binaries (regenerable from faee_probe.c + generated config)
 unicorn_poc/native_probe/faee_probe
 unicorn_poc/native_probe/faee_probe_localsend
-# U9 第二 App 实验现场（大体积快照/符号表，可重抓）
-unicorn_poc/u9_out/
+# U9 第二 App 实验现场（大体积快照/符号表，可重抓；truth 报告与签名取证入库）
+unicorn_poc/u9_out/*
+!unicorn_poc/u9_out/u9_truth_matrix_report.json
+!unicorn_poc/u9_out/u9_e2e_report*.json
+!unicorn_poc/u9_out/e10sig_all.log
 e25_iso_pre.bin
 
 # E35/E36 整段内存 dump(16-32MB,现场可重抓,不入库;小窗口快照仍入库)

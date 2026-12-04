@@ -96,11 +96,12 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 - **真机证据**：LocalSend 侧 `e9closure` 扫出 478 行/204 个 App 私有函数；`e9invoke _parseEntry 's:feat: add dark mode'` 取得真机字段 truth（category=0、scopes=[]、breaking=0、text="add dark mode"）；`e25snap` 在 `_parseEntry` 入口抓到完整现场（PP/dispatch/THR/32MB heap/64MB ISO/Dart SP 栈窗口）。
 - **离线进展**：同一现场在 Unicorn 上恢复并推进到 118080 条指令（期间补齐 x15 栈窗口、向下 ISO 窗口、tagged 别名、LSE flag、SVC CPU 兼容）。
 - **端到端 truth 达成（U9.3）**：`_parseEntry` 路线确实撞上 E38 的 JIT 边界；随后改选真正 AOT 静态代码的零值参数闭包 `_emptyPatterns@939519251`，在真机 `e9invoke + FAEE_DUMP` 取得 truth（cid=86、ToString=`{}`、返回对象 0x20 字节原始字段），用 `e25snap ... z:` 抓入口现场，Unicorn 从现场恢复并执行 **788 条指令**后停在函数返回点，返回对象 `cid=86` 且对象头限定的 0x20 字节与真机逐字段一致（`--truth` 校验 `raw_obj=True, cid=True`）。连续两次独立运行均通过。
-- **可复现入口**：`py -3.12 unicorn_poc/u9_e2e.py`，一行完成真机取 truth → 抓现场 → 拉快照 → 离线回放 → 对照。
+- **truth 矩阵（4/4）**：用 `e10sig` 全量筛出 49 个零值参数闭包，再挑 4 个返回对象类型不同的 AOT 叶子做端到端对照，全部通过：`_emptyPatterns`（788 指令 / cid=86 / `{}`）、`_emptySymbols@939519251`（788 / cid=86 / `{}`）、`_sl_rule@1044013397`（748 / cid=10327 / `PluralCase.OTHER`）、`_newEmpty@3099033`（763 / cid=88 / `{}`）。覆盖 intl 包两个闭包、intl plural rule 枚举、dart:_compact_hash 空表，说明恢复链路不是只为单个函数调参。报告 `unicorn_poc/u9_out/u9_truth_matrix_report.json`。
+- **可复现入口**：`py -3.12 unicorn_poc/u9_e2e.py` 单目标；`py -3.12 unicorn_poc/u9_e2e.py --matrix` 跑四目标矩阵，`--matrix --aggregate-only` 离线汇总已有报告（不碰设备）。
 - **边界不变**：该 truth 针对 AOT 静态代码叶子函数；含 JIT 的长函数（如 `main` body、`_parseEntry` 的正则路径）仍按第八节做迭代调试，不宣称一次快照端到端通过。E30 的 ddg 18/18 仍是复杂对象函数的金标准。
 
 ## 十、U9 直接调用尝试与发布口径（v1.2.0）
 
 为避免 `Dart_InvokeClosure` wrapper 及其运行期生成代码，本轮在 `e34_trap_restore.py` 中增加了 AOT 直接调用模式（`--direct-entry-vaddr` / `--direct-x0` / `--direct-x1` / `--direct-arg-on-stack`），并补上 `FLAG_interpret_irregexp` 设置、`ThrowExceptionHelper` 捕获 hook 与执行尾迹记录。对 `_parseEntry` 的 AOT 函数体（`0xbb4c14`）和 wrapper（`0xbb4be4`）分别直调，均落入 `dart::ThrowExceptionHelper` → `dart::StackFrameIterator::NextFrame()`，最终因假栈帧上的野指针读失败；没有取得真机 truth。这与 E38 的结论一致：缺口不在参数传递或寄存器恢复，而在离线快照无法复现运行期生成代码与异常/栈展开所需的 VM 状态。
 
-因此 v1.2.0 的发布口径是：**宣称已具备跨版本快照恢复、断点现场离线执行、真实 AOT 静态代码函数端到端 truth（E30 ddg 18/18、U9 LocalSend `_emptyPatterns` 逐字段一致）和完整的调试器能力；不宣称含 JIT 的任意 Dart 长函数可一次快照端到端重放。**
+因此 v1.2.0 的发布口径是：**宣称已具备跨版本快照恢复、断点现场离线执行、真实 AOT 静态代码函数端到端 truth（E30 ddg 18/18、U9 LocalSend 四个 AOT 叶子闭包 4/4 逐字段一致）和完整的调试器能力；不宣称含 JIT 的任意 Dart 长函数可一次快照端到端重放。**
