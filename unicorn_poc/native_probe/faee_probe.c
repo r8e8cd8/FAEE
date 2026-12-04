@@ -2293,7 +2293,7 @@ int main(int argc, char** argv) {
         /* E36: isolate 邻近区 16MB —— 覆盖 libflutter GOT 重定位目标(距 TLS 数 MB)。
            TLS 高位对齐到 16MB 作为起点,按页可读检查。 */
         if (g_tpidr_el0) {
-            enum { ISO_FULL_LEN = 0x1000000 }; /* 16MB,已验证配置(32MB 映射过慢,留作后续优化) */
+            enum { ISO_FULL_LEN = 0x4000000 }; /* 64MB:覆盖 tls+~19MB 的 Dart JIT 引用对象 */
             uintptr_t ibase = (g_tpidr_el0 & 0xFFFFFFFFFF000000ULL); /* 16MB 对齐起点 */
             char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_iso_full.bin",dir);
             FILE* fp=fopen(fpath,"wb");

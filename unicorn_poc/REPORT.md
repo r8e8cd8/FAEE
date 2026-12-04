@@ -566,3 +566,10 @@ PP getter 解析结果：
 - LSE 兼容: Unicorn 2.1.4 不支持 `casl`，清 `libflutter+0xab751c` CPU feature flag 走 `ldxr/stxr` 路径，486→6151 条指令，穿过 C++ helper 进入 Dart 运行时。
 - 边界: 6151 后卡在 16MB ISO 窗口上界外的 `READ_UNMAPPED`；32MB dump 已实现但逐页 map 超时，待优化。
 - 沉淀三类可复用缺口修复: 整段内存覆盖 / TBI tagged 别名 / CPU feature(LSE)兼容。回归 E25 9/9、E26 7/7、E30 18/18。
+
+### E37 —— 大区预映射 bulk 优化 + ISO 窗口边界辨析（2026-12-04）
+
+- 性能:HEAP/ISO 16~32MB dump 与 rwptr/tls/thr 子区重叠导致整段 map 失败→逐页回退(32MB≈4 分钟)。改为大区在所有子区之前整段 map+write,子区后续 mem_write 覆盖,映射从 4 分钟→秒级。
+- 16MB 快照精确复现 6151 条。32MB 快照同样 6151,卡点 `0x73501d97f0` 反汇编显示已进入 Dart JIT 生成代码(`ldxr/stxr`+`bl` 到 ISO 内),卡点是 JIT `ldr w22,[x0]` 引用对象。
+- 64MB 快照卡点 `0x792dc01408` 反在窗口起点之前,证实卡点地址随运行/现场而异,非单一窗口边界。
+- 结论:扩大窗口无法根除卡点;真正缺口是 Dart JIT 动态区对象图的完整快照/按需扩展。工具侧沉淀:大区 bulk 预映射能力。回归 E25 9/9、E26 7/7、E30 18/18。

@@ -42,8 +42,34 @@ HEAP_SPAN = 0x100000000
 
 
 def write_snapshot_region(uc, base, blob, log, label):
+    """写入整段 dump。优先批量(整段 1 次 Unicorn 调用),仅稀疏区回退逐页。
+
+    16/32MB 全堆/isolate dump 若逐页 mem_read+mem_map+mem_write(8192~16384 次
+    Python→Unicorn 往返)会非常慢;批量路径把它压到 1~2 次。
+    """
     if not blob or base is None:
         return
+    ps = align_page(base)
+    pe = align_page(base + len(blob) + 0xFFF)
+    prot = UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC
+    # 快路径 A:整段已映射 → 一次写
+    try:
+        uc.mem_write(base, blob)
+        log("  写入 %-16s @0x%x (%d bytes, bulk-write)" %
+            (label, base, len(blob)))
+        return
+    except UcError:
+        pass
+    # 快路径 B:整段未映射 → 一次 map + 一次写
+    try:
+        uc.mem_map(ps, pe - ps, prot)
+        uc.mem_write(base, blob)
+        log("  映射+写入 %-12s @0x%x (%d bytes, bulk-map)" %
+            (label, base, len(blob)))
+        return
+    except UcError:
+        pass
+    # 回退:稀疏区逐页(部分已映射)
     written = 0
     for off in range(0, len(blob), 0x1000):
         addr = base + off
@@ -52,9 +78,7 @@ def write_snapshot_region(uc, base, blob, log, label):
             uc.mem_read(addr, 1)
         except UcError:
             try:
-                uc.mem_map(align_page(addr), 0x1000,
-                           UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC)
-                log("  映射 %-16s page=0x%x" % (label, align_page(addr)))
+                uc.mem_map(align_page(addr), 0x1000, prot)
             except UcError:
                 pass
         try:
@@ -62,8 +86,8 @@ def write_snapshot_region(uc, base, blob, log, label):
             written += len(chunk)
         except UcError:
             pass
-    log("  写入 %-16s @0x%x (%d/%d bytes)" % (
-        label, base, written, len(blob)))
+    log("  写入 %-16s @0x%x (%d/%d bytes, paged)" %
+        (label, base, written, len(blob)))
 
 
 def main():
@@ -133,6 +157,30 @@ def main():
         meta["full_regs"].get(15, 0), meta["snap_stack_base"]))
 
     uc, _ = load_native(elf, bias, log, label="libapp.so")
+
+    # E37: 大区(HEAP/ISO 16~32MB)必须在所有子区之前整段映射 —— 否则与
+    # rwptr/tls/thr/native 等子区重叠,整段 map 失败后逐页回退(8192~16384 次
+    # Python→Unicorn 往返,32MB 需 4 分钟)。此时无重叠,一次 map+write 即可。
+    # 后续子区 map_at 虽因已映射失败,但 mem_write 会直接覆盖对应页(更精确的真机值)。
+    hb = meta["heap_base"]
+    iso_base = meta.get("iso_full_base") or (meta["tls_base"] & 0xFFFFFFFFFF000000)
+    big_regions = []
+    if args.heap_dump:
+        hd = rb("e25_heap_full.bin")
+        if hd:
+            big_regions.append((hb, hd, "HEAP_FULL"))
+    if args.iso_dump:
+        idump = rb("e25_iso_full.bin")
+        if idump and iso_base:
+            big_regions.append((iso_base, idump, "ISO_FULL"))
+    for baddr, blob, label in big_regions:
+        ps = align_page(baddr)
+        pe = align_page(baddr + len(blob) + 0xFFF)
+        uc.mem_map(ps, pe - ps, UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC)
+        uc.mem_write(baddr, blob)
+        log("  预映射 %-12s @0x%x..0x%x (%d bytes, bulk)" %
+            (label, ps, pe, len(blob)))
+
     if args.libflutter and meta.get("bias_flutter"):
         fdata = open(args.libflutter, "rb").read()
         load_native(Elf64(fdata), meta["bias_flutter"], log, uc=uc, label="libflutter.so")
@@ -164,20 +212,10 @@ def main():
     # 兼容旧脚本里 blr 落点 PARK
     map_at(uc, align_page(PARK), 0x1000, log, "PARK")
 
-    hb = meta["heap_base"]
-    map_at(uc, hb, args.heap_span, log, "HEAP")
-    # E35: 整段 heap dump 覆盖零页(验证内存覆盖是否为主因)
-    if args.heap_dump:
-        hd = rb("e25_heap_full.bin")
-        if hd:
-            write_snapshot_region(uc, hb, hd, log, "HEAP_FULL")
-    # E36: isolate 邻近区 dump,覆盖 libflutter GOT 重定位目标(br x17 的 x17)
-    if args.iso_dump:
-        idump = rb("e25_iso_full.bin")
-        # 探针按 tls & 0xFFFFFFFFFF000000 对齐落盘(见 faee_probe.c E36)
-        ibase = meta.get("iso_full_base") or (meta["tls_base"] & 0xFFFFFFFFFF000000)
-        if idump and ibase:
-            write_snapshot_region(uc, ibase, idump, log, "ISO_FULL")
+    # E37: HEAP/ISO 大区已在最前面整段预映射(见上方 big_regions)。
+    # 若未开启 dump 选项,按原样映射零页 HEAP 保证基础可运行。
+    if not args.heap_dump:
+        map_at(uc, hb, args.heap_span, log, "HEAP")
     # E34: 写回卡点寄存器指向的堆对象窗口(覆盖零页)
     for i, (base, blob) in enumerate(heapobj_blobs):
         try:
@@ -193,10 +231,11 @@ def main():
     # 为 THR 建 tagged 别名(只覆盖 thr 长度,成本小),内容取 ISO_FULL 对应页。
     tb = meta["x26_untag"] | 0xB400000000000000
     map_at(uc, tb, len(thr), log, "THR_TAG")
-    if args.iso_dump and idump and ibase:
-        off = meta["x26_untag"] - ibase
-        if 0 <= off < len(idump):
-            uc.mem_write(tb, idump[off:off + len(thr)])
+    if args.iso_dump and iso_base and any(r[2] == "ISO_FULL" for r in big_regions):
+        _iso = [r[1] for r in big_regions if r[2] == "ISO_FULL"][0]
+        off = meta["x26_untag"] - iso_base
+        if 0 <= off < len(_iso):
+            uc.mem_write(tb, _iso[off:off + len(thr)])
         else:
             uc.mem_write(tb, thr)
     else:
