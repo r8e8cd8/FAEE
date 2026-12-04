@@ -347,7 +347,7 @@ The second app is not required to have full invocation capability (E15 only requ
 - Platform: only arm64-v8a / single device (Seeker, Android 16) tested; multi-ABI / multi-device unverified.
 - Dynamic layer: only LocalSend 3.11.5 and BilldDesk 3.10.8 completed the startup chain; Dart 3.0.6/3.7.2/3.14.0 are static-recognition only.
 - 3.14.0: structurally unsupported (missing libapp.so + vm_isolate/null_sentinel refactor), not worked around by fabrication.
-- Capability limits: named arguments unsupported, getter receiver untested; second app (LocalSend) supports discovery, real truth capture and **AOT leaf end-to-end truth** (4/4 matrix: `_emptyPatterns`, `_emptySymbols`, `_sl_rule`, `_newEmpty`; object fields byte-identical), but **not** end-to-end truth on JIT/runtime-generated code (E38 boundary); see `docs/POSITIONING.md` §8–§10.
+- Capability limits: named arguments unsupported, getter receiver untested; second app (LocalSend) supports discovery, real truth capture and **AOT leaf end-to-end truth** (4/4 matrix: `_emptyPatterns`, `_emptySymbols`, `_sl_rule`, `_newEmpty`; object fields byte-identical), but **not** end-to-end truth on JIT/runtime-generated code (E38 boundary). The 4/4 matrix is bound to the original verification device — cross-device / cross-OS-version truth is **not** claimed (a Pixel 6 / Android 13 replay hits a `br x17` PLT→JIT boundary, now auto-labeled `E38_JIT_BOUNDARY`); see `docs/POSITIONING.md` §8–§10 and `docs/U9_ACCEPTANCE.md`.
 - See `CHANGELOG.md` and `flutter-aot-inspector/docs/E16_VERSION_MATRIX.md`.
 
 ---

@@ -60,8 +60,8 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 | 第二阶段 | 单函数独立执行 | 自定义参数，得到正确返回值 | ✅ U4/U5（ddg 18/18） |
 | 第三阶段 | 内部动态调试 | 断点、单步、寄存器和内存观察 | ✅ U6/U7 |
 | 第四阶段 | Dart 对象调试 | 能识别和查看真实 Dart 对象 | ⚠️ U3 部分（String/Array/Instance/Closure 解码，非全部类型） |
-| 第五阶段 | 通用化 | 适配不同 Flutter/Dart AOT 版本 | ⬜ U9 |
-| 第六阶段 | 工具化 | 形成完整的 Flutter AOT 调试框架 | ⬜ U10 |
+| 第五阶段 | 通用化 | 适配不同 Flutter/Dart AOT 版本 | ✅ U9（两个 App 版本偏移全部由符号表生成；AOT 叶子 truth 4/4；边界见 §9–§10） |
+| 第六阶段 | 工具化 | 形成完整的 Flutter AOT 调试框架 | ✅ U10（调试器/静态导入/CI 发布准备完成；上线待确认） |
 
 ## 六、核心差异化
 
@@ -89,6 +89,7 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 - **可行的能力（E34 实证）**：在真机任意断点现场 dump 完整寄存器 + 栈窗口 + 堆/isolate 内存，把这份同址快照原样搬进 Unicorn，从断点 PC 精确恢复并继续执行。这条链路稳定、可复现，是 Unidbg 式调试的核心能力。
 - **不可行的目标（E38 实证）**：用**一次**真机快照离线跑完含 Dart JIT 的长函数（如 `main` body）。同一 App、同一 trap 现场、同一 replay 逻辑，连续抓取两次快照，回放推进 313 vs 113 条且卡点类型不同（READ vs FETCH）；两次 ISO dump 非零页 644 vs 387、内容 md5 不同。原因是 Dart JIT 代码按运行时 profile 动态生成，每次运行的代码布局与对象图都不同——静态快照无法覆盖，盲目扩大 dump 窗口（16→32→64MB）也无效。
 - **结论与路线收敛**：端到端 truth 对照应限定在**解释执行/AOT 静态代码**的业务函数（E30 的 `ddg` wrapper 18/18 即金标准）。含 JIT 的长函数不追求"一次快照跑到底"，而采用"**真机断点现场恢复 → 离线重放到下一个缺口 → 需要时回到真机再抓**"的迭代式调试。FAEE 的定位是调试工具，不是用一次 dump 复现整个 Flutter 运行时的模拟器。
+- **跨设备复核（U9，非验收）与边界工具化**：换到 Pixel 6 / Android 13 后，真机 truth 仍可取得，但同一零参数现场离线回放停在 172 条指令。反汇编定位到 `libflutter` 的 PLT/GOT 间接跳转 `br x17` 指向 `0x73b23b63d0`（不在任何静态段内，是运行期 JIT 代码），再次印证 E38 边界、非快照漏 dump。该判定已工具化进 `e34_trap_restore.py`：取指失败目标落在静态可执行段外即标 `verdict=E38_JIT_BOUNDARY`，与可补页的漏 dump 区分开。**因此跨 App truth 4/4 绑定原验证设备，不宣称跨设备/跨 OS 版本通用**；详见 `docs/U9_ACCEPTANCE.md`。
 
 ## 九、跨 App / 跨版本进展（U9，已完成）
 
@@ -104,4 +105,4 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 
 为避免 `Dart_InvokeClosure` wrapper 及其运行期生成代码，本轮在 `e34_trap_restore.py` 中增加了 AOT 直接调用模式（`--direct-entry-vaddr` / `--direct-x0` / `--direct-x1` / `--direct-arg-on-stack`），并补上 `FLAG_interpret_irregexp` 设置、`ThrowExceptionHelper` 捕获 hook 与执行尾迹记录。对 `_parseEntry` 的 AOT 函数体（`0xbb4c14`）和 wrapper（`0xbb4be4`）分别直调，均落入 `dart::ThrowExceptionHelper` → `dart::StackFrameIterator::NextFrame()`，最终因假栈帧上的野指针读失败；没有取得真机 truth。这与 E38 的结论一致：缺口不在参数传递或寄存器恢复，而在离线快照无法复现运行期生成代码与异常/栈展开所需的 VM 状态。
 
-因此 v1.2.0 的发布口径是：**宣称已具备跨版本快照恢复、断点现场离线执行、真实 AOT 静态代码函数端到端 truth（E30 ddg 18/18、U9 LocalSend 四个 AOT 叶子闭包 4/4 逐字段一致）和完整的调试器能力；不宣称含 JIT 的任意 Dart 长函数可一次快照端到端重放。**
+因此 v1.2.0 的发布口径是：**宣称已具备跨版本快照恢复、断点现场离线执行、真实 AOT 静态代码函数端到端 truth（E30 ddg 18/18、U9 LocalSend 四个 AOT 叶子闭包 4/4 逐字段一致）和完整的调试器能力；不宣称含 JIT 的任意 Dart 长函数可一次快照端到端重放；U9 的 4/4 绑定原验证设备，不宣称跨设备/跨 OS 版本通用。**
