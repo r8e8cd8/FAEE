@@ -71,6 +71,9 @@ analysis/install_*.log
 # APK 可从桌面/官方渠道重新获取，不入库
 apk/*.apk
 
-# Crypto E2E / E18e 派生日志（结论 JSON 仍入库）
+# Crypto E2E / 黑盒 / E18e 派生日志（结论 JSON 仍入库）
 unicorn_poc/crypto_out/*.log
+unicorn_poc/crypto_blackbox_out/*.log
 unicorn_poc/e20_out/localsend_e18e/*.log
+unicorn_poc/e20_out/billd_e18e_blackbox/*.log
+unicorn_poc/native_probe/faee_probe_billd

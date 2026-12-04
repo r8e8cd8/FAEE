@@ -341,6 +341,7 @@ common (L0)
 - 3.14.0：结构性不支持（缺配套 libapp.so + vm_isolate/null_sentinel 重构），未伪造绕过。
 - 能力限制：命名参数不支持、getter receiver 未测；第二 App（LocalSend）已支持函数发现、真机 truth 采集、快照回放与 **AOT 叶子函数端到端 truth**（4/4 矩阵：`_emptyPatterns`、`_emptySymbols`、`_sl_rule`、`_newEmpty`，返回对象逐字段一致），但**不支持**含 JIT/运行期生成代码的端到端 truth（E38 边界）。4/4 矩阵绑定原验证设备，**不宣称跨设备/跨 OS 版本通用**（Pixel 6 / Android 13 回放会撞上 `br x17` PLT→JIT 边界，现已自动标注 `E38_JIT_BOUNDARY`），详见 `docs/POSITIONING.md` §8–§10 与 `docs/U9_ACCEPTANCE.md`。
 - 真实加密/哈希原语还原：LocalSend 的 `SystemHash.hash2–hash5` 经静态定位（24/24 差分验证）后**端到端还原 40/40**——Python 参考 = Unicorn 离线执行 = 真机 AOT 逐值一致，Pixel 6 上同样通过。详见 `docs/CRYPTO_E2E.md`。
+- **闭源样本黑盒还原 40/40**：商业闭源 App BilldDesk（RootLibrary=`Rbi`）的哈希原语，真机 AOT 直调 = 唯一真值，Unicorn 离线执行逐值对齐，**不引用任何源码/参考实现**。详见 `docs/CRYPTO_BLACKBOX.md`。
 - 详见 `CHANGELOG.md` 与 `flutter-aot-inspector/docs/E16_VERSION_MATRIX.md`。
 
 ---
