@@ -25,11 +25,11 @@ Unidbg 侧（本路线图 U1–U10）**全部未开始**：
 | U2 加载 Flutter SO | ✅（2026-12-04，docs/U2_ACCEPTANCE.md） |
 | U3 恢复真实 Dart 对象 | ✅（2026-12-04，docs/U3_ACCEPTANCE.md） |
 | U4 独立执行真实 Dart 函数 | ✅（2026-12-04，docs/U4_ACCEPTANCE.md，ddg 18/18） |
-| U5 参数和返回值正确 | ⬜ ← 当前任务 |
-| U6 断点和单步调试 | ⬜ |
-| U7 调用链与内存追踪 | ⬜ |
-| U8 静态分析联动 | ⬜ |
-| U9 第二个 Flutter App 通过 | ⬜ |
+| U5 参数和返回值正确 | ✅（2026-12-04，docs/U5_ACCEPTANCE.md；进入/返回现场、寄存器快照 12/12） |
+| U6 断点和单步调试 | ✅（2026-12-04，docs/U6_ACCEPTANCE.md；条件断点、单指令、步过、跑到地址/返回） |
+| U7 调用链与内存追踪 | ✅（2026-12-04，docs/U6_ACCEPTANCE.md；BL/BLR/RET 调用树 + 内存 hexdump/diff/读写跟踪） |
+| U8 静态分析联动 | ✅（2026-12-04，docs/U8_ACCEPTANCE.md；Blutter/DAE/AOTopsy 产物导入 + 地址定位 + 断点） |
+| U9 第二个 Flutter App 通过 | ⬜ ← 当前任务 |
 | U10 发布完整 FAEE | ⬜ |
 
 > 注意：U3/U4 的「验收对象」是 Unidbg 侧结果，现有 FAEE（Unicorn/真机）已完成的功能不直接抵扣 U 里程碑，只能作为输入复用（Dump 格式、对象解析、函数发现结果）。
@@ -222,7 +222,8 @@ dart/execution/  (DartFunctionInvoker, DartExecutionContext, DartExecutionResult
 
 ## 第五阶段：实现动态调试器
 
-目标 U5：拥有 IDA + Unidbg 式调试能力
+目标 U5 / U6 / U7：拥有 IDA + Unidbg 式调试能力
+（U5 参数与返回值、U6 断点和单步、U7 调用链与内存追踪；与进度总表/验收总表口径一致）
 
 | 步骤 | 内容 |
 | --- | --- |
@@ -239,7 +240,8 @@ dart/execution/  (DartFunctionInvoker, DartExecutionContext, DartExecutionResult
 
 ## 第六阶段：静态分析和动态调试整合
 
-目标 U6：形成完整工具
+目标 U8：静态分析联动，形成完整工具
+（与外部 DAE / AOTopsy / Blutter 产物对接；与进度总表/验收总表口径一致）
 
 ### 步骤 21：接入反汇编能力
 
@@ -295,7 +297,11 @@ LocalSend 完成全部基础测试后，用 BilldDesk 重新执行；识别 Dart
 
 ---
 
-## 九、当前任务（U1）
+## 九、当前位置与历史 U1 任务
+
+**当前位置（2026-12-04）**：U1–U8 已全部验收（见各 `U*_ACCEPTANCE.md`），当前任务为 **U9 第二个 Flutter App 通过**（LocalSend 端到端），之后 U10 发布完整 FAEE。项目定位与工具分工见 [`POSITIONING.md`](POSITIONING.md)。
+
+以下为路线图起草时的 U1 详细任务，保留作为历史基线（U1 已达成）。
 
 **严格按 U1 → U2 → U3 推进，U3 → U4 是整个项目最大的技术关口。只要把现有 Dump 真正接入 Unidbg 并独立执行一个真实 Dart AOT 函数，就跨过了最重要的门槛。**
 

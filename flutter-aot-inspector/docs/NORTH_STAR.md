@@ -81,6 +81,18 @@ E25 之后，PP 槽虽然指向真机地址，但对象体还没进沙箱。E26 
 
 这让 PP 槽从裸地址升级为可解析的对象引用；但只覆盖一跳，未沿对象字段做传递闭包。
 
+### Unidbg 侧 U1–U8 达成（2026-12-04）
+
+按 `docs/POSITIONING.md` 的分工（DAE/AOTopsy/Blutter 做静态分析，FAEE 做独立执行与动态调试），Unidbg 子项目已完成 U1–U8：
+
+- U1–U4：Unidbg 独立执行 ARM64、加载 Flutter SO、恢复真机对象、独立执行 `ddg` 18/18 真机一致。
+- U5–U7：参数/返回值现场可观察、条件断点/单指令/步过/跑到地址、调用链追踪与内存查看（`DebuggerTest` 12/12）。
+- U8：`ExternalStaticImporter` 导入 Blutter `// ** addr:` 注释与 DAE/AOTopsy JSONL，统一 `faee.functions/v1` 清单，驱动地址定位与断点，静态结果一律 `unverified` 禁止直接调用。
+
+修复了 `FaeeDebugger` 三个真实缺陷：入口断点被 `stepOffAt` 跳过、step/runUntil 控制状态被 `run()` 清空、缺 `park()` 预设落点。全量 Maven 32/32 通过。
+
+当前缺口：U9 跨 App（LocalSend 端到端）、U10 发布；Dart 对象仅覆盖 String/Array/Instance/Closure，复杂对象参数函数仍未端到端执行。
+
 ### 仍缺的核心一环（E26 后）
 
 - **对象引用传递闭包**：PP 直接指向的 9200 个对象已经进沙箱，但未沿对象字段继续展开；`main` body 这类复杂对象参数函数仍需完整引用图。
