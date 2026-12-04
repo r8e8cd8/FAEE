@@ -1,6 +1,6 @@
 {
   "experiment": "E30: 真机 E25/E26 快照现场端到端驱动 ddg 业务函数",
-  "time": "2026-12-04T16:24:34",
+  "time": "2026-12-04T16:35:36",
   "verdict": "PASS",
   "passed": 18,
   "total": 18,
@@ -8,7 +8,7 @@
     "libapp": "C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so",
     "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
     "snap_dir": "C:/Users/yfh/Desktop/FAEE_P0/unicorn_poc/e31_out/fresh_snap",
-    "bias_app": "0x705f619000",
+    "bias_app": "0x7ef0fcb000",
     "thr_len": "0x800",
     "objects": 14594
   },

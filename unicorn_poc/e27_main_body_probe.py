@@ -25,7 +25,8 @@ import sys
 from unicorn import (Uc, UcError, UC_HOOK_CODE, UC_HOOK_MEM_INVALID,
                      UC_ARCH_ARM64, UC_MODE_ARM, UC_MEM_READ_UNMAPPED,
                      UC_MEM_WRITE_UNMAPPED, UC_MEM_FETCH_UNMAPPED,
-                     UC_MEM_READ_PROT, UC_MEM_WRITE_PROT, UC_MEM_FETCH_PROT)
+                     UC_MEM_READ_PROT, UC_MEM_WRITE_PROT, UC_MEM_FETCH_PROT,
+                     UC_PROT_READ, UC_PROT_WRITE, UC_PROT_EXEC)
 from unicorn import arm64_const as AC
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,7 +55,37 @@ def region_of(addr, meta, gmeta):
         return "dispatch"
     if meta["x26_untag"] <= addr < meta["x26_untag"] + 0x200:
         return "thr"
+    tp = meta.get("tls_page")
+    tl = meta.get("tls_len") or 0
+    if tp and tp <= addr < tp + tl:
+        return "tls"
     return "unknown"
+
+
+def write_snapshot_region(uc, base, blob, log, label):
+    """写入快照窗口;能映射则映射,已映射则逐页覆盖,避免重复页导致失败。"""
+    if not blob or base is None:
+        return
+    written = 0
+    for off in range(0, len(blob), 0x1000):
+        addr = base + off
+        chunk = blob[off:off + 0x1000]
+        try:
+            uc.mem_read(addr, 1)
+        except UcError:
+            try:
+                uc.mem_map(align_page(addr), 0x1000,
+                           UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC)
+                log("  映射 %-16s page=0x%x" % (label, align_page(addr)))
+            except UcError:
+                pass
+        try:
+            uc.mem_write(addr, chunk)
+            written += len(chunk)
+        except UcError:
+            pass
+    log("  写入 %-16s @0x%x (%d/%d bytes)" % (
+        label, base, written, len(blob)))
 
 
 def main():
@@ -83,6 +114,21 @@ def main():
     native2 = open(native2_path, "rb").read() if os.path.exists(native2_path) else None
     native3_path = os.path.join(args.snap, "e25_native3.bin")
     native3 = open(native3_path, "rb").read() if os.path.exists(native3_path) else None
+    tls_path = os.path.join(args.snap, "e25_tls.bin")
+    tls = open(tls_path, "rb").read() if os.path.exists(tls_path) else None
+    flutter_rw1_path = os.path.join(args.snap, "e25_flutter_rw1.bin")
+    flutter_rw1 = open(flutter_rw1_path, "rb").read() if os.path.exists(flutter_rw1_path) else None
+    flutter_rw2_path = os.path.join(args.snap, "e25_flutter_rw2.bin")
+    flutter_rw2 = open(flutter_rw2_path, "rb").read() if os.path.exists(flutter_rw2_path) else None
+    fg6620_path = os.path.join(args.snap, "e25_flutter_g6620.bin")
+    fg6620 = open(fg6620_path, "rb").read() if os.path.exists(fg6620_path) else None
+    iso20_path = os.path.join(args.snap, "e25_iso20.bin")
+    iso20 = open(iso20_path, "rb").read() if os.path.exists(iso20_path) else None
+    rwptr_blobs = []
+    for i, (base, length) in enumerate(meta.get("rwptrs", [])):
+        path = os.path.join(args.snap, "e25_rwptr%02d.bin" % i)
+        if os.path.exists(path):
+            rwptr_blobs.append((base, open(path, "rb").read()))
     records, order, _, _ = parse_objects(
         os.path.join(args.snap, "e26_objects.bin"))
     data = open(args.libapp, "rb").read()
@@ -94,11 +140,32 @@ def main():
     log("bias_app=0x%x PP=0x%x DISP=0x%x THR=0x%x" % (
         bias, meta["x27_untag"], meta["x21_untag"], meta["x26_untag"]))
 
-    uc, segs = load_native(elf, bias, log)
+    uc, segs = load_native(elf, bias, log, label="libapp.so")
     if args.libflutter and meta.get("bias_flutter"):
         fdata = open(args.libflutter, "rb").read()
-        load_native(Elf64(fdata), meta["bias_flutter"], log, uc=uc)
-        log("  同地址加载 libflutter.so @0x%x" % meta["bias_flutter"])
+        load_native(Elf64(fdata), meta["bias_flutter"], log, uc=uc, label="libflutter.so")
+        # 用真机运行时 RW 段覆盖 ELF 静态映射:VM 初始化过的全局量不能靠 .bss 零页伪造。
+        for label, blob, vaddr in (
+                ("FLUTTER_RW1", flutter_rw1, meta.get("flutter_rw1_vaddr")),
+                ("FLUTTER_RW2", flutter_rw2, meta.get("flutter_rw2_vaddr"))):
+            if blob and vaddr is not None:
+                uc.mem_write(meta["bias_flutter"] + vaddr, blob)
+                log("  覆盖 %-12s @0x%x (%d bytes)" % (
+                    label, meta["bias_flutter"] + vaddr, len(blob)))
+        if fg6620 is not None and meta.get("flutter_g6620_base"):
+            gb = meta["flutter_g6620_base"]
+            raw_gb = gb | 0xB400000000000000
+            map_at(uc, gb, len(fg6620), log, "FLUTTER_G6620")
+            uc.mem_write(gb, fg6620)
+            map_at(uc, raw_gb, len(fg6620), log, "FLUTTER_G6620_TAG")
+            uc.mem_write(raw_gb, fg6620)
+        if iso20 is not None and meta.get("iso20_base"):
+            ib = meta["iso20_base"]
+            raw_ib = ib | 0xB400000000000000
+            map_at(uc, ib, len(iso20), log, "ISO20")
+            uc.mem_write(ib, iso20)
+            map_at(uc, raw_ib, len(iso20), log, "ISO20_TAG")
+            uc.mem_write(raw_ib, iso20)
         if args.debug:
             probe = meta["bias_flutter"] + 0x8D98C4
             try:
@@ -135,6 +202,19 @@ def main():
         uc.mem_write(meta["native3_base"], native3)
         map_at(uc, raw_base, len(native3), log, "THR78_TAG")
         uc.mem_write(raw_base, native3)
+    if tls is not None and meta["tls_base"]:
+        # libflutter 的 Dart_Thread::Current() 通过 mrs TPIDR_EL0 读本线程 TLS;
+        # 回放必须同时设置系统寄存器和 TLS 页内容。
+        tls_page = meta["tls_page"] or align_page(meta["tls_base"])
+        map_at(uc, tls_page, len(tls), log, "TLS")
+        uc.mem_write(tls_page, tls)
+        uc.reg_write(AC.UC_ARM64_REG_TPIDR_EL0, meta["tls_base"])
+    # RW 段里的 tagged native 指针闭包最后写入:逐页映射,避免与已显式映射的
+    # NATIVE/CLASS/THR78 区域冲突。
+    for i, (base, blob) in enumerate(rwptr_blobs):
+        write_snapshot_region(uc, base, blob, log, "RWPTR%d" % i)
+        write_snapshot_region(uc, base | 0xB400000000000000, blob,
+                              log, "RWPTR%d_TAG" % i)
     for rec in order:
         uc.mem_write(rec["addr"], rec["data"])
 
@@ -195,6 +275,11 @@ def main():
                   addr=addr, size=size, pc=pc_,
                   region=region_of(addr, meta, gmeta),
                   pc_region=region_of(pc_, meta, gmeta))
+        try:
+            ev["regs"] = {n: hex(uc_.reg_read(REG[n]))
+                          for n in ("x0", "x1", "x8", "x9", "x19", "x20", "x25", "x28")}
+        except Exception:
+            pass
         mem_events.append(ev)
         if first_error["kind"] is None:
             first_error.update(ev)

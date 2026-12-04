@@ -532,4 +532,13 @@ PP getter 解析结果：
 - main body 执行从 38 → 51 → 52 → 60 → 71 → 72 → 181 → **191 条指令**；当前卡在 libflutter VM runtime 读 `0x28`（空指针+偏移）。x28 归一化是推断项，需在 main body 入口抓寄存器确认。
 - 回归：新快照上 E25 9/9、E26 7/7、E30 18/18 全过。产物 `e31_out/fresh_snap/`、`e31_report.json`。
 
-- **下一步**：抓 main body 入口寄存器验证 x28 → 补 libflutter runtime/isolate 上下文 → 继续推进 main body → 展开 dispatch 目标函数体 → LocalSend 端到端。
+### E32 —— TLS 与 libflutter 运行时全局闭包（2026-12-04，设备在线）
+
+- x28 推断已由真机寄存器确认：`full_x28=0x80000006f = 0x800000000 | (heap_base>>32)`。
+- 抓 `tpidr_el0`、dump TLS 页，并在回放设置 `UC_ARM64_REG_TPIDR_EL0`：191→313 指令。
+- dump libflutter 两段运行时 RW PT_LOAD，用真机初始化后的全局量覆盖静态 `.bss`；补全局 tagged 指针与 `Isolate+0x20` 目标：313→431→453 指令。
+- 自动扫描 libflutter RW 段里的 `0xb4` tagged native 指针闭包（本次 29 个），逐页映射 untag/tagged 别名：453→603 指令。
+- 当前卡在 `libflutter+0x8D9CEC` 的 `ldur w9,[x9,#0x1b]`（`x9=0`），已进入 Dart 对象类型/字段路径，不再是简单页缺失；需真机 main body truth 对照确认参数和对象布局。
+- 回归：E25 9/9、E26 7/7、E30 18/18。产物 `e31_out/fresh_snap/` 与 `e31_report.json`。
+
+- **下一步**：抓 main body 入口真机寄存器/返回值 truth → 核对对象布局与调用参数 → 继续推进 main body → 展开 dispatch 目标函数体 → LocalSend 端到端。

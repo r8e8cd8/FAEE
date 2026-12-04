@@ -71,9 +71,22 @@ def parse_meta(path):
         class_base=hx("class_base"), class_len=hx("class_len"),
         thr78_raw=hx("thr78_raw"), thr78_untag=hx("thr78_untag"),
         native3_base=hx("native3_base"), native3_len=hx("native3_len"),
+        tls_base=hx("tls_base"), tls_page=hx("tls_page"), tls_len=hx("tls_len"),
+        flutter_rw1_vaddr=hx("flutter_rw1_vaddr"), flutter_rw1_len=hx("flutter_rw1_len"),
+        flutter_rw2_vaddr=hx("flutter_rw2_vaddr"), flutter_rw2_len=hx("flutter_rw2_len"),
+        flutter_g6620_raw=hx("flutter_g6620_raw"), flutter_g6620_untag=hx("flutter_g6620_untag"),
+        flutter_g6620_base=hx("flutter_g6620_base"), flutter_g6620_len=hx("flutter_g6620_len"),
+        iso20_raw=hx("iso20_raw"), iso20_untag=hx("iso20_untag"),
+        iso20_base=hx("iso20_base"), iso20_len=hx("iso20_len"),
     )
     res["full_regs"] = {i: hx("full_x%d" % i) for i in range(31)
                         if "full_x%d" % i in out}
+    try:
+        n_rwptr = int(out.get("rwptr_count", "0"), 0)
+    except ValueError:
+        n_rwptr = 0
+    res["rwptrs"] = [(hx("rwptr%d_base" % i), hx("rwptr%d_len" % i))
+                     for i in range(n_rwptr)]
     return res
 
 
@@ -93,7 +106,7 @@ REG = {("x%d" % i): getattr(AC, "UC_ARM64_REG_X%d" % i) for i in range(0, 31)}
 def align_page(x): return x & ~0xFFF
 
 
-def load_native(elf, base, log, uc=None):
+def load_native(elf, base, log, uc=None, label="SO"):
     """与 e16.load 相同,但只要求页对齐 —— 真机 dlopen bias 常只 0x1000 对齐
     (本次 0x...4000 % 0x10000 = 0x4000),而 e16.load 强制 p_align=0x10000。
     uc 不为 None 时把段映射进已有实例(用于同时加载 libapp/libflutter)。"""
@@ -110,7 +123,7 @@ def load_native(elf, base, log, uc=None):
         if p["memsz"] > p["filesz"]:
             uc.mem_write(vstart + p["filesz"], b"\0" * (p["memsz"] - p["filesz"]))
         segs.append(dict(p, base_vaddr=vstart))
-    log("  同地址加载 SO @0x%x (%d 个 PT_LOAD)" % (base, len(segs)))
+    log("  同地址加载 %s @0x%x (%d 个 PT_LOAD)" % (label, base, len(segs)))
     return uc, segs
 
 

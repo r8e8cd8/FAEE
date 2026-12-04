@@ -1080,9 +1080,15 @@ static void segv_handler(int sig, siginfo_t* si, void* uc) {
 static sigjmp_buf* g_snap_jmp = NULL;
 static volatile uintptr_t g_snap_regs[4] = {0,0,0,0};
 static volatile uintptr_t g_snap_all[31] = {0};
+static volatile uintptr_t g_tpidr_el0 = 0;
 static void snap_trap_handler(int sig, siginfo_t* si, void* uc) {
     ucontext_t* c = (ucontext_t*)uc;
     for (int i = 0; i < 31; i++) g_snap_all[i] = (uintptr_t)c->uc_mcontext.regs[i];
+    /* libruntime 的 Dart_Thread::Current() 走 mrs TPIDR_EL0。
+     * ucontext 不含该系统寄存器,在信号处理器所在线程直接读。 */
+    uintptr_t tls = 0;
+    __asm__ __volatile__("mrs %0, tpidr_el0" : "=r"(tls));
+    g_tpidr_el0 = tls;
     g_snap_regs[0] = g_snap_all[21];
     g_snap_regs[1] = g_snap_all[26];
     g_snap_regs[2] = g_snap_all[27];
@@ -1094,6 +1100,45 @@ static void snap_trap_handler(int sig, siginfo_t* si, void* uc) {
                      (unsigned long)g_snap_regs[2]);
     write(1, buf, n);
     if (g_snap_jmp) siglongjmp(*g_snap_jmp, 1);
+}
+
+/* 逐 16B dump 一段内存;不可读页填 0,保证离线文件定长。 */
+static void dump_span_zeros(const char* dir, const char* name,
+                            uintptr_t base, size_t len) {
+    char fpath[512]; snprintf(fpath, sizeof(fpath), "%s/%s", dir, name);
+    FILE* fp = fopen(fpath, "wb");
+    unsigned char zero[16] = {0};
+    for (size_t off = 0; off < len; off += 16) {
+        const unsigned char* src =
+            (base && is_readable(base + off) && is_readable(base + off + 15))
+            ? (const unsigned char*)(base + off) : zero;
+        if (fp) fwrite(src, 1, 16, fp);
+    }
+    if (fp) { fclose(fp); printf("[E25SNAP] WROTE %s (%zu bytes)\n", fpath, len); }
+}
+
+/* 扫描 libflutter RW 段中的 Android MTE tagged native 指针(0xb4..),
+ * 把每个目标页窗口写成独立快照。这样运行时全局指针闭包不用逐个手补。 */
+static void dump_rw_tagged_targets(const char* dir, uintptr_t region_base,
+                                   size_t region_len, uintptr_t* bases,
+                                   size_t* lens, int* count, int cap) {
+    for (size_t off = 0; off + 8 <= region_len; off += 8) {
+        uintptr_t p = region_base + off;
+        if (!is_readable(p) || !is_readable(p + 7)) continue;
+        uintptr_t raw = *(volatile uintptr_t*)p;
+        if ((raw >> 56) != 0xB4) continue;
+        uintptr_t untag = raw & 0x00FFFFFFFFFFFFFFULL;
+        if (!untag || !is_readable(untag) || !is_readable(untag + 0x100 + 7)) continue;
+        uintptr_t base = (untag - 0x1000) & ~((uintptr_t)0xFFF);
+        int seen = 0;
+        for (int i = 0; i < *count; i++) if (bases[i] == base) { seen = 1; break; }
+        if (seen || *count >= cap) continue;
+        char name[64]; snprintf(name, sizeof(name), "e25_rwptr%02d.bin", *count);
+        dump_span_zeros(dir, name, base, 0x8000);
+        bases[*count] = base;
+        lens[*count] = 0x8000;
+        (*count)++;
+    }
 }
 
 /* ==== E26GRAPH: 从 PP 槽 dump 直接引用的堆对象 ====
@@ -1927,6 +1972,7 @@ int main(int argc, char** argv) {
         static sigjmp_buf snap_jmp;
         g_snap_regs[0]=g_snap_regs[1]=g_snap_regs[2]=g_snap_regs[3]=0;
         for (int i = 0; i < 31; i++) g_snap_all[i] = 0;
+        g_tpidr_el0 = 0;
         struct sigaction sa; memset(&sa,0,sizeof(sa));
         sa.sa_sigaction = snap_trap_handler;
         sa.sa_flags = SA_SIGINFO | SA_NODEFER;
@@ -2083,6 +2129,104 @@ int main(int argc, char** argv) {
                        (unsigned long)native3_base, native3_len);
             }
         }
+        /* E32: dump TPIDR_EL0 指向的 native TLS 块。libflutter 0x8d98e8
+         * 用 mrs x23,tpidr_el0 / ldr x8,[x23,#0x28] 取 Dart 线程上下文;
+         * 原回放未设置系统寄存器,x23=0 导致 READ_UNMAPPED 0x28。 */
+        uintptr_t tls_base = (uintptr_t)g_tpidr_el0;
+        uintptr_t tls_page = tls_base ? (tls_base & ~((uintptr_t)0xFFF)) : 0;
+        size_t tls_len = 0x2000;
+        if (tls_base) {
+            char fpath[512]; snprintf(fpath, sizeof(fpath), "%s/e25_tls.bin", dir);
+            FILE* fp = fopen(fpath, "wb");
+            unsigned char zero[16] = {0};
+            for (size_t off = 0; off < tls_len; off += 16) {
+                const unsigned char* src =
+                    (is_readable(tls_page + off) && is_readable(tls_page + off + 15))
+                    ? (const unsigned char*)(tls_page + off) : zero;
+                if (fp) fwrite(src, 1, 16, fp);
+            }
+            if (fp) { fclose(fp); printf("[E25SNAP] WROTE %s (%zu bytes)\n", fpath, tls_len); }
+            printf("[E25SNAP] TLS tpidr_el0=0x%lx page=0x%lx len=0x%zx +0x28=%s\n",
+                   (unsigned long)tls_base, (unsigned long)tls_page, tls_len,
+                   is_readable(tls_base + 0x28 + 7) ? "readable" : "unreadable");
+            if (is_readable(tls_base + 0x28 + 7))
+                printf("[E25SNAP] TLS+0x28=0x%lx\n",
+                       (unsigned long)*(volatile uintptr_t*)(tls_base + 0x28));
+        }
+        /* E32b: dump libflutter.so 两段 RW PT_LOAD 的运行时内容。
+         * 离线 ELF 只能提供静态 .data/.bss(0 填充),而 VM 初始化会写入
+         * 大量全局游标/类表/句柄。0x93a278 读 [global+8] 在回放中为 0,
+         * 属于这一类运行时全局缺口。 */
+        uintptr_t flutter_rw1_vaddr = 0xA4E970, flutter_rw2_vaddr = 0xAB5470;
+        size_t flutter_rw1_len = 0x57690, flutter_rw2_len = 0x15590;
+        if (g_bias_flutter) {
+            dump_span_zeros(dir, "e25_flutter_rw1.bin",
+                            g_bias_flutter + flutter_rw1_vaddr, flutter_rw1_len);
+            dump_span_zeros(dir, "e25_flutter_rw2.bin",
+                            g_bias_flutter + flutter_rw2_vaddr, flutter_rw2_len);
+            printf("[E25SNAP] FLUTTER_RW1 0x%lx+0x%x len=0x%zx val@0x620=%s\n",
+                   (unsigned long)(g_bias_flutter + flutter_rw1_vaddr), 0,
+                   flutter_rw1_len, "dumped");
+            printf("[E25SNAP] FLUTTER_RW2 0x%lx+0x%x len=0x%zx val@0x620=0x%lx\n",
+                   (unsigned long)(g_bias_flutter + flutter_rw2_vaddr), 0,
+                   flutter_rw2_len,
+                   (unsigned long)*(volatile uintptr_t*)(g_bias_flutter + 0xAB6620));
+        }
+        /* E32e: libflutter RW 段 tagged native 指针闭包。 */
+        uintptr_t rwptr_bases[64] = {0};
+        size_t rwptr_lens[64] = {0};
+        int rwptr_count = 0;
+        if (g_bias_flutter) {
+            dump_rw_tagged_targets(dir, g_bias_flutter + flutter_rw1_vaddr,
+                                   flutter_rw1_len, rwptr_bases, rwptr_lens,
+                                   &rwptr_count, 64);
+            dump_rw_tagged_targets(dir, g_bias_flutter + flutter_rw2_vaddr,
+                                   flutter_rw2_len, rwptr_bases, rwptr_lens,
+                                   &rwptr_count, 64);
+            printf("[E25SNAP] RW_TAGGED_TARGETS count=%d\n", rwptr_count);
+        }
+        /* E32d: Isolate+0x20 也保存 tagged native 指针。0x9394b8 读
+         * [iso+0x20 target + 0x7f8],该目标位于 thr+0x670 dump 之前,
+         * 因此单独覆盖一段,避免为了一个大区间重复映射已存在页。 */
+        uintptr_t iso20_raw = 0, iso20_untag = 0, iso20_base = 0;
+        size_t iso20_len = 0;
+        if (thr670_untag && is_readable(thr670_untag + 0x20 + 7)) {
+            iso20_raw = *(volatile uintptr_t*)(thr670_untag + 0x20);
+            iso20_untag = iso20_raw & 0x00FFFFFFFFFFFFFFULL;
+            if (iso20_untag && is_readable(iso20_untag) &&
+                is_readable(iso20_untag + 0x800 + 7)) {
+                iso20_base = (iso20_untag - 0x1000) & ~((uintptr_t)0xFFF);
+                iso20_len = 0x8000;
+                dump_span_zeros(dir, "e25_iso20.bin", iso20_base, iso20_len);
+                printf("[E25SNAP] ISO20 raw=0x%lx untag=0x%lx base=0x%lx len=0x%zx\n",
+                       (unsigned long)iso20_raw, (unsigned long)iso20_untag,
+                       (unsigned long)iso20_base, iso20_len);
+            } else {
+                printf("[E25SNAP] ISO20 目标不可读 raw=0x%lx untag=0x%lx\n",
+                       (unsigned long)iso20_raw, (unsigned long)iso20_untag);
+            }
+        }
+        /* E32c: libflutter RW 全局 0xab6620 在运行时被初始化为
+         * tagged native 指针(本次 0xb400...)。0x93a278 会直接 [x10,#8],
+         * Unicorn 不做 TBI,因此同时记录 raw/untag 并 dump 目标区域。 */
+        uintptr_t fg6620_raw = 0, fg6620_untag = 0, fg6620_base = 0;
+        size_t fg6620_len = 0;
+        if (g_bias_flutter && is_readable(g_bias_flutter + 0xAB6620 + 7)) {
+            fg6620_raw = *(volatile uintptr_t*)(g_bias_flutter + 0xAB6620);
+            fg6620_untag = fg6620_raw & 0x00FFFFFFFFFFFFFFULL;
+            if (fg6620_untag && is_readable(fg6620_untag) &&
+                is_readable(fg6620_untag + 0x100 + 7)) {
+                fg6620_base = (fg6620_untag - 0x1000) & ~((uintptr_t)0xFFF);
+                fg6620_len = 0x8000;
+                dump_span_zeros(dir, "e25_flutter_g6620.bin", fg6620_base, fg6620_len);
+                printf("[E25SNAP] FLUTTER_G6620 raw=0x%lx untag=0x%lx base=0x%lx len=0x%zx\n",
+                       (unsigned long)fg6620_raw, (unsigned long)fg6620_untag,
+                       (unsigned long)fg6620_base, fg6620_len);
+            } else {
+                printf("[E25SNAP] FLUTTER_G6620 目标不可读 raw=0x%lx untag=0x%lx\n",
+                       (unsigned long)fg6620_raw, (unsigned long)fg6620_untag);
+            }
+        }
         /* 元数据文件: 供离线反序列化器读取 */
         {
             char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_meta.txt",dir);
@@ -2115,6 +2259,25 @@ int main(int argc, char** argv) {
                         (unsigned long)thr78_raw, (unsigned long)thr78_untag);
                 fprintf(fp,"native3_base=0x%lx\nnative3_len=0x%zx\n",
                         (unsigned long)native3_base, native3_len);
+                fprintf(fp,"tls_base=0x%lx\ntls_page=0x%lx\ntls_len=0x%zx\n",
+                        (unsigned long)tls_base, (unsigned long)tls_page, tls_len);
+                fprintf(fp,"flutter_rw1_vaddr=0x%lx\nflutter_rw1_len=0x%zx\n",
+                        (unsigned long)flutter_rw1_vaddr, flutter_rw1_len);
+                fprintf(fp,"flutter_rw2_vaddr=0x%lx\nflutter_rw2_len=0x%zx\n",
+                        (unsigned long)flutter_rw2_vaddr, flutter_rw2_len);
+                fprintf(fp,"flutter_g6620_raw=0x%lx\nflutter_g6620_untag=0x%lx\n",
+                        (unsigned long)fg6620_raw, (unsigned long)fg6620_untag);
+                fprintf(fp,"flutter_g6620_base=0x%lx\nflutter_g6620_len=0x%zx\n",
+                        (unsigned long)fg6620_base, fg6620_len);
+                fprintf(fp,"iso20_raw=0x%lx\niso20_untag=0x%lx\n",
+                        (unsigned long)iso20_raw, (unsigned long)iso20_untag);
+                fprintf(fp,"iso20_base=0x%lx\niso20_len=0x%zx\n",
+                        (unsigned long)iso20_base, iso20_len);
+                fprintf(fp,"rwptr_count=%d\n", rwptr_count);
+                for (int i = 0; i < rwptr_count; i++) {
+                    fprintf(fp,"rwptr%d_base=0x%lx\nrwptr%d_len=0x%zx\n",
+                            i, (unsigned long)rwptr_bases[i], i, rwptr_lens[i]);
+                }
                 fclose(fp);
                 printf("[E25SNAP] WROTE %s\n", fpath);
             }

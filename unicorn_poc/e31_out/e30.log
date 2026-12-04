@@ -1,6 +1,6 @@
 E30 —— 真机快照现场端到端驱动 ddg (18 组 truth 对照)
 libapp sha256=6bed9441a6d63241
-bias_app=0x705f619000 PP=0x6f00580080 DISP=0x70e695c400 THR=0x70e68c2000 len_thr=0x800
+bias_app=0x7ef0fcb000 PP=0x7d00580080 DISP=0x7f7835cf80 THR=0x7f782c2000 len_thr=0x800
 对象数=14594
   zero               in=0       want=0       got=0       OK
   identity small     in=1       want=1       got=1       OK
