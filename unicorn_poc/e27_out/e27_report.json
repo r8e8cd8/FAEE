@@ -1,0 +1,60 @@
+{
+  "experiment": "E27: 真实快照离线驱动 main body 卡点探测",
+  "time": "2026-12-04T15:50:33",
+  "verdict": "PROBED",
+  "setup": {
+    "start": "0x7bf780",
+    "max_insns": 4000,
+    "snap_dir": "unicorn_poc/e26_out",
+    "objects_dumped": 9200
+  },
+  "execution": {
+    "insns": 15,
+    "last_pc": "0x7b4fc0c2bc",
+    "end_pc": "0x0",
+    "last_insn": null,
+    "uc_error": "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)",
+    "trace": [
+      "0x7b4fd08780",
+      "0x7b4fd08784",
+      "0x7b4fd08788",
+      "0x7b4fd0878c",
+      "0x7b4fd08790",
+      "0x7b4fd08794",
+      "0x7b4fd08798",
+      "0x7b4fd0879c",
+      "0x7b4fd087a0",
+      "0x7b4fc0c2a8",
+      "0x7b4fc0c2ac",
+      "0x7b4fc0c2b0",
+      "0x7b4fc0c2b4",
+      "0x7b4fc0c2b8",
+      "0x7b4fc0c2bc"
+    ]
+  },
+  "first_error": {
+    "kind": "READ+UNMAPPED",
+    "access": 21,
+    "addr": 0,
+    "size": 4,
+    "pc": 529619010236,
+    "region": "unknown",
+    "pc_region": "libapp"
+  },
+  "mem_events": [
+    {
+      "kind": "READ+UNMAPPED",
+      "access": 21,
+      "addr": 0,
+      "size": 4,
+      "pc": 529619010236,
+      "region": "unknown",
+      "pc_region": "libapp"
+    }
+  ],
+  "limits": [
+    "设备不在线,未做真机 truth 对照;本脚本只定位执行卡点",
+    "THR 仅 dump 0x200 字节,main 需要的 THR+0x78/0x250 指向的 isolate 结构未纳入",
+    "E26 只覆盖 PP 一跳对象图,未做对象字段传递闭包"
+  ]
+}

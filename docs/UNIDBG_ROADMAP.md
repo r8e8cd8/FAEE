@@ -299,7 +299,7 @@ LocalSend 完成全部基础测试后，用 BilldDesk 重新执行；识别 Dart
 
 ## 九、当前位置与历史 U1 任务
 
-**当前位置（2026-12-04）**：U1–U8 已全部验收（见各 `U*_ACCEPTANCE.md`），当前任务为 **U9 第二个 Flutter App 通过**（LocalSend 端到端），之后 U10 发布完整 FAEE。项目定位与工具分工见 [`POSITIONING.md`](POSITIONING.md)。
+**当前位置（2026-12-04）**：U1–U8 已全部验收（见各 `U*_ACCEPTANCE.md`）。核心攻坚点是任务 #87——**依赖 PP/dispatch 的真实复杂函数端到端**（`main` body `0x7bf780`）。E27 已精确定位首个卡点：THR 快照只 dump 0x200 字节，而调用链需要 ≥0x720（`0x6c32a8` 访问 `[x26,#0x610]`）；探针 THR dump 已扩到 0x800，**待设备在线重取快照后验证**。设备离线期间不伪造真机数据。之后是 U9 第二个 Flutter App（LocalSend 端到端）、U10 发布。项目定位与工具分工见 [`POSITIONING.md`](POSITIONING.md)。
 
 以下为路线图起草时的 U1 详细任务，保留作为历史基线（U1 已达成）。
 

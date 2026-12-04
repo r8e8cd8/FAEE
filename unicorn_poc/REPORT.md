@@ -502,4 +502,11 @@ PP getter 解析结果：
 
 - **意义**：PP 槽不再只是裸地址；真实 isolate 中的对象体已进入沙箱，并且由真实 PP getter 机器码返回的值可以直接落到对象图里的真实对象。
 - **边界**：这是 PP 直接引用的一跳图（one-hop），未沿对象字段做传递闭包；6 个非字符串变长对象只有 0x100 fallback 窗口；25 个变长字符串按长度推算；dispatch 仍只验证到 `blr` 命中真实表项；所有对象按真机地址原样回写，未做跨设备重定位。
-- **下一步**：沿对象字段补传递闭包，挑战 `main` body 这类带对象参数的复杂函数；随后展开 dispatch 目标函数体、LocalSend 端到端、更多 Dart 对象类型。
+### E27 —— main body 卡点定位（2026-12-04，设备离线，仅离线侧）
+
+- 用 E25/E26 真实快照驱动 `main` body `0x7bf780`，仅 15 条指令即 `UC_ERR_FETCH_UNMAPPED`：`bl 0x6c32a8` → `ldr x30,[x26,#0x610]` → `blr x30`，THR 快照只有 0x200 字节，`x26+0x610` 读到 0 后跳飞。
+- 静态闭包 `e27_thr_closure.py`（3 层 / 277 函数 / 30107 指令）：THR 偏移 42 个（max 0x718）、PP 偏移 491 个（max 0x7c38）、126 函数含 blr/br。结论：PP 覆盖足够，**唯一硬缺口是 THR 需从 0x200 扩到 ≥0x720**。
+- 探针 `faee_probe.c` 已将 THR dump 0x200 → 0x800，待设备在线重取快照验证。本轮不伪造数据，`main` body 端到端仍为待验证状态。
+- 产物：`e27_out/e27_report.json`、`e27_out/e27_closure.json`、`e27_probe.log`。
+
+- **下一步**：设备在线重跑 e25snap/e26graph（THR 0x800）→ 重跑 E27 驱动验证越过 0x610 卡点 → 补对象字段传递闭包 → LocalSend 端到端。

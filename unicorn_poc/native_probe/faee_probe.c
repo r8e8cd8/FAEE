@@ -1911,7 +1911,10 @@ int main(int argc, char** argv) {
         }
         const char* labels[3] = { "PP", "DISPATCH", "THR" };
         const char* files[3]  = { "e25_pp.bin", "e25_dispatch.bin", "e25_thr.bin" };
-        size_t lens[3] = { 0x20000, 0x20000, 0x200 };  /* PP 覆盖 0x1c0a8; dispatch 覆盖 selector*cid 全索引 */
+        /* E27b 静态闭包:main body 3 层调用链 THR 偏移最大 0x718,
+         * 原 0x200 不够(0x6c32a8 访问 [x26,#0x610] 读到 0 导致 blr 跳飞)。
+         * 扩到 0x800 覆盖 0x720;PP 最大 0x7c38,0x20000 足够;dispatch 全索引。 */
+        size_t lens[3] = { 0x20000, 0x20000, 0x800 };
         printf("[E25SNAP] RAW x27(PP)=0x%lx x21(DISP)=0x%lx x26(THR)=0x%lx\n",
                (unsigned long)raw[0], (unsigned long)raw[1], (unsigned long)raw[2]);
         printf("[E25SNAP] UNTAG PP=0x%lx DISP=0x%lx THR=0x%lx\n",
@@ -1930,7 +1933,7 @@ int main(int argc, char** argv) {
                 const unsigned char* src = (is_readable(b+off) && is_readable(b+off+15))
                                            ? (const unsigned char*)(b+off) : zero;
                 if (fp) fwrite(src, 1, 16, fp);
-                if (off < 0x200 && src != zero) {
+                if (off < 0x800 && src != zero) {
                     uint64_t w0 = *(const uint64_t*)src, w1 = *(const uint64_t*)(src+8);
                     printf("[E25SNAP] MEM %s 0x%lx+0x%03zx: %016lx %016lx\n",
                            labels[k], (unsigned long)b, off,
