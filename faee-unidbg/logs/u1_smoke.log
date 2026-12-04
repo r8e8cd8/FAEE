@@ -1,0 +1,19 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.faee:faee-unidbg >------------------------
+[INFO] Building faee-unidbg 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- exec:3.6.3:java (default-cli) @ faee-unidbg ---
+[com.faee.unidbg.FaeeMain.main()] INFO com.faee.unidbg.FaeeMain - FAEE-Unidbg starting...
+[com.faee.unidbg.FaeeMain.main()] INFO com.faee.unidbg.emulator.FaeeEmulator - FaeeEmulator created: process=com.faee.unidbg, backend=com.github.unidbg.arm.backend.UnicornBackend
+[com.faee.unidbg.FaeeMain.main()] INFO com.faee.unidbg.FaeeMain - FAEE-Unidbg smoke OK: emulator initialized, backend=UnicornBackend
+[com.faee.unidbg.FaeeMain.main()] INFO com.faee.unidbg.emulator.FaeeEmulator - FaeeEmulator closed
+[com.faee.unidbg.FaeeMain.main()] INFO com.faee.unidbg.FaeeMain - FAEE-Unidbg exiting normally
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.406 s
+[INFO] Finished at: 2026-12-04T14:03:41+08:00
+[INFO] ------------------------------------------------------------------------
