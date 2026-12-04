@@ -45,6 +45,10 @@ host/ref/dl_tmp/
 # Unicorn PoC native probe binary (regenerable from faee_probe.c)
 unicorn_poc/native_probe/faee_probe
 
+# E35/E36 整段内存 dump(16-32MB,现场可重抓,不入库;小窗口快照仍入库)
+e25_heap_full.bin
+e25_iso_full.bin
+
 # analysis 下的生成产物（从 APK/profile 可再生；大体积 .so 已被上面 *.so 排除）
 analysis/autobuild/
 analysis/sandbox_billd/host_disasm.txt

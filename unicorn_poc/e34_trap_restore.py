@@ -74,6 +74,12 @@ def main():
     ap.add_argument("--out", default="unicorn_poc/e34_out/e34_restore.json")
     ap.add_argument("--max-insns", type=int, default=20000)
     ap.add_argument("--heap-span", type=int, default=16777216)
+    ap.add_argument("--heap-dump", action="store_true",
+                    help="加载 e25_heap_full.bin(16MB 整段堆)覆盖零页,验证内存覆盖假设")
+    ap.add_argument("--iso-dump", action="store_true",
+                    help="加载 e25_iso_full.bin(16MB isolate 邻近区),覆盖 GOT 重定位目标")
+    ap.add_argument("--no-lse", action="store_true",
+                    help="清除 libflutter+0xab751c 的 LSE feature flag,让 casl 走 ldxr/stxr 兼容路径")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
@@ -160,6 +166,18 @@ def main():
 
     hb = meta["heap_base"]
     map_at(uc, hb, args.heap_span, log, "HEAP")
+    # E35: 整段 heap dump 覆盖零页(验证内存覆盖是否为主因)
+    if args.heap_dump:
+        hd = rb("e25_heap_full.bin")
+        if hd:
+            write_snapshot_region(uc, hb, hd, log, "HEAP_FULL")
+    # E36: isolate 邻近区 dump,覆盖 libflutter GOT 重定位目标(br x17 的 x17)
+    if args.iso_dump:
+        idump = rb("e25_iso_full.bin")
+        # 探针按 tls & 0xFFFFFFFFFF000000 对齐落盘(见 faee_probe.c E36)
+        ibase = meta.get("iso_full_base") or (meta["tls_base"] & 0xFFFFFFFFFF000000)
+        if idump and ibase:
+            write_snapshot_region(uc, ibase, idump, log, "ISO_FULL")
     # E34: 写回卡点寄存器指向的堆对象窗口(覆盖零页)
     for i, (base, blob) in enumerate(heapobj_blobs):
         try:
@@ -171,6 +189,18 @@ def main():
     # e25snap 抓到的 pp/dispatch 不是真表 —— 原样保留 trap 寄存器,只补 THR。
     map_at(uc, meta["x26_untag"], len(thr), log, "THR")
     uc.mem_write(meta["x26_untag"], thr)
+    # E36: 真机 x26 是 TBI tagged 指针(0xB4..),后续 ldr 用 tagged 地址访问 THR。
+    # 为 THR 建 tagged 别名(只覆盖 thr 长度,成本小),内容取 ISO_FULL 对应页。
+    tb = meta["x26_untag"] | 0xB400000000000000
+    map_at(uc, tb, len(thr), log, "THR_TAG")
+    if args.iso_dump and idump and ibase:
+        off = meta["x26_untag"] - ibase
+        if 0 <= off < len(idump):
+            uc.mem_write(tb, idump[off:off + len(thr)])
+        else:
+            uc.mem_write(tb, thr)
+    else:
+        uc.mem_write(tb, thr)
     # 兼容:若 x21/x27 指向已映射区(真表地址),仍写入以供深层 Dart 代码使用;
     # 卡点现场它们是栈/TLS,写入会失败,忽略即可。
     for b, blob, label in ((meta["x27_untag"], pp, "PP"),
@@ -254,6 +284,16 @@ def main():
         if first_error["kind"] is None:
             first_error.update(ev)
         return False
+
+    # E36: 可选清 LSE feature flag(libflutter+0xab751c),让 0x481050 casl 走 ldxr 兼容路径。
+    # Unicorn 2.1.4 不支持 ARM64 LSE 原子指令;真机该 flag=1,回放清 0 属合法 CPU 特性适配。
+    if args.no_lse and meta.get("bias_flutter"):
+        flag_addr = meta["bias_flutter"] + 0xAB751C
+        try:
+            uc.mem_write(flag_addr, b"\x00")
+            log("E36 清 LSE flag @0x%x" % flag_addr)
+        except UcError as e:
+            log("E36 清 LSE flag 失败: %s" % e)
 
     uc.hook_add(UC_HOOK_CODE, on_code)
     uc.hook_add(UC_HOOK_MEM_INVALID, on_mem_invalid)

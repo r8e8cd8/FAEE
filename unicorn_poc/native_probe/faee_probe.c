@@ -2271,6 +2271,45 @@ int main(int argc, char** argv) {
         }
         printf("[E25SNAP] E34 heapobj_count=%zu\n", g_snap_heapobj_count);
 
+        /* E35: 整段已用 heap dump —— 按页可读检查,不可读填 0。
+           目的:验证回放里 "未捕获对象读到 0" 是否仅由内存覆盖不足造成。 */
+        static unsigned char zpage[4096];
+        if (g_heap_base) {
+            enum { HEAP_FULL_LEN = 0x1000000 }; /* 16MB,与回放 heap_span 对齐 */
+            char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_heap_full.bin",dir);
+            FILE* fp=fopen(fpath,"wb");
+            if (fp) {
+                for (size_t off = 0; off < HEAP_FULL_LEN; off += 4096) {
+                    uintptr_t a = g_heap_base + off;
+                    const unsigned char* src = (is_readable(a) && is_readable(a+4095))
+                                               ? (const unsigned char*)a : zpage;
+                    fwrite(src,1,4096,fp);
+                }
+                fclose(fp);
+                printf("[E25SNAP] E35 WROTE %s base=0x%lx len=0x%x\n",
+                       fpath,(unsigned long)g_heap_base,HEAP_FULL_LEN);
+            }
+        }
+        /* E36: isolate 邻近区 16MB —— 覆盖 libflutter GOT 重定位目标(距 TLS 数 MB)。
+           TLS 高位对齐到 16MB 作为起点,按页可读检查。 */
+        if (g_tpidr_el0) {
+            enum { ISO_FULL_LEN = 0x1000000 }; /* 16MB,已验证配置(32MB 映射过慢,留作后续优化) */
+            uintptr_t ibase = (g_tpidr_el0 & 0xFFFFFFFFFF000000ULL); /* 16MB 对齐起点 */
+            char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_iso_full.bin",dir);
+            FILE* fp=fopen(fpath,"wb");
+            if (fp) {
+                for (size_t off = 0; off < ISO_FULL_LEN; off += 4096) {
+                    uintptr_t a = ibase + off;
+                    const unsigned char* src = (is_readable(a) && is_readable(a+4095))
+                                               ? (const unsigned char*)a : zpage;
+                    fwrite(src,1,4096,fp);
+                }
+                fclose(fp);
+                printf("[E25SNAP] E36 WROTE %s base=0x%lx len=0x%x\n",
+                       fpath,(unsigned long)ibase,ISO_FULL_LEN);
+            }
+        }
+
         /* step 4: dump 三块内存 —— 原始值 + 去 tag 后可读地址,写二进制快照文件 */
         /* x21/x26 是 Android heap tagged pointer(0xb4..),去高字节才可 /proc/self/maps 命中 */
         uintptr_t raw[3] = { g_snap_regs[2], g_snap_regs[0], g_snap_regs[1] };

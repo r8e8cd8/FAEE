@@ -558,3 +558,11 @@ PP getter 解析结果：
 - 探针在 SIGTRAP handler 内 dump 物理 SP±栈窗口（0x2000）+ heap 寄存器对象窗口（±0x100）+ meta 记 `snap_pc`；同一次运行抓取保证 ASLR 地址一致。
 - 同址快照 `trap2_snap/` 的 `[x0+8]` 与真机 `x9` 逐位一致，证实回放零栈是根因；新增 `e34_trap_restore.py` 从 `snap_pc` 带真机 31 寄存器 + 栈/堆窗口起跑，推进 41→80 条指令。
 - 边界：80 条后仍是逐层 libflutter C++ helper 对象依赖（`bl 0x888ea4` 返回值未覆盖）；但「任意真机断点现场离线精确恢复并继续执行」能力已验证。回归 E25 9/9、E26 7/7、E30 18/18。
+
+### E35/E36 —— 卡点恢复 80→6151 条：内存覆盖 / TBI 别名 / LSE 兼容（2026-12-04）
+
+- E35: trap 现场 dump 16MB heap 并在回放覆盖零页，80→113；证实 `0xheap_base−0x100000000` 型 null 伪值是「未捕获对象读到 0」产物。
+- E36: 16MB isolate 区 dump 覆盖 GOT 重定位目标（GOT 值本身已正确捕获在 rw1 blob），113→151；补 THR 的 TBI tagged 别名 151→486。
+- LSE 兼容: Unicorn 2.1.4 不支持 `casl`，清 `libflutter+0xab751c` CPU feature flag 走 `ldxr/stxr` 路径，486→6151 条指令，穿过 C++ helper 进入 Dart 运行时。
+- 边界: 6151 后卡在 16MB ISO 窗口上界外的 `READ_UNMAPPED`；32MB dump 已实现但逐页 map 超时，待优化。
+- 沉淀三类可复用缺口修复: 整段内存覆盖 / TBI tagged 别名 / CPU feature(LSE)兼容。回归 E25 9/9、E26 7/7、E30 18/18。
