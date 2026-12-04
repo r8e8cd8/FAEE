@@ -80,6 +80,18 @@ public final class SnapshotMemoryMapper {
         mapRange(name, alignDown(start), alignUp(end), perms);
     }
 
+    /** 登记由其他途径（如 ElfSegmentMapper）直接映射进 backend 的区间，供 isMapped 查询。 */
+    public void recordExternal(String name, long start, long end) {
+        long s = alignDown(start);
+        long e = alignUp(end);
+        for (MappedRange m : mapped) {
+            if (start < m.end && m.start < end) {
+                return;   // 已有登记覆盖，不重复记录
+            }
+        }
+        mapped.add(new MappedRange(name, s, e, 0));
+    }
+
     /**
      * E26 语义的快照恢复：
      * 1) 对 pp/dispatch/thr/heap 四个区域求并集，逐段映射（RW）；

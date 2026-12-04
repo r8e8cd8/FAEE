@@ -60,13 +60,16 @@ public class SnapshotRestoreTest {
         faee = new FaeeEmulator("com.faee.unidbg.snapshot");
         mapper = new SnapshotMemoryMapper(faee.backend());
         // 1) libapp.so 按真机 bias 映射 PT_LOAD 段（快照里指向模块的指针保持有效）
-        int nSeg = ElfSegmentMapper.mapLoadSegments(faee.backend(), LIBAPP, mf.biasApp);
-        System.out.printf("[u3] libapp.so @0x%x, PT_LOAD segments=%d%n", mf.biasApp, nSeg);
+        java.util.List<long[]> segs = ElfSegmentMapper.mapLoadSegments(faee.backend(), LIBAPP, mf.biasApp);
+        for (long[] seg : segs) {
+            mapper.recordExternal("libapp", seg[0], seg[1]);
+        }
+        System.out.printf("[u3] libapp.so @0x%x, PT_LOAD segments=%d%n", mf.biasApp, segs.size());
         // 2) 快照区域按真机地址映射：并集映射 + E26 写入顺序（PP→dispatch→THR→对象图）
         mapper.restoreSnapshot(mf);
         // 3) 真机现场的栈与停靠页（E25/E26 约定）
         mapper.mapZeroed("stack", (SnapshotReader.STACK & ~0xFFFL) - 0x10000L, SnapshotReader.PARK, SnapshotReader.RW);
-        mapper.mapZeroed("park", SnapshotReader.PARK, SnapshotReader.PARK + 0x1000, SnapshotReader.RW);
+        mapper.mapZeroed("park", SnapshotReader.PARK, SnapshotReader.PARK + 0x1000, unicorn.UnicornConst.UC_PROT_ALL);
         System.out.println("[u3] layout:\n" + mapper.layoutReport());
 
         sizes = new HashMap<>();

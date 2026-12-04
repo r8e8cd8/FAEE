@@ -1,0 +1,20 @@
+{
+  "name": "ddg",
+  "fn": "00398381",
+  "lib": "pri",
+  "module": "libapp.so",
+  "entry_vaddr": "0x3d66c8",
+  "inner_vaddr": "0x3d6710",
+  "calling_convention": "smi-stack-arg0",
+  "param_count": 1,
+  "semantic": "ASCII 大写转小写: f(x) = x+32 if 65<=x<=90 else x（静态反汇编独立得出，真机 18 组 e9invoke 验证）",
+  "truth_source": [
+    "analysis/new_device/ddg_truth.log (真机 e9invoke)",
+    "analysis/new_device/ddg_letters.log (真机 e9invoke)"
+  ],
+  "truth": [
+    [0, 0], [1, 1], [2, 2], [7, 7], [42, 42], [-5, -5], [100, 100], [255, 255],
+    [1000, 1000], [65536, 65536], [65, 97], [66, 98], [90, 122], [97, 97],
+    [122, 122], [64, 64], [91, 91], [32, 32]
+  ]
+}

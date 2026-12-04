@@ -9,6 +9,8 @@ import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 把 ELF 的 PT_LOAD 段按指定 bias 映射进模拟内存（不重定位、不解析符号）。
@@ -28,8 +30,8 @@ public final class ElfSegmentMapper {
     private ElfSegmentMapper() {
     }
 
-    /** 返回已映射段数。段内容按文件偏移写入；memsz > filesz 的尾部（.bss）保持为 0。 */
-    public static int mapLoadSegments(Backend backend, Path elf, long bias) throws IOException {
+    /** 返回每个已映射段的 [start, end)（页对齐）。段内容按文件偏移写入；memsz > filesz 的尾部（.bss）保持为 0。 */
+    public static java.util.List<long[]> mapLoadSegments(Backend backend, Path elf, long bias) throws IOException {
         try (FileChannel ch = FileChannel.open(elf, StandardOpenOption.READ)) {
             if (ch.size() < 64) {
                 throw new IOException("文件太小，不是 ELF: " + elf);
@@ -56,7 +58,7 @@ public final class ElfSegmentMapper {
             // 不用 backend.getPageSize()：Emulator 未初始化阶段 Unicorn2 后端返回 0，
             // 会把所有对齐结果抹成 0。ELF 页对齐固定用 0x1000。
             long pageSize = 0x1000L;
-            int mappedCount = 0;
+            java.util.List<long[]> ranges = new ArrayList<>();
             for (int i = 0; i < phnum; i++) {
                 ph.position(i * phentsize);
                 int type = ph.getInt();
@@ -77,6 +79,7 @@ public final class ElfSegmentMapper {
                         | ((flags & PF_W) != 0 ? UnicornConst.UC_PROT_WRITE : 0)
                         | ((flags & PF_X) != 0 ? UnicornConst.UC_PROT_EXEC : 0);
                 backend.mem_map(start, end - start, prot);
+                ranges.add(new long[]{start, end});
                 if (filesz > 0) {
                     ByteBuffer body = ByteBuffer.allocate((int) filesz).order(ByteOrder.LITTLE_ENDIAN);
                     ch.position(offset);
@@ -88,12 +91,11 @@ public final class ElfSegmentMapper {
                     }
                     backend.mem_write(bias + vaddr, body.array());
                 }
-                mappedCount++;
             }
-            if (mappedCount == 0) {
+            if (ranges.isEmpty()) {
                 throw new IOException("未找到可映射的 PT_LOAD 段: " + elf);
             }
-            return mappedCount;
+            return ranges;
         }
     }
 }
