@@ -1167,6 +1167,49 @@ static void dump_rw_tagged_targets(const char* dir, uintptr_t region_base,
     }
 }
 
+/* U9 跨设备补强：一级 rwptr 页里还会保存第二层 0xb4.. tagged 指针，
+ * 旧设备恰好一级闭包覆盖目标页，新设备(Pixel 6)需要两级才覆盖 Dart
+ * handle/线程页。这里对已 dump 的窗口再做有限轮闭包，不修改一级窗口。 */
+static void dump_tagged_targets_from_windows(const char* dir,
+                                             uintptr_t* src_bases,
+                                             size_t* src_lens, int src_count,
+                                             uintptr_t* bases, size_t* lens,
+                                             int* count, int cap) {
+    for (int round = 0; round < 2; round++) {
+        int added = 0;
+        for (int i = 0; i < src_count && *count < cap; i++) {
+            uintptr_t b = src_bases[i];
+            size_t len = src_lens[i];
+            if (!b || !len || !is_readable(b)) continue;
+            for (size_t off = 0; off + 8 <= len && *count < cap; off += 8) {
+                uintptr_t p = b + off;
+                if (!is_readable(p) || !is_readable(p + 7)) continue;
+                uintptr_t raw = *(volatile uintptr_t*)p;
+                if ((raw >> 56) != 0xB4) continue;
+                uintptr_t untag = raw & 0x00FFFFFFFFFFFFFFULL;
+                if (!untag || !is_readable(untag) ||
+                    !is_readable(untag + 0x100 + 7)) continue;
+                uintptr_t base = (untag - 0x1000) & ~((uintptr_t)0xFFF);
+                int seen = 0;
+                for (int j = 0; j < *count; j++)
+                    if (bases[j] == base) { seen = 1; break; }
+                if (seen) continue;
+                char name[64]; snprintf(name, sizeof(name),
+                                        "e25_rwptr%02d.bin", *count);
+                dump_span_zeros(dir, name, base, 0x8000);
+                bases[*count] = base;
+                lens[*count] = 0x8000;
+                (*count)++;
+                added++;
+            }
+        }
+        printf("[E25SNAP] RW_TAGGED_CLOSURE round=%d added=%d total=%d\n",
+               round, added, *count);
+        if (!added) break;
+        src_count = *count;   /* 下一轮扫描本轮新增窗口 */
+    }
+}
+
 /* ==== E26GRAPH: 从 PP 槽 dump 直接引用的堆对象 ====
  * 对象头(Dart 3.10.8 arm64 compressed pointer):
  *   tags bits[7:0]   = barrier/GC 标志
@@ -2492,16 +2535,16 @@ int main(int argc, char** argv) {
                    (unsigned long)*(volatile uintptr_t*)(g_bias_flutter + FAEE_FLUTTER_GLOBAL));
         }
         /* E32e: libflutter RW 段 tagged native 指针闭包。 */
-        uintptr_t rwptr_bases[64] = {0};
-        size_t rwptr_lens[64] = {0};
+        uintptr_t rwptr_bases[128] = {0};
+        size_t rwptr_lens[128] = {0};
         int rwptr_count = 0;
         if (g_bias_flutter) {
             dump_rw_tagged_targets(dir, g_bias_flutter + flutter_rw1_vaddr,
                                    flutter_rw1_len, rwptr_bases, rwptr_lens,
-                                   &rwptr_count, 64);
+                                   &rwptr_count, 128);
             dump_rw_tagged_targets(dir, g_bias_flutter + flutter_rw2_vaddr,
                                    flutter_rw2_len, rwptr_bases, rwptr_lens,
-                                   &rwptr_count, 64);
+                                   &rwptr_count, 128);
             printf("[E25SNAP] RW_TAGGED_TARGETS count=%d\n", rwptr_count);
         }
         /* E32d: Isolate+0x20 也保存 tagged native 指针。0x9394b8 读
@@ -2545,6 +2588,32 @@ int main(int argc, char** argv) {
                 printf("[E25SNAP] FLUTTER_G6620 目标不可读 raw=0x%lx untag=0x%lx\n",
                        (unsigned long)fg6620_raw, (unsigned long)fg6620_untag);
             }
+        }
+        /* U9 跨设备：一级窗口 + THR/native/iso20/fg6620 作为种子，
+         * 再跟随窗口内的 tagged 指针补抓二级页。 */
+        {
+            uintptr_t seed_b[128] = {0};
+            size_t seed_l[128] = {0};
+            int seed_n = 0;
+            for (int i = 0; i < rwptr_count && seed_n < 128; i++) {
+                seed_b[seed_n] = rwptr_bases[i];
+                seed_l[seed_n] = rwptr_lens[i];
+                seed_n++;
+            }
+            const uintptr_t extra_b[] = { bases[2], native_base, class_base,
+                                          native3_base, iso20_base, fg6620_base };
+            const size_t extra_l[] = { lens[2], native_len, class_len,
+                                       native3_len, iso20_len, fg6620_len };
+            for (size_t i = 0; i < sizeof(extra_b)/sizeof(extra_b[0]) && seed_n < 128; i++) {
+                if (extra_b[i] && extra_l[i]) {
+                    seed_b[seed_n] = extra_b[i];
+                    seed_l[seed_n] = extra_l[i];
+                    seed_n++;
+                }
+            }
+            dump_tagged_targets_from_windows(dir, seed_b, seed_l, seed_n,
+                                             rwptr_bases, rwptr_lens,
+                                             &rwptr_count, 128);
         }
         /* 元数据文件: 供离线反序列化器读取 */
         {

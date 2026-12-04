@@ -44,4 +44,6 @@ py -3.12 unicorn_poc/u9_e2e.py --matrix --aggregate-only  # 离线汇总已有�
 - 同步回归：E25 9/9、E26 7/7、E30 18/18、Maven 32/32。
 - `_parseEntry` 的正则路径、`main` body 等含 JIT 的长函数仍按 E38 边界处理：**一次快照不能端到端重放运行期生成代码**，采用「真机断点现场恢复 → 离线重放 → 需要时回真机再抓」的迭代调试。
 - E30 的 `ddg` wrapper 18/18 仍是复杂对象返回值的金标准；U9 的 4/4 是跨 App 通用性的证据。
+- 自定义实参探索（**非验收**）：`u9_e2e.py --arg-matrix` 支持 `s:` 实参；真机可取得 `canonicalizedLocale`、`shortLocale`、`localeExists`、`buildRegExpFromIpFilter` 的 truth（cid=94/94/63/79）。但 `canonicalizedLocale` 离线回放 948 条指令后 `READ_UNMAPPED`，静态反汇编显示它经 dispatch `blr` 与多段字符串 helper，判定落入 E38 运行期生成代码边界，**不纳入发布承诺**。后续优先试更简单的 `localeExists`（内层主路径 13 条指令、无 `blr`）。
+- 跨设备复核（**非验收**, 2026-12-04）：换到 Pixel 6 / Android 13 后，真机 truth 仍可取得，但同一零参数现场在离线回放中只推进 166 条指令就因未映射的 tagged 页失败；用 HEAD 探针源码重编对照也复现，排除本次探针改动引入。探针已补二级 tagged 指针闭包 dump（`rwptr_count` 49→63），补齐后推进到 172 条指令并在 ISO/JIT 区取指失败，仍未达 truth。当前尚未定性为 JIT 随机化还是设备相关 VM 状态差异；因此 4/4 矩阵口径绑定原验证设备，**不宣称跨设备/跨 OS 版本通用**。
 - 未覆盖：命名参数、getter receiver、double 实例化函数；这些属于工具链待补能力，不在本次验收范围。

@@ -1,12 +1,13 @@
 {
   "experiment": "U9: LocalSend AOT 静态叶子闭包端到端 truth 矩阵",
   "app": "LocalSend 1.19.0 (libapp.so 推入 /data/local/tmp/faee)",
-  "method": "真机 FAEE_DUMP truth → e25snap 现场 → e34 离线回放 → 对象头 cid + 0x20 字节逐字段对照",
+  "method": "真机 FAEE_DUMP truth → e25snap 现场(含自定义实参) → e34 离线回放 → 对象头 cid + 0x20 字节逐字段对照",
   "truth_passed": 4,
   "total": 4,
   "rows": [
     {
       "function": "_emptyPatterns",
+      "arg": "z:",
       "insns": 788,
       "truth_cid": 86,
       "tostring": "{}",
@@ -19,6 +20,7 @@
     },
     {
       "function": "_emptySymbols@939519251",
+      "arg": "z:",
       "insns": 788,
       "truth_cid": 86,
       "tostring": "{}",
@@ -31,6 +33,7 @@
     },
     {
       "function": "_sl_rule@1044013397",
+      "arg": "z:",
       "insns": 748,
       "truth_cid": 10327,
       "tostring": "PluralCase.OTHER",
@@ -43,6 +46,7 @@
     },
     {
       "function": "_newEmpty@3099033",
+      "arg": "z:",
       "insns": 763,
       "truth_cid": 88,
       "tostring": "{}",
@@ -54,5 +58,6 @@
       "truth_pass": true
     }
   ],
-  "boundary": "仅 AOT 静态代码零参数叶子闭包；含 JIT 的长函数按 E38 边界迭代调试"
+  "status": "release-acceptance",
+  "boundary": "仅 AOT 静态代码叶子闭包；含 JIT 的长函数按 E38 边界迭代调试"
 }
