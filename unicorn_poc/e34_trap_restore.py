@@ -109,6 +109,8 @@ def main():
                     help="把 FLAG_interpret_irregexp 置 1(LocalSend 3.11.5: libflutter+0xaf5170),避免 RegExp JIT")
     ap.add_argument("--stop-at-return", action="store_true",
                     help="执行到现场 x30(函数返回地址)就停下,便于读取返回值")
+    ap.add_argument("--stop-pc", default="",
+                    help="U9: 执行到指定 PC 就停下(v:十六进制表示 libapp vaddr,否则为绝对地址)")
     ap.add_argument("--decode-result", action="store_true",
                     help="按 Dart AOT 对象布局解码 x0 返回值(category/scopes/breaking/text)")
     ap.add_argument("--truth", default="",
@@ -313,6 +315,14 @@ def main():
                 log("  写入 %-10s @0x%x (兼容路径)" % (label, b))
             except UcError:
                 pass
+            # U9: Dart AOT 的 x21/x27 在真机是 TBI tagged 指针，Unicorn 不做
+            # 顶层字节忽略；为同一份真机表建立 tagged 别名，避免 dispatch 读取落空。
+            tb2 = b | 0xB400000000000000
+            map_at(uc, tb2, len(blob), log, label + "_TAG")
+            try:
+                uc.mem_write(tb2, blob)
+            except UcError:
+                pass
     if native and meta.get("native_base") and meta.get("thr670_untag"):
         raw = meta["native_base"] | 0xB400000000000000
         for b in (meta["native_base"], raw):
@@ -385,6 +395,13 @@ def main():
                 meta["full_regs"].get(30, 0) if args.stop_at_return else 0)
 
     svc_hits = []
+    if args.stop_pc:
+        sp = args.stop_pc
+        stop_pc = (meta["bias_app"] + int(sp[2:], 16) if sp.startswith("v:")
+                   else int(sp, 16))
+        log("U9 STOP-PC=0x%x" % stop_pc)
+    else:
+        stop_pc = 0
     throw_addr = (meta["bias_flutter"] + 0x8EB0DC
                   if args.direct_entry_vaddr and args.debug else 0)
 
@@ -402,6 +419,12 @@ def main():
                             (i, p, bytes(uc_.mem_read(p, 0x40)).hex(" ")))
             except (UcError, TypeError):
                 pass
+        if stop_pc and addr == stop_pc and len(trace) > 0:
+            log("U9 STOP-PC hit: x0=0x%x x1=0x%x x2=0x%x x29=0x%x" % (
+                uc_.reg_read(REG["x0"]), uc_.reg_read(REG["x1"]),
+                uc_.reg_read(REG["x2"]), uc_.reg_read(REG["x29"])))
+            uc_.emu_stop()
+            return
         if ret_addr and addr == ret_addr and len(trace) > 0:
             uc_.emu_stop()
             return
@@ -434,6 +457,22 @@ def main():
                 pass
 
     def on_mem_invalid(uc_, access, addr, size, value, user):
+        # U9: ARM64 TBI 顶层字节 0xB4 的 tagged 指针可能指向之前只映射了
+        # untagged 别名的代码/数据页。按真实 TBI 语义为该页建同内容别名，
+        # 不修改任何快照数据。
+        if access in (UC_MEM_READ_UNMAPPED, UC_MEM_WRITE_UNMAPPED,
+                      UC_MEM_FETCH_UNMAPPED) and (addr >> 56) == 0xB4:
+            untag = addr & 0x00FFFFFFFFFFFFFF
+            ps = align_page(untag)
+            try:
+                src = bytes(uc_.mem_read(ps, 0x1000))
+                tp = ps | 0xB400000000000000
+                uc_.mem_map(tp, 0x1000, UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC)
+                uc_.mem_write(tp, src)
+                log("U9 TBI alias @0x%x -> 0x%x" % (tp, ps))
+                return True
+            except UcError:
+                pass
         kind = {
             UC_MEM_READ_UNMAPPED: "READ_UNMAPPED",
             UC_MEM_WRITE_UNMAPPED: "WRITE_UNMAPPED",
@@ -445,7 +484,8 @@ def main():
         pc_ = trace[-1] if trace else 0
         ev = dict(kind=kind, access=access, addr=addr, size=size, pc=pc_,
                   regs={n: hex(uc_.reg_read(REG[n]))
-                        for n in ("x0", "x1", "x8", "x9", "x15", "x29")})
+                        for n in ("x0", "x1", "x8", "x9", "x15", "x21",
+                                  "x26", "x27", "x29", "x30")})
         mem_events.append(ev)
         if first_error["kind"] is None:
             first_error.update(ev)
@@ -562,6 +602,23 @@ def main():
         if args.truth:
             want = json.load(open(args.truth, encoding="utf-8"))
             checks = {}
+            # U9: 对非 ChangelogEntry 返回值，逐字节对照真机 ToString/DUMP
+            # 得到的原始对象字段；这是 AOT 静态代码端到端 truth 的通用口径。
+            if "raw_obj_hex" in want:
+                exp = "".join(want["raw_obj_hex"].split()).lower()
+                got = "".join((result.get("raw_obj_hex") or "").split()).lower()
+                # 对象头 size 字段决定有效长度；raw_obj_hex 为诊断多读了 0x40，
+                # 之后的字节属于相邻对象，不能计入 truth。
+                limit = len(exp) // 2
+                chain = result.get("handle_chain") or []
+                if chain:
+                    hdr = int(chain[0]["header"], 16)
+                    size = ((hdr >> 8) & 0xF) * 16
+                    if size:
+                        limit = min(limit, size)
+                checks["raw_obj"] = bool(exp) and got[:limit * 2] == exp[:limit * 2]
+            if "cid" in want and result.get("cid") is not None:
+                checks["cid"] = result["cid"] == want["cid"]
             for k in ("category", "text", "breaking", "scopes"):
                 if k not in want or k not in (result or {}):
                     continue

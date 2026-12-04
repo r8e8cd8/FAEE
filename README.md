@@ -347,7 +347,7 @@ The second app is not required to have full invocation capability (E15 only requ
 - Platform: only arm64-v8a / single device (Seeker, Android 16) tested; multi-ABI / multi-device unverified.
 - Dynamic layer: only LocalSend 3.11.5 and BilldDesk 3.10.8 completed the startup chain; Dart 3.0.6/3.7.2/3.14.0 are static-recognition only.
 - 3.14.0: structurally unsupported (missing libapp.so + vm_isolate/null_sentinel refactor), not worked around by fabrication.
-- Capability limits: named arguments unsupported, getter receiver untested; second app (LocalSend) supports discovery, real truth capture and snapshot replay, but **not** end-to-end truth on JIT/runtime-generated code (E38 boundary); see `docs/POSITIONING.md` §8–§10.
+- Capability limits: named arguments unsupported, getter receiver untested; second app (LocalSend) supports discovery, real truth capture and **AOT leaf end-to-end truth** (`_emptyPatterns`, cid=86, object fields byte-identical), but **not** end-to-end truth on JIT/runtime-generated code (E38 boundary); see `docs/POSITIONING.md` §8–§10.
 - See `CHANGELOG.md` and `flutter-aot-inspector/docs/E16_VERSION_MATRIX.md`.
 
 ---

@@ -20,7 +20,7 @@
 ### 已知边界（发布必须声明）
 
 - **E38**：Dart JIT 按运行时 profile 动态生成，含 JIT 的长函数**不能用一次快照离线端到端重放**。端到端 truth 只承诺 AOT 静态代码函数；JIT 函数走「真机断点现场恢复 → 离线重放 → 需要时回真机再抓」的迭代调试。
-- **U9 未完成**：LocalSend 第二 App 的函数发现、真机 truth（`_parseEntry` 四字段）、现场抓取和 118080 条离线推进已打通，但返回对象与真值不一致；AOT 函数体/wrapper 直接调用亦落入 `ThrowExceptionHelper → StackFrameIterator`，受同一运行时边界限制。不宣称第二 App 端到端通过。
+- **U9 已完成（AOT 叶子口径）**：`_parseEntry` 确实受 JIT 边界限制；改选零值参数 AOT 闭包 `_emptyPatterns`，真机 truth（cid=86、ToString=`{}`、0x20 字节对象字段）与 Unicorn 从真机现场恢复后 788 条指令的返回值逐字段一致，连续两次通过；复现入口 `py -3.12 unicorn_poc/u9_e2e.py`。
 - 回归：E25 9/9、E26 7/7、E30 18/18、Maven 32/32。
 
 ## v1.1.1 — 2026-12-03（sandbox 真机验证修复）

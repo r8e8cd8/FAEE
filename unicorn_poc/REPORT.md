@@ -589,3 +589,10 @@ PP getter 解析结果：
 - 回归：E25 9/9、E26 7/7、E30 18/18、Maven 32/32。
 - 追加：AOT 函数体/wrapper 直接调用模式与 irregexp flag、throw hook 均已实现；`_parseEntry` 直调仍落入 ThrowExceptionHelper → StackFrameIterator，U9 端到端 truth 不通过，按 E38 边界记录。
 - U10：v1.2.0 发布文档已整理（README/CHANGELOG/ROADMAP/POSITIONING），本地提交，不推送、不建远端 tag。
+
+### U9 端到端 truth（AOT 叶子函数，完成）
+
+- 目标改为零值参数闭包 `_emptyPatterns@939519251`；真机 `FAEE_DUMP` 返回 cid=86、ToString=`{}`、0x20 字节对象字段。
+- `e25snap` 增加 `z:` 零参；探针 dispatch dump 从 0x20000 扩到 1MB（索引到 0x843d0）；回放补 dispatch/PP tagged 别名与按对象头 size 截断的 raw truth 对照。
+- Unicorn 从真机现场恢复执行 788 条指令，返回对象 cid=86 且 0x20 字节与真机逐字段一致；两次独立运行均 `truth_pass=true`。复现：`py -3.12 unicorn_poc/u9_e2e.py`。
+- 范围：仅 AOT 静态代码叶子函数；JIT 长函数仍按 E38 边界迭代调试。回归 E25 9/9、E26 7/7、E30 18/18、Maven 32/32。

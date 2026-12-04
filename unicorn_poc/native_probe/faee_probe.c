@@ -2172,8 +2172,10 @@ int main(int argc, char** argv) {
         /* argv[5] 可指定实参形态 s:/b:/i:，默认 i:65 保持 ddg 历史行为。
          * U9 用 s:<changelog line> 抓 LocalSend _parseEntry 的真机现场。 */
         const char* arg_spec = (argc > 5) ? argv[5] : "i:65";
-        Dart_Handle one;
+        int zero_args = (strncmp(arg_spec, "z:", 2) == 0);
+        Dart_Handle one = 0;
         if (want_list_arg) one = FN(S_NEW_LIST, Dart_NewList_fn)(0);
+        else if (zero_args) { /* 零值参数闭包：不构造实参 */ }
         else if (strncmp(arg_spec, "s:", 2) == 0)
             one = FN(S_NEWSTR, Dart_NewStr_fn)(arg_spec + 2);
         else if (strncmp(arg_spec, "b:", 2) == 0)
@@ -2185,7 +2187,7 @@ int main(int argc, char** argv) {
         printf("[E25SNAP] %s(%s, %s) ... 等待 SIGTRAP\n",
                want_list_arg ? "Dart_Invoke(main)" : "Dart_InvokeClosure",
                want_list_arg ? "package:localsend_app/main.dart" : found_nm,
-               want_list_arg ? "List(0)" : arg_spec); fflush(stdout);
+               want_list_arg ? "List(0)" : (zero_args ? "()" : arg_spec)); fflush(stdout);
 
         if (sigsetjmp(snap_jmp, 1) == 0) {
             g_snap_jmp = &snap_jmp;
@@ -2210,7 +2212,8 @@ int main(int argc, char** argv) {
                 }
                 inv_res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_name, 1, av);
             } else {
-                inv_res = FN(S_INVOKE_CLOSURE, Dart_InvokeClosure_fn)(ch, 1, av);
+                inv_res = FN(S_INVOKE_CLOSURE, Dart_InvokeClosure_fn)(
+                    ch, zero_args ? 0 : 1, zero_args ? NULL : av);
             }
             if (FN(S_IS_ERROR, Dart_IsError_fn)(inv_res)) {
                 printf("[E25SNAP] invoke ERROR: %s\n",
@@ -2334,7 +2337,9 @@ int main(int argc, char** argv) {
         /* E27b 静态闭包:main body 3 层调用链 THR 偏移最大 0x718,
          * 原 0x200 不够(0x6c32a8 访问 [x26,#0x610] 读到 0 导致 blr 跳飞)。
          * 扩到 0x800 覆盖 0x720;PP 最大 0x7c38,0x20000 足够;dispatch 全索引。 */
-        size_t lens[3] = { 0x20000, 0x20000, 0x800 };
+        /* U9: LocalSend 的 dispatch 索引可达 0x1087a*8=0x843d0,
+         * 原 0x20000 不够；扩到 1MB 覆盖全部 cid 索引。 */
+        size_t lens[3] = { 0x20000, 0x100000, 0x800 };
         printf("[E25SNAP] RAW x27(PP)=0x%lx x21(DISP)=0x%lx x26(THR)=0x%lx\n",
                (unsigned long)raw[0], (unsigned long)raw[1], (unsigned long)raw[2]);
         printf("[E25SNAP] UNTAG PP=0x%lx DISP=0x%lx THR=0x%lx\n",
