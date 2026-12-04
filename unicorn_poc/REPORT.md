@@ -509,4 +509,11 @@ PP getter 解析结果：
 - 探针 `faee_probe.c` 已将 THR dump 0x200 → 0x800，待设备在线重取快照验证。本轮不伪造数据，`main` body 端到端仍为待验证状态。
 - 产物：`e27_out/e27_report.json`、`e27_out/e27_closure.json`、`e27_probe.log`。
 
-- **下一步**：设备在线重跑 e25snap/e26graph（THR 0x800）→ 重跑 E27 驱动验证越过 0x610 卡点 → 补对象字段传递闭包 → LocalSend 端到端。
+### E28 —— 对象字段引用传递闭包（2026-12-04，设备离线，仅离线侧）
+
+- 扫描 E26 的 9200 个对象中 5662 个非字符串对象的字段槽，得 408 次 tagged heap 引用 / 29 个唯一目标：按引用次数 161 次指向已 dump、247 次缺口（39.46%）；按唯一目标 5 已解析 / 24 缺口。24 个缺口对象全部落在已映射 heap（内存为 0，不伪造）。已 dump 对象 BFS 可达闭包 9200/9200（全连通）。
+- 结论：缺口集中在 24 个被反复共享的 runtime 对象，不是大规模缺失；补 dump 清单见 `e28_out/e28_report.json`。
+- 探针 `faee_probe.c` 的 `dump_pp_object_graph` 已扩展 BFS 字段引用闭包（含 `e28_infer_size` 统一大小规则、`closure_added` 统计），设备上线后一次 e26graph 即可连同缺口对象一起 dump。交叉编译通过，未真机验证。
+- 产物：`e28_out/e28_report.json`、脚本 `e28_object_closure.py`。
+
+- **下一步**：设备在线重跑 e25snap/e26graph（THR 0x800 + BFS 闭包）→ 重跑 E27 驱动验证越过 0x610 卡点 → 真机 truth 对照 → LocalSend 端到端。

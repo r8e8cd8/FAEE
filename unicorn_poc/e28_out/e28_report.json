@@ -1,0 +1,353 @@
+{
+  "experiment": "E28: PP 一跳对象图字段引用传递闭包分析",
+  "time": "2026-12-04T15:56:33",
+  "input": {
+    "snap_dir": "unicorn_poc/e26_out",
+    "heap_base": "0x7a00000000",
+    "heap_end": "0x7a0062f3e0",
+    "objects_dumped": 9200
+  },
+  "summary": {
+    "objects_dumped": 9200,
+    "non_string_objects": 5662,
+    "field_refs_total": 408,
+    "unique_ref_targets": 29,
+    "resolved_targets": 5,
+    "missing_targets": 24,
+    "resolved_refs": 161,
+    "missing_refs": 247,
+    "ref_coverage": 0.3946,
+    "target_coverage": 0.1724,
+    "reachable_closure": 9200,
+    "closure_is_all_dumped": true
+  },
+  "missing_objects": [
+    {
+      "addr": "0x7a000095e0",
+      "ref_count": 203,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553ea0",
+          "cid": 38
+        },
+        {
+          "addr": "0x7a00553ec0",
+          "cid": 38
+        },
+        {
+          "addr": "0x7a00553ee0",
+          "cid": 38
+        },
+        {
+          "addr": "0x7a00553f20",
+          "cid": 38
+        },
+        {
+          "addr": "0x7a00553f40",
+          "cid": 38
+        },
+        {
+          "addr": "0x7a00553f60",
+          "cid": 38
+        },
+        {
+          "addr": "0x7a00553f80",
+          "cid": 38
+        },
+        {
+          "addr": "0x7a00553fa0",
+          "cid": 38
+        }
+      ]
+    },
+    {
+      "addr": "0x7a00009640",
+      "ref_count": 17,
+      "referenced_by": [
+        {
+          "addr": "0x7a00013e20",
+          "cid": 18
+        },
+        {
+          "addr": "0x7a00013ea0",
+          "cid": 18
+        },
+        {
+          "addr": "0x7a00013f20",
+          "cid": 18
+        },
+        {
+          "addr": "0x7a00014020",
+          "cid": 18
+        },
+        {
+          "addr": "0x7a00014120",
+          "cid": 18
+        },
+        {
+          "addr": "0x7a00014220",
+          "cid": 18
+        },
+        {
+          "addr": "0x7a00014aa0",
+          "cid": 18
+        },
+        {
+          "addr": "0x7a00015a20",
+          "cid": 18
+        }
+      ]
+    },
+    {
+      "addr": "0x7a0000ba90",
+      "ref_count": 2,
+      "referenced_by": [
+        {
+          "addr": "0x7a005538c0",
+          "cid": 35
+        },
+        {
+          "addr": "0x7a00553c80",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a0000e760",
+      "ref_count": 3,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553840",
+          "cid": 35
+        },
+        {
+          "addr": "0x7a00553860",
+          "cid": 35
+        },
+        {
+          "addr": "0x7a00553880",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a0009b450",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553980",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a0009bd80",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553e60",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a0009d430",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553c40",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a000a60c0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a005538e0",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a000a7fe0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a005539e0",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a000c3d80",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553940",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a000c8b90",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553b40",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a000ca970",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553c60",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a000ddcc0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553e00",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a000e6360",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553e20",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a001809f0",
+      "ref_count": 2,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553920",
+          "cid": 35
+        },
+        {
+          "addr": "0x7a00553a00",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a00196450",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553b20",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a0019b5e0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553e80",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a001a27b0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553d80",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a001b3b90",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553b60",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a001b89d0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a005539a0",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a001ca4d0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553900",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a001ca990",
+      "ref_count": 2,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553d60",
+          "cid": 35
+        },
+        {
+          "addr": "0x7a00553e40",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a001d86c0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a005538a0",
+          "cid": 35
+        }
+      ]
+    },
+    {
+      "addr": "0x7a004445c0",
+      "ref_count": 1,
+      "referenced_by": [
+        {
+          "addr": "0x7a00553b20",
+          "cid": 35
+        }
+      ]
+    }
+  ],
+  "missing_source_cids": {
+    "18": 17,
+    "35": 27,
+    "38": 203
+  },
+  "limits": [
+    "只扫描非字符串对象的 8B 对齐槽;tagged 指针按最低位=1 + heap 范围判定,可能有极少数误报",
+    "未 dump 对象的内容在沙箱里为 0,本脚本不伪造其字段",
+    "header 槽含 class 指针、code 段指针(0x7b4f...)已按 heap 范围排除",
+    "设备离线,未做真机 truth 对照;补 dump 清单需设备上线执行"
+  ]
+}

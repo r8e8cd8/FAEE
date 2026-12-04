@@ -1122,6 +1122,29 @@ static int cmp_uptr(const void* a, const void* b) {
     return (x > y) - (x < y);
 }
 
+/* E28:对象大小推断(供 BFS 扫描字段用),与 dump 主循环共用规则 */
+static uint32_t e28_infer_size(uintptr_t obj, uint32_t* cid_out,
+                               uint32_t* tag_out, uint32_t* flags_out) {
+    uint32_t tags = *(volatile uint32_t*)obj;
+    uint32_t cid = (tags >> 12) & 0xFFFFFu;
+    uint32_t size_tag = (tags >> 8) & 0xFu;
+    uint32_t size = size_tag ? size_tag * 16 : 0;
+    uint32_t flags = size ? 0 : 2;   /* 0=exact, 2=fallback */
+    if (!size && (cid == 94 || cid == 95) && is_readable(obj + 8)) {
+        int32_t smi = (int32_t)*(volatile uint32_t*)(obj + 8);
+        int32_t len = smi >> 1;
+        if (len >= 0 && len < 65536) {
+            uint64_t nbytes = cid == 94 ? (uint64_t)len : (uint64_t)len * 2;
+            size = (uint32_t)(16 + ((nbytes + 15) & ~((uint64_t)15)));
+            flags = 1;
+        }
+    }
+    if (!size) size = 0x100;
+    if (size > 0x10000) size = 0x10000;
+    *cid_out = cid; *tag_out = size_tag; *flags_out = flags;
+    return size;
+}
+
 static int dump_pp_object_graph(const char* dir, uintptr_t pp,
                                 uintptr_t hb, uintptr_t thr) {
     const size_t pp_len = 0x20000;
@@ -1136,7 +1159,9 @@ static int dump_pp_object_graph(const char* dir, uintptr_t pp,
         return 1;
     }
 
-    uintptr_t* addrs = (uintptr_t*)malloc(nslots * sizeof(uintptr_t));
+    /* E28:对象队列 + 已见集合,做字段引用传递闭包(BFS) */
+    size_t cap = nslots + 4096;
+    uintptr_t* addrs = (uintptr_t*)malloc(cap * sizeof(uintptr_t));
     if (!addrs) {
         printf("[E26-FAIL] malloc 失败\n");
         return 1;
@@ -1151,6 +1176,34 @@ static int dump_pp_object_graph(const char* dir, uintptr_t pp,
         if (hb && (obj < hb || obj >= hb + heap_span)) continue;
         if (!is_readable(obj) || !is_readable(obj + 8)) continue;
         addrs[n++] = obj;
+    }
+
+    /* BFS:扫描每个对象的字段,把新的 tagged heap 引用对象加入队列 */
+    size_t head = 0, closure_added = 0;
+    while (head < n) {
+        uintptr_t obj = addrs[head++];
+        uint32_t cid, tag, flags;
+        uint32_t size = e28_infer_size(obj, &cid, &tag, &flags);
+        if (cid == 94 || cid == 95) continue;   /* 字符串 body 非指针 */
+        for (uint32_t off = 8; off + 8 <= size; off += 8) {
+            uint64_t v = *(volatile uint64_t*)(obj + off);
+            if (!(v & 1)) continue;
+            uintptr_t ref = (uintptr_t)(v & ~1ULL);
+            if (hb && (ref < hb || ref >= hb + heap_span)) continue;
+            if (!is_readable(ref) || !is_readable(ref + 8)) continue;
+            /* 线性查重(9200 量级可接受) */
+            int seen = 0;
+            for (size_t k = 0; k < n; k++) if (addrs[k] == ref) { seen = 1; break; }
+            if (seen) continue;
+            if (n >= cap) {
+                cap *= 2;
+                uintptr_t* nd = (uintptr_t*)realloc(addrs, cap * sizeof(uintptr_t));
+                if (!nd) break;
+                addrs = nd;
+            }
+            addrs[n++] = ref;
+            closure_added++;
+        }
     }
     qsort(addrs, n, sizeof(uintptr_t), cmp_uptr);
 
@@ -1175,29 +1228,10 @@ static int dump_pp_object_graph(const char* dir, uintptr_t pp,
     for (size_t i = 0; i < n; i++) {
         if (i > 0 && addrs[i] == addrs[i - 1]) continue;
         uintptr_t obj = addrs[i];
-        uint32_t tags = *(volatile uint32_t*)obj;
-        uint32_t cid = (tags >> 12) & 0xFFFFFu;
-        uint32_t size_tag = (tags >> 8) & 0xFu;
-        uint32_t size = size_tag ? size_tag * 16 : 0;
-        uint32_t flags = size ? FLAG_TAG_EXACT : FLAG_FALLBACK_WINDOW;
-
-        if (!size && (cid == 94 || cid == 95) && is_readable(obj + 8)) {
-            int32_t smi = (int32_t)*(volatile uint32_t*)(obj + 8);
-            int32_t len = smi >> 1;
-            if (len >= 0 && len < 65536) {
-                uint64_t nbytes = cid == 94 ? (uint64_t)len : (uint64_t)len * 2;
-                size = (uint32_t)(16 + ((nbytes + 15) & ~((uint64_t)15)));
-                flags = FLAG_STRING_INFERRED;
-            }
-        }
-        if (!size) {
-            size = 0x100;
-            flags = FLAG_FALLBACK_WINDOW;
-            fallback++;
-        } else if (flags == FLAG_STRING_INFERRED) {
-            inferred++;
-        }
-        if (size > 0x10000) size = 0x10000;   /* 防止单个异常头拖垮 dump */
+        uint32_t cid, size_tag, flags;
+        uint32_t size = e28_infer_size(obj, &cid, &size_tag, &flags);
+        if (flags == FLAG_FALLBACK_WINDOW) fallback++;
+        else if (flags == FLAG_STRING_INFERRED) inferred++;
 
         e26_rec_t rec;
         memset(&rec, 0, sizeof(rec));
@@ -1240,6 +1274,7 @@ static int dump_pp_object_graph(const char* dir, uintptr_t pp,
         fprintf(fmeta, "pp_slots=%zu\n", nslots);
         fprintf(fmeta, "pp_tagged_slots=%zu\n", tagged_slots);
         fprintf(fmeta, "candidate_objects=%zu\n", n);
+        fprintf(fmeta, "closure_added=%zu\n", closure_added);
         fprintf(fmeta, "objects_dumped=%zu\n", dumped);
         fprintf(fmeta, "bytes_total=%zu\n", bytes_total);
         fprintf(fmeta, "string_inferred=%zu\n", inferred);
@@ -1248,8 +1283,8 @@ static int dump_pp_object_graph(const char* dir, uintptr_t pp,
         fclose(fmeta);
     }
 
-    printf("[E26GRAPH] PP slots=%zu tagged=%zu unique_readable=%zu dumped=%zu\n",
-           nslots, tagged_slots, n, dumped);
+    printf("[E26GRAPH] PP slots=%zu tagged=%zu unique_readable=%zu dumped=%zu closure_added=%zu\n",
+           nslots, tagged_slots, n, dumped, closure_added);
     printf("[E26GRAPH] bytes=%zu string_inferred=%zu fallback=%zu max_end=0x%lx\n",
            bytes_total, inferred, fallback, (unsigned long)max_end);
     printf("[E26GRAPH] WROTE %s / %s / %s\n", objpath, idxpath, metapath);
