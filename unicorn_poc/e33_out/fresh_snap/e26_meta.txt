@@ -1,0 +1,14 @@
+schema=e26.objectgraph/v1
+bias_app=0x7c8a913000
+heap_base=0x7b00000000
+pp_base=0x7b00580080
+thr_base=0x7d11ac2000
+pp_slots=16384
+pp_tagged_slots=15313
+candidate_objects=20661
+closure_added=5394
+objects_dumped=14594
+bytes_total=721808
+string_inferred=25
+fallback_window=15
+max_end=0x7b0062f3e0

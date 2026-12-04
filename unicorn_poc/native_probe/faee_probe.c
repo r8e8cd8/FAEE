@@ -1911,6 +1911,9 @@ int main(int argc, char** argv) {
     if (strcmp(stage, "e25snap") == 0 || strcmp(stage, "e26graph") == 0) {
         int do_graph = (strcmp(stage, "e26graph") == 0);
         const char* want = (argc > 3) ? argv[3] : "ddg";
+        /* E33: 可选 argv[4]=a:<vaddr> / f:<vaddr> / 裸 vaddr,
+         * 指定真机下断点的 AOT 指令地址;默认仍下在目标函数入口。 */
+        const char* trap_spec = (argc > 4) ? argv[4] : "";
         static const uintptr_t NULL_SENTINEL = 0xab6e78;
         g_nregs = 0; parse_maps();
         uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
@@ -1922,6 +1925,8 @@ int main(int argc, char** argv) {
         /* step 1: 扫堆找 Closure → Function → entry_point_ */
         FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
         uintptr_t target_closure = 0, func_entry = 0;
+        uintptr_t main_function_ptr = 0, main_code_entry = 0;
+        uint32_t main_function_c = 0, main_library_c = 0;
         char found_nm[128] = {0};
         for (int r = 0; r < g_nregs && !target_closure; r++) {
             uintptr_t st = g_regs[r].start, en = g_regs[r].end;
@@ -1945,10 +1950,77 @@ int main(int argc, char** argv) {
                 if (strstr(nm, want) == NULL) continue;
                 target_closure = hb | (uintptr_t)v;
                 func_entry = *(uintptr_t*)(fu + 8);   /* entry_point_ 裸 PC */
+                /* E33: Dart_InvokeClosure 走 unchecked_entry_point_(+0x10)。
+                 * ddg 的 checked/unchecked 入口恰好重合,main 不重合;
+                 * 反射入口必须下在 +0x10,否则 brk 永远打不到。 */
+                if (strstr(nm, "main") != NULL) {
+                    uintptr_t unchecked = *(uintptr_t*)(fu + 0x10);
+                    uint32_t code_c = *(uint32_t*)(fu + 0x2c);
+                    main_function_ptr = fu;
+                    main_function_c = fc;
+                    printf("[E25SNAP] main fn.entry=0x%lx fn.unchecked=0x%lx code_c=0x%x\n",
+                           (unsigned long)*(uintptr_t*)(fu + 8),
+                           (unsigned long)unchecked, code_c);
+                    if (code_c & 1) {
+                        uintptr_t cou = (hb | (uintptr_t)code_c) - 1;
+                        if (is_readable(cou + 0x20)) {
+                            main_code_entry = *(uintptr_t*)(cou + 0x08);
+                            printf("[E25SNAP] main Code.entry=0x%lx Code.unchecked=0x%lx\n",
+                                   (unsigned long)main_code_entry,
+                                   (unsigned long)*(uintptr_t*)(cou + 0x18));
+                        }
+                    }
+                    /* brk 仍下在 direct wrapper(0x6ba69c),这是离线回放入口；
+                     * 下面先用 E6 预处理让 Dart_Invoke 能走到这里。 */
+                    uint32_t oc = *(uint32_t*)(fu + 0x1c);
+                    if ((oc & 1) && is_readable((hb | (uintptr_t)oc) - 1)) {
+                        uintptr_t ou = (hb | (uintptr_t)oc) - 1;
+                        uint32_t lc = *(uint32_t*)(ou + 0x24);
+                        if ((lc & 1) && is_readable((hb | (uintptr_t)lc) - 1)) {
+                            main_library_c = lc;
+                            printf("[E25SNAP] main Library ObjectPtr=0x%lx\n",
+                                   (unsigned long)(hb | (uintptr_t)lc));
+                        }
+                    }
+                }
                 snprintf(found_nm, sizeof(found_nm), "%s", nm);
                 break;
             }
             g_scan_active = 0;
+        }
+        /* E33: Closure 指向的 Function 是 wrapper(0x6ba69c),但 Rbi 库字典里的
+         * main Function 入口是 body(0x7bf780)。Dart_Invoke 走字典,所以必须
+         * 改用字典 Function 做预处理/断点,否则签名和入口都对不上。 */
+        if (main_library_c) {
+            uintptr_t lu = (hb | (uintptr_t)main_library_c) - 1;
+            uint32_t dc = *(uint32_t*)(lu + 0x14);
+            if ((dc & 1) && is_readable((hb | (uintptr_t)dc) - 1)) {
+                uintptr_t du = (hb | (uintptr_t)dc) - 1;
+                int32_t dict_size = (int32_t)(*(uint32_t*)(du + 0xc)) >> 1;
+                for (int32_t i = 0; i < dict_size; i++) {
+                    uint32_t e = *(uint32_t*)(du + 0x10 + 4 * i);
+                    if (!(e & 1)) continue;
+                    uintptr_t ob = (hb | (uintptr_t)e) - 1;
+                    if (!is_readable(ob + 0x40)) continue;
+                    if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 7) continue;
+                    char nm[128]; nm[0] = 0;
+                    if (e6_read_string(hb, nul0, *(uint32_t*)(ob + 0x18),
+                                       nm, sizeof(nm)) < 0) continue;
+                    if (strcmp(nm, "main") != 0) continue;
+                    uint32_t cc = *(uint32_t*)(ob + 0x2c);
+                    main_function_c = e;
+                    main_function_ptr = ob;
+                    func_entry = *(uintptr_t*)(ob + 8);
+                    if ((cc & 1) && is_readable((hb | (uintptr_t)cc) - 1)) {
+                        uintptr_t cou = (hb | (uintptr_t)cc) - 1;
+                        main_code_entry = *(uintptr_t*)(cou + 8);
+                    }
+                    printf("[E25SNAP] E33 dict main fn=0x%x entry=0x%lx (vaddr=0x%lx)\n",
+                           e, (unsigned long)func_entry,
+                           (unsigned long)(func_entry - g_bias_app));
+                    break;
+                }
+            }
         }
         if (!target_closure || !func_entry || !is_readable(func_entry)) {
             printf("[E25SNAP-FAIL] 找不到 Closure/entry want=%s\n", want);
@@ -1957,6 +2029,90 @@ int main(int argc, char** argv) {
         printf("[E25SNAP] closure=0x%lx name=%s entry=0x%lx (vaddr=0x%lx)\n",
                (unsigned long)target_closure, found_nm, (unsigned long)func_entry,
                (unsigned long)(func_entry - g_bias_app));
+
+        /* E33: 复刻 E6 的最小预处理,让顶层 Dart_Invoke 真能进入 main。
+         * 不改静态文件,只改本进程运行时 Function/Library 元数据。 */
+        int want_list_arg = (strstr(found_nm, "main") != NULL);
+        if (want_list_arg && main_function_ptr && main_library_c) {
+            uint32_t* ktagp = (uint32_t*)(main_function_ptr + 0x30);
+            *ktagp |= (1u << 26);  /* has_pragma */
+            if (main_code_entry)
+                *(uintptr_t*)(main_function_ptr + 8) = main_code_entry;
+            uintptr_t lu = (hb | (uintptr_t)main_library_c) - 1;
+            uint32_t dc = *(uint32_t*)(lu + 0x14);
+            if ((dc & 1) && is_readable((hb | (uintptr_t)dc) - 1)) {
+                uintptr_t du = (hb | (uintptr_t)dc) - 1;
+                int32_t dict_size = (int32_t)(*(uint32_t*)(du + 0xc)) >> 1;
+                int filled = 0;
+                for (int32_t i = 0; i < dict_size; i++) {
+                    uint32_t e = *(uint32_t*)(du + 0x10 + 4 * i);
+                    int is_null = !(e & 1) || (hb | (uintptr_t)e) == nul0;
+                    if (is_null || e == main_function_c) {
+                        *(uint32_t*)(du + 0x10 + 4 * i) = main_function_c;
+                        filled++;
+                    }
+                }
+                printf("[E25SNAP] E33 prep: dict=%d filled=%d\n", dict_size, filled);
+            }
+            Dart_Handle core_name = FN(S_NEWSTR, Dart_NewStr_fn)("dart:core");
+            Dart_Handle core = FN(S_LOOKUP_LIB, Dart_LookupLibrary_fn)(core_name);
+            if (!FN(S_IS_ERROR, Dart_IsError_fn)(core)) {
+                uintptr_t corep = *(uintptr_t*)core;
+                uint32_t cdc = *(uint32_t*)(corep - 1 + 0x14);
+                if ((cdc & 1) && is_readable((hb | (uintptr_t)cdc) - 1)) {
+                    uintptr_t cdu = (hb | (uintptr_t)cdc) - 1;
+                    int32_t cdlen = (int32_t)(*(uint32_t*)(cdu + 0xc)) >> 1;
+                    uint32_t donor_fn = 0;
+                    for (int32_t i = 0; i < cdlen - 1; i++) {
+                        uint32_t e = *(uint32_t*)(cdu + 0x10 + 4 * i);
+                        if (!(e & 1)) continue;
+                        uintptr_t ob = (hb | (uintptr_t)e) - 1;
+                        if (!is_readable(ob + 0x40)) continue;
+                        if (((*(uint32_t*)ob >> 12) & 0xFFFFF) != 7) continue;
+                        char dnm[64]; dnm[0] = 0;
+                        if (e6_read_string(hb, nul0, *(uint32_t*)(ob + 0x18),
+                                           dnm, sizeof(dnm)) >= 0 &&
+                            strcmp(dnm, "identityHashCode") == 0) {
+                            donor_fn = e; break;
+                        }
+                    }
+                    if (donor_fn) {
+                        uint32_t dsig = *(uint32_t*)((hb | (uintptr_t)donor_fn) - 1 + 0x20);
+                        uintptr_t dsig_u = (hb | (uintptr_t)dsig) - 1;
+                        if (is_readable(dsig_u) &&
+                            (((*(uint32_t*)dsig_u >> 12) & 0xFFFFF) == FAEE_CID_WSR)) {
+                            uint32_t inner = *(uint32_t*)(dsig_u + 0xc);
+                            if ((inner & 1) && is_readable((hb | (uintptr_t)inner) - 1)) {
+                                dsig = inner;
+                                dsig_u = (hb | (uintptr_t)inner) - 1;
+                            }
+                        }
+                        if (is_readable(dsig_u) &&
+                            (((*(uint32_t*)dsig_u >> 12) & 0xFFFFF) == FAEE_CID_FUNCTIONTYPE)) {
+                            *(uint32_t*)(main_function_ptr + 0x20) = dsig;
+                            printf("[E25SNAP] E33 prep: signature dsig=0x%x\n", dsig);
+                        }
+                    }
+                }
+            }
+        }
+
+        /* E33: Dart_Invoke 的 checked 路径不经过 direct wrapper,
+         * 默认直接在 body 下断点;argv[4] 可改到指定 AOT 指令处取证。 */
+        if (want_list_arg) {
+            func_entry = g_bias_app + 0x7BF780UL;
+        }
+        if (trap_spec && trap_spec[0]) {
+            uintptr_t off = 0;
+            if (trap_spec[0] == 'f' && trap_spec[1] == ':')
+                off = strtoull(trap_spec + 2, NULL, 16), func_entry = g_bias_flutter + off;
+            else if (trap_spec[0] == 'a' && trap_spec[1] == ':')
+                off = strtoull(trap_spec + 2, NULL, 16), func_entry = g_bias_app + off;
+            else
+                off = strtoull(trap_spec, NULL, 16), func_entry = g_bias_app + off;
+            printf("[E25SNAP] E33 trap override 0x%lx (off=0x%lx)\n",
+                   (unsigned long)func_entry, (unsigned long)off);
+        }
 
         /* step 2: 在入口写 brk #0,保存原 4 字节 */
         uint32_t orig_insn = *(volatile uint32_t*)func_entry;
@@ -1980,14 +2136,54 @@ int main(int argc, char** argv) {
 
         uintptr_t slot = target_closure;
         Dart_Handle ch = faee_handle_from_object(target_closure, &slot);
-        Dart_Handle one = FN(S_NEWINT, Dart_NewInt_fn)(65);
+        /* E33: main(List<String>) 走顶层 Dart_Invoke + 空 List；Closure 路径在
+         * 当前 host runtime 会抛未处理异常,根本进不了 AOT 入口。其余函数沿用
+         * i:65 + Dart_InvokeClosure,保持 ddg 既有 truth 不变。 */
+        Dart_Handle one = want_list_arg
+                          ? FN(S_NEW_LIST, Dart_NewList_fn)(0)
+                          : FN(S_NEWINT, Dart_NewInt_fn)(65);
         Dart_Handle av[1] = { one };
-        printf("[E25SNAP] Dart_InvokeClosure(%s, i:65) ... 等待 SIGTRAP\n", found_nm); fflush(stdout);
+        printf("[E25SNAP] %s(%s, %s) ... 等待 SIGTRAP\n",
+               want_list_arg ? "Dart_Invoke(main)" : "Dart_InvokeClosure",
+               want_list_arg ? "package:localsend_app/main.dart" : found_nm,
+               want_list_arg ? "List(0)" : "i:65"); fflush(stdout);
 
         if (sigsetjmp(snap_jmp, 1) == 0) {
             g_snap_jmp = &snap_jmp;
-            FN(S_INVOKE_CLOSURE, Dart_InvokeClosure_fn)(ch, 1, av);
-            printf("[E25SNAP] InvokeClosure 返回且未触发 SIGTRAP\n");
+            Dart_Handle inv_res;
+            if (want_list_arg) {
+                Dart_Handle fn_name = FN(S_NEWSTR, Dart_NewStr_fn)("main");
+                Dart_Handle lib;
+                if (main_library_c) {
+                    static uintptr_t heap_lib_ptr;
+                    heap_lib_ptr = hb | (uintptr_t)main_library_c;
+                    lib = (Dart_Handle)&heap_lib_ptr;
+                    printf("[E25SNAP] using heap Library handle 0x%lx\n",
+                           (unsigned long)heap_lib_ptr);
+                } else {
+                    Dart_Handle lib_url = FN(S_NEWSTR, Dart_NewStr_fn)(
+                        "package:localsend_app/main.dart");
+                    lib = FN(S_LOOKUP_LIB, Dart_LookupLibrary_fn)(lib_url);
+                    if (FN(S_IS_ERROR, Dart_IsError_fn)(lib)) {
+                        printf("[E25SNAP] LookupLibrary ERROR: %s\n",
+                               FN(S_GET_ERROR, Dart_GetError_fn)(lib));
+                    }
+                }
+                inv_res = FN(S_INVOKE, Dart_Invoke_fn)(lib, fn_name, 1, av);
+            } else {
+                inv_res = FN(S_INVOKE_CLOSURE, Dart_InvokeClosure_fn)(ch, 1, av);
+            }
+            if (FN(S_IS_ERROR, Dart_IsError_fn)(inv_res)) {
+                printf("[E25SNAP] invoke ERROR: %s\n",
+                       FN(S_GET_ERROR, Dart_GetError_fn)(inv_res));
+                Dart_Handle estr = FN(S_TOSTR, Dart_ToString_fn)(inv_res);
+                if (!FN(S_IS_ERROR, Dart_IsError_fn)(estr)) {
+                    const char*ecs = NULL;
+                    FN(S_STR_TO_CSTR, Dart_StrToC_fn)(estr, &ecs);
+                    printf("[E25SNAP] invoke ERROR ToString=%s\n", ecs ? ecs : "?");
+                }
+            }
+            printf("[E25SNAP] invoke 返回且未触发 SIGTRAP\n");
         } else {
             /* 从 handler 的 siglongjmp 返回 */
         }

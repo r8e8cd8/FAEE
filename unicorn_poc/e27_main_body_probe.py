@@ -224,8 +224,9 @@ def main():
     # 真机 SIGTRAP 现场的全部通用寄存器
     for i, val in meta.get("full_regs", {}).items():
         uc.reg_write(REG["x%d" % i], val)
-    # x28 在 ddg 入口带 bit31 标记;main body 用它做压缩指针高 32 位时应为 heap_base>>32
-    uc.reg_write(REG["x28"], hb >> 32)
+    # E33: main body 真机现场 full_x28=0x80000000|(heap_base>>32),高位标记参与
+    # 压缩指针重建;旧快照用 hb>>32 只是 ddg 入口的兼容路径。优先用真机值。
+    uc.reg_write(REG["x28"], meta.get("full_regs", {}).get(28, hb >> 32))
     uc.mem_write(meta["x26_untag"] + 0x48, struct.pack("<Q", 0))  # 快路径
     uc.reg_write(REG["x27"], meta["x27_untag"])
     uc.reg_write(REG["x21"], meta["x21_untag"])
@@ -238,13 +239,27 @@ def main():
     trace = []
     mem_events = []
     first_error = {"kind": None}
+    prev_regs = {}
 
     def on_code(uc_, addr, size, user):
         va = addr - bias
+        if args.debug:
+            for n in ("x0", "x1", "x8", "x9"):
+                cur = uc_.reg_read(REG[n])
+                old = prev_regs.get(n)
+                if old is not None and old != 0 and cur == 0:
+                    log("DEBUG zero %s prev_pc=0x%x cur_pc=0x%x old=0x%x" % (
+                        n, prev_regs.get("pc", 0), addr, old))
+                prev_regs[n] = cur
+            prev_regs["pc"] = addr
         if args.debug and va in (0x7B8380, 0x7B8384, 0x7B8388):
             log("DEBUG va=0x%x x0=0x%x x2=0x%x x28=0x%x x30=0x%x" % (
                 va, uc_.reg_read(REG["x0"]), uc_.reg_read(REG["x2"]),
                 uc_.reg_read(REG["x28"]), uc_.reg_read(REG["x30"])))
+        if args.debug and meta.get("bias_flutter") and addr == meta["bias_flutter"] + 0x8D9CEC:
+            log("DEBUG trap_pc regs " + " ".join(
+                "%s=0x%x" % (n, uc_.reg_read(REG[n]))
+                for n in ("x0", "x1", "x8", "x9", "x19", "x20", "x25", "x28")))
         if args.debug and va == 0x223FA0:
             t = uc_.reg_read(REG["x30"])
             try:

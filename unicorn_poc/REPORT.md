@@ -542,3 +542,11 @@ PP getter 解析结果：
 - 回归：E25 9/9、E26 7/7、E30 18/18。产物 `e31_out/fresh_snap/` 与 `e31_report.json`。
 
 - **下一步**：抓 main body 入口真机寄存器/返回值 truth → 核对对象布局与调用参数 → 继续推进 main body → 展开 dispatch 目标函数体 → LocalSend 端到端。
+
+### E33 —— main body 真机入口 truth 与栈对象缺口（2026-12-04，设备在线）
+
+- Closure 的 Function 是 wrapper `0x6ba69c`，库字典 `main` 才是 body `0x7bf780`；`Dart_LookupLibrary` 已失效（库 URL 压成 `Rbi`），改从堆 Library + 字典定位。
+- 复刻 E6 最小预处理（has_pragma、Code.checked entry、签名移植、字典填槽）后，`Dart_Invoke(Rbi, main, List(0))` 可在 body 下断并抓完整寄存器。
+- 同进程完整快照 `e33_out/fresh_snap/`（14594 对象）回放仍为 603 指令；卡点真机 `x9=0x7d00390441`，回放 `x9=0`。
+- 差分定位到 `libflutter+0x8D9CDC: ldr x9,[x0,#8]`，`x0` 是 `bl 0x88df10` 返回的栈对象；回放未重建真实栈，导致字段为 0。x28 完整值不是根因。
+- 回归：E25 9/9、E26 7/7、E30 18/18。下一步补 body 入口栈窗口快照与回放重建。
