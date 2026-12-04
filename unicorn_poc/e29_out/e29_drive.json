@@ -1,0 +1,488 @@
+{
+  "experiment": "E29b: E25/E26 真机快照驱动依赖 PP 的真实函数",
+  "time": "2026-12-04T16:03:56",
+  "verdict": "DRIVEN",
+  "snap_dir": "unicorn_poc/e29_out/fresh_snap",
+  "x0": "sentinel",
+  "summary": {
+    "total": 13,
+    "by_verdict": {
+      "BLOCKED": 12,
+      "COMPLETED": 1
+    }
+  },
+  "results": [
+    {
+      "entry": "0x6c25c4",
+      "verdict": "BLOCKED",
+      "insns": 11,
+      "last_pc": "0x70d8896064",
+      "end_pc": "0x70d8896064",
+      "uc_error": "Invalid memory write (UC_ERR_WRITE_UNMAPPED)",
+      "return_x0": "0x6f006803a8",
+      "return_kind": "SMI",
+      "return_detail": {
+        "raw": "0x6f006803a8",
+        "value": 238374093268
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 20,
+        "addr": 476748186536,
+        "size": 8,
+        "pc": 484669218916
+      },
+      "trace": [
+        "0x70d879f5c4",
+        "0x70d879f5c8",
+        "0x70d879f5cc",
+        "0x70d8896048",
+        "0x70d889604c",
+        "0x70d8896050",
+        "0x70d8896054",
+        "0x70d8896058",
+        "0x70d889605c",
+        "0x70d8896060",
+        "0x70d8896064"
+      ]
+    },
+    {
+      "entry": "0x685ee4",
+      "verdict": "COMPLETED",
+      "insns": 27,
+      "last_pc": "0x70d8762f10",
+      "end_pc": "0x10020000",
+      "uc_error": null,
+      "return_x0": "0xa001",
+      "return_kind": "HEAP_UNRESOLVED",
+      "return_detail": {
+        "raw": "0xa001",
+        "untag": "0xa000"
+      },
+      "first_error": null,
+      "trace": [
+        "0x70d8762ee4",
+        "0x70d8762ee8",
+        "0x70d8762eec",
+        "0x70d8762ef0",
+        "0x70d8762ef4",
+        "0x70d8762ef8",
+        "0x70d8762efc",
+        "0x70d8762f00",
+        "0x70d8762f04",
+        "0x70d83248b4",
+        "0x70d83248b8",
+        "0x70d83248bc",
+        "0x70d83248c0",
+        "0x70d83248c4",
+        "0x70d83248c8",
+        "0x70d83248cc",
+        "0x70d83248d0",
+        "0x70d83248d4",
+        "0x70d83248d8",
+        "0x70d83248dc",
+        "0x70d83248e0",
+        "0x70d83248e4",
+        "0x70d83248e8",
+        "0x70d83248ec",
+        "0x70d8762f08",
+        "0x70d8762f0c",
+        "0x70d8762f10"
+      ]
+    },
+    {
+      "entry": "0x4972ec",
+      "verdict": "BLOCKED",
+      "insns": 4,
+      "last_pc": "0x70d85742f8",
+      "end_pc": "0x70d85742f8",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0xa000",
+      "return_kind": "SMI",
+      "return_detail": {
+        "raw": "0xa000",
+        "value": 20480
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 40983,
+        "size": 4,
+        "pc": 484665934584
+      },
+      "trace": [
+        "0x70d85742ec",
+        "0x70d85742f0",
+        "0x70d85742f4",
+        "0x70d85742f8"
+      ]
+    },
+    {
+      "entry": "0x6b3754",
+      "verdict": "BLOCKED",
+      "insns": 8,
+      "last_pc": "0x70d8790770",
+      "end_pc": "0x70d8790770",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0x0",
+      "return_kind": "ZERO",
+      "return_detail": "x0=0",
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 7,
+        "size": 4,
+        "pc": 484668147568
+      },
+      "trace": [
+        "0x70d8790754",
+        "0x70d8790758",
+        "0x70d879075c",
+        "0x70d8790760",
+        "0x70d8790764",
+        "0x70d8790768",
+        "0x70d879076c",
+        "0x70d8790770"
+      ]
+    },
+    {
+      "entry": "0x3f21b4",
+      "verdict": "BLOCKED",
+      "insns": 6,
+      "last_pc": "0x70d84cf1c8",
+      "end_pc": "0x70d84cf1c8",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0xa000",
+      "return_kind": "SMI",
+      "return_detail": {
+        "raw": "0xa000",
+        "value": 20480
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 40983,
+        "size": 4,
+        "pc": 484665258440
+      },
+      "trace": [
+        "0x70d84cf1b4",
+        "0x70d84cf1b8",
+        "0x70d84cf1bc",
+        "0x70d84cf1c0",
+        "0x70d84cf1c4",
+        "0x70d84cf1c8"
+      ]
+    },
+    {
+      "entry": "0x2332ac",
+      "verdict": "BLOCKED",
+      "insns": 8,
+      "last_pc": "0x70d83102c8",
+      "end_pc": "0x70d83102c8",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0xa002",
+      "return_kind": "SMI",
+      "return_detail": {
+        "raw": "0xa002",
+        "value": 20481
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 40983,
+        "size": 4,
+        "pc": 484663427784
+      },
+      "trace": [
+        "0x70d83102ac",
+        "0x70d83102b0",
+        "0x70d83102b4",
+        "0x70d83102b8",
+        "0x70d83102bc",
+        "0x70d83102c0",
+        "0x70d83102c4",
+        "0x70d83102c8"
+      ]
+    },
+    {
+      "entry": "0x6b9134",
+      "verdict": "BLOCKED",
+      "insns": 14,
+      "last_pc": "0x70d88960c8",
+      "end_pc": "0x70d88960c8",
+      "uc_error": "Invalid memory write (UC_ERR_WRITE_UNMAPPED)",
+      "return_x0": "0x6f006803a8",
+      "return_kind": "SMI",
+      "return_detail": {
+        "raw": "0x6f006803a8",
+        "value": 238374093268
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 20,
+        "addr": 476748186536,
+        "size": 8,
+        "pc": 484669219016
+      },
+      "trace": [
+        "0x70d8796134",
+        "0x70d8796138",
+        "0x70d879613c",
+        "0x70d889d7e0",
+        "0x70d889d7e4",
+        "0x70d889d7e8",
+        "0x70d88960ac",
+        "0x70d88960b0",
+        "0x70d88960b4",
+        "0x70d88960b8",
+        "0x70d88960bc",
+        "0x70d88960c0",
+        "0x70d88960c4",
+        "0x70d88960c8"
+      ]
+    },
+    {
+      "entry": "0x2475ec",
+      "verdict": "BLOCKED",
+      "insns": 6,
+      "last_pc": "0x70d8324600",
+      "end_pc": "0x70d8324600",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0xa001",
+      "return_kind": "HEAP_UNRESOLVED",
+      "return_detail": {
+        "raw": "0xa001",
+        "untag": "0xa000"
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 40983,
+        "size": 4,
+        "pc": 484663510528
+      },
+      "trace": [
+        "0x70d83245ec",
+        "0x70d83245f0",
+        "0x70d83245f4",
+        "0x70d83245f8",
+        "0x70d83245fc",
+        "0x70d8324600"
+      ]
+    },
+    {
+      "entry": "0x3610b4",
+      "verdict": "BLOCKED",
+      "insns": 25,
+      "last_pc": "0x70d8311f08",
+      "end_pc": "0x70d8311f08",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0xa000",
+      "return_kind": "SMI",
+      "return_detail": {
+        "raw": "0xa000",
+        "value": 20480
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 40968,
+        "size": 4,
+        "pc": 484663435016
+      },
+      "trace": [
+        "0x70d843e0b4",
+        "0x70d843e0b8",
+        "0x70d843e0bc",
+        "0x70d843e0c0",
+        "0x70d843e0c4",
+        "0x70d843e0c8",
+        "0x70d843e0cc",
+        "0x70d843e0d0",
+        "0x70d843e0d4",
+        "0x70d843e0d8",
+        "0x70d8311eb8",
+        "0x70d8311ebc",
+        "0x70d8311ec0",
+        "0x70d8311ec4",
+        "0x70d8311ec8",
+        "0x70d8311ecc",
+        "0x70d8311ed0",
+        "0x70d8311ed4",
+        "0x70d8311ed8",
+        "0x70d8311edc",
+        "0x70d8311ee0",
+        "0x70d8311ee4",
+        "0x70d8311ee8",
+        "0x70d8311eec",
+        "0x70d8311f08"
+      ]
+    },
+    {
+      "entry": "0x227418",
+      "verdict": "BLOCKED",
+      "insns": 33,
+      "last_pc": "0x70d889721c",
+      "end_pc": "0x70d889721c",
+      "uc_error": "Invalid memory write (UC_ERR_WRITE_UNMAPPED)",
+      "return_x0": "0x6f006803a9",
+      "return_kind": "HEAP_UNRESOLVED",
+      "return_detail": {
+        "raw": "0x6f006803a9",
+        "untag": "0x6f006803a8"
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 20,
+        "addr": 476748186536,
+        "size": 8,
+        "pc": 484669223452
+      },
+      "trace": [
+        "0x70d8304418",
+        "0x70d830441c",
+        "0x70d8304420",
+        "0x70d8304434",
+        "0x70d8304438",
+        "0x70d830443c",
+        "0x70d8304440",
+        "0x70d830444c",
+        "0x70d8304450",
+        "0x70d8304454",
+        "0x70d88971c4",
+        "0x70d88971c8",
+        "0x70d88971cc",
+        "0x70d88971d0",
+        "0x70d88971d4",
+        "0x70d88971d8",
+        "0x70d88971dc",
+        "0x70d88971e0",
+        "0x70d88971e4",
+        "0x70d88971e8",
+        "0x70d88971ec",
+        "0x70d88971f0",
+        "0x70d88971f4",
+        "0x70d88971f8",
+        "0x70d88971fc",
+        "0x70d8897200",
+        "0x70d8897204",
+        "0x70d8897208",
+        "0x70d889720c",
+        "0x70d8897210",
+        "0x70d8897214",
+        "0x70d8897218",
+        "0x70d889721c"
+      ]
+    },
+    {
+      "entry": "0x233330",
+      "verdict": "BLOCKED",
+      "insns": 22,
+      "last_pc": "0x70d879b134",
+      "end_pc": "0x70d879b134",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0xa001",
+      "return_kind": "HEAP_UNRESOLVED",
+      "return_detail": {
+        "raw": "0xa001",
+        "untag": "0xa000"
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 40968,
+        "size": 4,
+        "pc": 484668191028
+      },
+      "trace": [
+        "0x70d8310330",
+        "0x70d8310334",
+        "0x70d8310338",
+        "0x70d831033c",
+        "0x70d8310340",
+        "0x70d8310344",
+        "0x70d8310348",
+        "0x70d831034c",
+        "0x70d8310350",
+        "0x70d8310364",
+        "0x70d8310388",
+        "0x70d831038c",
+        "0x70d8310390",
+        "0x70d8310394",
+        "0x70d8310398",
+        "0x70d831039c",
+        "0x70d83103a8",
+        "0x70d83103ac",
+        "0x70d879b128",
+        "0x70d879b12c",
+        "0x70d879b130",
+        "0x70d879b134"
+      ]
+    },
+    {
+      "entry": "0x23f15c",
+      "verdict": "BLOCKED",
+      "insns": 6,
+      "last_pc": "0x70d831c170",
+      "end_pc": "0x70d831c170",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0xa001",
+      "return_kind": "HEAP_UNRESOLVED",
+      "return_detail": {
+        "raw": "0xa001",
+        "untag": "0xa000"
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 40983,
+        "size": 4,
+        "pc": 484663476592
+      },
+      "trace": [
+        "0x70d831c15c",
+        "0x70d831c160",
+        "0x70d831c164",
+        "0x70d831c168",
+        "0x70d831c16c",
+        "0x70d831c170"
+      ]
+    },
+    {
+      "entry": "0x245858",
+      "verdict": "BLOCKED",
+      "insns": 7,
+      "last_pc": "0x70d8322870",
+      "end_pc": "0x70d8322870",
+      "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "return_x0": "0xa001",
+      "return_kind": "HEAP_UNRESOLVED",
+      "return_detail": {
+        "raw": "0xa001",
+        "untag": "0xa000"
+      },
+      "first_error": {
+        "kind": "READ",
+        "access": 19,
+        "addr": 40968,
+        "size": 4,
+        "pc": 484663502960
+      },
+      "trace": [
+        "0x70d8322858",
+        "0x70d832285c",
+        "0x70d8322860",
+        "0x70d8322864",
+        "0x70d8322868",
+        "0x70d832286c",
+        "0x70d8322870"
+      ]
+    }
+  ],
+  "limits": [
+    "设备离线,未做真机 truth 逐值对照;COMPLETED 表示机器码层跑通并返回",
+    "x0 默认哨兵值;部分函数期待真实参数,需后续用真机捕获的实参重放",
+    "E26 一跳对象图未做字段传递闭包,返回对象若未被 PP 直接引用会 HEAP_UNRESOLVED"
+  ]
+}

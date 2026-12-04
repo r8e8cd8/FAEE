@@ -1,0 +1,83 @@
+{
+  "experiment": "E27: 真实快照离线驱动 main body 卡点探测",
+  "time": "2026-12-04T16:03:43",
+  "verdict": "PROBED",
+  "setup": {
+    "start": "0x7bf780",
+    "max_insns": 4000,
+    "snap_dir": "unicorn_poc/e29_out/fresh_snap",
+    "objects_dumped": 9224
+  },
+  "execution": {
+    "insns": 38,
+    "last_pc": "0x70d8896064",
+    "end_pc": "0x70d8896064",
+    "last_insn": null,
+    "uc_error": "Invalid memory write (UC_ERR_WRITE_UNMAPPED)",
+    "trace": [
+      "0x70d889c780",
+      "0x70d889c784",
+      "0x70d889c788",
+      "0x70d889c78c",
+      "0x70d889c790",
+      "0x70d889c794",
+      "0x70d889c798",
+      "0x70d889c79c",
+      "0x70d889c7a0",
+      "0x70d87a02a8",
+      "0x70d87a02ac",
+      "0x70d87a02b0",
+      "0x70d87a02b4",
+      "0x70d87a02b8",
+      "0x70d87a02bc",
+      "0x70d87941d4",
+      "0x70d87941d8",
+      "0x70d87941dc",
+      "0x70d87941e0",
+      "0x70d87941e4",
+      "0x70d87941f0",
+      "0x70d87941f4",
+      "0x70d87941f8",
+      "0x70d87941fc",
+      "0x70d8794200",
+      "0x70d8794204",
+      "0x70d8794208",
+      "0x70d879f524",
+      "0x70d879f528",
+      "0x70d879f52c",
+      "0x70d8896048",
+      "0x70d889604c",
+      "0x70d8896050",
+      "0x70d8896054",
+      "0x70d8896058",
+      "0x70d889605c",
+      "0x70d8896060",
+      "0x70d8896064"
+    ]
+  },
+  "first_error": {
+    "kind": "READ",
+    "access": 20,
+    "addr": 476748186536,
+    "size": 8,
+    "pc": 484669218916,
+    "region": "heap",
+    "pc_region": "libapp"
+  },
+  "mem_events": [
+    {
+      "kind": "READ",
+      "access": 20,
+      "addr": 476748186536,
+      "size": 8,
+      "pc": 484669218916,
+      "region": "heap",
+      "pc_region": "libapp"
+    }
+  ],
+  "limits": [
+    "设备不在线,未做真机 truth 对照;本脚本只定位执行卡点",
+    "THR 仅 dump 0x200 字节,main 需要的 THR+0x78/0x250 指向的 isolate 结构未纳入",
+    "E26 只覆盖 PP 一跳对象图,未做对象字段传递闭包"
+  ]
+}

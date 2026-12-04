@@ -1,0 +1,14 @@
+E27 —— main body 离线驱动卡点探测 (start=0x7bf780)
+bias_app=0x70d80dd000 PP=0x6f00580080 DISP=0x715f35cbc0 THR=0x715f2c2000
+  同地址加载 libapp.so @0x70d80dd000 (3 个 PT_LOAD)
+  映射 STACK    0xfff3000..0x10013000 (131072 bytes)
+  映射 PARK     0x10020000..0x10021000 (4096 bytes)
+  映射 HEAP     0x6f00000000..0x6f00630000 (6488064 bytes)
+  映射 DISPATCH 0x715f35c000..0x715f37d000 (135168 bytes)
+  映射 THR      0x715f2c2000..0x715f2c3000 (4096 bytes)
+
+=== 结果 ===
+已执行指令数=38, 末条 PC=0x70d8896064, 结束 PC=0x70d8896064
+UcError=Invalid memory write (UC_ERR_WRITE_UNMAPPED)
+首个内存事件={"kind": "READ", "access": 20, "addr": 476748186536, "size": 8, "pc": 484669218916, "region": "heap", "pc_region": "libapp"}
+末条指令=None

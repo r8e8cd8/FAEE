@@ -1,0 +1,355 @@
+{
+  "experiment": "E29: 现有 E25/E26 快照覆盖范围内可端到端回放的真实函数",
+  "source_closure": "unicorn_poc/e27_out/e27_closure.json",
+  "filters": {
+    "require_direct_pp": true,
+    "thr_limit": "0x200",
+    "pp_limit": "0x20000",
+    "no_indirect": true,
+    "max_fns": 8,
+    "max_insns": 300
+  },
+  "scanned": 277,
+  "candidates": 13,
+  "candidate_list": [
+    {
+      "entry": "0x6c25c4",
+      "score": 41.16,
+      "own": {
+        "insns": 49,
+        "pp_offsets": [
+          224,
+          7088,
+          10720
+        ],
+        "thr_offsets": [
+          72
+        ]
+      },
+      "closure": {
+        "fns": 7,
+        "insns": 142,
+        "pp_offsets": [
+          224,
+          1608,
+          7088,
+          10720
+        ],
+        "thr_offsets": [
+          72,
+          96
+        ],
+        "max_thr": 96,
+        "max_pp": 10720
+      }
+    },
+    {
+      "entry": "0x685ee4",
+      "score": 33.46,
+      "own": {
+        "insns": 12,
+        "pp_offsets": [
+          30888,
+          30896,
+          30928
+        ],
+        "thr_offsets": [
+          72
+        ]
+      },
+      "closure": {
+        "fns": 2,
+        "insns": 27,
+        "pp_offsets": [
+          30888,
+          30896,
+          30928
+        ],
+        "thr_offsets": [
+          72
+        ],
+        "max_thr": 72,
+        "max_pp": 30928
+      }
+    },
+    {
+      "entry": "0x4972ec",
+      "score": 32.98,
+      "own": {
+        "insns": 74,
+        "pp_offsets": [
+          13640,
+          13656,
+          13672
+        ],
+        "thr_offsets": []
+      },
+      "closure": {
+        "fns": 3,
+        "insns": 151,
+        "pp_offsets": [
+          13640,
+          13656,
+          13672
+        ],
+        "thr_offsets": [],
+        "max_thr": -1,
+        "max_pp": 13672
+      }
+    },
+    {
+      "entry": "0x6b3754",
+      "score": 22.0,
+      "own": {
+        "insns": 70,
+        "pp_offsets": [
+          29368,
+          29368
+        ],
+        "thr_offsets": [
+          72,
+          72,
+          72,
+          72
+        ]
+      },
+      "closure": {
+        "fns": 2,
+        "insns": 100,
+        "pp_offsets": [
+          29368
+        ],
+        "thr_offsets": [
+          72,
+          96,
+          104
+        ],
+        "max_thr": 104,
+        "max_pp": 29368
+      }
+    },
+    {
+      "entry": "0x3f21b4",
+      "score": 21.48,
+      "own": {
+        "insns": 26,
+        "pp_offsets": [
+          1544,
+          1544
+        ],
+        "thr_offsets": [
+          72
+        ]
+      },
+      "closure": {
+        "fns": 1,
+        "insns": 26,
+        "pp_offsets": [
+          1544
+        ],
+        "thr_offsets": [
+          72
+        ],
+        "max_thr": 72,
+        "max_pp": 1544
+      }
+    },
+    {
+      "entry": "0x2332ac",
+      "score": 14.34,
+      "own": {
+        "insns": 31,
+        "pp_offsets": [
+          848
+        ],
+        "thr_offsets": [
+          72
+        ]
+      },
+      "closure": {
+        "fns": 3,
+        "insns": 83,
+        "pp_offsets": [
+          848,
+          1544
+        ],
+        "thr_offsets": [
+          72
+        ],
+        "max_thr": 72,
+        "max_pp": 1544
+      }
+    },
+    {
+      "entry": "0x6b9134",
+      "score": 12.7,
+      "own": {
+        "insns": 8,
+        "pp_offsets": [
+          3088
+        ],
+        "thr_offsets": []
+      },
+      "closure": {
+        "fns": 2,
+        "insns": 65,
+        "pp_offsets": [
+          3088
+        ],
+        "thr_offsets": [],
+        "max_thr": -1,
+        "max_pp": 3088
+      }
+    },
+    {
+      "entry": "0x2475ec",
+      "score": 12.52,
+      "own": {
+        "insns": 42,
+        "pp_offsets": [
+          3728
+        ],
+        "thr_offsets": [
+          72
+        ]
+      },
+      "closure": {
+        "fns": 2,
+        "insns": 74,
+        "pp_offsets": [
+          3728
+        ],
+        "thr_offsets": [
+          72
+        ],
+        "max_thr": 72,
+        "max_pp": 3728
+      }
+    },
+    {
+      "entry": "0x3610b4",
+      "score": 12.38,
+      "own": {
+        "insns": 13,
+        "pp_offsets": [
+          3608
+        ],
+        "thr_offsets": [
+          72
+        ]
+      },
+      "closure": {
+        "fns": 2,
+        "insns": 81,
+        "pp_offsets": [
+          3312,
+          3608,
+          3616,
+          3624
+        ],
+        "thr_offsets": [
+          72
+        ],
+        "max_thr": 72,
+        "max_pp": 3624
+      }
+    },
+    {
+      "entry": "0x227418",
+      "score": 11.86,
+      "own": {
+        "insns": 7,
+        "pp_offsets": [
+          1608
+        ],
+        "thr_offsets": []
+      },
+      "closure": {
+        "fns": 1,
+        "insns": 7,
+        "pp_offsets": [
+          1608
+        ],
+        "thr_offsets": [],
+        "max_thr": -1,
+        "max_pp": 1608
+      }
+    },
+    {
+      "entry": "0x233330",
+      "score": 11.74,
+      "own": {
+        "insns": 13,
+        "pp_offsets": [
+          1544
+        ],
+        "thr_offsets": [
+          72
+        ]
+      },
+      "closure": {
+        "fns": 1,
+        "insns": 13,
+        "pp_offsets": [
+          1544
+        ],
+        "thr_offsets": [
+          72
+        ],
+        "max_thr": 72,
+        "max_pp": 1544
+      }
+    },
+    {
+      "entry": "0x23f15c",
+      "score": 11.42,
+      "own": {
+        "insns": 29,
+        "pp_offsets": [
+          3728
+        ],
+        "thr_offsets": [
+          72
+        ]
+      },
+      "closure": {
+        "fns": 1,
+        "insns": 29,
+        "pp_offsets": [
+          3728
+        ],
+        "thr_offsets": [
+          72
+        ],
+        "max_thr": 72,
+        "max_pp": 3728
+      }
+    },
+    {
+      "entry": "0x245858",
+      "score": 10.16,
+      "own": {
+        "insns": 92,
+        "pp_offsets": [
+          1544
+        ],
+        "thr_offsets": [
+          72,
+          72
+        ]
+      },
+      "closure": {
+        "fns": 1,
+        "insns": 92,
+        "pp_offsets": [
+          1544
+        ],
+        "thr_offsets": [
+          72
+        ],
+        "max_thr": 72,
+        "max_pp": 1544
+      }
+    }
+  ]
+}

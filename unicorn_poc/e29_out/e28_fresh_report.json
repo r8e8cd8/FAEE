@@ -1,0 +1,32 @@
+{
+  "experiment": "E28: PP 一跳对象图字段引用传递闭包分析",
+  "time": "2026-12-04T16:06:23",
+  "input": {
+    "snap_dir": "unicorn_poc/e29_out/fresh_snap",
+    "heap_base": "0x6f00000000",
+    "heap_end": "0x6f0062f3e0",
+    "objects_dumped": 9224
+  },
+  "summary": {
+    "objects_dumped": 9224,
+    "non_string_objects": 5665,
+    "field_refs_total": 408,
+    "unique_ref_targets": 29,
+    "resolved_targets": 29,
+    "missing_targets": 0,
+    "resolved_refs": 408,
+    "missing_refs": 0,
+    "ref_coverage": 1.0,
+    "target_coverage": 1.0,
+    "reachable_closure": 9224,
+    "closure_is_all_dumped": true
+  },
+  "missing_objects": [],
+  "missing_source_cids": {},
+  "limits": [
+    "只扫描非字符串对象的 8B 对齐槽;tagged 指针按最低位=1 + heap 范围判定,可能有极少数误报",
+    "未 dump 对象的内容在沙箱里为 0,本脚本不伪造其字段",
+    "header 槽含 class 指针、code 段指针(0x7b4f...)已按 heap 范围排除",
+    "设备离线,未做真机 truth 对照;补 dump 清单需设备上线执行"
+  ]
+}

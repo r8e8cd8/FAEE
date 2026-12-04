@@ -516,4 +516,12 @@ PP getter 解析结果：
 - 探针 `faee_probe.c` 的 `dump_pp_object_graph` 已扩展 BFS 字段引用闭包（含 `e28_infer_size` 统一大小规则、`closure_added` 统计），设备上线后一次 e26graph 即可连同缺口对象一起 dump。交叉编译通过，未真机验证。
 - 产物：`e28_out/e28_report.json`、脚本 `e28_object_closure.py`。
 
-- **下一步**：设备在线重跑 e25snap/e26graph（THR 0x800 + BFS 闭包）→ 重跑 E27 驱动验证越过 0x610 卡点 → 真机 truth 对照 → LocalSend 端到端。
+### E29/E30 —— 真机快照现场端到端驱动业务函数（2026-12-04，设备在线）
+
+- 设备重跑 e26graph（THR 0x800 + BFS 闭包）：THR 0x200→0x800，`THR+0x610` 从 0 变为真实函数地址 app+0x71d1d4；BFS 闭包新增 24 对象（9200→9224）。新快照 `e29_out/fresh_snap/`。
+- E27 复验：main body 从 15→38 指令，越过 0x610 卡点；新卡点 `0x6f006803a8` 是分配器在 dump 范围外新分配对象（运行时分配问题，非快照缺失）。
+- E28 复验：BFS 修复实证成功——对象字段引用缺口 24→0，408/408 全解析，可达闭包 9224/9224。
+- **E30 里程碑**：`e30_snapshot_business_e2e.py` 把真机 E25/E26 完整现场（PP/dispatch/THR/对象图/同地址 bias）原样搬进 Unicorn，调用 ddg wrapper 与真机 truth **18/18 逐值一致**。相比 E24 手工环境，证明真机 dump 快照不只是字节一致，而是**语义可用**。报告 `e29_out/e30_report.json`。
+- 边界：真机快照现场端到端只在 ddg 完成；main body 卡运行时分配；dispatch 目标体未展开。
+
+- **下一步**：补 Dart 运行时分配器（堆扩展/分配回放）→ 攻 main body → 展开 dispatch 目标函数体 → LocalSend 端到端。
