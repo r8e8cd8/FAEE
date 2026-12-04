@@ -1,0 +1,254 @@
+{
+  "experiment": "E26: 真机 PP 堆对象引用图离线回放 + 真实机器码验证",
+  "time": "2026-12-04T14:50:12",
+  "verdict": "PASS",
+  "passed": 7,
+  "total": 7,
+  "input": {
+    "libapp": "analysis/billd/lib/arm64-v8a/libapp.so",
+    "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+    "snap_dir": "unicorn_poc/e26_out"
+  },
+  "meta_e25": {
+    "schema": "e25.snapshot/v1",
+    "bias_app": 529611919360,
+    "bias_flutter": 529678061568,
+    "heap_base": 523986010112,
+    "closure": 523990026897,
+    "entry_vaddr": 4024008,
+    "x21_raw": 12970367458706050944,
+    "x21_untag": 531879022464,
+    "x26_raw": 12970367458705416192,
+    "x26_untag": 531878387712,
+    "x27_raw": 523991777408,
+    "x27_untag": 523991777408,
+    "x15_sp": 548709584896,
+    "len_pp": 131072,
+    "len_dispatch": 131072,
+    "len_thr": 512
+  },
+  "meta_e26": {
+    "schema": "e26.objectgraph/v1",
+    "bias_app": 529611919360,
+    "heap_base": 523986010112,
+    "pp_base": 523991777408,
+    "thr_base": 531878387712,
+    "pp_slots": 16384,
+    "pp_tagged_slots": 15313,
+    "candidate_objects": 15267,
+    "objects_dumped": 9200,
+    "bytes_total": 457680,
+    "string_inferred": 25,
+    "fallback_window": 6,
+    "max_end": 523992495072
+  },
+  "checks": {
+    "e26_schema": true,
+    "meta_consistent": true,
+    "objects_parse": true,
+    "object_bytes_match": true,
+    "pp_heap_refs_resolved": true,
+    "pp_getters_resolve_graph": true,
+    "dispatch_still_works": true
+  },
+  "object_summary": {
+    "records": 9200,
+    "bytes_total": 457680,
+    "cid_histogram": [
+      [
+        94,
+        3352
+      ],
+      [
+        7,
+        1718
+      ],
+      [
+        47,
+        788
+      ],
+      [
+        11,
+        462
+      ],
+      [
+        49,
+        460
+      ],
+      [
+        91,
+        398
+      ],
+      [
+        62,
+        324
+      ],
+      [
+        38,
+        203
+      ],
+      [
+        95,
+        186
+      ],
+      [
+        57,
+        98
+      ],
+      [
+        52,
+        77
+      ],
+      [
+        87,
+        51
+      ]
+    ],
+    "flags_histogram": {
+      "0": 9169,
+      "1": 25,
+      "2": 6
+    },
+    "pp_heap_refs": 15267,
+    "pp_heap_refs_resolved": 15267,
+    "sample": [
+      {
+        "addr": "0x7a00008080",
+        "cid": 171,
+        "size": 16,
+        "flags": 0
+      },
+      {
+        "addr": "0x7a000080a0",
+        "cid": 63,
+        "size": 16,
+        "flags": 0
+      },
+      {
+        "addr": "0x7a000080b0",
+        "cid": 63,
+        "size": 16,
+        "flags": 0
+      },
+      {
+        "addr": "0x7a00008300",
+        "cid": 31,
+        "size": 16,
+        "flags": 0
+      },
+      {
+        "addr": "0x7a000098b0",
+        "cid": 49,
+        "size": 48,
+        "flags": 0
+      },
+      {
+        "addr": "0x7a00009d20",
+        "cid": 91,
+        "size": 48,
+        "flags": 0
+      },
+      {
+        "addr": "0x7a00009d50",
+        "cid": 91,
+        "size": 48,
+        "flags": 0
+      },
+      {
+        "addr": "0x7a00009d80",
+        "cid": 91,
+        "size": 48,
+        "flags": 0
+      }
+    ]
+  },
+  "pp_getters": [
+    {
+      "getter": "0x2bde10",
+      "slot": "0x7a0059c128",
+      "want_tagged": "0x7a00466531",
+      "got": "0x7a00466531",
+      "object": "0x7a00466530",
+      "cid": 4581,
+      "object_size": 32,
+      "string": null,
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x2eeb48",
+      "slot": "0x7a0059c5c8",
+      "want_tagged": "0x7a001bcdc1",
+      "got": "0x7a001bcdc1",
+      "object": "0x7a001bcdc0",
+      "cid": 95,
+      "object_size": 32,
+      "string": "•",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x65ecf8",
+      "slot": "0x7a0058ca68",
+      "want_tagged": "0x7a0045cfc1",
+      "got": "0x7a0045cfc1",
+      "object": "0x7a0045cfc0",
+      "cid": 2153,
+      "object_size": 32,
+      "string": null,
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x6609f0",
+      "slot": "0x7a0058c478",
+      "want_tagged": "0x7a004605a1",
+      "got": "0x7a004605a1",
+      "object": "0x7a004605a0",
+      "cid": 3665,
+      "object_size": 48,
+      "string": null,
+      "err": null,
+      "ok": true
+    }
+  ],
+  "dispatch": [
+    {
+      "cid": "0x0",
+      "index": "0xd72",
+      "want_target": "0x7b4fd03cbc",
+      "hits": [
+        "0x7b4fd03cbc"
+      ],
+      "err": null,
+      "ok": true
+    },
+    {
+      "cid": "0x5e",
+      "index": "0xdd0",
+      "want_target": "0x7b4fcf6db0",
+      "hits": [
+        "0x7b4fcf6db0"
+      ],
+      "err": null,
+      "ok": true
+    },
+    {
+      "cid": "0x64",
+      "index": "0xdd6",
+      "want_target": "0x7b4fb63c74",
+      "hits": [
+        "0x7b4fb63c74"
+      ],
+      "err": null,
+      "ok": true
+    }
+  ],
+  "limits": [
+    "只覆盖 PP 槽直接指向的堆对象(one-hop),未做对象字段的传递闭包",
+    "6 个 size_tag=0 且非字符串的对象只 dump 0x100 fallback 窗口,标记为不完整",
+    "25 个变长字符串按 header length 推算大小,未逐类展开 Array/Instance/TypedData",
+    "对象按真机地址原样回写;PP 指向的堆对象未做跨设备重定位",
+    "dispatch 只验证到 blr 命中真实表项,未展开目标函数体"
+  ]
+}

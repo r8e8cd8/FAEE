@@ -1,0 +1,5 @@
+I {"addr": "0x7a000080a0", "class": "Bool", "cid": 63, "size": 16, "slots": [{"heap": "0x7a000004ce"}, {"heap": "0x7a00000000"}, {"smi": 0}]}
+I {"addr": "0x7a000080b0", "class": "Bool", "cid": 63, "size": 16, "slots": [{"heap": "0x7a000004d4"}, {"smi": 0}, {"smi": 0}]}
+I {"addr": "0x7a000098b0", "class": "Type", "cid": 49, "size": 48, "slots": [{"smi": 80103}, {"smi": 666589712}, {"heap": "0x7a0000007a"}, {"smi": 693}, {"smi": 0}, {"heap": "0x7a000158a0"}, {"smi": 584811132}, {"heap": "0x7a00008080"}, {"smi": 0}, {"smi": 0}, {"smi": 0}]}
+C {"addr": "0x7a003d3b00", "class": "Closure", "cid": 57, "size": 48, "function": null}
+C {"addr": "0x7a003d3b30", "class": "Closure", "cid": 57, "size": 48, "function": null}
