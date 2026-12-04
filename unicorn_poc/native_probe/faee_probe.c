@@ -1079,11 +1079,13 @@ static void segv_handler(int sig, siginfo_t* si, void* uc) {
  * 用 siglongjmp 逃出 handler(Dart VM 栈已因 brk 暂停,不会继续业务)。 */
 static sigjmp_buf* g_snap_jmp = NULL;
 static volatile uintptr_t g_snap_regs[4] = {0,0,0,0};
+static volatile uintptr_t g_snap_all[31] = {0};
 static void snap_trap_handler(int sig, siginfo_t* si, void* uc) {
     ucontext_t* c = (ucontext_t*)uc;
-    g_snap_regs[0] = (uintptr_t)c->uc_mcontext.regs[21];
-    g_snap_regs[1] = (uintptr_t)c->uc_mcontext.regs[26];
-    g_snap_regs[2] = (uintptr_t)c->uc_mcontext.regs[27];
+    for (int i = 0; i < 31; i++) g_snap_all[i] = (uintptr_t)c->uc_mcontext.regs[i];
+    g_snap_regs[0] = g_snap_all[21];
+    g_snap_regs[1] = g_snap_all[26];
+    g_snap_regs[2] = g_snap_all[27];
     g_snap_regs[3] = (uintptr_t)c->uc_mcontext.sp;
     char buf[160];
     int n = snprintf(buf, sizeof(buf), "[E25SNAP] TRAP pc=0x%lx x21=0x%lx x26=0x%lx x27=0x%lx\n",
@@ -1203,6 +1205,28 @@ static int dump_pp_object_graph(const char* dir, uintptr_t pp,
             }
             addrs[n++] = ref;
             closure_added++;
+        }
+        /* E31c: Dart 对象的 code/function 字段是 32-bit 压缩堆指针。
+         * 注意 x2 带低 bit tag,ldur [x2,#0x13] 实际落在对象基址 +0x14,
+         * 所以从对象基址看偏移是 4 对齐的。上面的 8 字节 tagged BFS 抓不到它。 */
+        if ((cid == 7 || cid == 11) && size >= 0x17) {
+            for (uint32_t off = 4; off + 4 <= size; off += 4) {
+                uint32_t cp = *(volatile uint32_t*)(obj + off);
+                if (!(cp & 1)) continue;
+                uintptr_t ref = hb | (uintptr_t)(cp & ~1u);
+                if (!is_readable(ref) || !is_readable(ref + 8)) continue;
+                int seen = 0;
+                for (size_t k = 0; k < n; k++) if (addrs[k] == ref) { seen = 1; break; }
+                if (seen) continue;
+                if (n >= cap) {
+                    cap *= 2;
+                    uintptr_t* nd = (uintptr_t*)realloc(addrs, cap * sizeof(uintptr_t));
+                    if (!nd) break;
+                    addrs = nd;
+                }
+                addrs[n++] = ref;
+                closure_added++;
+            }
         }
     }
     qsort(addrs, n, sizeof(uintptr_t), cmp_uptr);
@@ -1902,6 +1926,7 @@ int main(int argc, char** argv) {
         /* step 3: 设置 SIGTRAP handler — 捕获真实寄存器 */
         static sigjmp_buf snap_jmp;
         g_snap_regs[0]=g_snap_regs[1]=g_snap_regs[2]=g_snap_regs[3]=0;
+        for (int i = 0; i < 31; i++) g_snap_all[i] = 0;
         struct sigaction sa; memset(&sa,0,sizeof(sa));
         sa.sa_sigaction = snap_trap_handler;
         sa.sa_flags = SA_SIGINFO | SA_NODEFER;
@@ -1977,6 +2002,87 @@ int main(int argc, char** argv) {
             }
             if (fp) { fclose(fp); printf("[E25SNAP] WROTE %s (%zu bytes)\n", fpath, lens[k]); }
         }
+        /* E31: THR+0x670 指向 native Isolate/类表。Unicorn 不模拟 ARM64 top-byte-ignore,
+         * 这里额外 dump 去 tag 后的区域,并记录 raw/untag 值供离线回放做 tag 归一化。 */
+        uintptr_t thr670_raw = 0, thr670_untag = 0, native_base = 0;
+        uintptr_t cls670_raw = 0, cls670_untag = 0, class_base = 0;
+        uintptr_t thr78_raw = 0, thr78_untag = 0, native3_base = 0;
+        size_t native_len = 0, class_len = 0, native3_len = 0;
+        if (bases[2] && is_readable(bases[2] + 0x670 + 7)) {
+            thr670_raw = *(volatile uintptr_t*)(bases[2] + 0x670);
+            thr670_untag = thr670_raw & 0x00FFFFFFFFFFFFFFULL;
+            if (thr670_untag && is_readable(thr670_untag) &&
+                is_readable(thr670_untag + 0x18 + 7)) {
+                native_base = (thr670_untag - 0x1000) & ~((uintptr_t)0xFFF);
+                native_len = 0x8000;
+                char fpath[512]; snprintf(fpath, sizeof(fpath), "%s/e25_native.bin", dir);
+                FILE* fp = fopen(fpath, "wb");
+                unsigned char zero[16] = {0};
+                for (size_t off = 0; off < native_len; off += 16) {
+                    const unsigned char* src =
+                        (is_readable(native_base + off) && is_readable(native_base + off + 15))
+                        ? (const unsigned char*)(native_base + off) : zero;
+                    if (fp) fwrite(src, 1, 16, fp);
+                }
+                if (fp) { fclose(fp); printf("[E25SNAP] WROTE %s (%zu bytes)\n", fpath, native_len); }
+                printf("[E25SNAP] NATIVE thr+0x670 raw=0x%lx untag=0x%lx base=0x%lx len=0x%zx\n",
+                       (unsigned long)thr670_raw, (unsigned long)thr670_untag,
+                       (unsigned long)native_base, native_len);
+                uint64_t w0 = *(volatile uint64_t*)(thr670_untag + 0x18);
+                printf("[E25SNAP] NATIVE 0x%lx+0x18: 0x%lx\n",
+                       (unsigned long)thr670_untag, (unsigned long)w0);
+                /* 再下一层:类表(0x7b9088/0x7b9090 用 cid 索引它) */
+                cls670_raw = (uintptr_t)w0;
+                cls670_untag = cls670_raw & 0x00FFFFFFFFFFFFFFULL;
+                if (cls670_untag && is_readable(cls670_untag) &&
+                    is_readable(cls670_untag + 0x1000 + 7)) {
+                    class_base = (cls670_untag - 0x1000) & ~((uintptr_t)0xFFF);
+                    class_len = 0x20000;
+                    char fpath[512]; snprintf(fpath, sizeof(fpath), "%s/e25_native2.bin", dir);
+                    FILE* fp = fopen(fpath, "wb");
+                    unsigned char zero[16] = {0};
+                    for (size_t off = 0; off < class_len; off += 16) {
+                        const unsigned char* src =
+                            (is_readable(class_base + off) && is_readable(class_base + off + 15))
+                            ? (const unsigned char*)(class_base + off) : zero;
+                        if (fp) fwrite(src, 1, 16, fp);
+                    }
+                    if (fp) { fclose(fp); printf("[E25SNAP] WROTE %s (%zu bytes)\n", fpath, class_len); }
+                    printf("[E25SNAP] CLASS raw=0x%lx untag=0x%lx base=0x%lx len=0x%zx\n",
+                           (unsigned long)cls670_raw, (unsigned long)cls670_untag,
+                           (unsigned long)class_base, class_len);
+                } else {
+                    printf("[E25SNAP] CLASS 目标不可读 raw=0x%lx untag=0x%lx\n",
+                           (unsigned long)cls670_raw, (unsigned long)cls670_untag);
+                }
+            } else {
+                printf("[E25SNAP] NATIVE thr+0x670 目标不可读 raw=0x%lx untag=0x%lx\n",
+                       (unsigned long)thr670_raw, (unsigned long)thr670_untag);
+            }
+        }
+        /* E31b: THR+0x78 指向的 native 结构(0x6b7218 读 +0x768) */
+        if (bases[2] && is_readable(bases[2] + 0x78 + 7)) {
+            thr78_raw = *(volatile uintptr_t*)(bases[2] + 0x78);
+            thr78_untag = thr78_raw & 0x00FFFFFFFFFFFFFFULL;
+            if (thr78_untag && is_readable(thr78_untag) &&
+                is_readable(thr78_untag + 0x768 + 7)) {
+                native3_base = (thr78_untag - 0x1000) & ~((uintptr_t)0xFFF);
+                native3_len = 0x8000;
+                char fpath[512]; snprintf(fpath, sizeof(fpath), "%s/e25_native3.bin", dir);
+                FILE* fp = fopen(fpath, "wb");
+                unsigned char zero[16] = {0};
+                for (size_t off = 0; off < native3_len; off += 16) {
+                    const unsigned char* src =
+                        (is_readable(native3_base + off) && is_readable(native3_base + off + 15))
+                        ? (const unsigned char*)(native3_base + off) : zero;
+                    if (fp) fwrite(src, 1, 16, fp);
+                }
+                if (fp) { fclose(fp); printf("[E25SNAP] WROTE %s (%zu bytes)\n", fpath, native3_len); }
+                printf("[E25SNAP] THR78 raw=0x%lx untag=0x%lx base=0x%lx len=0x%zx\n",
+                       (unsigned long)thr78_raw, (unsigned long)thr78_untag,
+                       (unsigned long)native3_base, native3_len);
+            }
+        }
         /* 元数据文件: 供离线反序列化器读取 */
         {
             char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_meta.txt",dir);
@@ -1993,8 +2099,22 @@ int main(int argc, char** argv) {
                 fprintf(fp,"x26_raw=0x%lx\nx26_untag=0x%lx\n",(unsigned long)raw[2],(unsigned long)bases[2]);
                 fprintf(fp,"x27_raw=0x%lx\nx27_untag=0x%lx\n",(unsigned long)raw[0],(unsigned long)bases[0]);
                 fprintf(fp,"x15_sp=0x%lx\n",(unsigned long)g_snap_regs[3]);
+                for (int i = 0; i < 31; i++)
+                    fprintf(fp,"full_x%d=0x%lx\n", i, (unsigned long)g_snap_all[i]);
                 fprintf(fp,"len_pp=0x%zx\nlen_dispatch=0x%zx\nlen_thr=0x%zx\n",
                         lens[0],lens[1],lens[2]);
+                fprintf(fp,"thr670_raw=0x%lx\nthr670_untag=0x%lx\n",
+                        (unsigned long)thr670_raw, (unsigned long)thr670_untag);
+                fprintf(fp,"native_base=0x%lx\nnative_len=0x%zx\n",
+                        (unsigned long)native_base, native_len);
+                fprintf(fp,"cls670_raw=0x%lx\ncls670_untag=0x%lx\n",
+                        (unsigned long)cls670_raw, (unsigned long)cls670_untag);
+                fprintf(fp,"class_base=0x%lx\nclass_len=0x%zx\n",
+                        (unsigned long)class_base, class_len);
+                fprintf(fp,"thr78_raw=0x%lx\nthr78_untag=0x%lx\n",
+                        (unsigned long)thr78_raw, (unsigned long)thr78_untag);
+                fprintf(fp,"native3_base=0x%lx\nnative3_len=0x%zx\n",
+                        (unsigned long)native3_base, native3_len);
                 fclose(fp);
                 printf("[E25SNAP] WROTE %s\n", fpath);
             }

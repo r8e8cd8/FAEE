@@ -55,7 +55,7 @@ def parse_meta(path):
             k, v = line.split("=", 1)
             out[k] = v
     def hx(k): return int(out[k], 16) if k in out else None
-    return dict(
+    res = dict(
         schema=out.get("schema"),
         bias_app=hx("bias_app"), bias_flutter=hx("bias_flutter"),
         heap_base=hx("heap_base"), closure=hx("closure"),
@@ -65,7 +65,16 @@ def parse_meta(path):
         x27_raw=hx("x27_raw"), x27_untag=hx("x27_untag"),
         x15_sp=hx("x15_sp"), len_pp=hx("len_pp"),
         len_dispatch=hx("len_dispatch"), len_thr=hx("len_thr"),
+        thr670_raw=hx("thr670_raw"), thr670_untag=hx("thr670_untag"),
+        native_base=hx("native_base"), native_len=hx("native_len"),
+        cls670_raw=hx("cls670_raw"), cls670_untag=hx("cls670_untag"),
+        class_base=hx("class_base"), class_len=hx("class_len"),
+        thr78_raw=hx("thr78_raw"), thr78_untag=hx("thr78_untag"),
+        native3_base=hx("native3_base"), native3_len=hx("native3_len"),
     )
+    res["full_regs"] = {i: hx("full_x%d" % i) for i in range(31)
+                        if "full_x%d" % i in out}
+    return res
 
 
 PP_GETTERS = [
@@ -84,11 +93,13 @@ REG = {("x%d" % i): getattr(AC, "UC_ARM64_REG_X%d" % i) for i in range(0, 31)}
 def align_page(x): return x & ~0xFFF
 
 
-def load_native(elf, base, log):
+def load_native(elf, base, log, uc=None):
     """与 e16.load 相同,但只要求页对齐 —— 真机 dlopen bias 常只 0x1000 对齐
-    (本次 0x...4000 % 0x10000 = 0x4000),而 e16.load 强制 p_align=0x10000。"""
+    (本次 0x...4000 % 0x10000 = 0x4000),而 e16.load 强制 p_align=0x10000。
+    uc 不为 None 时把段映射进已有实例(用于同时加载 libapp/libflutter)。"""
     from e16_elf_loader import PT_LOAD, uc_perm
-    uc = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+    if uc is None:
+        uc = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
     segs = []
     for p in elf.seg_by_type(PT_LOAD):
         vstart = base + p["vaddr"]
@@ -99,7 +110,7 @@ def load_native(elf, base, log):
         if p["memsz"] > p["filesz"]:
             uc.mem_write(vstart + p["filesz"], b"\0" * (p["memsz"] - p["filesz"]))
         segs.append(dict(p, base_vaddr=vstart))
-    log("  同地址加载 libapp.so @0x%x (%d 个 PT_LOAD)" % (base, len(segs)))
+    log("  同地址加载 SO @0x%x (%d 个 PT_LOAD)" % (base, len(segs)))
     return uc, segs
 
 
@@ -255,7 +266,7 @@ def main():
         input=dict(libapp=args.libapp, sha256=sha, snap_dir=args.snap),
         meta=meta, checks=checks, pp_getters=pp_cases, dispatch=disp_cases,
         limits=[
-            "快照来自单台设备单次 isolate;PP 中被 tagged 指针引用的堆对象未整体 dump,未做对象级重定位",
+            "快照来自单台设备单次 isolate;PP 引用对象的传递闭包由 E26 补齐,未做跨设备重定位",
             "dispatch 验证只到 blr 命中真实表项地址,未展开目标函数体",
             "THR+0x48 栈检查阈值在验证时写 0 以走快路径,其余 THR 字段原样来自快照",
             "断点捕获修改了 libapp.so 入口 4 字节并已恢复;未使用 Frida/root/ptrace",

@@ -268,7 +268,7 @@ def main():
                          flags=r["flags"]) for r in order[:8]]),
         pp_getters=pp_cases, dispatch=disp_cases,
         limits=[
-            "只覆盖 PP 槽直接指向的堆对象(one-hop),未做对象字段的传递闭包",
+            "已含 64-bit tagged 引用与 cid=7/11 压缩指针闭包;VM 运行时 native 结构仍需单独 dump",
             "6 个 size_tag=0 且非字符串的对象只 dump 0x100 fallback 窗口,标记为不完整",
             "25 个变长字符串按 header length 推算大小,未逐类展开 Array/Instance/TypedData",
             "对象按真机地址原样回写;PP 指向的堆对象未做跨设备重定位",

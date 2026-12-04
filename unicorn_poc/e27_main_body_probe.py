@@ -23,11 +23,13 @@ import struct
 import sys
 
 from unicorn import (Uc, UcError, UC_HOOK_CODE, UC_HOOK_MEM_INVALID,
-                     UC_ARCH_ARM64, UC_MODE_ARM)
+                     UC_ARCH_ARM64, UC_MODE_ARM, UC_MEM_READ_UNMAPPED,
+                     UC_MEM_WRITE_UNMAPPED, UC_MEM_FETCH_UNMAPPED,
+                     UC_MEM_READ_PROT, UC_MEM_WRITE_PROT, UC_MEM_FETCH_PROT)
 from unicorn import arm64_const as AC
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from e16_elf_loader import Elf64, Logger
+from e16_elf_loader import Elf64, Logger, PT_LOAD
 from e25_snapshot import (CID_BIAS, PARK, STACK, REG, align_page, load_native,
                           map_at, parse_meta)
 from e26_graph_replay import parse_meta_e26, parse_objects
@@ -40,6 +42,9 @@ HEAP_SPAN = 0x100000000
 
 
 def region_of(addr, meta, gmeta):
+    bf = meta.get("bias_flutter")
+    if bf and bf <= addr < bf + 0x2000000:
+        return "libflutter"
     if meta["bias_app"] <= addr < meta["bias_app"] + 0x1000000:
         return "libapp"
     hb = gmeta["heap_base"]
@@ -55,10 +60,14 @@ def region_of(addr, meta, gmeta):
 def main():
     ap = argparse.ArgumentParser(description="E27 main body 离线驱动卡点探测")
     ap.add_argument("libapp")
+    ap.add_argument("--libflutter", default="")
     ap.add_argument("--snap", default="unicorn_poc/e26_out")
     ap.add_argument("--out", default="unicorn_poc/e27_out/e27_report.json")
     ap.add_argument("--max-insns", type=int, default=4000)
     ap.add_argument("--start", choices=("body", "wrapper"), default="body")
+    ap.add_argument("--heap-span", type=int, default=0,
+                    help="堆映射长度；0=用 e26 max_end，非 0=为 Dart 分配游标预留增长空间")
+    ap.add_argument("--debug", action="store_true", help="打印关键 PC/寄存器调试行")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     log = Logger(os.path.join(os.path.dirname(args.out), "e27_probe.log"))
@@ -68,6 +77,12 @@ def main():
     pp = open(os.path.join(args.snap, "e25_pp.bin"), "rb").read()
     disp = open(os.path.join(args.snap, "e25_dispatch.bin"), "rb").read()
     thr = open(os.path.join(args.snap, "e25_thr.bin"), "rb").read()
+    native_path = os.path.join(args.snap, "e25_native.bin")
+    native = open(native_path, "rb").read() if os.path.exists(native_path) else None
+    native2_path = os.path.join(args.snap, "e25_native2.bin")
+    native2 = open(native2_path, "rb").read() if os.path.exists(native2_path) else None
+    native3_path = os.path.join(args.snap, "e25_native3.bin")
+    native3 = open(native3_path, "rb").read() if os.path.exists(native3_path) else None
     records, order, _, _ = parse_objects(
         os.path.join(args.snap, "e26_objects.bin"))
     data = open(args.libapp, "rb").read()
@@ -80,21 +95,57 @@ def main():
         bias, meta["x27_untag"], meta["x21_untag"], meta["x26_untag"]))
 
     uc, segs = load_native(elf, bias, log)
+    if args.libflutter and meta.get("bias_flutter"):
+        fdata = open(args.libflutter, "rb").read()
+        load_native(Elf64(fdata), meta["bias_flutter"], log, uc=uc)
+        log("  同地址加载 libflutter.so @0x%x" % meta["bias_flutter"])
+        if args.debug:
+            probe = meta["bias_flutter"] + 0x8D98C4
+            try:
+                log("  DEBUG flutter 0x%x bytes=%s" % (probe, uc.mem_read(probe, 4).hex()))
+            except UcError as e:
+                log("  DEBUG flutter 0x%x unmapped: %s" % (probe, e))
     map_at(uc, align_page(STACK) - 0x10000, 0x20000, log, "STACK")
     map_at(uc, align_page(PARK), 0x1000, log, "PARK")
     hb = gmeta["heap_base"]
-    map_at(uc, hb, gmeta["max_end"] - hb, log, "HEAP")
+    heap_span = args.heap_span or (gmeta["max_end"] - hb)
+    map_at(uc, hb, heap_span, log, "HEAP")
     map_at(uc, meta["x21_untag"], len(disp), log, "DISPATCH")
     map_at(uc, meta["x26_untag"], len(thr), log, "THR")
     uc.mem_write(meta["x27_untag"], pp)
     uc.mem_write(meta["x21_untag"], disp)
     uc.mem_write(meta["x26_untag"], thr)
+    if native is not None and meta["native_base"] and meta["thr670_untag"]:
+        # Unicorn 不模拟 ARM64 top-byte-ignore:真机 native 指针带 0xb4 高字节。
+        # 同一段 dump 同时映射到 untag 地址与 0xb4 tagged 别名,代码用哪种地址都能读到。
+        raw_base = meta["native_base"] | 0xB400000000000000
+        map_at(uc, meta["native_base"], len(native), log, "NATIVE")
+        uc.mem_write(meta["native_base"], native)
+        map_at(uc, raw_base, len(native), log, "NATIVE_TAG")
+        uc.mem_write(raw_base, native)
+    if native2 is not None and meta["class_base"] and meta["cls670_untag"]:
+        raw_base = meta["class_base"] | 0xB400000000000000
+        map_at(uc, meta["class_base"], len(native2), log, "CLASS")
+        uc.mem_write(meta["class_base"], native2)
+        map_at(uc, raw_base, len(native2), log, "CLASS_TAG")
+        uc.mem_write(raw_base, native2)
+    if native3 is not None and meta["native3_base"] and meta["thr78_untag"]:
+        raw_base = meta["native3_base"] | 0xB400000000000000
+        map_at(uc, meta["native3_base"], len(native3), log, "THR78")
+        uc.mem_write(meta["native3_base"], native3)
+        map_at(uc, raw_base, len(native3), log, "THR78_TAG")
+        uc.mem_write(raw_base, native3)
     for rec in order:
         uc.mem_write(rec["addr"], rec["data"])
 
     # --- 现场:完全按 E25/E26 已验证的调用约定 ---
     for name, r in REG.items():
         uc.reg_write(r, 0xA000 + int(name[1:]))
+    # 真机 SIGTRAP 现场的全部通用寄存器
+    for i, val in meta.get("full_regs", {}).items():
+        uc.reg_write(REG["x%d" % i], val)
+    # x28 在 ddg 入口带 bit31 标记;main body 用它做压缩指针高 32 位时应为 heap_base>>32
+    uc.reg_write(REG["x28"], hb >> 32)
     uc.mem_write(meta["x26_untag"] + 0x48, struct.pack("<Q", 0))  # 快路径
     uc.reg_write(REG["x27"], meta["x27_untag"])
     uc.reg_write(REG["x21"], meta["x21_untag"])
@@ -109,6 +160,18 @@ def main():
     first_error = {"kind": None}
 
     def on_code(uc_, addr, size, user):
+        va = addr - bias
+        if args.debug and va in (0x7B8380, 0x7B8384, 0x7B8388):
+            log("DEBUG va=0x%x x0=0x%x x2=0x%x x28=0x%x x30=0x%x" % (
+                va, uc_.reg_read(REG["x0"]), uc_.reg_read(REG["x2"]),
+                uc_.reg_read(REG["x28"]), uc_.reg_read(REG["x30"])))
+        if args.debug and va == 0x223FA0:
+            t = uc_.reg_read(REG["x30"])
+            try:
+                b = uc_.mem_read(t, 4).hex()
+            except UcError as e:
+                b = "unmapped:%s" % e
+            log("DEBUG blr target=0x%x bytes=%s" % (t, b))
         if len(trace) < args.max_insns:
             trace.append(addr)
         if len(trace) >= args.max_insns:
@@ -118,15 +181,17 @@ def main():
                 pass
 
     def on_mem_invalid(uc_, access, addr, size, value, user):
-        # Unicorn 2.x 的 access 是 UC_MEM_* 组合位掩码,按位判定
-        kind = []
-        if access & 16: kind.append("READ")
-        if access & 32: kind.append("WRITE")
-        if access & 64: kind.append("FETCH")
-        if access & 16 and (access & (16 | 32 | 64)) == 16 and access & 1:
-            kind.append("UNMAPPED")
+        # Unicorn 2.x 的 access 是精确枚举值,不是位掩码
+        kind = {
+            UC_MEM_READ_UNMAPPED: "READ_UNMAPPED",
+            UC_MEM_WRITE_UNMAPPED: "WRITE_UNMAPPED",
+            UC_MEM_FETCH_UNMAPPED: "FETCH_UNMAPPED",
+            UC_MEM_READ_PROT: "READ_PROT",
+            UC_MEM_WRITE_PROT: "WRITE_PROT",
+            UC_MEM_FETCH_PROT: "FETCH_PROT",
+        }.get(access, str(access))
         pc_ = trace[-1] if trace else 0
-        ev = dict(kind="+".join(kind) or str(access), access=access,
+        ev = dict(kind=kind, access=access,
                   addr=addr, size=size, pc=pc_,
                   region=region_of(addr, meta, gmeta),
                   pc_region=region_of(pc_, meta, gmeta))
@@ -161,7 +226,7 @@ def main():
             md = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
             va = last_pc - bias
             off = None
-            for seg in elf.seg_by_type("PT_LOAD"):
+            for seg in elf.seg_by_type(PT_LOAD):
                 if seg["vaddr"] <= va < seg["vaddr"] + seg["filesz"]:
                     off = seg["offset"] + va - seg["vaddr"]
                     break
@@ -178,16 +243,17 @@ def main():
         time=datetime.datetime.now().isoformat(timespec="seconds"),
         verdict="PROBED",
         setup=dict(start=hex(start), max_insns=args.max_insns,
-                   snap_dir=args.snap, objects_dumped=len(order)),
+                   snap_dir=args.snap, objects_dumped=len(order),
+                   heap_span=hex(heap_span)),
         execution=dict(insns=len(trace), last_pc=hex(last_pc) if last_pc else None,
                        end_pc=hex(pc_end), last_insn=dis, uc_error=err,
                        trace=[hex(x) for x in trace]),
         first_error=first_error if first_error["kind"] else None,
         mem_events=mem_events[:12],
         limits=[
-            "设备不在线,未做真机 truth 对照;本脚本只定位执行卡点",
-            "THR 仅 dump 0x200 字节,main 需要的 THR+0x78/0x250 指向的 isolate 结构未纳入",
-            "E26 只覆盖 PP 一跳对象图,未做对象字段传递闭包",
+            "本脚本只定位执行卡点,未做 main body 真机 truth 对照",
+            "E26 对象图按 dump 时的 max_end 映射;--heap-span 只预留零页,不伪造对象内容",
+            "THR 0x800 来自真机 dump,但 THR 指向的 isolate/heap 结构不在本快照内",
         ])
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)

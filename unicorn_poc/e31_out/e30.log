@@ -1,0 +1,23 @@
+E30 —— 真机快照现场端到端驱动 ddg (18 组 truth 对照)
+libapp sha256=6bed9441a6d63241
+bias_app=0x705f619000 PP=0x6f00580080 DISP=0x70e695c400 THR=0x70e68c2000 len_thr=0x800
+对象数=14594
+  zero               in=0       want=0       got=0       OK
+  identity small     in=1       want=1       got=1       OK
+  identity small     in=2       want=2       got=2       OK
+  identity small     in=7       want=7       got=7       OK
+  identity mid       in=42      want=42      got=42      OK
+  negative           in=-5      want=-5      got=-5      OK
+  identity           in=100     want=100     got=100     OK
+  identity           in=255     want=255     got=255     OK
+  identity           in=1000    want=1000    got=1000    OK
+  identity large     in=65536   want=65536   got=65536   OK
+  A->a               in=65      want=97      got=97      OK
+  B->b               in=66      want=98      got=98      OK
+  Z->z               in=90      want=122     got=122     OK
+  a stays            in=97      want=97      got=97      OK
+  z stays            in=122     want=122     got=122     OK
+  @ unchanged        in=64      want=64      got=64      OK
+  [ unchanged        in=91      want=91      got=91      OK
+  space unchanged    in=32      want=32      got=32      OK
+=== E30 结论: PASS 18/18 ===

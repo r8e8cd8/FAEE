@@ -1,0 +1,161 @@
+{
+  "experiment": "E25: 真机 PP/dispatch/THR 快照反序列化 + 真实机器码闭环",
+  "time": "2026-12-04T16:24:32",
+  "verdict": "PASS",
+  "passed": 9,
+  "total": 9,
+  "input": {
+    "libapp": "C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so",
+    "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+    "snap_dir": "C:/Users/yfh/Desktop/FAEE_P0/unicorn_poc/e31_out/fresh_snap"
+  },
+  "meta": {
+    "schema": "e25.snapshot/v1",
+    "bias_app": 482636566528,
+    "bias_flutter": 482685255680,
+    "heap_base": 476741369856,
+    "closure": 476745386641,
+    "entry_vaddr": 4024008,
+    "x21_raw": 12970367411731940352,
+    "x21_untag": 484904911872,
+    "x26_raw": 12970367411731308544,
+    "x26_untag": 484904280064,
+    "x27_raw": 476747137152,
+    "x27_untag": 476747137152,
+    "x15_sp": 549533028352,
+    "len_pp": 131072,
+    "len_dispatch": 131072,
+    "len_thr": 2048,
+    "thr670_raw": 12970367411731253248,
+    "thr670_untag": 484904224768,
+    "native_base": 484904218624,
+    "native_len": 32768,
+    "cls670_raw": 12970367411731671168,
+    "cls670_untag": 484904642688,
+    "class_base": 484904636416,
+    "class_len": 131072,
+    "thr78_raw": 12970367411731808256,
+    "thr78_untag": 484904779776,
+    "native3_base": 484904775680,
+    "native3_len": 32768,
+    "full_regs": {
+      "0": 482640590536,
+      "1": 2,
+      "2": 476748186528,
+      "3": 476741369986,
+      "4": 476741410129,
+      "5": 2,
+      "6": 8,
+      "7": 16539942314683805230,
+      "8": 482638810036,
+      "9": 0,
+      "10": 12970367411730681344,
+      "11": 482696486912,
+      "12": 1,
+      "13": 1,
+      "14": 0,
+      "15": 549541276808,
+      "16": 476741369856,
+      "17": 484910031132,
+      "18": 484927062016,
+      "19": 12970367411730682008,
+      "20": 12970367411730682040,
+      "21": 12970367411731940352,
+      "22": 476741402753,
+      "23": 482696365248,
+      "24": 0,
+      "25": 482696410848,
+      "26": 12970367411731308544,
+      "27": 476747137152,
+      "28": 34359738479,
+      "29": 549541277008,
+      "30": 482638810264
+    }
+  },
+  "checks": {
+    "schema_v1": true,
+    "snapshot_sizes": true,
+    "pp_covers_getters": true,
+    "dispatch_covers_cid": true,
+    "pp_bytes_match": true,
+    "dispatch_bytes_match": true,
+    "thr_bytes_match": true,
+    "pp_getters_all": true,
+    "dispatch_all": true
+  },
+  "pp_getters": [
+    {
+      "getter": "0x2bde10",
+      "slot": "0x6f0059c128",
+      "want": "0x6f00466531",
+      "got": "0x6f00466531",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x2eeb48",
+      "slot": "0x6f0059c5c8",
+      "want": "0x6f001bcdc1",
+      "got": "0x6f001bcdc1",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x65ecf8",
+      "slot": "0x6f0058ca68",
+      "want": "0x6f0045cfc1",
+      "got": "0x6f0045cfc1",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x6609f0",
+      "slot": "0x6f0058c478",
+      "want": "0x6f004605a1",
+      "got": "0x6f004605a1",
+      "err": null,
+      "ok": true
+    }
+  ],
+  "dispatch": [
+    {
+      "cid": "0x0",
+      "index": "0xd72",
+      "want_target": "0x705fdd3cbc",
+      "hit": true,
+      "hits": [
+        "0x705fdd3cbc"
+      ],
+      "err": null,
+      "ok": true
+    },
+    {
+      "cid": "0x5e",
+      "index": "0xdd0",
+      "want_target": "0x705fdc6db0",
+      "hit": true,
+      "hits": [
+        "0x705fdc6db0"
+      ],
+      "err": null,
+      "ok": true
+    },
+    {
+      "cid": "0x64",
+      "index": "0xdd6",
+      "want_target": "0x705fc33c74",
+      "hit": true,
+      "hits": [
+        "0x705fc33c74"
+      ],
+      "err": null,
+      "ok": true
+    }
+  ],
+  "limits": [
+    "快照来自单台设备单次 isolate;PP 中被 tagged 指针引用的堆对象未整体 dump,未做对象级重定位",
+    "dispatch 验证只到 blr 命中真实表项地址,未展开目标函数体",
+    "THR+0x48 栈检查阈值在验证时写 0 以走快路径,其余 THR 字段原样来自快照",
+    "断点捕获修改了 libapp.so 入口 4 字节并已恢复;未使用 Frida/root/ptrace"
+  ]
+}

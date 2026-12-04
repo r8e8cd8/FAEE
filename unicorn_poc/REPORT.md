@@ -524,4 +524,12 @@ PP getter 解析结果：
 - **E30 里程碑**：`e30_snapshot_business_e2e.py` 把真机 E25/E26 完整现场（PP/dispatch/THR/对象图/同地址 bias）原样搬进 Unicorn，调用 ddg wrapper 与真机 truth **18/18 逐值一致**。相比 E24 手工环境，证明真机 dump 快照不只是字节一致，而是**语义可用**。报告 `e29_out/e30_report.json`。
 - 边界：真机快照现场端到端只在 ddg 完成；main body 卡运行时分配；dispatch 目标体未展开。
 
-- **下一步**：补 Dart 运行时分配器（堆扩展/分配回放）→ 攻 main body → 展开 dispatch 目标函数体 → LocalSend 端到端。
+### E31 —— main body 逐层补快照（2026-12-04，设备在线）
+
+- 真机探针抓全 31 个寄存器，并 dump `THR+0x670` / 类表 / `THR+0x78` 三块 native 结构；回放时为 tagged 指针同时映射 `0xb4` 别名（Unicorn 不模拟 TBI）。
+- E26 BFS 补扫 cid=7/11 对象的 32-bit 压缩堆指针：由于 tagged x2，真正偏移是对象基址 +0x14；对象 9224→14594，补上 Code 对象。
+- E27 新增 16MB 堆增长空间、`--libflutter` 同地址加载，修复 `load_native()` 多 SO 映射丢失；x28 归一化到 `heap_base>>32`。
+- main body 执行从 38 → 51 → 52 → 60 → 71 → 72 → 181 → **191 条指令**；当前卡在 libflutter VM runtime 读 `0x28`（空指针+偏移）。x28 归一化是推断项，需在 main body 入口抓寄存器确认。
+- 回归：新快照上 E25 9/9、E26 7/7、E30 18/18 全过。产物 `e31_out/fresh_snap/`、`e31_report.json`。
+
+- **下一步**：抓 main body 入口寄存器验证 x28 → 补 libflutter runtime/isolate 上下文 → 继续推进 main body → 展开 dispatch 目标函数体 → LocalSend 端到端。
