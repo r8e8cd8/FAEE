@@ -53,6 +53,12 @@ e25_iso_pre.bin
 e25_heap_full.bin
 e25_iso_full.bin
 
+# E35–E38 实验现场产物(100MB 级快照 + 派生日志,现场可重抓;
+# 已入库的关键 JSON 结论不受 ignore 影响,仍保持跟踪)
+unicorn_poc/e35_out/*
+unicorn_poc/e37_out/*
+unicorn_poc/e38_out/*
+
 # analysis 下的生成产物（从 APK/profile 可再生；大体积 .so 已被上面 *.so 排除）
 analysis/autobuild/
 analysis/sandbox_billd/host_disasm.txt
