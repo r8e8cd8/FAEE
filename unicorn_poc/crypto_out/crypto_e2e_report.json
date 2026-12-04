@@ -1,0 +1,671 @@
+{
+  "experiment": "Crypto E2E: FAEE 还原 Dart AOT 哈希/加密原语",
+  "sample": "LocalSend 1.19.0 / libapp.so (arm64)",
+  "method": "E18e 静态识别(24/24差分) → Unicorn 离线执行 → 真机 e20hash 逐值对照",
+  "reference": "SDK SystemHash (internal.dart), E18e 已验证",
+  "device": "Pixel 6",
+  "passed": 40,
+  "total": 40,
+  "rows": [
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0xbb08d0dc",
+        "0x20173e0",
+        "0x1534f73a"
+      ],
+      "expect": "0x1b797e71",
+      "unicorn": "0x1b797e71",
+      "unicorn_ok": true,
+      "native": "0x1b797e71",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0xc51a1990",
+        "0x8f6d470d",
+        "0x5f3f9a0c"
+      ],
+      "expect": "0x2c1e88b",
+      "unicorn": "0x2c1e88b",
+      "unicorn_ok": true,
+      "native": "0x2c1e88b",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0x563b46b",
+        "0xa0aa0120",
+        "0xf8a8802f"
+      ],
+      "expect": "0x1af86709",
+      "unicorn": "0x1af86709",
+      "unicorn_ok": true,
+      "native": "0x1af86709",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0x21be31f",
+        "0xf578d8ed",
+        "0x323b0ef9"
+      ],
+      "expect": "0xf05b336",
+      "unicorn": "0xf05b336",
+      "unicorn_ok": true,
+      "native": "0xf05b336",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0x90acc7a9",
+        "0xe47be022",
+        "0xc8f1b0e4"
+      ],
+      "expect": "0x1d51ccaa",
+      "unicorn": "0x1d51ccaa",
+      "unicorn_ok": true,
+      "native": "0x1d51ccaa",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0x7fc5fb8e",
+        "0x332b333c",
+        "0xfc6ae0e5"
+      ],
+      "expect": "0x1aa85328",
+      "unicorn": "0x1aa85328",
+      "unicorn_ok": true,
+      "native": "0x1aa85328",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0x96f26acb",
+        "0x63141804",
+        "0x388b6bc5"
+      ],
+      "expect": "0xc18c4a2",
+      "unicorn": "0xc18c4a2",
+      "unicorn_ok": true,
+      "native": "0xc18c4a2",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0xc6d836a7",
+        "0xd8fa442",
+        "0x3df8078a"
+      ],
+      "expect": "0x1cb8b817",
+      "unicorn": "0x1cb8b817",
+      "unicorn_ok": true,
+      "native": "0x1cb8b817",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0x7c9a6a91",
+        "0xbfa4fc06",
+        "0xd2114dbb"
+      ],
+      "expect": "0xb49d4b5",
+      "unicorn": "0xb49d4b5",
+      "unicorn_ok": true,
+      "native": "0xb49d4b5",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash2",
+      "entry": "0xba02d4",
+      "args": [
+        "0x824e5a3e",
+        "0xd761ae0f",
+        "0x1f6a71e8"
+      ],
+      "expect": "0x19793471",
+      "unicorn": "0x19793471",
+      "unicorn_ok": true,
+      "native": "0x19793471",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0x1924fb8a",
+        "0xaed4914f",
+        "0xa09cf0fa",
+        "0x79bbcb92"
+      ],
+      "expect": "0xa97e8c1",
+      "unicorn": "0xa97e8c1",
+      "unicorn_ok": true,
+      "native": "0xa97e8c1",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0x3c859b1e",
+        "0x355ca022",
+        "0x9340198f",
+        "0x685fe4a1"
+      ],
+      "expect": "0x6664cca",
+      "unicorn": "0x6664cca",
+      "unicorn_ok": true,
+      "native": "0x6664cca",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0x3ec8d3fa",
+        "0xcd063312",
+        "0xc4a5733",
+        "0x625c245a"
+      ],
+      "expect": "0x14d237c9",
+      "unicorn": "0x14d237c9",
+      "unicorn_ok": true,
+      "native": "0x14d237c9",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0x4f931287",
+        "0xa16497b3",
+        "0x8fb3ed80",
+        "0x5ba41b6f"
+      ],
+      "expect": "0x1f419969",
+      "unicorn": "0x1f419969",
+      "unicorn_ok": true,
+      "native": "0x1f419969",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0x40ab657b",
+        "0xbfe79136",
+        "0x13856565",
+        "0x9ebf138a"
+      ],
+      "expect": "0x11a6f2d0",
+      "unicorn": "0x11a6f2d0",
+      "unicorn_ok": true,
+      "native": "0x11a6f2d0",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0xd3ebf5b5",
+        "0xd52383f5",
+        "0x50c482ad",
+        "0xc5e5e60e"
+      ],
+      "expect": "0x23e1ded",
+      "unicorn": "0x23e1ded",
+      "unicorn_ok": true,
+      "native": "0x23e1ded",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0xe1c69d94",
+        "0x2ae0238d",
+        "0xc3182915",
+        "0x5a4fc646"
+      ],
+      "expect": "0x8a6d345",
+      "unicorn": "0x8a6d345",
+      "unicorn_ok": true,
+      "native": "0x8a6d345",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0x13066c8b",
+        "0xd39fcf73",
+        "0x37f4359",
+        "0x773fb766"
+      ],
+      "expect": "0xb736505",
+      "unicorn": "0xb736505",
+      "unicorn_ok": true,
+      "native": "0xb736505",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0xa6ce235",
+        "0x6d1d10bc",
+        "0xb821fd07",
+        "0x8604c074"
+      ],
+      "expect": "0x2e6b90d",
+      "unicorn": "0x2e6b90d",
+      "unicorn_ok": true,
+      "native": "0x2e6b90d",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash3",
+      "entry": "0xba0230",
+      "args": [
+        "0x852abb42",
+        "0xb2266cd0",
+        "0x3906e139",
+        "0xc4d941cf"
+      ],
+      "expect": "0x16dbac1f",
+      "unicorn": "0x16dbac1f",
+      "unicorn_ok": true,
+      "native": "0x16dbac1f",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0x421433bf",
+        "0xb97f6646",
+        "0xa1397e46",
+        "0xeb968649",
+        "0xcb930958"
+      ],
+      "expect": "0x17512456",
+      "unicorn": "0x17512456",
+      "unicorn_ok": true,
+      "native": "0x17512456",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0x1ab66562",
+        "0xb0eee0f6",
+        "0xcc4af0c3",
+        "0x5b165c4f",
+        "0xa18d72bc"
+      ],
+      "expect": "0x10e6f48c",
+      "unicorn": "0x10e6f48c",
+      "unicorn_ok": true,
+      "native": "0x10e6f48c",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0x858f71f8",
+        "0x4172fb30",
+        "0x8bfc610b",
+        "0xfcee9ab3",
+        "0xb370dc08"
+      ],
+      "expect": "0x1155bb72",
+      "unicorn": "0x1155bb72",
+      "unicorn_ok": true,
+      "native": "0x1155bb72",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0x946d2dc5",
+        "0x10a58342",
+        "0xb821a635",
+        "0x2687137c",
+        "0x882c0324"
+      ],
+      "expect": "0x1828d789",
+      "unicorn": "0x1828d789",
+      "unicorn_ok": true,
+      "native": "0x1828d789",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0xbba8fbcd",
+        "0xd1ac845e",
+        "0xab0f0ecd",
+        "0xdff828da",
+        "0x117ece6e"
+      ],
+      "expect": "0x1cb62a47",
+      "unicorn": "0x1cb62a47",
+      "unicorn_ok": true,
+      "native": "0x1cb62a47",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0x1590f04c",
+        "0xc2cd2e96",
+        "0xa754e92",
+        "0xe830c3f9",
+        "0x2100f0e4"
+      ],
+      "expect": "0x8acd825",
+      "unicorn": "0x8acd825",
+      "unicorn_ok": true,
+      "native": "0x8acd825",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0x597e354a",
+        "0x20630db9",
+        "0x866540a",
+        "0xf1954a03",
+        "0xdf8e0415"
+      ],
+      "expect": "0x6fc0bc6",
+      "unicorn": "0x6fc0bc6",
+      "unicorn_ok": true,
+      "native": "0x6fc0bc6",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0xc9e45882",
+        "0x134cf133",
+        "0xabd67e5d",
+        "0x5c1ff9ee",
+        "0xdc096a9e"
+      ],
+      "expect": "0x82df15",
+      "unicorn": "0x82df15",
+      "unicorn_ok": true,
+      "native": "0x82df15",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0xcaa4da0b",
+        "0xe74518ee",
+        "0xa7a6d4a3",
+        "0xb5a0553b",
+        "0x4d2ef0f5"
+      ],
+      "expect": "0x44f29e3",
+      "unicorn": "0x44f29e3",
+      "unicorn_ok": true,
+      "native": "0x44f29e3",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash4",
+      "entry": "0xba0168",
+      "args": [
+        "0x9ece1aa0",
+        "0x7127ae8",
+        "0xab14a96",
+        "0xa9d652d0",
+        "0x5da0a792"
+      ],
+      "expect": "0x6e7e958",
+      "unicorn": "0x6e7e958",
+      "unicorn_ok": true,
+      "native": "0x6e7e958",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x9eae023",
+        "0xac36ee8a",
+        "0x15c3a328",
+        "0x20dd2189",
+        "0x270b3785",
+        "0x81019a09"
+      ],
+      "expect": "0x115d6516",
+      "unicorn": "0x115d6516",
+      "unicorn_ok": true,
+      "native": "0x115d6516",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x9feaa5e1",
+        "0xf3334cfa",
+        "0x16ef70bd",
+        "0x2d0d2d74",
+        "0x9daa8cd5",
+        "0x73548ba6"
+      ],
+      "expect": "0x1bd160c6",
+      "unicorn": "0x1bd160c6",
+      "unicorn_ok": true,
+      "native": "0x1bd160c6",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0xec334a9",
+        "0xb21f9e2e",
+        "0xc5195d7d",
+        "0x2d9574fc",
+        "0x68c1c2e0",
+        "0x69b35746"
+      ],
+      "expect": "0x26c791",
+      "unicorn": "0x26c791",
+      "unicorn_ok": true,
+      "native": "0x26c791",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x265b17d9",
+        "0x511120cf",
+        "0x20ad106d",
+        "0x5d883727",
+        "0x6aabb639",
+        "0x492c91f2"
+      ],
+      "expect": "0x17a87d85",
+      "unicorn": "0x17a87d85",
+      "unicorn_ok": true,
+      "native": "0x17a87d85",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x5bb6bbe3",
+        "0x3edfb36f",
+        "0xcbaeb59f",
+        "0x56c3da31",
+        "0x63e7a8b1",
+        "0xe4cba4f0"
+      ],
+      "expect": "0x9dbd60a",
+      "unicorn": "0x9dbd60a",
+      "unicorn_ok": true,
+      "native": "0x9dbd60a",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x6faffba4",
+        "0x7b82127c",
+        "0xd67990df",
+        "0xc7d4f616",
+        "0x564c39d6",
+        "0x1dbd6096"
+      ],
+      "expect": "0x16f0a4bc",
+      "unicorn": "0x16f0a4bc",
+      "unicorn_ok": true,
+      "native": "0x16f0a4bc",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x9f9c99f8",
+        "0xee69dd35",
+        "0x23cf8c04",
+        "0xd15605be",
+        "0x1d1a4e96",
+        "0xdb8cc452"
+      ],
+      "expect": "0x198fef4a",
+      "unicorn": "0x198fef4a",
+      "unicorn_ok": true,
+      "native": "0x198fef4a",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x9b94b360",
+        "0xc7ab884d",
+        "0x9fac12cb",
+        "0x5593f124",
+        "0xf5cc8c22",
+        "0x1d73b8df"
+      ],
+      "expect": "0x107bb503",
+      "unicorn": "0x107bb503",
+      "unicorn_ok": true,
+      "native": "0x107bb503",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x29891965",
+        "0x29f163cb",
+        "0x584839ab",
+        "0xaf3f28c3",
+        "0x8136aa6e",
+        "0xdcba37e6"
+      ],
+      "expect": "0x1d5dd9c8",
+      "unicorn": "0x1d5dd9c8",
+      "unicorn_ok": true,
+      "native": "0x1d5dd9c8",
+      "native_ok": true,
+      "match": true
+    },
+    {
+      "func": "hash5",
+      "entry": "0xba007c",
+      "args": [
+        "0x1ab23d9d",
+        "0x416dd1",
+        "0xe19495d2",
+        "0xcf799a2d",
+        "0x4df1eed8",
+        "0x45485007"
+      ],
+      "expect": "0x17e0e25a",
+      "unicorn": "0x17e0e25a",
+      "unicorn_ok": true,
+      "native": "0x17e0e25a",
+      "native_ok": true,
+      "match": true
+    }
+  ]
+}

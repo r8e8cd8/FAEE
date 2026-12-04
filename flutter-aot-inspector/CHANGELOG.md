@@ -16,6 +16,7 @@
 - **E34–E37 断点恢复**：卡点现场寄存器/栈/对象窗口 dump 与离线恢复，推进到 **6151 条**；大区 bulk 预映射把 32/64MB ISO 映射从分钟级降到秒级。
 - **调试器与对象观察**：`FaeeDebugger`、断点管理、调用跟踪、内存查看、寄存器快照、Dart 对象 viewer；Maven **32/32**。
 - **版本隔离**：`gen_probe_config.py` 从符号表自动生成 `faee_probe_config.h`，BilldDesk 3.10.8 / LocalSend 3.11.5 双 Profile 共存，不再写死 App 地址。
+- **加密/哈希原语端到端还原 40/40**：LocalSend `SystemHash.hash2–hash5` 由 E18e 静态定位（24/24 差分），Python 参考 = Unicorn 离线执行 = 真机 AOT 逐值一致；纯叶子 AOT 不受跨设备 JIT 边界影响，Pixel 6 同样通过。入口 `py -3.12 unicorn_poc/crypto_e2e.py`，详见 `docs/CRYPTO_E2E.md`。
 
 ### 已知边界（发布必须声明）
 

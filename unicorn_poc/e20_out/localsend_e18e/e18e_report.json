@@ -1,0 +1,694 @@
+{
+ "family": [
+  {
+   "entry": "0xb9dfe8",
+   "identification": "SystemHash.hash20",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x70]",
+    "[x15+0x68]",
+    "[x15+0x60]",
+    "[x15+0x58]",
+    "[x15+0x50]",
+    "[x15+0x48]",
+    "[x15+0x40]",
+    "[x15+0x38]",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9e32c",
+   "identification": "SystemHash.hash19",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x68]",
+    "[x15+0x60]",
+    "[x15+0x58]",
+    "[x15+0x50]",
+    "[x15+0x48]",
+    "[x15+0x40]",
+    "[x15+0x38]",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9e648",
+   "identification": "SystemHash.hash18",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x60]",
+    "[x15+0x58]",
+    "[x15+0x50]",
+    "[x15+0x48]",
+    "[x15+0x40]",
+    "[x15+0x38]",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9e93c",
+   "identification": "SystemHash.hash17",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x58]",
+    "[x15+0x50]",
+    "[x15+0x48]",
+    "[x15+0x40]",
+    "[x15+0x38]",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9ec08",
+   "identification": "SystemHash.hash16",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x50]",
+    "[x15+0x48]",
+    "[x15+0x40]",
+    "[x15+0x38]",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9eeac",
+   "identification": "SystemHash.hash15",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x48]",
+    "[x15+0x40]",
+    "[x15+0x38]",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9f128",
+   "identification": "SystemHash.hash14",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x40]",
+    "[x15+0x38]",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9f37c",
+   "identification": "SystemHash.hash13",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x38]",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9f5a8",
+   "identification": "SystemHash.hash12",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x30]",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9f7ac",
+   "identification": "SystemHash.hash11",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x28]",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9f988",
+   "identification": "SystemHash.hash10",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x20]",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9fb3c",
+   "identification": "SystemHash.hash9",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x18]",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9fcc8",
+   "identification": "SystemHash.hash8",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x10]",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9fe2c",
+   "identification": "SystemHash.hash7",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x8]",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xb9ff68",
+   "identification": "SystemHash.hash6",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7",
+    "[x15+0x0]"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "[x15+0x0]",
+    "x1"
+   ]
+  },
+  {
+   "entry": "0xba007c",
+   "identification": "SystemHash.hash5",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6",
+    "x7"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "x1",
+    "x7"
+   ]
+  },
+  {
+   "entry": "0xba0168",
+   "identification": "SystemHash.hash4",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5",
+    "x6"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "x1",
+    "x6"
+   ]
+  },
+  {
+   "entry": "0xba0230",
+   "identification": "SystemHash.hash3",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3",
+    "x5"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "x1",
+    "x5"
+   ]
+  },
+  {
+   "entry": "0xba02d4",
+   "identification": "SystemHash.hash2",
+   "param_slots": [
+    "x1",
+    "x2",
+    "x3"
+   ],
+   "differential": "24/24",
+   "slots_match_sdk": true,
+   "equivalent_seeds": [
+    "x1",
+    "x3"
+   ]
+  }
+ ],
+ "others": [
+  {
+   "entry": "0x6bfda0",
+   "insns": 43,
+   "behavior": "0/24",
+   "shape": "ldp x0, x1, [x15, #0x28]; sxtw x0, w0; add x1, x1, x0, lsl #1; ldur x3, [x1, #0x17]",
+   "identification": null,
+   "stores": 3,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x6d9e6c",
+   "insns": 57,
+   "behavior": "0/24",
+   "shape": "ldr x4, [x15, #0x10]; ldur x3, [x4, #0x17]; ldp x0, x1, [x15]; sxtw x0, w0",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x6ded70",
+   "insns": 4,
+   "behavior": "0/24",
+   "shape": "ldur x0, [x1, #7]; add x2, x0, #1; stur x2, [x1, #7]; ret ",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x6ee30c",
+   "insns": 4,
+   "behavior": "0/24",
+   "shape": "orr x3, x2, #1; stur x3, [x1, #0x17]; ldur x0, [x1, #0x27]; ret ",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x6ef0c4",
+   "insns": 12,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; lsl x4, x2, #2; mov x16, #0x11",
+   "identification": null,
+   "stores": 2,
+   "frame": true,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x706374",
+   "insns": 17,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x2, #0x64; ldur x3, [x1, #7]",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 23,
+    "有store": 1
+   }
+  },
+  {
+   "entry": "0x784724",
+   "insns": 35,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; sub x2, x1, #0x7b2; mov x16, #0x16d",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0xa3055c",
+   "insns": 19,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; sub x2, x1, #1; asr x1, x2, #1",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0xc3aab8",
+   "insns": 3,
+   "behavior": "0/24",
+   "shape": "ldr x1, [x15]; ldur w0, [x1, #0xb]; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0xc54968",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, x6; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0xc89268",
+   "insns": 7,
+   "behavior": "0/24",
+   "shape": "ldur x2, [x1, #0x13]; tbz x2, #0x3f, #0xc8927c; neg x1, x2; mov x0, x1",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0xcaf650",
+   "insns": 4,
+   "behavior": "0/24",
+   "shape": "ldur x2, [x1, #0xb]; add x0, x2, #1; stur x0, [x1, #0xb]; ret ",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0xd10ec4",
+   "insns": 32,
+   "behavior": "0/24",
+   "shape": "ldr x1, [x15]; ldur w0, [x1, #3]; adds x0, x0, x0; b.eq #0xd10ed8",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0xd23184",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, #0x7fff; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0xd2322c",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, #0x7fffffff; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0xd232d0",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, #0x7f; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0xd236f0",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, #0xffffffff; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0xdf3b10",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, #0x10; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0xdf3b28",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, #2; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0xdf8dbc",
+   "insns": 8,
+   "behavior": "24/24",
+   "shape": "ldr x0, [x15]; sbfx x0, x0, #1, #0x1f; eor w0, w0, w0, asr #31; clz w0, w0",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  }
+ ],
+ "heap_required": [],
+ "generated": "2026-12-04T20:49:16",
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\autobuild_localsend\\binaries\\lib\\arm64-v8a\\libapp.so",
+  "sha256": "294d24fcfaf3dc5f9ad4b625d3029b6c7cd6749fe38e376bfc6eeb4f886cdb78",
+  "seed": 1234
+ }
+}

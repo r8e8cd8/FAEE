@@ -70,3 +70,7 @@ analysis/sandbox_billd/host_disasm.txt
 analysis/install_*.log
 # APK 可从桌面/官方渠道重新获取，不入库
 apk/*.apk
+
+# Crypto E2E / E18e 派生日志（结论 JSON 仍入库）
+unicorn_poc/crypto_out/*.log
+unicorn_poc/e20_out/localsend_e18e/*.log
