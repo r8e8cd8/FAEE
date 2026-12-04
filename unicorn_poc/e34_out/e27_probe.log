@@ -1,0 +1,350 @@
+E27 —— main body 离线驱动卡点探测 (start=0x7bf780)
+bias_app=0x7c8a913000 PP=0x7b00580080 DISP=0x7d11b5cb40 THR=0x7d11ac2000
+  同地址加载 libapp.so @0x7c8a913000 (3 个 PT_LOAD)
+  同地址加载 libflutter.so @0x7c8c348000 (3 个 PT_LOAD)
+  覆盖 FLUTTER_RW1  @0x7c8cd96970 (358032 bytes)
+  覆盖 FLUTTER_RW2  @0x7c8cdfd470 (87440 bytes)
+  映射 FLUTTER_G6620 0x7d11b0b000..0x7d11b13000 (32768 bytes)
+  映射 FLUTTER_G6620_TAG 0xb400007d11b0b000..0xb400007d11b13000 (32768 bytes)
+  映射 ISO20    0x7d11aa4000..0x7d11aac000 (32768 bytes)
+  映射 ISO20_TAG 0xb400007d11aa4000..0xb400007d11aac000 (32768 bytes)
+  DEBUG flutter 0x7c8cc218c4 bytes=01000014
+  映射 STACK    0xfff3000..0x10013000 (131072 bytes)
+  映射 PARK     0x10020000..0x10021000 (4096 bytes)
+  映射 HEAP     0x7b00000000..0x7b01000000 (16777216 bytes)
+  映射 DISPATCH 0x7d11b5c000..0x7d11b7d000 (135168 bytes)
+  映射 THR      0x7d11ac2000..0x7d11ac3000 (4096 bytes)
+  映射 NATIVE   0x7d11ab3000..0x7d11abb000 (32768 bytes)
+  映射 NATIVE_TAG 0xb400007d11ab3000..0xb400007d11abb000 (32768 bytes)
+  映射 CLASS    0x7d11b19000..0x7d11b39000 (131072 bytes)
+  映射 CLASS_TAG 0xb400007d11b19000..0xb400007d11b39000 (131072 bytes)
+  映射 THR78    0x7d11b3b000..0x7d11b43000 (32768 bytes)
+  映射 THR78_TAG 0xb400007d11b3b000..0xb400007d11b43000 (32768 bytes)
+  映射 TLS      0x7d12509000..0x7d1250b000 (8192 bytes)
+  写入 RWPTR0           @0x7d11b0b000 (32768/32768 bytes)
+  写入 RWPTR0_TAG       @0xb400007d11b0b000 (32768/32768 bytes)
+  映射 RWPTR1           page=0x7d11ab1000
+  映射 RWPTR1           page=0x7d11ab2000
+  写入 RWPTR1           @0x7d11ab1000 (32768/32768 bytes)
+  映射 RWPTR1_TAG       page=0xb400007d11ab1000
+  映射 RWPTR1_TAG       page=0xb400007d11ab2000
+  写入 RWPTR1_TAG       @0xb400007d11ab1000 (32768/32768 bytes)
+  映射 RWPTR2           page=0x7d11a08000
+  映射 RWPTR2           page=0x7d11a09000
+  映射 RWPTR2           page=0x7d11a0a000
+  映射 RWPTR2           page=0x7d11a0b000
+  映射 RWPTR2           page=0x7d11a0c000
+  映射 RWPTR2           page=0x7d11a0d000
+  映射 RWPTR2           page=0x7d11a0e000
+  映射 RWPTR2           page=0x7d11a0f000
+  写入 RWPTR2           @0x7d11a08000 (32768/32768 bytes)
+  映射 RWPTR2_TAG       page=0xb400007d11a08000
+  映射 RWPTR2_TAG       page=0xb400007d11a09000
+  映射 RWPTR2_TAG       page=0xb400007d11a0a000
+  映射 RWPTR2_TAG       page=0xb400007d11a0b000
+  映射 RWPTR2_TAG       page=0xb400007d11a0c000
+  映射 RWPTR2_TAG       page=0xb400007d11a0d000
+  映射 RWPTR2_TAG       page=0xb400007d11a0e000
+  映射 RWPTR2_TAG       page=0xb400007d11a0f000
+  写入 RWPTR2_TAG       @0xb400007d11a08000 (32768/32768 bytes)
+  映射 RWPTR3           page=0x7d11a15000
+  映射 RWPTR3           page=0x7d11a16000
+  映射 RWPTR3           page=0x7d11a17000
+  映射 RWPTR3           page=0x7d11a18000
+  映射 RWPTR3           page=0x7d11a19000
+  映射 RWPTR3           page=0x7d11a1a000
+  映射 RWPTR3           page=0x7d11a1b000
+  映射 RWPTR3           page=0x7d11a1c000
+  写入 RWPTR3           @0x7d11a15000 (32768/32768 bytes)
+  映射 RWPTR3_TAG       page=0xb400007d11a15000
+  映射 RWPTR3_TAG       page=0xb400007d11a16000
+  映射 RWPTR3_TAG       page=0xb400007d11a17000
+  映射 RWPTR3_TAG       page=0xb400007d11a18000
+  映射 RWPTR3_TAG       page=0xb400007d11a19000
+  映射 RWPTR3_TAG       page=0xb400007d11a1a000
+  映射 RWPTR3_TAG       page=0xb400007d11a1b000
+  映射 RWPTR3_TAG       page=0xb400007d11a1c000
+  写入 RWPTR3_TAG       @0xb400007d11a15000 (32768/32768 bytes)
+  映射 RWPTR4           page=0x7d11ad3000
+  映射 RWPTR4           page=0x7d11ad4000
+  映射 RWPTR4           page=0x7d11ad5000
+  映射 RWPTR4           page=0x7d11ad6000
+  映射 RWPTR4           page=0x7d11ad7000
+  映射 RWPTR4           page=0x7d11ad8000
+  映射 RWPTR4           page=0x7d11ad9000
+  映射 RWPTR4           page=0x7d11ada000
+  写入 RWPTR4           @0x7d11ad3000 (32768/32768 bytes)
+  映射 RWPTR4_TAG       page=0xb400007d11ad3000
+  映射 RWPTR4_TAG       page=0xb400007d11ad4000
+  映射 RWPTR4_TAG       page=0xb400007d11ad5000
+  映射 RWPTR4_TAG       page=0xb400007d11ad6000
+  映射 RWPTR4_TAG       page=0xb400007d11ad7000
+  映射 RWPTR4_TAG       page=0xb400007d11ad8000
+  映射 RWPTR4_TAG       page=0xb400007d11ad9000
+  映射 RWPTR4_TAG       page=0xb400007d11ada000
+  写入 RWPTR4_TAG       @0xb400007d11ad3000 (32768/32768 bytes)
+  映射 RWPTR5           page=0x7d11aca000
+  映射 RWPTR5           page=0x7d11acb000
+  映射 RWPTR5           page=0x7d11acc000
+  映射 RWPTR5           page=0x7d11acd000
+  映射 RWPTR5           page=0x7d11ace000
+  映射 RWPTR5           page=0x7d11acf000
+  映射 RWPTR5           page=0x7d11ad0000
+  映射 RWPTR5           page=0x7d11ad1000
+  写入 RWPTR5           @0x7d11aca000 (32768/32768 bytes)
+  映射 RWPTR5_TAG       page=0xb400007d11aca000
+  映射 RWPTR5_TAG       page=0xb400007d11acb000
+  映射 RWPTR5_TAG       page=0xb400007d11acc000
+  映射 RWPTR5_TAG       page=0xb400007d11acd000
+  映射 RWPTR5_TAG       page=0xb400007d11ace000
+  映射 RWPTR5_TAG       page=0xb400007d11acf000
+  映射 RWPTR5_TAG       page=0xb400007d11ad0000
+  映射 RWPTR5_TAG       page=0xb400007d11ad1000
+  写入 RWPTR5_TAG       @0xb400007d11aca000 (32768/32768 bytes)
+  映射 RWPTR6           page=0x7d11ad2000
+  写入 RWPTR6           @0x7d11acc000 (32768/32768 bytes)
+  映射 RWPTR6_TAG       page=0xb400007d11ad2000
+  写入 RWPTR6_TAG       @0xb400007d11acc000 (32768/32768 bytes)
+  映射 RWPTR7           page=0x7d11a88000
+  映射 RWPTR7           page=0x7d11a89000
+  映射 RWPTR7           page=0x7d11a8a000
+  映射 RWPTR7           page=0x7d11a8b000
+  映射 RWPTR7           page=0x7d11a8c000
+  映射 RWPTR7           page=0x7d11a8d000
+  映射 RWPTR7           page=0x7d11a8e000
+  映射 RWPTR7           page=0x7d11a8f000
+  写入 RWPTR7           @0x7d11a88000 (32768/32768 bytes)
+  映射 RWPTR7_TAG       page=0xb400007d11a88000
+  映射 RWPTR7_TAG       page=0xb400007d11a89000
+  映射 RWPTR7_TAG       page=0xb400007d11a8a000
+  映射 RWPTR7_TAG       page=0xb400007d11a8b000
+  映射 RWPTR7_TAG       page=0xb400007d11a8c000
+  映射 RWPTR7_TAG       page=0xb400007d11a8d000
+  映射 RWPTR7_TAG       page=0xb400007d11a8e000
+  映射 RWPTR7_TAG       page=0xb400007d11a8f000
+  写入 RWPTR7_TAG       @0xb400007d11a88000 (32768/32768 bytes)
+  映射 RWPTR8           page=0x7d11adb000
+  映射 RWPTR8           page=0x7d11adc000
+  映射 RWPTR8           page=0x7d11add000
+  映射 RWPTR8           page=0x7d11ade000
+  映射 RWPTR8           page=0x7d11adf000
+  映射 RWPTR8           page=0x7d11ae0000
+  映射 RWPTR8           page=0x7d11ae1000
+  写入 RWPTR8           @0x7d11ada000 (32768/32768 bytes)
+  映射 RWPTR8_TAG       page=0xb400007d11adb000
+  映射 RWPTR8_TAG       page=0xb400007d11adc000
+  映射 RWPTR8_TAG       page=0xb400007d11add000
+  映射 RWPTR8_TAG       page=0xb400007d11ade000
+  映射 RWPTR8_TAG       page=0xb400007d11adf000
+  映射 RWPTR8_TAG       page=0xb400007d11ae0000
+  映射 RWPTR8_TAG       page=0xb400007d11ae1000
+  写入 RWPTR8_TAG       @0xb400007d11ada000 (32768/32768 bytes)
+  映射 RWPTR9           page=0x7d11a20000
+  映射 RWPTR9           page=0x7d11a21000
+  映射 RWPTR9           page=0x7d11a22000
+  映射 RWPTR9           page=0x7d11a23000
+  映射 RWPTR9           page=0x7d11a24000
+  映射 RWPTR9           page=0x7d11a25000
+  映射 RWPTR9           page=0x7d11a26000
+  映射 RWPTR9           page=0x7d11a27000
+  写入 RWPTR9           @0x7d11a20000 (32768/32768 bytes)
+  映射 RWPTR9_TAG       page=0xb400007d11a20000
+  映射 RWPTR9_TAG       page=0xb400007d11a21000
+  映射 RWPTR9_TAG       page=0xb400007d11a22000
+  映射 RWPTR9_TAG       page=0xb400007d11a23000
+  映射 RWPTR9_TAG       page=0xb400007d11a24000
+  映射 RWPTR9_TAG       page=0xb400007d11a25000
+  映射 RWPTR9_TAG       page=0xb400007d11a26000
+  映射 RWPTR9_TAG       page=0xb400007d11a27000
+  写入 RWPTR9_TAG       @0xb400007d11a20000 (32768/32768 bytes)
+  映射 RWPTR10          page=0x7d11a95000
+  映射 RWPTR10          page=0x7d11a96000
+  映射 RWPTR10          page=0x7d11a97000
+  映射 RWPTR10          page=0x7d11a98000
+  映射 RWPTR10          page=0x7d11a99000
+  映射 RWPTR10          page=0x7d11a9a000
+  映射 RWPTR10          page=0x7d11a9b000
+  映射 RWPTR10          page=0x7d11a9c000
+  写入 RWPTR10          @0x7d11a95000 (32768/32768 bytes)
+  映射 RWPTR10_TAG      page=0xb400007d11a95000
+  映射 RWPTR10_TAG      page=0xb400007d11a96000
+  映射 RWPTR10_TAG      page=0xb400007d11a97000
+  映射 RWPTR10_TAG      page=0xb400007d11a98000
+  映射 RWPTR10_TAG      page=0xb400007d11a99000
+  映射 RWPTR10_TAG      page=0xb400007d11a9a000
+  映射 RWPTR10_TAG      page=0xb400007d11a9b000
+  映射 RWPTR10_TAG      page=0xb400007d11a9c000
+  写入 RWPTR10_TAG      @0xb400007d11a95000 (32768/32768 bytes)
+  映射 RWPTR11          page=0x7d11ae2000
+  写入 RWPTR11          @0x7d11adb000 (32768/32768 bytes)
+  映射 RWPTR11_TAG      page=0xb400007d11ae2000
+  写入 RWPTR11_TAG      @0xb400007d11adb000 (32768/32768 bytes)
+  映射 RWPTR12          page=0x7d11a90000
+  映射 RWPTR12          page=0x7d11a91000
+  映射 RWPTR12          page=0x7d11a92000
+  映射 RWPTR12          page=0x7d11a93000
+  映射 RWPTR12          page=0x7d11a94000
+  写入 RWPTR12          @0x7d11a8e000 (32768/32768 bytes)
+  映射 RWPTR12_TAG      page=0xb400007d11a90000
+  映射 RWPTR12_TAG      page=0xb400007d11a91000
+  映射 RWPTR12_TAG      page=0xb400007d11a92000
+  映射 RWPTR12_TAG      page=0xb400007d11a93000
+  映射 RWPTR12_TAG      page=0xb400007d11a94000
+  写入 RWPTR12_TAG      @0xb400007d11a8e000 (32768/32768 bytes)
+  映射 RWPTR13          page=0x7d11a28000
+  写入 RWPTR13          @0x7d11a21000 (32768/32768 bytes)
+  映射 RWPTR13_TAG      page=0xb400007d11a28000
+  写入 RWPTR13_TAG      @0xb400007d11a21000 (32768/32768 bytes)
+  映射 RWPTR14          page=0x7d11a1d000
+  映射 RWPTR14          page=0x7d11a1e000
+  映射 RWPTR14          page=0x7d11a1f000
+  写入 RWPTR14          @0x7d11a1d000 (32768/32768 bytes)
+  映射 RWPTR14_TAG      page=0xb400007d11a1d000
+  映射 RWPTR14_TAG      page=0xb400007d11a1e000
+  映射 RWPTR14_TAG      page=0xb400007d11a1f000
+  写入 RWPTR14_TAG      @0xb400007d11a1d000 (32768/32768 bytes)
+  映射 RWPTR15          page=0x7d11a29000
+  映射 RWPTR15          page=0x7d11a2a000
+  映射 RWPTR15          page=0x7d11a2b000
+  映射 RWPTR15          page=0x7d11a2c000
+  映射 RWPTR15          page=0x7d11a2d000
+  映射 RWPTR15          page=0x7d11a2e000
+  写入 RWPTR15          @0x7d11a27000 (32768/32768 bytes)
+  映射 RWPTR15_TAG      page=0xb400007d11a29000
+  映射 RWPTR15_TAG      page=0xb400007d11a2a000
+  映射 RWPTR15_TAG      page=0xb400007d11a2b000
+  映射 RWPTR15_TAG      page=0xb400007d11a2c000
+  映射 RWPTR15_TAG      page=0xb400007d11a2d000
+  映射 RWPTR15_TAG      page=0xb400007d11a2e000
+  写入 RWPTR15_TAG      @0xb400007d11a27000 (32768/32768 bytes)
+  映射 RWPTR16          page=0x7d11ae3000
+  映射 RWPTR16          page=0x7d11ae4000
+  写入 RWPTR16          @0x7d11add000 (32768/32768 bytes)
+  映射 RWPTR16_TAG      page=0xb400007d11ae3000
+  映射 RWPTR16_TAG      page=0xb400007d11ae4000
+  写入 RWPTR16_TAG      @0xb400007d11add000 (32768/32768 bytes)
+  映射 RWPTR17          page=0x7d11a9d000
+  映射 RWPTR17          page=0x7d11a9e000
+  映射 RWPTR17          page=0x7d11a9f000
+  映射 RWPTR17          page=0x7d11aa0000
+  映射 RWPTR17          page=0x7d11aa1000
+  映射 RWPTR17          page=0x7d11aa2000
+  写入 RWPTR17          @0x7d11a9b000 (32768/32768 bytes)
+  映射 RWPTR17_TAG      page=0xb400007d11a9d000
+  映射 RWPTR17_TAG      page=0xb400007d11a9e000
+  映射 RWPTR17_TAG      page=0xb400007d11a9f000
+  映射 RWPTR17_TAG      page=0xb400007d11aa0000
+  映射 RWPTR17_TAG      page=0xb400007d11aa1000
+  映射 RWPTR17_TAG      page=0xb400007d11aa2000
+  写入 RWPTR17_TAG      @0xb400007d11a9b000 (32768/32768 bytes)
+  映射 RWPTR18          page=0x7d11aa3000
+  写入 RWPTR18          @0x7d11a9c000 (32768/32768 bytes)
+  映射 RWPTR18_TAG      page=0xb400007d11aa3000
+  写入 RWPTR18_TAG      @0xb400007d11a9c000 (32768/32768 bytes)
+  映射 RWPTR19          page=0x7d11b09000
+  映射 RWPTR19          page=0x7d11b0a000
+  写入 RWPTR19          @0x7d11b09000 (32768/32768 bytes)
+  映射 RWPTR19_TAG      page=0xb400007d11b09000
+  映射 RWPTR19_TAG      page=0xb400007d11b0a000
+  写入 RWPTR19_TAG      @0xb400007d11b09000 (32768/32768 bytes)
+  写入 RWPTR20          @0x7d11b0a000 (32768/32768 bytes)
+  写入 RWPTR20_TAG      @0xb400007d11b0a000 (32768/32768 bytes)
+  映射 RWPTR21          page=0x7d11a11000
+  映射 RWPTR21          page=0x7d11a12000
+  映射 RWPTR21          page=0x7d11a13000
+  映射 RWPTR21          page=0x7d11a14000
+  写入 RWPTR21          @0x7d11a11000 (32768/32768 bytes)
+  映射 RWPTR21_TAG      page=0xb400007d11a11000
+  映射 RWPTR21_TAG      page=0xb400007d11a12000
+  映射 RWPTR21_TAG      page=0xb400007d11a13000
+  映射 RWPTR21_TAG      page=0xb400007d11a14000
+  写入 RWPTR21_TAG      @0xb400007d11a11000 (32768/32768 bytes)
+  映射 RWPTR22          page=0x7d11ac5000
+  映射 RWPTR22          page=0x7d11ac6000
+  映射 RWPTR22          page=0x7d11ac7000
+  映射 RWPTR22          page=0x7d11ac8000
+  映射 RWPTR22          page=0x7d11ac9000
+  写入 RWPTR22          @0x7d11ac5000 (32768/32768 bytes)
+  映射 RWPTR22_TAG      page=0xb400007d11ac5000
+  映射 RWPTR22_TAG      page=0xb400007d11ac6000
+  映射 RWPTR22_TAG      page=0xb400007d11ac7000
+  映射 RWPTR22_TAG      page=0xb400007d11ac8000
+  映射 RWPTR22_TAG      page=0xb400007d11ac9000
+  写入 RWPTR22_TAG      @0xb400007d11ac5000 (32768/32768 bytes)
+  映射 RWPTR23          page=0x7d11a10000
+  写入 RWPTR23          @0x7d11a09000 (32768/32768 bytes)
+  映射 RWPTR23_TAG      page=0xb400007d11a10000
+  写入 RWPTR23_TAG      @0xb400007d11a09000 (32768/32768 bytes)
+  映射 RWPTR24          page=0x7d11a04000
+  映射 RWPTR24          page=0x7d11a05000
+  映射 RWPTR24          page=0x7d11a06000
+  映射 RWPTR24          page=0x7d11a07000
+  写入 RWPTR24          @0x7d11a04000 (32768/32768 bytes)
+  映射 RWPTR24_TAG      page=0xb400007d11a04000
+  映射 RWPTR24_TAG      page=0xb400007d11a05000
+  映射 RWPTR24_TAG      page=0xb400007d11a06000
+  映射 RWPTR24_TAG      page=0xb400007d11a07000
+  写入 RWPTR24_TAG      @0xb400007d11a04000 (32768/32768 bytes)
+  写入 RWPTR25          @0x7d11a9a000 (32768/32768 bytes)
+  写入 RWPTR25_TAG      @0xb400007d11a9a000 (32768/32768 bytes)
+  映射 RWPTR26          page=0x7d11aae000
+  映射 RWPTR26          page=0x7d11aaf000
+  映射 RWPTR26          page=0x7d11ab0000
+  写入 RWPTR26          @0x7d11aae000 (32768/32768 bytes)
+  映射 RWPTR26_TAG      page=0xb400007d11aae000
+  映射 RWPTR26_TAG      page=0xb400007d11aaf000
+  映射 RWPTR26_TAG      page=0xb400007d11ab0000
+  写入 RWPTR26_TAG      @0xb400007d11aae000 (32768/32768 bytes)
+  映射 RWPTR27          page=0x7d11aad000
+  写入 RWPTR27          @0x7d11aad000 (32768/32768 bytes)
+  映射 RWPTR27_TAG      page=0xb400007d11aad000
+  写入 RWPTR27_TAG      @0xb400007d11aad000 (32768/32768 bytes)
+  映射 RWPTR28          page=0x7d11aef000
+  映射 RWPTR28          page=0x7d11af0000
+  映射 RWPTR28          page=0x7d11af1000
+  映射 RWPTR28          page=0x7d11af2000
+  映射 RWPTR28          page=0x7d11af3000
+  映射 RWPTR28          page=0x7d11af4000
+  映射 RWPTR28          page=0x7d11af5000
+  映射 RWPTR28          page=0x7d11af6000
+  写入 RWPTR28          @0x7d11aef000 (32768/32768 bytes)
+  映射 RWPTR28_TAG      page=0xb400007d11aef000
+  映射 RWPTR28_TAG      page=0xb400007d11af0000
+  映射 RWPTR28_TAG      page=0xb400007d11af1000
+  映射 RWPTR28_TAG      page=0xb400007d11af2000
+  映射 RWPTR28_TAG      page=0xb400007d11af3000
+  映射 RWPTR28_TAG      page=0xb400007d11af4000
+  映射 RWPTR28_TAG      page=0xb400007d11af5000
+  映射 RWPTR28_TAG      page=0xb400007d11af6000
+  写入 RWPTR28_TAG      @0xb400007d11aef000 (32768/32768 bytes)
+DEBUG zero x0 prev_pc=0x7c8afca1f0 cur_pc=0x7c8afca1f4 old=0x2
+DEBUG va=0x7b8380 x0=0x7b00008301 x2=0x7b0050c441 x28=0x80000007b x30=0x7c8afca230
+DEBUG va=0x7b8384 x0=0x375501 x2=0x7b0050c441 x28=0x80000007b x30=0x7c8afca230
+DEBUG va=0x7b8388 x0=0x7b00375501 x2=0x7b0050c441 x28=0x80000007b x30=0x7c8afca230
+DEBUG zero x1 prev_pc=0x7c8affbe44 cur_pc=0x7c8affbe48 old=0x7b00680419
+DEBUG blr target=0x7c8cc218c4 bytes=01000014
+DEBUG zero x8 prev_pc=0x7c8cc21ad8 cur_pc=0x7c8cc21adc old=0x1
+DEBUG zero x8 prev_pc=0x7c8cc21b10 cur_pc=0x7c8cc21b14 old=0x7d11ac26e8
+DEBUG zero x9 prev_pc=0x7c8cc21b18 cur_pc=0x7c8cc21b1c old=0x8
+DEBUG zero x0 prev_pc=0x7c8cc81ff8 cur_pc=0x7c8cc81ffc old=0x100027d8
+DEBUG zero x9 prev_pc=0x7c8cc82094 cur_pc=0x7c8cc82098 old=0x7c8cde4190
+DEBUG zero x1 prev_pc=0x7c8cc21c00 cur_pc=0x7c8cc21c04 old=0x7c8cc21a98
+DEBUG zero x0 prev_pc=0x7c8cb8c22c cur_pc=0x7c8cb8c230 old=0x10002808
+DEBUG zero x0 prev_pc=0x7c8cb8c22c cur_pc=0x7c8cb8c230 old=0x10002808
+DEBUG zero x0 prev_pc=0x7c8cb8c22c cur_pc=0x7c8cb8c230 old=0x10002848
+DEBUG zero x0 prev_pc=0x7c8cb8c22c cur_pc=0x7c8cb8c230 old=0x10002848
+DEBUG zero x8 prev_pc=0x7c8cc70770 cur_pc=0x7c8cc70774 old=0xb400007d11aa5e00
+DEBUG zero x0 prev_pc=0x7c8cc814e4 cur_pc=0x7c8cc814e8 old=0x7b00008081
+DEBUG zero x8 prev_pc=0x7c8cc70770 cur_pc=0x7c8cc70774 old=0xb400007d11aa5e00
+DEBUG zero x9 prev_pc=0x7c8cc21c74 cur_pc=0x7c8cc21c78 old=0x7b00008081
+INJECT 0x8D9CD0 [x8+0x37] @0x7b000080b8 = 0x7b00390441
+DEBUG zero x9 prev_pc=0x7c8cbd1078 cur_pc=0x7c8cbd107c old=0x4
+INJECT 0x8D9CDC [x0+8] @0x10002968 = 0x7b00390441
+DEBUG trap_pc regs x0=0x10002960 x1=0x7b00390441 x8=0x7b00390440 x9=0x7b00390441 x19=0x7c8cdfe000 x20=0x10002908 x25=0x10002908 x28=0x80000007b
+DEBUG zero x9 prev_pc=0x7c8cc21cec cur_pc=0x7c8cc21cf0 old=0x7b00390441
+
+=== 结果 ===
+已执行指令数=648, 末条 PC=0x7c8cc21d30, 结束 PC=0x7c8cc21d30
+UcError=Invalid memory read (UC_ERR_READ_UNMAPPED)
+首个内存事件={"kind": "READ_UNMAPPED", "access": 19, "addr": 523986010147, "size": 4, "pc": 534937476400, "region": "unknown", "pc_region": "libflutter", "regs": {"x0": "0x10002908", "x1": "0x7a00000000", "x8": "0x7a00000000", "x9": "0x79ffffffff", "x19": "0x7c8cdfe000", "x20": "0x10002908", "x25": "0x10002908", "x28": "0x80000007b"}}
+末条指令=None

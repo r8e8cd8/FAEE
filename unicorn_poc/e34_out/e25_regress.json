@@ -1,0 +1,148 @@
+{
+  "experiment": "E25: 真机 PP/dispatch/THR 快照反序列化 + 真实机器码闭环",
+  "time": "2026-12-04T17:09:00",
+  "verdict": "PASS",
+  "passed": 9,
+  "total": 9,
+  "input": {
+    "libapp": "analysis/autobuild/binaries/lib/arm64-v8a/libapp.so",
+    "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+    "snap_dir": "unicorn_poc/e29_out/fresh_snap"
+  },
+  "meta": {
+    "schema": "e25.snapshot/v1",
+    "bias_app": 484661121024,
+    "bias_flutter": 484745469952,
+    "heap_base": 476741369856,
+    "closure": 476745386641,
+    "entry_vaddr": 4024008,
+    "x21_raw": 12970367413755694016,
+    "x21_untag": 486928665536,
+    "x26_raw": 12970367413755060224,
+    "x26_untag": 486928031744,
+    "x27_raw": 476747137152,
+    "x27_untag": 476747137152,
+    "x15_sp": 549127548928,
+    "len_pp": 131072,
+    "snap_pc": null,
+    "snap_stack_base": null,
+    "snap_stack_len": null,
+    "len_dispatch": 131072,
+    "len_thr": 2048,
+    "thr670_raw": null,
+    "thr670_untag": null,
+    "native_base": null,
+    "native_len": null,
+    "cls670_raw": null,
+    "cls670_untag": null,
+    "class_base": null,
+    "class_len": null,
+    "thr78_raw": null,
+    "thr78_untag": null,
+    "native3_base": null,
+    "native3_len": null,
+    "tls_base": null,
+    "tls_page": null,
+    "tls_len": null,
+    "flutter_rw1_vaddr": null,
+    "flutter_rw1_len": null,
+    "flutter_rw2_vaddr": null,
+    "flutter_rw2_len": null,
+    "flutter_g6620_raw": null,
+    "flutter_g6620_untag": null,
+    "flutter_g6620_base": null,
+    "flutter_g6620_len": null,
+    "iso20_raw": null,
+    "iso20_untag": null,
+    "iso20_base": null,
+    "iso20_len": null,
+    "full_regs": {},
+    "rwptrs": []
+  },
+  "checks": {
+    "schema_v1": true,
+    "snapshot_sizes": true,
+    "pp_covers_getters": true,
+    "dispatch_covers_cid": true,
+    "pp_bytes_match": true,
+    "dispatch_bytes_match": true,
+    "thr_bytes_match": true,
+    "pp_getters_all": true,
+    "dispatch_all": true
+  },
+  "pp_getters": [
+    {
+      "getter": "0x2bde10",
+      "slot": "0x6f0059c128",
+      "want": "0x6f00466531",
+      "got": "0x6f00466531",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x2eeb48",
+      "slot": "0x6f0059c5c8",
+      "want": "0x6f001bcdc1",
+      "got": "0x6f001bcdc1",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x65ecf8",
+      "slot": "0x6f0058ca68",
+      "want": "0x6f0045cfc1",
+      "got": "0x6f0045cfc1",
+      "err": null,
+      "ok": true
+    },
+    {
+      "getter": "0x6609f0",
+      "slot": "0x6f0058c478",
+      "want": "0x6f004605a1",
+      "got": "0x6f004605a1",
+      "err": null,
+      "ok": true
+    }
+  ],
+  "dispatch": [
+    {
+      "cid": "0x0",
+      "index": "0xd72",
+      "want_target": "0x70d8897cbc",
+      "hit": true,
+      "hits": [
+        "0x70d8897cbc"
+      ],
+      "err": null,
+      "ok": true
+    },
+    {
+      "cid": "0x5e",
+      "index": "0xdd0",
+      "want_target": "0x70d888adb0",
+      "hit": true,
+      "hits": [
+        "0x70d888adb0"
+      ],
+      "err": null,
+      "ok": true
+    },
+    {
+      "cid": "0x64",
+      "index": "0xdd6",
+      "want_target": "0x70d86f7c74",
+      "hit": true,
+      "hits": [
+        "0x70d86f7c74"
+      ],
+      "err": null,
+      "ok": true
+    }
+  ],
+  "limits": [
+    "快照来自单台设备单次 isolate;PP 引用对象的传递闭包由 E26 补齐,未做跨设备重定位",
+    "dispatch 验证只到 blr 命中真实表项地址,未展开目标函数体",
+    "THR+0x48 栈检查阈值在验证时写 0 以走快路径,其余 THR 字段原样来自快照",
+    "断点捕获修改了 libapp.so 入口 4 字节并已恢复;未使用 Frida/root/ptrace"
+  ]
+}

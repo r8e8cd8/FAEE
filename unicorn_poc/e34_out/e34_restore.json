@@ -1,0 +1,86 @@
+{
+  "experiment": "E34: 卡点现场精确恢复回放",
+  "time": "2026-12-04T17:06:00",
+  "verdict": "RESTORED_AND_PROGRESSED",
+  "setup": {
+    "snap_pc": "0x7df2c28cec",
+    "snap_stack_base": "0x7feea4d410",
+    "heap_span": "0x1000000",
+    "max_insns": 20000
+  },
+  "trap_regs": {
+    "x0": "0x7feea4d9d0",
+    "x1": "0x7c00390441",
+    "x2": "0x7",
+    "x3": "0x4832",
+    "x4": "0x4c2560",
+    "x5": "0x7df2c28a98",
+    "x6": "0x2",
+    "x7": "0xa",
+    "x8": "0x7c00390440",
+    "x9": "0x7c00390441",
+    "x10": "0x7df2e12a40",
+    "x11": "0x0",
+    "x12": "0xb400007e7850cb80",
+    "x13": "0x7c002fdff0",
+    "x14": "0x7c00000000",
+    "x15": "0x1",
+    "x16": "0x1",
+    "x17": "0x4832",
+    "x18": "0x7e7916c000",
+    "x19": "0x7df2e05000",
+    "x20": "0x7feea4d978",
+    "x21": "0x7feea4d8b8",
+    "x22": "0x7c00008081",
+    "x23": "0x7feea4d9d0",
+    "x24": "0x0",
+    "x25": "0x7feea4d978",
+    "x26": "0xb400007e784c2000",
+    "x27": "0x7e78edb008",
+    "x28": "0x80000007c",
+    "x29": "0x7feea4dea0",
+    "x30": "0x7df2c28cd8"
+  },
+  "execution": {
+    "insns": 41,
+    "last_pc": "0x7df2c28d30",
+    "uc_error": "Invalid memory read (UC_ERR_READ_UNMAPPED)"
+  },
+  "first_error": {
+    "kind": "READ_UNMAPPED",
+    "access": 19,
+    "addr": 528280977443,
+    "size": 4,
+    "pc": 540943748400,
+    "regs": {
+      "x0": "0x7feea4d978",
+      "x1": "0x7b00000000",
+      "x8": "0x7b00000000",
+      "x9": "0x7affffffff",
+      "x15": "0x1",
+      "x29": "0x7feea4dea0"
+    }
+  },
+  "mem_events": [
+    {
+      "kind": "READ_UNMAPPED",
+      "access": 19,
+      "addr": 528280977443,
+      "size": 4,
+      "pc": 540943748400,
+      "regs": {
+        "x0": "0x7feea4d978",
+        "x1": "0x7b00000000",
+        "x8": "0x7b00000000",
+        "x9": "0x7affffffff",
+        "x15": "0x1",
+        "x29": "0x7feea4dea0"
+      }
+    }
+  ],
+  "limits": [
+    "本实验从真机 libflutter+0x8D9CEC 卡点现场恢复,不是从 body 入口端到端",
+    "现场快照含 0x2000 栈窗口;更深层栈帧/新分配对象未覆盖时会在下一个卡点停下",
+    "验证的是'断点现场离线恢复并继续执行'能力,非整函数 truth 对照"
+  ]
+}

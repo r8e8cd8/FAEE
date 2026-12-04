@@ -64,6 +64,8 @@ def parse_meta(path):
         x26_raw=hx("x26_raw"), x26_untag=hx("x26_untag"),
         x27_raw=hx("x27_raw"), x27_untag=hx("x27_untag"),
         x15_sp=hx("x15_sp"), len_pp=hx("len_pp"),
+        snap_pc=hx("snap_pc"), snap_stack_base=hx("snap_stack_base"),
+        snap_stack_len=hx("snap_stack_len"),
         len_dispatch=hx("len_dispatch"), len_thr=hx("len_thr"),
         thr670_raw=hx("thr670_raw"), thr670_untag=hx("thr670_untag"),
         native_base=hx("native_base"), native_len=hx("native_len"),

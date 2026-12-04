@@ -1081,9 +1081,58 @@ static sigjmp_buf* g_snap_jmp = NULL;
 static volatile uintptr_t g_snap_regs[4] = {0,0,0,0};
 static volatile uintptr_t g_snap_all[31] = {0};
 static volatile uintptr_t g_tpidr_el0 = 0;
+/* E34: 卡点现场栈窗口。handler 里不能用 dump_span_zeros(会 fwrite),
+ * 但 g_regs/maps 已解析,可直接逐 16B 读进静态 buffer,siglongjmp 后落盘。 */
+#define SNAP_STACK_LEN 0x2000
+static unsigned char g_snap_stack[SNAP_STACK_LEN];
+static uintptr_t g_snap_stack_base = 0;
+static uintptr_t g_snap_pc = 0;
+/* E34: 卡点寄存器指向的堆对象窗口。x9/x1/x8 常指向 heap 内 Dart 对象,
+ * handler 里按 g_heap_base 判定并 dump 各自 ±0x100 窗口,落盘供回放重建。 */
+static uintptr_t g_heap_base = 0;
+#define SNAP_HEAPOBJ_LEN 0x300
+static unsigned char g_snap_heapobjs[31][SNAP_HEAPOBJ_LEN];
+static uintptr_t g_snap_heapobj_bases[31];
+static size_t g_snap_heapobj_count = 0;
 static void snap_trap_handler(int sig, siginfo_t* si, void* uc) {
     ucontext_t* c = (ucontext_t*)uc;
+    g_snap_pc = (uintptr_t)c->uc_mcontext.pc;
     for (int i = 0; i < 31; i++) g_snap_all[i] = (uintptr_t)c->uc_mcontext.regs[i];
+    /* E34: dump 物理 SP 附近的栈窗口,偏移 -0x400..+0x1C00。
+     * 真机卡点 x0 常指向 SP+0x1c0 附近的栈对象(e.g. trap_meta x0-sp=0x1c0)。 */
+    {
+        uintptr_t sp = (uintptr_t)c->uc_mcontext.sp;
+        g_snap_stack_base = sp - 0x400;
+        unsigned char zero[16] = {0};
+        for (size_t off = 0; off < SNAP_STACK_LEN; off += 16) {
+            uintptr_t a = g_snap_stack_base + off;
+            const unsigned char* src =
+                (is_readable(a) && is_readable(a + 15))
+                ? (const unsigned char*)a : zero;
+            for (int j = 0; j < 16; j++) g_snap_stack[off + j] = src[j];
+        }
+        /* E34: 对每个落在 heap 内的寄存器值, dump 一个对象窗口 */
+        g_snap_heapobj_count = 0;
+        if (g_heap_base) {
+            for (int i = 0; i < 31 && g_snap_heapobj_count < 31; i++) {
+                uintptr_t raw = g_snap_all[i];
+                uintptr_t obj = raw & 0x00FFFFFFFFFFFFFFULL;  /* 去 MTE tag */
+                if (!raw || obj < g_heap_base || obj >= g_heap_base + 0x100000000ULL) continue;
+                uintptr_t base = obj - 0x100;   /* 对象起点前留 0x100 */
+                if (!is_readable(base) || !is_readable(base + SNAP_HEAPOBJ_LEN - 1)) continue;
+                for (size_t off = 0; off < SNAP_HEAPOBJ_LEN; off += 16) {
+                    uintptr_t a = base + off;
+                    const unsigned char* src =
+                        (is_readable(a) && is_readable(a + 15))
+                        ? (const unsigned char*)a : zero;
+                    for (int j = 0; j < 16; j++)
+                        g_snap_heapobjs[g_snap_heapobj_count][off + j] = src[j];
+                }
+                g_snap_heapobj_bases[g_snap_heapobj_count] = base;
+                g_snap_heapobj_count++;
+            }
+        }
+    }
     /* libruntime 的 Dart_Thread::Current() 走 mrs TPIDR_EL0。
      * ucontext 不含该系统寄存器,在信号处理器所在线程直接读。 */
     uintptr_t tls = 0;
@@ -2115,6 +2164,7 @@ int main(int argc, char** argv) {
         }
 
         /* step 2: 在入口写 brk #0,保存原 4 字节 */
+        g_heap_base = hb;  /* E34: handler 内按此判定寄存器是否指向 heap */
         uint32_t orig_insn = *(volatile uint32_t*)func_entry;
         uintptr_t page = func_entry & ~((uintptr_t)4095);
         if (mprotect((void*)page, 4096, PROT_READ|PROT_WRITE|PROT_EXEC) != 0) {
@@ -2129,6 +2179,8 @@ int main(int argc, char** argv) {
         g_snap_regs[0]=g_snap_regs[1]=g_snap_regs[2]=g_snap_regs[3]=0;
         for (int i = 0; i < 31; i++) g_snap_all[i] = 0;
         g_tpidr_el0 = 0;
+        g_snap_stack_base = 0;
+        g_snap_pc = 0;
         struct sigaction sa; memset(&sa,0,sizeof(sa));
         sa.sa_sigaction = snap_trap_handler;
         sa.sa_flags = SA_SIGINFO | SA_NODEFER;
@@ -2202,6 +2254,22 @@ int main(int argc, char** argv) {
         printf("[E25SNAP] REG x21(DISPATCH)=0x%lx x26(THR)=0x%lx x27(PP)=0x%lx x15(SP)=0x%lx\n",
                (unsigned long)g_snap_regs[0], (unsigned long)g_snap_regs[1],
                (unsigned long)g_snap_regs[2], (unsigned long)g_snap_regs[3]);
+
+        /* E34: 落盘卡点现场栈窗口(含 PC 与 full regs 一并进 meta) */
+        if (g_snap_stack_base) {
+            char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_stack.bin",dir);
+            FILE* fp=fopen(fpath,"wb");
+            if(fp){ fwrite(g_snap_stack,1,SNAP_STACK_LEN,fp); fclose(fp);
+                    printf("[E25SNAP] WROTE %s base=0x%lx len=0x%x\n",
+                           fpath,(unsigned long)g_snap_stack_base,SNAP_STACK_LEN); }
+        }
+        /* E34: 卡点寄存器指向的堆对象窗口 */
+        for (size_t k = 0; k < g_snap_heapobj_count; k++) {
+            char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_hobj%02d.bin",dir,(int)k);
+            FILE* fp=fopen(fpath,"wb");
+            if(fp){ fwrite(g_snap_heapobjs[k],1,SNAP_HEAPOBJ_LEN,fp); fclose(fp); }
+        }
+        printf("[E25SNAP] E34 heapobj_count=%zu\n", g_snap_heapobj_count);
 
         /* step 4: dump 三块内存 —— 原始值 + 去 tag 后可读地址,写二进制快照文件 */
         /* x21/x26 是 Android heap tagged pointer(0xb4..),去高字节才可 /proc/self/maps 命中 */
@@ -2439,6 +2507,14 @@ int main(int argc, char** argv) {
                 fprintf(fp,"x26_raw=0x%lx\nx26_untag=0x%lx\n",(unsigned long)raw[2],(unsigned long)bases[2]);
                 fprintf(fp,"x27_raw=0x%lx\nx27_untag=0x%lx\n",(unsigned long)raw[0],(unsigned long)bases[0]);
                 fprintf(fp,"x15_sp=0x%lx\n",(unsigned long)g_snap_regs[3]);
+                /* E34: 卡点现场 PC + 栈窗口,供从 trap 精确恢复回放 */
+                fprintf(fp,"snap_pc=0x%lx\nsnap_stack_base=0x%lx\nsnap_stack_len=0x%x\n",
+                        (unsigned long)g_snap_pc, (unsigned long)g_snap_stack_base,
+                        g_snap_stack_base ? SNAP_STACK_LEN : 0);
+                fprintf(fp,"heapobj_count=%zu\n", g_snap_heapobj_count);
+                for (size_t k = 0; k < g_snap_heapobj_count; k++)
+                    fprintf(fp,"hobj%02d_base=0x%lx\n", (int)k,
+                            (unsigned long)g_snap_heapobj_bases[k]);
                 for (int i = 0; i < 31; i++)
                     fprintf(fp,"full_x%d=0x%lx\n", i, (unsigned long)g_snap_all[i]);
                 fprintf(fp,"len_pp=0x%zx\nlen_dispatch=0x%zx\nlen_thr=0x%zx\n",

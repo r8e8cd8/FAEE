@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""E34 —— 从真机卡点现场(PC + 全寄存器 + 栈窗口 + 全快照)精确恢复回放。
+
+与 E27 从 body 入口用合成栈跑 603 条不同,E34 用 faee_probe 在同一次真机
+运行的 libflutter+0x8D9CEC 下断现场:
+  - snap_pc: 卡点 PC(brk 处,真机 x9 已加载 [x0+8] 的有效堆对象)
+  - full_x0..x30: 卡点全部通用寄存器(原样写回)
+  - e25_stack.bin: 物理 SP-0x400..+0x1C00 的真实栈窗口(同地址映射)
+  - E25/E26 其余段: PP/dispatch/THR/TLS/libflutter RW/native 闭包(同地址)
+
+这样绕过"从 body 入口重建动态栈对象"的不可能任务,直接验证 FAEE 的核心
+能力:给定任意真机断点现场快照,离线精确恢复并继续单步/执行。
+
+用法:
+  py -3.12 unicorn_poc/e34_trap_restore.py \
+      analysis/autobuild/binaries/lib/arm64-v8a/libapp.so \
+      --libflutter analysis/autobuild/binaries/lib/arm64-v8a/libflutter.so \
+      --snap unicorn_poc/e34_out/trap_snap \
+      --out unicorn_poc/e34_out/e34_restore.json --debug
+"""
+import argparse
+import datetime
+import json
+import os
+import struct
+import sys
+
+from unicorn import (Uc, UcError, UC_HOOK_CODE, UC_HOOK_MEM_INVALID,
+                     UC_ARCH_ARM64, UC_MODE_ARM, UC_MEM_READ_UNMAPPED,
+                     UC_MEM_WRITE_UNMAPPED, UC_MEM_FETCH_UNMAPPED,
+                     UC_MEM_READ_PROT, UC_MEM_WRITE_PROT, UC_MEM_FETCH_PROT,
+                     UC_PROT_READ, UC_PROT_WRITE, UC_PROT_EXEC)
+from unicorn import arm64_const as AC
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from e16_elf_loader import Elf64, Logger, PT_LOAD
+from e25_snapshot import (PARK, STACK, REG, align_page, load_native,
+                          map_at, parse_meta)
+
+PC = AC.UC_ARM64_REG_PC
+HEAP_SPAN = 0x100000000
+
+
+def write_snapshot_region(uc, base, blob, log, label):
+    if not blob or base is None:
+        return
+    written = 0
+    for off in range(0, len(blob), 0x1000):
+        addr = base + off
+        chunk = blob[off:off + 0x1000]
+        try:
+            uc.mem_read(addr, 1)
+        except UcError:
+            try:
+                uc.mem_map(align_page(addr), 0x1000,
+                           UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC)
+                log("  映射 %-16s page=0x%x" % (label, align_page(addr)))
+            except UcError:
+                pass
+        try:
+            uc.mem_write(addr, chunk)
+            written += len(chunk)
+        except UcError:
+            pass
+    log("  写入 %-16s @0x%x (%d/%d bytes)" % (
+        label, base, written, len(blob)))
+
+
+def main():
+    ap = argparse.ArgumentParser(description="E34 卡点现场精确恢复回放")
+    ap.add_argument("libapp")
+    ap.add_argument("--libflutter", default="")
+    ap.add_argument("--snap", required=True)
+    ap.add_argument("--out", default="unicorn_poc/e34_out/e34_restore.json")
+    ap.add_argument("--max-insns", type=int, default=20000)
+    ap.add_argument("--heap-span", type=int, default=16777216)
+    ap.add_argument("--debug", action="store_true")
+    args = ap.parse_args()
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    log = Logger(os.path.join(os.path.dirname(args.out), "e34_restore.log"))
+
+    meta = parse_meta(os.path.join(args.snap, "e25_meta.txt"))
+    if not meta.get("snap_pc") or not meta.get("snap_stack_base"):
+        print("FAIL: 快照缺少 snap_pc/snap_stack_base(需 E34 版探针重抓)")
+        return 1
+    pp = open(os.path.join(args.snap, "e25_pp.bin"), "rb").read()
+    disp = open(os.path.join(args.snap, "e25_dispatch.bin"), "rb").read()
+    thr = open(os.path.join(args.snap, "e25_thr.bin"), "rb").read()
+    stack = open(os.path.join(args.snap, "e25_stack.bin"), "rb").read()
+    def rb(name):
+        p = os.path.join(args.snap, name)
+        return open(p, "rb").read() if os.path.exists(p) else None
+    native, native2, native3 = rb("e25_native.bin"), rb("e25_native2.bin"), rb("e25_native3.bin")
+    tls, rw1, rw2 = rb("e25_tls.bin"), rb("e25_flutter_rw1.bin"), rb("e25_flutter_rw2.bin")
+    fg6620, iso20 = rb("e25_flutter_g6620.bin"), rb("e25_iso20.bin")
+    rwptr_blobs = [(base, rb("e25_rwptr%02d.bin" % i))
+                   for i, (base, length) in enumerate(meta.get("rwptrs", []))]
+    rwptr_blobs = [(b, blob) for b, blob in rwptr_blobs if blob]
+    # E34: 卡点寄存器指向的堆对象窗口(含 x9 目标)。用原始文件路径解析,
+    # 不依赖 parse_meta(它不认识 hobj* 字段)。
+    heapobj_blobs = []
+    import re as _re
+    for k, v in meta.get("raw", {}).items() if isinstance(meta.get("raw"), dict) else []:
+        m = _re.match(r"hobj(\d+)_base", k)
+        if m:
+            heapobj_blobs.append((v, rb("e25_hobj%02d.bin" % int(m.group(1)))))
+    if not heapobj_blobs:
+        # 直接从 meta.txt 文本解析
+        for line in open(os.path.join(args.snap, "e25_meta.txt"), encoding="utf-8"):
+            line = line.strip()
+            m = _re.match(r"hobj(\d+)_base=0x([0-9a-fA-F]+)", line)
+            if m:
+                heapobj_blobs.append((int(m.group(2), 16),
+                                      rb("e25_hobj%02d.bin" % int(m.group(1)))))
+    heapobj_blobs = [(b, blob) for b, blob in heapobj_blobs if blob]
+
+    data = open(args.libapp, "rb").read()
+    elf = Elf64(data)
+    bias = meta["bias_app"]
+    start = meta["snap_pc"]
+
+    log("E34 —— 卡点现场精确恢复 (snap_pc=0x%x)" % start)
+    log("bias_app=0x%x bias_flutter=0x%x heap=0x%x" % (
+        bias, meta["bias_flutter"], meta["heap_base"]))
+    log("x0=0x%x x9=0x%x x15=0x%x stack_base=0x%x" % (
+        meta["full_regs"].get(0, 0), meta["full_regs"].get(9, 0),
+        meta["full_regs"].get(15, 0), meta["snap_stack_base"]))
+
+    uc, _ = load_native(elf, bias, log, label="libapp.so")
+    if args.libflutter and meta.get("bias_flutter"):
+        fdata = open(args.libflutter, "rb").read()
+        load_native(Elf64(fdata), meta["bias_flutter"], log, uc=uc, label="libflutter.so")
+        for label, blob, vaddr in (
+                ("FLUTTER_RW1", rw1, meta.get("flutter_rw1_vaddr")),
+                ("FLUTTER_RW2", rw2, meta.get("flutter_rw2_vaddr"))):
+            if blob and vaddr is not None:
+                uc.mem_write(meta["bias_flutter"] + vaddr, blob)
+                log("  覆盖 %-12s @0x%x (%d bytes)" % (
+                    label, meta["bias_flutter"] + vaddr, len(blob)))
+        if fg6620 and meta.get("flutter_g6620_base"):
+            gb = meta["flutter_g6620_base"]
+            map_at(uc, gb, len(fg6620), log, "FLUTTER_G6620")
+            uc.mem_write(gb, fg6620)
+            map_at(uc, gb | 0xB400000000000000, len(fg6620), log, "FLUTTER_G6620_TAG")
+            uc.mem_write(gb | 0xB400000000000000, fg6620)
+        if iso20 and meta.get("iso20_base"):
+            ib = meta["iso20_base"]
+            map_at(uc, ib, len(iso20), log, "ISO20")
+            uc.mem_write(ib, iso20)
+            map_at(uc, ib | 0xB400000000000000, len(iso20), log, "ISO20_TAG")
+            uc.mem_write(ib | 0xB400000000000000, iso20)
+
+    # 物理 SP 栈窗口(真机地址,同地址映射),必须足够覆盖 snap_stack_base..+len
+    map_at(uc, align_page(meta["snap_stack_base"]) - 0x1000,
+           (meta["snap_stack_len"] + 0x3000) & ~0xFFF, log, "STACK_TRAP")
+    uc.mem_write(meta["snap_stack_base"], stack)
+    log("  写入 STACK_TRAP @0x%x (%d bytes)" % (meta["snap_stack_base"], len(stack)))
+    # 兼容旧脚本里 blr 落点 PARK
+    map_at(uc, align_page(PARK), 0x1000, log, "PARK")
+
+    hb = meta["heap_base"]
+    map_at(uc, hb, args.heap_span, log, "HEAP")
+    # E34: 写回卡点寄存器指向的堆对象窗口(覆盖零页)
+    for i, (base, blob) in enumerate(heapobj_blobs):
+        try:
+            uc.mem_write(base, blob)
+            log("  写入 HOBJ%-2d @0x%x (%d bytes)" % (i, base, len(blob)))
+        except UcError as e:
+            log("  写入 HOBJ%-2d @0x%x 失败: %s" % (i, base, e))
+    # 卡点位于 libflutter C++ helper,x21/x27 已被复用(x21=栈,x27=TLS),
+    # e25snap 抓到的 pp/dispatch 不是真表 —— 原样保留 trap 寄存器,只补 THR。
+    map_at(uc, meta["x26_untag"], len(thr), log, "THR")
+    uc.mem_write(meta["x26_untag"], thr)
+    # 兼容:若 x21/x27 指向已映射区(真表地址),仍写入以供深层 Dart 代码使用;
+    # 卡点现场它们是栈/TLS,写入会失败,忽略即可。
+    for b, blob, label in ((meta["x27_untag"], pp, "PP"),
+                           (meta["x21_untag"], disp, "DISPATCH")):
+        if b and b != meta["x26_untag"]:
+            try:
+                uc.mem_write(b, blob)
+                log("  写入 %-10s @0x%x (兼容路径)" % (label, b))
+            except UcError:
+                pass
+    if native and meta.get("native_base") and meta.get("thr670_untag"):
+        raw = meta["native_base"] | 0xB400000000000000
+        for b in (meta["native_base"], raw):
+            map_at(uc, b, len(native), log, "NATIVE")
+            uc.mem_write(b, native)
+    if native2 and meta.get("class_base") and meta.get("cls670_untag"):
+        raw = meta["class_base"] | 0xB400000000000000
+        for b in (meta["class_base"], raw):
+            map_at(uc, b, len(native2), log, "CLASS")
+            uc.mem_write(b, native2)
+    if native3 and meta.get("native3_base") and meta.get("thr78_untag"):
+        raw = meta["native3_base"] | 0xB400000000000000
+        for b in (meta["native3_base"], raw):
+            map_at(uc, b, len(native3), log, "THR78")
+            uc.mem_write(b, native3)
+    if tls and meta.get("tls_base"):
+        tp = meta["tls_page"] or align_page(meta["tls_base"])
+        map_at(uc, tp, len(tls), log, "TLS")
+        uc.mem_write(tp, tls)
+        uc.reg_write(AC.UC_ARM64_REG_TPIDR_EL0, meta["tls_base"])
+    for i, (base, blob) in enumerate(rwptr_blobs):
+        write_snapshot_region(uc, base, blob, log, "RWPTR%d" % i)
+        write_snapshot_region(uc, base | 0xB400000000000000, blob,
+                              log, "RWPTR%d_TAG" % i)
+
+    # --- 现场:全部通用寄存器原样写回(卡点 x9 已加载有效对象) ---
+    for name, r in REG.items():
+        uc.reg_write(r, 0xA000 + int(name[1:]))
+    for i, val in meta.get("full_regs", {}).items():
+        uc.reg_write(REG["x%d" % i], val)
+    # 真机 trap x15=1 是 C++ 临时值,不是 Dart SP;Dart SP 用物理 sp(已由栈窗口映射地址体现)。
+    # 卡点代码全用 [sp,#imm]/[x29],故物理 sp 必须是真机 trap 时的 sp。
+    # snap_stack_base = sp - 0x400, 栈窗口在 handler 里按 sp 捕获。
+    uc.reg_write(AC.UC_ARM64_REG_SP, meta["snap_stack_base"] + 0x400)
+
+    trace, mem_events = [], []
+    first_error = {"kind": None}
+
+    def on_code(uc_, addr, size, user):
+        if args.debug and addr == start:
+            log("DEBUG start_pc regs " + " ".join(
+                "%s=0x%x" % (n, uc_.reg_read(REG[n]))
+                for n in ("x0", "x1", "x8", "x9", "x15", "x29")))
+            try:
+                log("DEBUG [x0+8]=0x%x" % struct.unpack(
+                    "<Q", uc_.mem_read(uc_.reg_read(REG["x0"]) + 8, 8))[0])
+            except UcError as e:
+                log("DEBUG [x0+8] unmapped: %s" % e)
+        if len(trace) < args.max_insns:
+            trace.append(addr)
+        if len(trace) >= args.max_insns:
+            try:
+                uc_.emu_stop()
+            except Exception:
+                pass
+
+    def on_mem_invalid(uc_, access, addr, size, value, user):
+        kind = {
+            UC_MEM_READ_UNMAPPED: "READ_UNMAPPED",
+            UC_MEM_WRITE_UNMAPPED: "WRITE_UNMAPPED",
+            UC_MEM_FETCH_UNMAPPED: "FETCH_UNMAPPED",
+            UC_MEM_READ_PROT: "READ_PROT",
+            UC_MEM_WRITE_PROT: "WRITE_PROT",
+            UC_MEM_FETCH_PROT: "FETCH_PROT",
+        }.get(access, str(access))
+        pc_ = trace[-1] if trace else 0
+        ev = dict(kind=kind, access=access, addr=addr, size=size, pc=pc_,
+                  regs={n: hex(uc_.reg_read(REG[n]))
+                        for n in ("x0", "x1", "x8", "x9", "x15", "x29")})
+        mem_events.append(ev)
+        if first_error["kind"] is None:
+            first_error.update(ev)
+        return False
+
+    uc.hook_add(UC_HOOK_CODE, on_code)
+    uc.hook_add(UC_HOOK_MEM_INVALID, on_mem_invalid)
+    err = None
+    try:
+        uc.emu_start(start, PARK, count=args.max_insns)
+    except UcError as e:
+        err = str(e)
+
+    last_pc = trace[-1] if trace else None
+    log("")
+    log("=== 结果 ===")
+    log("已执行指令数=%d, 末条 PC=0x%x" % (len(trace), last_pc or 0))
+    log("UcError=%s" % err)
+    log("首个内存事件=%s" % (json.dumps(first_error, ensure_ascii=False)
+                            if first_error["kind"] else "无"))
+    verdict = "RESTORED_AND_PROGRESSED" if len(trace) > 1 else "STALLED"
+    report = dict(
+        experiment="E34: 卡点现场精确恢复回放",
+        time=datetime.datetime.now().isoformat(timespec="seconds"),
+        verdict=verdict,
+        setup=dict(snap_pc=hex(start), snap_stack_base=hex(meta["snap_stack_base"]),
+                   heap_span=hex(args.heap_span), max_insns=args.max_insns),
+        trap_regs={("x%d" % i): hex(v) for i, v in meta["full_regs"].items()},
+        execution=dict(insns=len(trace), last_pc=hex(last_pc) if last_pc else None,
+                       uc_error=err),
+        first_error=first_error if first_error["kind"] else None,
+        mem_events=mem_events[:12],
+        limits=[
+            "本实验从真机 libflutter+0x8D9CEC 卡点现场恢复,不是从 body 入口端到端",
+            "现场快照含 0x2000 栈窗口;更深层栈帧/新分配对象未覆盖时会在下一个卡点停下",
+            "验证的是'断点现场离线恢复并继续执行'能力,非整函数 truth 对照",
+        ])
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+    print("RESTORED verdict=%s insns=%d last_pc=%s err=%s first_err=%s" % (
+        verdict, len(trace), hex(last_pc) if last_pc else None, err,
+        first_error.get("kind")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

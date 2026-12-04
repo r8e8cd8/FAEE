@@ -99,6 +99,9 @@ def main():
     ap.add_argument("--heap-span", type=int, default=0,
                     help="堆映射长度；0=用 e26 max_end，非 0=为 Dart 分配游标预留增长空间")
     ap.add_argument("--debug", action="store_true", help="打印关键 PC/寄存器调试行")
+    ap.add_argument("--inject-fork", action="store_true",
+                    help="E34 探测性诊断:在 0x8D9CDC 注入真机观测到的 [x0+8]/[x8+0x37] 值。"
+                         "注意这是探测,不是真机快照,不得作为验收证据")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     log = Logger(os.path.join(os.path.dirname(args.out), "e27_probe.log"))
@@ -267,6 +270,25 @@ def main():
             except UcError as e:
                 b = "unmapped:%s" % e
             log("DEBUG blr target=0x%x bytes=%s" % (t, b))
+        # E34 探测性注入:真机卡点现场 trap_meta.txt: x1=0x7d00390441,
+        # 相对 heap_base=0x7d00000000 偏移 0x390441;0x8d9cd0 的 ldur x1,[x8,#0x37]
+        # 在回放读到 null(日志 DEBUG zero x1 old=0x7b00008081)。这里在关键 PC
+        # 命中时把真机观测值写回,纯粹用于定位"补上后下一个缺口在哪",非真机快照。
+        if args.inject_fork and meta.get("bias_flutter"):
+            bf = meta["bias_flutter"]
+            hb = gmeta["heap_base"]
+            if addr == bf + 0x8D9CD0:   # ldur x1,[x8,#0x37]
+                x8 = uc_.reg_read(REG["x8"])
+                if x8:
+                    uc_.mem_write(x8 + 0x37, struct.pack("<Q", (hb + 0x390441) | 1))
+                    log("INJECT 0x8D9CD0 [x8+0x37] @0x%x = 0x%x" % (
+                        x8 + 0x37, (hb + 0x390441) | 1))
+            if addr == bf + 0x8D9CDC:   # ldr x9,[x0,#8]
+                x0 = uc_.reg_read(REG["x0"])
+                if x0:
+                    uc_.mem_write(x0 + 8, struct.pack("<Q", hb + 0x390441))
+                    log("INJECT 0x8D9CDC [x0+8] @0x%x = 0x%x" % (
+                        x0 + 8, hb + 0x390441))
         if len(trace) < args.max_insns:
             trace.append(addr)
         if len(trace) >= args.max_insns:
