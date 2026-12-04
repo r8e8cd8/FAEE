@@ -7,7 +7,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Tests](https://img.shields.io/badge/tests-41%2F41-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-arm64--v8a-lightgrey)
-![Version](https://img.shields.io/badge/version-v1.1.0-blue)
+![Version](https://img.shields.io/badge/version-v1.2.0-blue)
 
 # flutter-aot-inspector
 
@@ -52,7 +52,7 @@ passed: True · deploy ok · dump ok · decode ok · replay ok
 
 > **First time?** Read [`docs/QUICKSTART.md`](flutter-aot-inspector/docs/QUICKSTART.md) — environment setup, NDK detection, and the full steps to analyze your own app. Core features have zero third-party Python dependencies; the optional sandbox replay stage uses `unicorn`.
 
-**Current version v1.1.0** · See [Limitations](#limitations) below and [`CHANGELOG.md`](flutter-aot-inspector/CHANGELOG.md) for the support matrix and known limitations.
+**Current version v1.2.0** · See [Limitations](#limitations) below and [`CHANGELOG.md`](flutter-aot-inspector/CHANGELOG.md) for the support matrix and known limitations.
 
 ---
 
@@ -347,7 +347,7 @@ The second app is not required to have full invocation capability (E15 only requ
 - Platform: only arm64-v8a / single device (Seeker, Android 16) tested; multi-ABI / multi-device unverified.
 - Dynamic layer: only LocalSend 3.11.5 and BilldDesk 3.10.8 completed the startup chain; Dart 3.0.6/3.7.2/3.14.0 are static-recognition only.
 - 3.14.0: structurally unsupported (missing libapp.so + vm_isolate/null_sentinel refactor), not worked around by fabrication.
-- Capability limits: named arguments unsupported, getter receiver untested, regexp flag cross-version limited, second app full invocation untested.
+- Capability limits: named arguments unsupported, getter receiver untested; second app (LocalSend) supports discovery, real truth capture and snapshot replay, but **not** end-to-end truth on JIT/runtime-generated code (E38 boundary); see `docs/POSITIONING.md` §8–§10.
 - See `CHANGELOG.md` and `flutter-aot-inspector/docs/E16_VERSION_MATRIX.md`.
 
 ---

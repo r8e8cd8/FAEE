@@ -5,6 +5,24 @@
 
 ---
 
+## v1.2.0 — 2026-12-04（FAEE-Unidbg 完整框架）
+
+将 U1–U8 验收成果与 E30–E38 真机/离线实验整合进可发布版本，并明确 JIT 方法边界。
+
+### 新增与验收
+
+- **U1–U8 全部完成**：ARM64 独立执行、Flutter SO 加载、真实 Dart 对象恢复、真实函数执行、参数/返回值校验、断点单步、调用链/内存追踪、静态分析联动；验收文档见 `docs/U*_ACCEPTANCE.md`。
+- **E30 金标准**：真机 E25/E26 完整快照现场驱动 LocalSend `ddg` wrapper，与真机 truth **18/18 逐值一致**。
+- **E34–E37 断点恢复**：卡点现场寄存器/栈/对象窗口 dump 与离线恢复，推进到 **6151 条**；大区 bulk 预映射把 32/64MB ISO 映射从分钟级降到秒级。
+- **调试器与对象观察**：`FaeeDebugger`、断点管理、调用跟踪、内存查看、寄存器快照、Dart 对象 viewer；Maven **32/32**。
+- **版本隔离**：`gen_probe_config.py` 从符号表自动生成 `faee_probe_config.h`，BilldDesk 3.10.8 / LocalSend 3.11.5 双 Profile 共存，不再写死 App 地址。
+
+### 已知边界（发布必须声明）
+
+- **E38**：Dart JIT 按运行时 profile 动态生成，含 JIT 的长函数**不能用一次快照离线端到端重放**。端到端 truth 只承诺 AOT 静态代码函数；JIT 函数走「真机断点现场恢复 → 离线重放 → 需要时回真机再抓」的迭代调试。
+- **U9 未完成**：LocalSend 第二 App 的函数发现、真机 truth（`_parseEntry` 四字段）、现场抓取和 118080 条离线推进已打通，但返回对象与真值不一致；AOT 函数体/wrapper 直接调用亦落入 `ThrowExceptionHelper → StackFrameIterator`，受同一运行时边界限制。不宣称第二 App 端到端通过。
+- 回归：E25 9/9、E26 7/7、E30 18/18、Maven 32/32。
+
 ## v1.1.1 — 2026-12-03（sandbox 真机验证修复）
 
 v1.1.0 首次真机全链验证暴露三个问题，均已修复并在设备上复验通过：

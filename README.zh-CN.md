@@ -7,7 +7,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Tests](https://img.shields.io/badge/tests-41%2F41-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-arm64--v8a-lightgrey)
-![Version](https://img.shields.io/badge/version-v1.1.0-blue)
+![Version](https://img.shields.io/badge/version-v1.2.0-blue)
 
 # flutter-aot-inspector
 
@@ -46,7 +46,7 @@ environment ok · discover ok · signature ok · capability ok · execute ok · 
 > **第一次使用？** 先读 [`docs/QUICKSTART.md`](flutter-aot-inspector/docs/QUICKSTART.md)——从环境准备、NDK 探测到
 > 分析自己 App 的完整步骤，零 Python 三方依赖，照做即可跑通。
 
-**当前版本 v1.1.0** · 支持矩阵与已知限制见下方 [Limitations](#limitations) 与 [`CHANGELOG.md`](flutter-aot-inspector/CHANGELOG.md)。
+**当前版本 v1.2.0** · 支持矩阵与已知限制见下方 [Limitations](#limitations) 与 [`CHANGELOG.md`](flutter-aot-inspector/CHANGELOG.md)。
 
 ---
 
@@ -339,7 +339,7 @@ common (L0)
 - 平台：仅 arm64-v8a / 单设备（Seeker, Android 16）实测；多 ABI/多设备未验证。
 - 动态层：仅 LocalSend 3.11.5 与 BilldDesk 3.10.8 完成启动链；Dart 3.0.6/3.7.2/3.14.0 只做静态识别。
 - 3.14.0：结构性不支持（缺配套 libapp.so + vm_isolate/null_sentinel 重构），未伪造绕过。
-- 能力限制：命名参数 unsupported、getter receiver untested、regexp flag 跨版本 limited、第二 App 完整调用能力 untested。
+- 能力限制：命名参数不支持、getter receiver 未测；第二 App（LocalSend）已支持函数发现、真机 truth 采集与快照回放，但**不支持**含 JIT/运行期生成代码的端到端 truth（E38 边界），详见 `docs/POSITIONING.md` §8–§10。
 - 详见 `CHANGELOG.md` 与 `flutter-aot-inspector/docs/E16_VERSION_MATRIX.md`。
 
 ---

@@ -96,3 +96,9 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 - **真机证据**：LocalSend 侧 `e9closure` 扫出 478 行/204 个 App 私有函数；`e9invoke _parseEntry 's:feat: add dark mode'` 取得真机字段 truth（category=0、scopes=[]、breaking=0、text="add dark mode"）；`e25snap` 在 `_parseEntry` 入口抓到完整现场（PP/dispatch/THR/32MB heap/64MB ISO/Dart SP 栈窗口）。
 - **离线进展**：同一现场在 Unicorn 上恢复并推进到 118080 条指令（期间补齐 x15 栈窗口、向下 ISO 窗口、tagged 别名、LSE flag、SVC CPU 兼容）。
 - **未达成**：返回值解码与真机 truth 不一致；该路径进入运行期生成的 JIT/原生代码，与 E38 的方法边界一致。因此 U9 的「第二 App 端到端 truth」仍标记为进行中，不宣称通过；金标准仍是 E30 的 ddg 18/18。
+
+## 十、U9 直接调用尝试与发布口径（v1.2.0）
+
+为避免 `Dart_InvokeClosure` wrapper 及其运行期生成代码，本轮在 `e34_trap_restore.py` 中增加了 AOT 直接调用模式（`--direct-entry-vaddr` / `--direct-x0` / `--direct-x1` / `--direct-arg-on-stack`），并补上 `FLAG_interpret_irregexp` 设置、`ThrowExceptionHelper` 捕获 hook 与执行尾迹记录。对 `_parseEntry` 的 AOT 函数体（`0xbb4c14`）和 wrapper（`0xbb4be4`）分别直调，均落入 `dart::ThrowExceptionHelper` → `dart::StackFrameIterator::NextFrame()`，最终因假栈帧上的野指针读失败；没有取得真机 truth。这与 E38 的结论一致：缺口不在参数传递或寄存器恢复，而在离线快照无法复现运行期生成代码与异常/栈展开所需的 VM 状态。
+
+因此 v1.2.0 的发布口径是：**宣称已具备跨版本快照恢复、断点现场离线执行、真实 AOT 静态代码函数端到端 truth（E30 18/18）和完整的调试器能力；不宣称含 JIT 的任意 Dart 长函数可一次快照端到端重放，也不宣称 U9 第二 App 端到端 truth 通过。**

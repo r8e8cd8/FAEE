@@ -587,3 +587,5 @@ PP getter 解析结果：
 - 抓现场：新增 x15(Dart SP) 栈窗口、向下 ISO 窗口、32MB heap、版本化 LSE flag 元数据、`s:` 实参支持。
 - 回放：扩展 `e34_trap_restore.py` 的返回停靠/返回值解码/truth 对照/SVC 兼容，推进 118080 条指令后返回值仍与 truth 不符（进入 JIT/原生代码），按 E38 边界如实标记 U9 未通过。
 - 回归：E25 9/9、E26 7/7、E30 18/18、Maven 32/32。
+- 追加：AOT 函数体/wrapper 直接调用模式与 irregexp flag、throw hook 均已实现；`_parseEntry` 直调仍落入 ThrowExceptionHelper → StackFrameIterator，U9 端到端 truth 不通过，按 E38 边界记录。
+- U10：v1.2.0 发布文档已整理（README/CHANGELOG/ROADMAP/POSITIONING），本地提交，不推送、不建远端 tag。

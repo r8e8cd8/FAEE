@@ -104,7 +104,9 @@ def main():
     ap.add_argument("--iso-dump", action="store_true",
                     help="加载 e25_iso_full.bin(16MB isolate 邻近区),覆盖 GOT 重定位目标")
     ap.add_argument("--no-lse", action="store_true",
-                    help="清除 libflutter+0xab751c 的 LSE feature flag,让 casl 走 ldxr/stxr 兼容路径")
+                    help="清除 libflutter LSE feature flag,让 casl 走 ldxr/stxr 兼容路径")
+    ap.add_argument("--irregexp", action="store_true",
+                    help="把 FLAG_interpret_irregexp 置 1(LocalSend 3.11.5: libflutter+0xaf5170),避免 RegExp JIT")
     ap.add_argument("--stop-at-return", action="store_true",
                     help="执行到现场 x30(函数返回地址)就停下,便于读取返回值")
     ap.add_argument("--decode-result", action="store_true",
@@ -115,6 +117,16 @@ def main():
                     help="逗号分隔的 PC 十六进制列表：运行前把这些 svc 改成 nop(需先由一次探测运行定位)")
     ap.add_argument("--svc-zero", action="store_true",
                     help="把运行期生成的 svc 系统调用改为 nop 并令 x0=0；仅用于 CPU 兼容，日志逐次记录")
+    ap.add_argument("--direct-entry-vaddr", default="",
+                    help="U9: 跳过卡点现场,直接从 libapp 内指定 AOT vaddr 开始(十六进制,如 bb4c14)")
+    ap.add_argument("--direct-x0", default="",
+                    help="U9: direct 模式下写入 x0(context) 的十六进制值")
+    ap.add_argument("--direct-x1", default="",
+                    help="U9: direct 模式下写入 x1 的十六进制实参(如 tagged String 指针)")
+    ap.add_argument("--direct-stack", default="0x7000002000",
+                    help="U9: direct 模式使用的零页栈地址(默认 0x7000002000)")
+    ap.add_argument("--direct-arg-on-stack", action="store_true",
+                    help="U9: 把 --direct-x1 同时写到 [x15],供 Dart wrapper 从栈取参")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
@@ -336,13 +348,60 @@ def main():
     # snap_stack_base = sp - 0x400, 栈窗口在 handler 里按 sp 捕获。
     uc.reg_write(AC.UC_ARM64_REG_SP, meta["snap_stack_base"] + 0x400)
 
+    # U9: 直接调用模式——不回放卡点现场,用真机快照的运行时表 + 新栈 + 指定实参
+    # 从 AOT 函数体入口起跑,避开 Dart_InvokeClosure 的 wrapper/JIT 路径。
+    if args.direct_entry_vaddr:
+        vaddr = int(args.direct_entry_vaddr, 16)
+        start = bias + vaddr
+        dstack = int(args.direct_stack, 16)
+        map_at(uc, align_page(dstack) - 0x1000, 0x20000, log, "STACK_DIRECT")
+        uc.mem_write(dstack, b"\x00" * 0x1000)
+        if args.direct_arg_on_stack and args.direct_x1:
+            uc.mem_write(dstack, struct.pack("<Q", int(args.direct_x1, 16)))
+        # 以真机 trap 现场为基线(保留 x9/x19 等 C++ 辅助函数依赖的寄存器),
+        # 再覆盖调用专用的少数寄存器；不能全部置哑值。
+        for i, val in meta.get("full_regs", {}).items():
+            uc.reg_write(REG["x%d" % i], val)
+        uc.reg_write(REG["x0"], int(args.direct_x0, 16) if args.direct_x0 else 0xA000)
+        if args.direct_x1:
+            uc.reg_write(REG["x1"], int(args.direct_x1, 16))
+        uc.reg_write(REG["x15"], dstack)
+        uc.reg_write(AC.UC_ARM64_REG_SP, dstack)
+        uc.reg_write(REG["x30"], PARK)
+        uc.reg_write(REG["x21"], meta["x21_untag"])
+        uc.reg_write(REG["x26"], meta["x26_untag"] | 0xB400000000000000)
+        uc.reg_write(REG["x27"], meta["x27_untag"])
+        uc.reg_write(REG["x22"], hb | 1)
+        uc.reg_write(REG["x28"], 0x800000000 | (hb >> 32))
+        if tls and meta.get("tls_base"):
+            uc.reg_write(AC.UC_ARM64_REG_TPIDR_EL0, meta["tls_base"])
+        ret_addr = 0  # emu_start(until=PARK) 负责停止
+        log("U9 DIRECT: start=0x%x (vaddr=0x%x) x1=0x%x x15=0x%x" % (
+            start, vaddr, uc.reg_read(REG["x1"]), dstack))
+
     trace, mem_events = [], []
     first_error = {"kind": None}
-    ret_addr = meta["full_regs"].get(30, 0) if args.stop_at_return else 0
+    ret_addr = (0 if args.direct_entry_vaddr else
+                meta["full_regs"].get(30, 0) if args.stop_at_return else 0)
 
     svc_hits = []
+    throw_addr = (meta["bias_flutter"] + 0x8EB0DC
+                  if args.direct_entry_vaddr and args.debug else 0)
 
     def on_code(uc_, addr, size, user):
+        if throw_addr and addr == throw_addr:
+            try:
+                dump = []
+                for i in range(0, 9):
+                    dump.append("x%d=0x%x" % (i, uc_.reg_read(REG["x%d" % i])))
+                log("U9 THROW " + " ".join(dump))
+                for i in (1, 2):
+                    p = uc_.reg_read(REG["x%d" % i]) & 0x00FFFFFFFFFFFFFE
+                    if p > 0x10000:
+                        log("U9 THROW x%d mem@0x%x: %s" %
+                            (i, p, bytes(uc_.mem_read(p, 0x40)).hex(" ")))
+            except (UcError, TypeError):
+                pass
         if ret_addr and addr == ret_addr and len(trace) > 0:
             uc_.emu_stop()
             return
@@ -403,6 +462,17 @@ def main():
         except UcError as e:
             log("E36 清 LSE flag 失败: %s" % e)
 
+    if args.irregexp and meta.get("bias_flutter"):
+        # LocalSend 3.11.5 的 FLAG_interpret_irregexp；真机 truth 也是在
+        # FAEE_IRREGEXP=1 下取得的，离线回放必须保持同一 VM 配置。
+        flag_addr = meta["bias_flutter"] + 0xAF5170
+        try:
+            uc.mem_write(flag_addr, b"\x01")
+            log("U9 置 FLAG_interpret_irregexp @0x%x, readback=0x%x" %
+                (flag_addr, uc.mem_read(flag_addr, 1)[0]))
+        except UcError as e:
+            log("U9 置 irregexp flag 失败: %s" % e)
+
     if args.patch_svc:
         for token in args.patch_svc.split(","):
             token = token.strip()
@@ -433,10 +503,31 @@ def main():
                 return None
             return ((meta["heap_base"] | (c & 0xFFFFFFFF)) - 1) & 0xFFFFFFFFFFFFFFFF
 
+        def u64(addr):
+            return struct.unpack("<Q", uc.mem_read(addr, 8))[0]
+
         x0 = uc.reg_read(REG["x0"]) & 0x00FFFFFFFFFFFFFF
         obj = x0 - 1
         result = dict(return_ptr=hex(uc.reg_read(REG["x0"])),
                       obj=hex(obj) if obj >= 0 else None)
+        # U9 调试：记录 x0 指向区域的原始字节与可能的 handle 链，用于判定
+        # Dart_Handle / 原始 Dart 对象 / 中间包装对象的区别。
+        try:
+            result["raw_obj_hex"] = bytes(uc.mem_read(x0 & ~1, 0x40)).hex(" ")
+            chain = []
+            result["handle_chain"] = chain
+            p = x0 & ~1
+            for _ in range(8):
+                hdr = u32(p)
+                nxt = u64(p + 8)
+                chain.append(dict(addr=hex(p), header=hex(hdr),
+                                  cid=(hdr >> 12) & 0xFFFFF, next=hex(nxt)))
+                if not nxt or nxt == p:
+                    break
+                p = nxt
+            result["handle_chain"] = chain
+        except (UcError, struct.error):
+            pass
         try:
             result["cid"] = (u32(obj) >> 12) & 0xFFFFF
             cat = untag_compressed(u32(obj + 0x08))
@@ -446,9 +537,15 @@ def main():
             result["category"] = dict(ptr=hex(cat or 0),
                                       cid=(u32(cat) >> 12) & 0xFFFFF if cat else None,
                                       value=u32(cat + 0x08) if cat else None)
+            if cat:
+                result["category_raw"] = bytes(uc.mem_read(cat, 0x30)).hex(" ")
+                result["category_words"] = [hex(u32(cat + i))
+                                            for i in range(0, 0x20, 4)]
             result["scopes"] = dict(ptr=hex(scopes or 0),
                                     cid=(u32(scopes) >> 12) & 0xFFFFF if scopes else None,
                                     length=u32(scopes + 0x0c) >> 1 if scopes else None)
+            if scopes:
+                result["scopes_raw"] = bytes(uc.mem_read(scopes, 0x30)).hex(" ")
             result["breaking"] = dict(ptr=hex(breaking or 0),
                                       cid=(u32(breaking) >> 12) & 0xFFFFF if breaking else None,
                                       value=uc.mem_read(breaking + 0x08, 1)[0] if breaking else None)
@@ -501,7 +598,8 @@ def main():
                    heap_span=hex(args.heap_span), max_insns=args.max_insns),
         trap_regs={("x%d" % i): hex(v) for i, v in meta["full_regs"].items()},
         execution=dict(insns=len(trace), last_pc=hex(last_pc) if last_pc else None,
-                       uc_error=err),
+                       uc_error=err,
+                       trace_tail=[hex(x) for x in trace[-80:]]),
         result=result,
         svc_hits=svc_hits,
         first_error=first_error if first_error["kind"] else None,

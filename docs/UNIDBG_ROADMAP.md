@@ -30,7 +30,7 @@ Unidbg 侧（本路线图 U1–U10）**全部未开始**：
 | U7 调用链与内存追踪 | ✅（2026-12-04，docs/U6_ACCEPTANCE.md；BL/BLR/RET 调用树 + 内存 hexdump/diff/读写跟踪） |
 | U8 静态分析联动 | ✅（2026-12-04，docs/U8_ACCEPTANCE.md；Blutter/DAE/AOTopsy 产物导入 + 地址定位 + 断点） |
 | U9 第二个 Flutter App 通过 | 🔶 进行中：LocalSend 3.11.5 版本隔离/真机发现/快照回放链路已通；端到端 truth 受 JIT 边界限制未达成 |
-| U10 发布完整 FAEE | ⬜ |
+| U10 发布完整 FAEE | 🔶 进行中：v1.2.0 发布文档已整理，未推送/未建远端 tag |
 
 > 注意：U3/U4 的「验收对象」是 Unidbg 侧结果，现有 FAEE（Unicorn/真机）已完成的功能不直接抵扣 U 里程碑，只能作为输入复用（Dump 格式、对象解析、函数发现结果）。
 
