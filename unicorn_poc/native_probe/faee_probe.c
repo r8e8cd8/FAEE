@@ -36,49 +36,11 @@
 #include <sys/mman.h>
 
 #include "dart_api_3.11.5.h"
+#include "faee_probe_config.h"
 
 /* ---------------- VM API 符号表（load_bias + st_value） ---------------- */
 static const struct { const char* name; uintptr_t value; } VM_SYMS[] = {
-    { "Dart_Initialize", 0x9eb23c },
-    { "Dart_CreateIsolateGroup", 0x9ecb3c },
-    { "Dart_CurrentIsolate", 0x9ed7cc },
-    { "Dart_EnterIsolate", 0x9ed8f8 },
-    { "Dart_ExitIsolate", 0x9eda4c },
-    { "Dart_ShutdownIsolate", 0x9ed394 },
-    { "Dart_EnterScope", 0x9ef27c },
-    { "Dart_ExitScope", 0x9ef4dc },
-    { "Dart_IsolateMakeRunnable", 0x9edb60 },
-    { "Dart_Invoke", 0x9fb04c },
-    { "Dart_LookupLibrary", 0xa00cfc },
-    { "Dart_RootLibrary", 0x9ff478 },
-    { "Dart_LibraryUrl", 0xa008c8 },
-    { "Dart_GetClass", 0x9ff768 },
-    { "Dart_NewStringFromCString", 0x9f3278 },
-    { "Dart_NewInteger", 0x9f1fc8 },
-    { "Dart_NewBoolean", 0x9f2ebc },
-    { "Dart_StringToCString", 0x9f3bf0 },
-    { "Dart_IntegerToInt64", 0x9f2794 },
-    { "Dart_BooleanValue", 0x9f2f40 },
-    { "Dart_IsError", 0x9e698c },
-    { "Dart_GetError", 0x9e7458 },
-    { "Dart_IsNull", 0x9ef7e0 },
-    { "Dart_IsString", 0x9f0388 },
-    { "Dart_IsInteger", 0x9effac },
-    /* Dart_IsLibrary @0xa21c18（st_value，由 libflutter.so 离线反汇编定位）：
-     *   a21d10 ldr x8,[x19]           <- Dart_Handle 是"指向单 ObjectPtr 槽的指针"
-     *   a21d20 ldur x8,[x8,#-0x1]     <- 对象头 tags 在 tagged_ptr-1
-     *   a21d24 and  x8,x8,#0xfffff000 <- ClassIdTag bits[12..31]
-     *   a21d28 cmp  x8,#0xd,lsl #12   <- kLibraryCid == 13
-     *   a21d2c cset w19,eq
-     * 其冷路径 a21de4 mov w8,#0x9ad = 源码行 2477
-     *   (dart_api_impl.cc:2475 Dart_IsLibrary / 2477 CHECK_ISOLATE_GROUP)。 */
-    { "Dart_IsLibrary", 0x9f0914 },
-    { "Dart_GetField", 0x9fc014 },
-    { "Dart_InvokeClosure", 0x9fb994 },
-    { "Dart_NewList", 0x9f4668 },
-    { "Dart_ToString", 0x9e907c },
-    { "Dart_IsList", 0x9f0578 },
-    { "Dart_ListLength", 0x9f4dd0 },
+    FAEE_VM_SYMS_ENTRIES
 };
 enum {
     S_INIT=0, S_CREATE_ISO, S_CUR_ISO, S_ENTER_ISO, S_EXIT_ISO, S_SHUTDOWN_ISO,
@@ -91,26 +53,23 @@ enum {
 #define VM_SYMS_N (sizeof(VM_SYMS)/sizeof(VM_SYMS[0]))
 
 static const struct { const char* name; uintptr_t value; } APP_SYMS[] = {
-    { "_kDartVmSnapshotData", 0x340 },
-    { "_kDartVmSnapshotInstructions", 0x210000 },
-    { "_kDartIsolateSnapshotData", 0x4ac0 },
-    { "_kDartIsolateSnapshotInstructions", 0x226940 },
+    FAEE_APP_SYMS_ENTRIES
 };
 enum { A_VM_DATA=0, A_VM_INSTR, A_ISO_DATA, A_ISO_INSTR };
 
-static const uint8_t DART_INIT_FIRST32[32] = {0xfe,0x4f,0xbf,0xa9,0x00,0x03,0x00,0xb4,0x08,0x00,0x40,0xb9,0x1f,0x25,0x00,0x71,0x21,0x03,0x00,0x54,0xf3,0x03,0x00,0xaa,0xc2,0x06,0x00,0xd0,0x42,0x60,0x19,0x91};
-static const uintptr_t FLAGS_INITIALIZED_ADDR = 0xac4014;
+static const uint8_t DART_INIT_FIRST32[32] = FAEE_DART_INIT_FIRST32;
+static const uintptr_t FLAGS_INITIALIZED_ADDR = FAEE_FLAGS_INITIALIZED_ADDR;
 /* FLAG_precompiled_mode（runtime/vm/flags.cc 全局，bool）：
  * 引擎 DartVM 初始化时置 1；FAEE 手动置 1。E4 根因（LLDB 实证）：
  * 值为 0 时 NativeEntry::LinkNativeCall 走非 AOT 分支，不跳过 stub 帧，
  * 拿到 stub 的 Code（function_=null）→ Function::Owner() 解引用 null → SIGSEGV */
-static const uintptr_t FLAG_PRECOMPILED_MODE_ADDR = 0xabdae0;
+static const uintptr_t FLAG_PRECOMPILED_MODE_ADDR = FAEE_FLAG_PRECOMPILED_MODE_ADDR;
 /* E12: FLAG_interpret_irregexp（BSS +0xaf5170，llvm-nm 于 libflutter_symbols.so 定位）
  * 源码 object.cc:27610：if (!FLAG_interpret_irregexp) 才走 CreateSpecializedFunction 循环。
  * 置 1 后 RegExp 走解释执行路径，规避 AOT 下
  *   regexp.cc:5549 CreateSpecializedFunction -> object.cc:9223 CreateNameArray UNREACHABLE。
  * 通过环境变量 FAEE_IRREGEXP=1 显式开启，默认不改，保持 E6/E8/E9/E11 既有行为。 */
-static const uintptr_t FLAG_INTERPRET_IRREGEXP_ADDR = 0xac1b80;
+static const uintptr_t FLAG_INTERPRET_IRREGEXP_ADDR = FAEE_FLAG_INTERPRET_IRREGEXP_ADDR;
 
 static uintptr_t g_bias_flutter=0, g_bias_app=0;
 static void* g_fn[VM_SYMS_N];
@@ -170,16 +129,16 @@ static bool entropy(uint8_t* b,intptr_t n){for(intptr_t i=0;i<n;i++)b[i]=(uint8_
  *   按 image 基址特征定位 IsolateGroup/ImageReader，dump 实际内容。
  */
 static uintptr_t g_vm_data, g_vm_instr, g_iso_data, g_iso_instr;
-static uintptr_t g_vm_instr_sz, g_iso_instr_sz;
+static uintptr_t g_vm_instr_sz = FAEE_VM_INSTR_SZ, g_iso_instr_sz = FAEE_ISO_INSTR_SZ;
 static uintptr_t g_vm_rodata, g_iso_rodata; /* = OneByteString::DataStart */
 static uintptr_t g_vm_data_sz = 0x4800;    /* VM 流 0x41cc + VM RO image（到 ISO_DATA 止） */
 static uintptr_t g_iso_data_sz = 0x69b4c0; /* ISO 流 0x5a4819 + ISO RO image（到 VM_INSTR 止） */
 
 /* BSS 三个 DLRT 槽的函数地址（libflutter .symtab，E2-0 符号包） */
 static const uintptr_t DLRT_ADDR[3] = {
-    0x966794, /* DLRT_GetFfiCallbackMetadata */
-    0x966cc4, /* DLRT_ExitTemporaryIsolate */
-    0x966c24, /* DLRT_ExitIsolateGroupBoundIsolate */
+    FAEE_DLRT_0, /* DLRT_GetFfiCallbackMetadata */
+    FAEE_DLRT_1, /* DLRT_ExitTemporaryIsolate */
+    FAEE_DLRT_2, /* DLRT_ExitIsolateGroupBoundIsolate */
 };
 
 struct region { uintptr_t start, end; bool w; };
@@ -429,7 +388,7 @@ static volatile int g_scan_active = 0;
 static void scan_for_itable(void) {
     parse_maps();
     /* ---- 1. vm group 的 InstructionsTable ---- */
-    uintptr_t pvm = g_bias_flutter + 0xac5750;
+    uintptr_t pvm = g_bias_flutter + FAEE_VM_ISOLATE_ADDR;
     if (!is_readable(pvm + 8)) { printf("[ITSCAN] BSS 不可读\n"); return; }
     uintptr_t vm_iso = *(uintptr_t*)pvm;
     if (!vm_iso || !is_readable(untag(vm_iso) + 0x40)) return;
@@ -516,7 +475,7 @@ static void scan_for_itable(void) {
 
 static void inspect_vm_group(void) {
     parse_maps();
-    uintptr_t pvm = g_bias_flutter + 0xac5750;
+    uintptr_t pvm = g_bias_flutter + FAEE_VM_ISOLATE_ADDR;
     if (!is_readable(pvm + 8)) { printf("[VMG] vm_isolate_ BSS 不可读 @0x%lx\n", (unsigned long)pvm); return; }
     uintptr_t vm_iso = *(uintptr_t*)pvm;
     printf("[VMG] Dart::vm_isolate_ = 0x%lx\n", (unsigned long)vm_iso);
@@ -732,7 +691,7 @@ typedef uintptr_t (*ReversePcLookup_fn)(uintptr_t, uintptr_t, bool);
 typedef void* (*EmutlsGetAddr_fn)(void*);
 static void reverse_pc_probe(void) {
     parse_maps();
-    uintptr_t fn = g_bias_flutter + 0x955dbc;
+    uintptr_t fn = g_bias_flutter + FAEE_REVERSE_PC_ADDR;
     Dart_Isolate iso = FN(S_CUR_ISO, Dart_CurrentIsolate_fn)();
     if (!iso) { printf("[RPC] 无 current isolate\n"); return; }
     uintptr_t group = untag(*(uintptr_t*)(untag((uintptr_t)iso) + 0x38));
@@ -740,8 +699,8 @@ static void reverse_pc_probe(void) {
 
     /* 复现 EndInstructions 用的 IsolateGroup::Current()：TLS -> [+0x680] */
     if (getenv("FAEE_TLS_PROBE")) {
-        EmutlsGetAddr_fn emu = (EmutlsGetAddr_fn)(g_bias_flutter + 0x4a4670);
-        void* wrapper = (void*)(g_bias_flutter + 0xaea888);
+        EmutlsGetAddr_fn emu = (EmutlsGetAddr_fn)(g_bias_flutter + FAEE_EMUTLS_GET_ADDR);
+        void* wrapper = (void*)(g_bias_flutter + FAEE_EMUTLS_WRAPPER_ADDR);
         uintptr_t tls_block = (uintptr_t)emu(wrapper);
         printf("[RPC] emutls block=0x%lx\n", (unsigned long)tls_block);
         dump_mem("TLSBLK", tls_block, 0x20);
@@ -970,7 +929,7 @@ static void resolve_pc_to_name(uintptr_t pc, const char* tag) {
     if (!g_rpc_group) return;
     g_scan_active = 1;
     if (sigsetjmp(g_scan_jmp, 1) != 0) { g_scan_active = 0; return; }
-    ReversePcLookup_fn lookup = (ReversePcLookup_fn)(g_bias_flutter + 0x955dbc);
+    ReversePcLookup_fn lookup = (ReversePcLookup_fn)(g_bias_flutter + FAEE_REVERSE_PC_ADDR);
     uintptr_t r = lookup(g_rpc_group, pc, false);
     char buf[320];
     int n;
@@ -1086,6 +1045,9 @@ static volatile uintptr_t g_tpidr_el0 = 0;
 #define SNAP_STACK_LEN 0x2000
 static unsigned char g_snap_stack[SNAP_STACK_LEN];
 static uintptr_t g_snap_stack_base = 0;
+/* Dart AOT 用 x15 作 SP,与物理 sp 不同；在 Dart 函数入口下断时必须单独抓 x15 栈窗口。 */
+static unsigned char g_dart_stack[SNAP_STACK_LEN];
+static uintptr_t g_dart_stack_base = 0;
 static uintptr_t g_snap_pc = 0;
 /* E34: 卡点寄存器指向的堆对象窗口。x9/x1/x8 常指向 heap 内 Dart 对象,
  * handler 里按 g_heap_base 判定并 dump 各自 ±0x100 窗口,落盘供回放重建。 */
@@ -1110,6 +1072,21 @@ static void snap_trap_handler(int sig, siginfo_t* si, void* uc) {
                 (is_readable(a) && is_readable(a + 15))
                 ? (const unsigned char*)a : zero;
             for (int j = 0; j < 16; j++) g_snap_stack[off + j] = src[j];
+        }
+        /* U9: Dart 栈窗口(x15)。C++ helper 卡点时 x15 被复用,这里仅在其
+         * 指向可读内存时抓取,历史 ddg/E34 快照行为不变。 */
+        {
+            uintptr_t dsp = (uintptr_t)c->uc_mcontext.regs[15];
+            if (dsp && is_readable(dsp) && is_readable(dsp + 7)) {
+                g_dart_stack_base = dsp - 0x400;
+                for (size_t off = 0; off < SNAP_STACK_LEN; off += 16) {
+                    uintptr_t a = g_dart_stack_base + off;
+                    const unsigned char* src =
+                        (is_readable(a) && is_readable(a + 15))
+                        ? (const unsigned char*)a : zero;
+                    for (int j = 0; j < 16; j++) g_dart_stack[off + j] = src[j];
+                }
+            }
         }
         /* E34: 对每个落在 heap 内的寄存器值, dump 一个对象窗口 */
         g_snap_heapobj_count = 0;
@@ -1711,8 +1688,8 @@ int main(int argc, char** argv) {
     g_vm_instr = g_bias_app + APP_SYMS[A_VM_INSTR].value;
     g_iso_data = g_bias_app + APP_SYMS[A_ISO_DATA].value;
     g_iso_instr= g_bias_app + APP_SYMS[A_ISO_INSTR].value;
-    g_vm_instr_sz  = 0x16a20;   /* E1: VM Instr header w0 */
-    g_iso_instr_sz = 0x767070;  /* E1: ISO Instr header w0 */
+    g_vm_instr_sz  = FAEE_VM_INSTR_SZ;   /* E1: VM Instr header w0 */
+    g_iso_instr_sz = FAEE_ISO_INSTR_SZ;  /* E1: ISO Instr header w0 */
 
     for (int i=0;i<VM_SYMS_N;i++) g_fn[i]=(void*)(g_bias_flutter+VM_SYMS[i].value);
 
@@ -1914,7 +1891,7 @@ int main(int argc, char** argv) {
     if (strcmp(stage, "e21dump") == 0) {
         const char* text = (argc > 3) ? argv[3] : "FAEE-E21-object";
         FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
-        uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + 0xab6e78);
+        uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + FAEE_NULL_SENTINEL);
         uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
         Dart_Handle h = FN(S_NEWSTR, Dart_NewStr_fn)(text);
         if (FN(S_IS_ERROR, Dart_IsError_fn)(h)) {
@@ -1963,7 +1940,7 @@ int main(int argc, char** argv) {
         /* E33: 可选 argv[4]=a:<vaddr> / f:<vaddr> / 裸 vaddr,
          * 指定真机下断点的 AOT 指令地址;默认仍下在目标函数入口。 */
         const char* trap_spec = (argc > 4) ? argv[4] : "";
-        static const uintptr_t NULL_SENTINEL = 0xab6e78;
+        static const uintptr_t NULL_SENTINEL = FAEE_NULL_SENTINEL;
         g_nregs = 0; parse_maps();
         uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
         uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
@@ -2149,7 +2126,7 @@ int main(int argc, char** argv) {
         /* E33: Dart_Invoke 的 checked 路径不经过 direct wrapper,
          * 默认直接在 body 下断点;argv[4] 可改到指定 AOT 指令处取证。 */
         if (want_list_arg) {
-            func_entry = g_bias_app + 0x7BF780UL;
+            func_entry = g_bias_app + FAEE_MAIN_BODY;
         }
         if (trap_spec && trap_spec[0]) {
             uintptr_t off = 0;
@@ -2180,6 +2157,7 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 31; i++) g_snap_all[i] = 0;
         g_tpidr_el0 = 0;
         g_snap_stack_base = 0;
+        g_dart_stack_base = 0;
         g_snap_pc = 0;
         struct sigaction sa; memset(&sa,0,sizeof(sa));
         sa.sa_sigaction = snap_trap_handler;
@@ -2191,14 +2169,23 @@ int main(int argc, char** argv) {
         /* E33: main(List<String>) 走顶层 Dart_Invoke + 空 List；Closure 路径在
          * 当前 host runtime 会抛未处理异常,根本进不了 AOT 入口。其余函数沿用
          * i:65 + Dart_InvokeClosure,保持 ddg 既有 truth 不变。 */
-        Dart_Handle one = want_list_arg
-                          ? FN(S_NEW_LIST, Dart_NewList_fn)(0)
-                          : FN(S_NEWINT, Dart_NewInt_fn)(65);
+        /* argv[5] 可指定实参形态 s:/b:/i:，默认 i:65 保持 ddg 历史行为。
+         * U9 用 s:<changelog line> 抓 LocalSend _parseEntry 的真机现场。 */
+        const char* arg_spec = (argc > 5) ? argv[5] : "i:65";
+        Dart_Handle one;
+        if (want_list_arg) one = FN(S_NEW_LIST, Dart_NewList_fn)(0);
+        else if (strncmp(arg_spec, "s:", 2) == 0)
+            one = FN(S_NEWSTR, Dart_NewStr_fn)(arg_spec + 2);
+        else if (strncmp(arg_spec, "b:", 2) == 0)
+            one = FN(S_NEWBOOL, Dart_NewBool_fn)(atoi(arg_spec + 2) ? 1 : 0);
+        else if (strncmp(arg_spec, "i:", 2) == 0)
+            one = FN(S_NEWINT, Dart_NewInt_fn)(strtoll(arg_spec + 2, NULL, 10));
+        else one = FN(S_NEWINT, Dart_NewInt_fn)(65);
         Dart_Handle av[1] = { one };
         printf("[E25SNAP] %s(%s, %s) ... 等待 SIGTRAP\n",
                want_list_arg ? "Dart_Invoke(main)" : "Dart_InvokeClosure",
                want_list_arg ? "package:localsend_app/main.dart" : found_nm,
-               want_list_arg ? "List(0)" : "i:65"); fflush(stdout);
+               want_list_arg ? "List(0)" : arg_spec); fflush(stdout);
 
         if (sigsetjmp(snap_jmp, 1) == 0) {
             g_snap_jmp = &snap_jmp;
@@ -2263,6 +2250,13 @@ int main(int argc, char** argv) {
                     printf("[E25SNAP] WROTE %s base=0x%lx len=0x%x\n",
                            fpath,(unsigned long)g_snap_stack_base,SNAP_STACK_LEN); }
         }
+        if (g_dart_stack_base) {
+            char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_dart_stack.bin",dir);
+            FILE* fp=fopen(fpath,"wb");
+            if(fp){ fwrite(g_dart_stack,1,SNAP_STACK_LEN,fp); fclose(fp);
+                    printf("[E25SNAP] WROTE %s base=0x%lx len=0x%x\n",
+                           fpath,(unsigned long)g_dart_stack_base,SNAP_STACK_LEN); }
+        }
         /* E34: 卡点寄存器指向的堆对象窗口 */
         for (size_t k = 0; k < g_snap_heapobj_count; k++) {
             char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_hobj%02d.bin",dir,(int)k);
@@ -2275,7 +2269,7 @@ int main(int argc, char** argv) {
            目的:验证回放里 "未捕获对象读到 0" 是否仅由内存覆盖不足造成。 */
         static unsigned char zpage[4096];
         if (g_heap_base) {
-            enum { HEAP_FULL_LEN = 0x1000000 }; /* 16MB,与回放 heap_span 对齐 */
+            enum { HEAP_FULL_LEN = 0x2000000 }; /* 32MB:LocalSend 堆对象可到 +0x162xxxx */
             char fpath[512]; snprintf(fpath,sizeof(fpath),"%s/e25_heap_full.bin",dir);
             FILE* fp=fopen(fpath,"wb");
             if (fp) {
@@ -2307,6 +2301,23 @@ int main(int argc, char** argv) {
                 fclose(fp);
                 printf("[E25SNAP] E36 WROTE %s base=0x%lx len=0x%x\n",
                        fpath,(unsigned long)ibase,ISO_FULL_LEN);
+            }
+            /* U9: JIT/原生分配区可能落在 TLS 对齐起点之前。向下多抓 16MB，
+               供离线回放覆盖 blr 目标；不假设一定够用。 */
+            enum { ISO_PRE_LEN = 0x1000000 };
+            uintptr_t pbase = ibase - ISO_PRE_LEN;
+            snprintf(fpath,sizeof(fpath),"%s/e25_iso_pre.bin",dir);
+            fp=fopen(fpath,"wb");
+            if (fp) {
+                for (size_t off = 0; off < ISO_PRE_LEN; off += 4096) {
+                    uintptr_t a = pbase + off;
+                    const unsigned char* src = (is_readable(a) && is_readable(a+4095))
+                                               ? (const unsigned char*)a : zpage;
+                    fwrite(src,1,4096,fp);
+                }
+                fclose(fp);
+                printf("[E25SNAP] U9 WROTE %s base=0x%lx len=0x%x\n",
+                       fpath,(unsigned long)pbase,ISO_PRE_LEN);
             }
         }
 
@@ -2460,8 +2471,8 @@ int main(int argc, char** argv) {
          * 离线 ELF 只能提供静态 .data/.bss(0 填充),而 VM 初始化会写入
          * 大量全局游标/类表/句柄。0x93a278 读 [global+8] 在回放中为 0,
          * 属于这一类运行时全局缺口。 */
-        uintptr_t flutter_rw1_vaddr = 0xA4E970, flutter_rw2_vaddr = 0xAB5470;
-        size_t flutter_rw1_len = 0x57690, flutter_rw2_len = 0x15590;
+        uintptr_t flutter_rw1_vaddr = FAEE_RW1_VADDR, flutter_rw2_vaddr = FAEE_RW2_VADDR;
+        size_t flutter_rw1_len = FAEE_RW1_LEN, flutter_rw2_len = FAEE_RW2_LEN;
         if (g_bias_flutter) {
             dump_span_zeros(dir, "e25_flutter_rw1.bin",
                             g_bias_flutter + flutter_rw1_vaddr, flutter_rw1_len);
@@ -2473,7 +2484,7 @@ int main(int argc, char** argv) {
             printf("[E25SNAP] FLUTTER_RW2 0x%lx+0x%x len=0x%zx val@0x620=0x%lx\n",
                    (unsigned long)(g_bias_flutter + flutter_rw2_vaddr), 0,
                    flutter_rw2_len,
-                   (unsigned long)*(volatile uintptr_t*)(g_bias_flutter + 0xAB6620));
+                   (unsigned long)*(volatile uintptr_t*)(g_bias_flutter + FAEE_FLUTTER_GLOBAL));
         }
         /* E32e: libflutter RW 段 tagged native 指针闭包。 */
         uintptr_t rwptr_bases[64] = {0};
@@ -2514,8 +2525,8 @@ int main(int argc, char** argv) {
          * Unicorn 不做 TBI,因此同时记录 raw/untag 并 dump 目标区域。 */
         uintptr_t fg6620_raw = 0, fg6620_untag = 0, fg6620_base = 0;
         size_t fg6620_len = 0;
-        if (g_bias_flutter && is_readable(g_bias_flutter + 0xAB6620 + 7)) {
-            fg6620_raw = *(volatile uintptr_t*)(g_bias_flutter + 0xAB6620);
+        if (g_bias_flutter && is_readable(g_bias_flutter + FAEE_FLUTTER_GLOBAL + 7)) {
+            fg6620_raw = *(volatile uintptr_t*)(g_bias_flutter + FAEE_FLUTTER_GLOBAL);
             fg6620_untag = fg6620_raw & 0x00FFFFFFFFFFFFFFULL;
             if (fg6620_untag && is_readable(fg6620_untag) &&
                 is_readable(fg6620_untag + 0x100 + 7)) {
@@ -2550,6 +2561,14 @@ int main(int argc, char** argv) {
                 fprintf(fp,"snap_pc=0x%lx\nsnap_stack_base=0x%lx\nsnap_stack_len=0x%x\n",
                         (unsigned long)g_snap_pc, (unsigned long)g_snap_stack_base,
                         g_snap_stack_base ? SNAP_STACK_LEN : 0);
+                fprintf(fp,"dart_stack_base=0x%lx\ndart_stack_len=0x%x\n",
+                        (unsigned long)g_dart_stack_base,
+                        g_dart_stack_base ? SNAP_STACK_LEN : 0);
+                fprintf(fp,"lse_flag_vaddr=0x%lx\n",
+                        (unsigned long)FAEE_LSE_FLAG_ADDR);
+                if (g_tpidr_el0)
+                    fprintf(fp,"iso_pre_base=0x%lx\n",
+                            (unsigned long)((g_tpidr_el0 & 0xFFFFFFFFFF000000ULL) - 0x1000000));
                 fprintf(fp,"heapobj_count=%zu\n", g_snap_heapobj_count);
                 for (size_t k = 0; k < g_snap_heapobj_count; k++)
                     fprintf(fp,"hobj%02d_base=0x%lx\n", (int)k,
@@ -2656,7 +2675,7 @@ int main(int argc, char** argv) {
      * Array: type_arguments@+8 length@+0xc(Smi) data@+0x10(4B/元素)
      * String: hash@+8 length@+0xc(Smi) data@+0x10(OneByteString) */
     if(strcmp(stage,"e5")==0){
-        static const uintptr_t NULL_SENTINEL = 0xab6e78; /* BSS: Object::null() */
+        static const uintptr_t NULL_SENTINEL = FAEE_NULL_SENTINEL; /* BSS: Object::null() */
         const char* libname=(argc>3)?argv[3]:"package:localsend_app/main.dart";
         FN(S_ENTER_SCOPE,Dart_EnterScope_fn)();
         Dart_Handle lh=FN(S_NEWSTR,Dart_NewStr_fn)(libname);
@@ -2853,7 +2872,7 @@ int main(int argc, char** argv) {
      * ============================================================================ */
     if (strcmp(stage, "e9closure") == 0) {
         const char* filter = (argc > 3) ? argv[3] : "";
-        static const uintptr_t NULL_SENTINEL = 0xab6e78;
+        static const uintptr_t NULL_SENTINEL = FAEE_NULL_SENTINEL;
         g_nregs = 0; parse_maps();
         uintptr_t nul0 = *(uintptr_t*)(g_bias_flutter + NULL_SENTINEL);
         uintptr_t hb = nul0 & 0xFFFFFFFF00000000ULL;
@@ -2930,7 +2949,7 @@ int main(int argc, char** argv) {
      * 堆布局或测试顺序。argv[3]=轮数, argv[4..]=s:<str> 输入列表。
      * ============================================================================ */
     if (strcmp(stage, "e13multi") == 0) {
-        static const uintptr_t NULL_SENTINEL = 0xab6e78;
+        static const uintptr_t NULL_SENTINEL = FAEE_NULL_SENTINEL;
         int rounds = (argc > 3) ? atoi(argv[3]) : 3;
         if (rounds < 1 || rounds > 20) rounds = 3;
         int ninputs = 0; char inputs[16][256];
@@ -3003,7 +3022,7 @@ int main(int argc, char** argv) {
      * 用法: faee_host <dir> e9invoke <nameSubstr> [i:<n>|s:<str> ...]
      * ============================================================================ */
     if (strcmp(stage, "e9invoke") == 0) {
-        static const uintptr_t NULL_SENTINEL = 0xab6e78;
+        static const uintptr_t NULL_SENTINEL = FAEE_NULL_SENTINEL;
         const char* want = (argc > 3) ? argv[3] : "typeOf";
         FN(S_ENTER_SCOPE, Dart_EnterScope_fn)();
         g_nregs = 0; parse_maps();
@@ -3244,7 +3263,7 @@ int main(int argc, char** argv) {
      * 用法: faee_host <dir> e10sig [nameSubstr] [libSubstr]
      * ============================================================================ */
     if (strcmp(stage, "e10sig") == 0) {
-        static const uintptr_t NULL_SENTINEL = 0xab6e78;
+        static const uintptr_t NULL_SENTINEL = FAEE_NULL_SENTINEL;
         const char* want = (argc > 3) ? argv[3] : "";
         const char* wlib = (argc > 4) ? argv[4] : "";
         g_nregs = 0; parse_maps();
@@ -3332,7 +3351,7 @@ int main(int argc, char** argv) {
      *   faee_host <dir> e8  <libUrl> <fnName> [arg1] [arg2]
      * ============================================================================ */
     if (strcmp(stage, "e81") == 0 || strcmp(stage, "e8") == 0) {
-        static const uintptr_t NULL_SENTINEL = 0xab6e78;
+        static const uintptr_t NULL_SENTINEL = FAEE_NULL_SENTINEL;
         const char* libname = (argc > 3) ? argv[3]
                             : "package:localsend_app/util/fingerprint_alphabet.dart";
         const char* fnname  = (argc > 4) ? argv[4] : "fingerprintToIcons";
@@ -3597,7 +3616,7 @@ int main(int argc, char** argv) {
      *       把目标 Function 写回空槽 -> Dart_Invoke 恢复命中。
      * Function 布局: entry_point@+8 name@+0x18 owner@+0x1c */
     if (strcmp(stage, "e6") == 0) {
-        static const uintptr_t NULL_SENTINEL = 0xab6e78;
+        static const uintptr_t NULL_SENTINEL = FAEE_NULL_SENTINEL;
         const char* libname = (argc > 3) ? argv[3] : "package:localsend_app/main.dart";
         const char* fnname = (argc > 4) ? argv[4] : "main";
         const char* donorname = (argc > 5) ? argv[5] : "identityHashCode";

@@ -22,6 +22,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import struct
 import sys
 
@@ -104,6 +105,16 @@ def main():
                     help="加载 e25_iso_full.bin(16MB isolate 邻近区),覆盖 GOT 重定位目标")
     ap.add_argument("--no-lse", action="store_true",
                     help="清除 libflutter+0xab751c 的 LSE feature flag,让 casl 走 ldxr/stxr 兼容路径")
+    ap.add_argument("--stop-at-return", action="store_true",
+                    help="执行到现场 x30(函数返回地址)就停下,便于读取返回值")
+    ap.add_argument("--decode-result", action="store_true",
+                    help="按 Dart AOT 对象布局解码 x0 返回值(category/scopes/breaking/text)")
+    ap.add_argument("--truth", default="",
+                    help="可选:期望值 JSON,与 --decode-result 逐字段对照")
+    ap.add_argument("--patch-svc", default="",
+                    help="逗号分隔的 PC 十六进制列表：运行前把这些 svc 改成 nop(需先由一次探测运行定位)")
+    ap.add_argument("--svc-zero", action="store_true",
+                    help="把运行期生成的 svc 系统调用改为 nop 并令 x0=0；仅用于 CPU 兼容，日志逐次记录")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
@@ -143,6 +154,21 @@ def main():
                 heapobj_blobs.append((int(m.group(2), 16),
                                       rb("e25_hobj%02d.bin" % int(m.group(1)))))
     heapobj_blobs = [(b, blob) for b, blob in heapobj_blobs if blob]
+    # U9: Dart 函数入口卡点的 x15(SP)栈窗口,与物理 SP 窗口不同。
+    dart_stack, dart_stack_base = rb("e25_dart_stack.bin"), 0
+    lse_flag_vaddr = 0xAB751C  # Billd 历史默认；新快照 meta 会覆盖
+    iso_pre_base = 0
+    for line in open(os.path.join(args.snap, "e25_meta.txt"), encoding="utf-8"):
+        line = line.strip()
+        m = re.match(r"dart_stack_base=0x([0-9a-fA-F]+)", line)
+        if m:
+            dart_stack_base = int(m.group(1), 16)
+        m = re.match(r"lse_flag_vaddr=0x([0-9a-fA-F]+)", line)
+        if m:
+            lse_flag_vaddr = int(m.group(1), 16)
+        m = re.match(r"iso_pre_base=0x([0-9a-fA-F]+)", line)
+        if m:
+            iso_pre_base = int(m.group(1), 16)
 
     data = open(args.libapp, "rb").read()
     elf = Elf64(data)
@@ -180,6 +206,24 @@ def main():
         uc.mem_write(baddr, blob)
         log("  预映射 %-12s @0x%x..0x%x (%d bytes, bulk)" %
             (label, ps, pe, len(blob)))
+        # U9: Dart 侧常常直接用 0xB4.. tagged native 指针访存；Unicorn 不做 TBI，
+        # 因此给大区建同内容 tagged 别名（不是伪造数据，只是地址别名）。
+        tb = baddr | 0xB400000000000000
+        uc.mem_map(align_page(tb), pe - ps, UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC)
+        uc.mem_write(tb, blob)
+        log("  预映射 %-12s @0x%x (tagged alias)" % (label, tb))
+    iso_pre = rb("e25_iso_pre.bin")
+    if iso_pre and iso_pre_base:
+        ps = align_page(iso_pre_base)
+        pe = align_page(iso_pre_base + len(iso_pre) + 0xFFF)
+        uc.mem_map(ps, pe - ps, UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC)
+        uc.mem_write(iso_pre_base, iso_pre)
+        log("  预映射 %-12s @0x%x..0x%x (%d bytes, bulk)" %
+            ("ISO_PRE", ps, pe, len(iso_pre)))
+        tb = iso_pre_base | 0xB400000000000000
+        uc.mem_map(align_page(tb), pe - ps, UC_PROT_READ | UC_PROT_WRITE | UC_PROT_EXEC)
+        uc.mem_write(tb, iso_pre)
+        log("  预映射 ISO_PRE     @0x%x (tagged alias)" % tb)
 
     if args.libflutter and meta.get("bias_flutter"):
         fdata = open(args.libflutter, "rb").read()
@@ -209,6 +253,13 @@ def main():
            (meta["snap_stack_len"] + 0x3000) & ~0xFFF, log, "STACK_TRAP")
     uc.mem_write(meta["snap_stack_base"], stack)
     log("  写入 STACK_TRAP @0x%x (%d bytes)" % (meta["snap_stack_base"], len(stack)))
+    if dart_stack and dart_stack_base:
+        # 下探 64KB：Dart 栈帧可能比现场 x15 低数 KB，零页写入可避免误判为缺口。
+        map_at(uc, align_page(dart_stack_base) - 0x10000,
+               (len(dart_stack) + 0x20000) & ~0xFFF, log, "STACK_DART_X15")
+        uc.mem_write(dart_stack_base, dart_stack)
+        log("  写入 STACK_DART_X15 @0x%x (%d bytes)" %
+            (dart_stack_base, len(dart_stack)))
     # 兼容旧脚本里 blr 落点 PARK
     map_at(uc, align_page(PARK), 0x1000, log, "PARK")
 
@@ -287,8 +338,25 @@ def main():
 
     trace, mem_events = [], []
     first_error = {"kind": None}
+    ret_addr = meta["full_regs"].get(30, 0) if args.stop_at_return else 0
+
+    svc_hits = []
 
     def on_code(uc_, addr, size, user):
+        if ret_addr and addr == ret_addr and len(trace) > 0:
+            uc_.emu_stop()
+            return
+        if args.svc_zero:
+            try:
+                w = struct.unpack("<I", uc_.mem_read(addr, 4))[0]
+                if (w & 0xFF00001F) == 0xD4000001:  # svc #imm
+                    syscall_no = uc_.reg_read(REG["x8"])
+                    uc_.mem_write(addr, b"\x1f\x20\x03\xd5")  # nop
+                    uc_.reg_write(REG["x0"], 0)
+                    uc_.reg_write(PC, addr + 4)
+                    svc_hits.append((hex(addr), syscall_no))
+            except UcError:
+                pass
         if args.debug and addr == start:
             log("DEBUG start_pc regs " + " ".join(
                 "%s=0x%x" % (n, uc_.reg_read(REG[n]))
@@ -327,12 +395,25 @@ def main():
     # E36: 可选清 LSE feature flag(libflutter+0xab751c),让 0x481050 casl 走 ldxr 兼容路径。
     # Unicorn 2.1.4 不支持 ARM64 LSE 原子指令;真机该 flag=1,回放清 0 属合法 CPU 特性适配。
     if args.no_lse and meta.get("bias_flutter"):
-        flag_addr = meta["bias_flutter"] + 0xAB751C
+        flag_addr = meta["bias_flutter"] + lse_flag_vaddr
         try:
             uc.mem_write(flag_addr, b"\x00")
-            log("E36 清 LSE flag @0x%x" % flag_addr)
+            log("E36 清 LSE flag @0x%x, readback=0x%x" %
+                (flag_addr, uc.mem_read(flag_addr, 1)[0]))
         except UcError as e:
             log("E36 清 LSE flag 失败: %s" % e)
+
+    if args.patch_svc:
+        for token in args.patch_svc.split(","):
+            token = token.strip()
+            if not token:
+                continue
+            pc = int(token, 16)
+            try:
+                uc.mem_write(pc, b"\x1f\x20\x03\xd5")
+                log("预替换 svc @0x%x -> nop" % pc)
+            except UcError as e:
+                log("预替换 svc @0x%x 失败: %s" % (pc, e))
 
     uc.hook_add(UC_HOOK_CODE, on_code)
     uc.hook_add(UC_HOOK_MEM_INVALID, on_mem_invalid)
@@ -342,7 +423,69 @@ def main():
     except UcError as e:
         err = str(e)
 
+    result = None
+    if args.decode_result:
+        def u32(addr):
+            return struct.unpack("<I", uc.mem_read(addr, 4))[0]
+
+        def untag_compressed(c):
+            if not (c & 1):
+                return None
+            return ((meta["heap_base"] | (c & 0xFFFFFFFF)) - 1) & 0xFFFFFFFFFFFFFFFF
+
+        x0 = uc.reg_read(REG["x0"]) & 0x00FFFFFFFFFFFFFF
+        obj = x0 - 1
+        result = dict(return_ptr=hex(uc.reg_read(REG["x0"])),
+                      obj=hex(obj) if obj >= 0 else None)
+        try:
+            result["cid"] = (u32(obj) >> 12) & 0xFFFFF
+            cat = untag_compressed(u32(obj + 0x08))
+            scopes = untag_compressed(u32(obj + 0x0c))
+            breaking = untag_compressed(u32(obj + 0x10))
+            text = untag_compressed(u32(obj + 0x14))
+            result["category"] = dict(ptr=hex(cat or 0),
+                                      cid=(u32(cat) >> 12) & 0xFFFFF if cat else None,
+                                      value=u32(cat + 0x08) if cat else None)
+            result["scopes"] = dict(ptr=hex(scopes or 0),
+                                    cid=(u32(scopes) >> 12) & 0xFFFFF if scopes else None,
+                                    length=u32(scopes + 0x0c) >> 1 if scopes else None)
+            result["breaking"] = dict(ptr=hex(breaking or 0),
+                                      cid=(u32(breaking) >> 12) & 0xFFFFF if breaking else None,
+                                      value=uc.mem_read(breaking + 0x08, 1)[0] if breaking else None)
+            if text:
+                tcid = (u32(text) >> 12) & 0xFFFFF
+                n = u32(text + 0x08) >> 1
+                raw = bytes(uc.mem_read(text + 0x10, min(n, 4096)))
+                result["text"] = dict(ptr=hex(text), cid=tcid, length=n,
+                                      value=raw.decode("ascii", errors="replace"))
+            else:
+                result["text"] = None
+        except (UcError, struct.error) as e:
+            result["decode_error"] = str(e)
+        if args.truth:
+            want = json.load(open(args.truth, encoding="utf-8"))
+            checks = {}
+            for k in ("category", "text", "breaking", "scopes"):
+                if k not in want or k not in (result or {}):
+                    continue
+                w, g = want[k], result[k]
+                if g is None:
+                    checks[k] = False
+                elif isinstance(w, dict):
+                    checks[k] = all(g.get(f) == v for f, v in w.items())
+                else:
+                    checks[k] = g.get("value") == w
+            result["truth_checks"] = checks
+            result["truth_pass"] = bool(checks) and all(checks.values())
+
     last_pc = trace[-1] if trace else None
+    if last_pc and err and "EXCEPTION" in err:
+        try:
+            log("DEBUG 异常 PC 指令字节: " +
+                " ".join("%02x" % b for b in uc.mem_read(last_pc, 16)) +
+                " x8=0x%x x0=0x%x" % (uc.reg_read(REG["x8"]), uc.reg_read(REG["x0"])))
+        except (UcError, TypeError):
+            pass
     log("")
     log("=== 结果 ===")
     log("已执行指令数=%d, 末条 PC=0x%x" % (len(trace), last_pc or 0))
@@ -359,6 +502,8 @@ def main():
         trap_regs={("x%d" % i): hex(v) for i, v in meta["full_regs"].items()},
         execution=dict(insns=len(trace), last_pc=hex(last_pc) if last_pc else None,
                        uc_error=err),
+        result=result,
+        svc_hits=svc_hits,
         first_error=first_error if first_error["kind"] else None,
         mem_events=mem_events[:12],
         limits=[
@@ -371,6 +516,8 @@ def main():
     print("RESTORED verdict=%s insns=%d last_pc=%s err=%s first_err=%s" % (
         verdict, len(trace), hex(last_pc) if last_pc else None, err,
         first_error.get("kind")))
+    if result:
+        print("RESULT " + json.dumps(result, ensure_ascii=False))
     return 0
 
 

@@ -89,3 +89,10 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 - **可行的能力（E34 实证）**：在真机任意断点现场 dump 完整寄存器 + 栈窗口 + 堆/isolate 内存，把这份同址快照原样搬进 Unicorn，从断点 PC 精确恢复并继续执行。这条链路稳定、可复现，是 Unidbg 式调试的核心能力。
 - **不可行的目标（E38 实证）**：用**一次**真机快照离线跑完含 Dart JIT 的长函数（如 `main` body）。同一 App、同一 trap 现场、同一 replay 逻辑，连续抓取两次快照，回放推进 313 vs 113 条且卡点类型不同（READ vs FETCH）；两次 ISO dump 非零页 644 vs 387、内容 md5 不同。原因是 Dart JIT 代码按运行时 profile 动态生成，每次运行的代码布局与对象图都不同——静态快照无法覆盖，盲目扩大 dump 窗口（16→32→64MB）也无效。
 - **结论与路线收敛**：端到端 truth 对照应限定在**解释执行/AOT 静态代码**的业务函数（E30 的 `ddg` wrapper 18/18 即金标准）。含 JIT 的长函数不追求"一次快照跑到底"，而采用"**真机断点现场恢复 → 离线重放到下一个缺口 → 需要时回到真机再抓**"的迭代式调试。FAEE 的定位是调试工具，不是用一次 dump 复现整个 Flutter 运行时的模拟器。
+
+## 九、跨 App / 跨版本进展（U9，进行中）
+
+- **已打通**：LocalSend 1.19.0（Dart 3.11.5）与 BilldDesk 0.659.0（Dart 3.10.8）的版本相关偏移全部由符号表生成（`gen_probe_config.py` → `faee_probe_config.h`），探针不再把 VM API/flag/THR/LSE 地址写死在 C 源码里；同一份 `faee_probe.c` 编译出两个变体。
+- **真机证据**：LocalSend 侧 `e9closure` 扫出 478 行/204 个 App 私有函数；`e9invoke _parseEntry 's:feat: add dark mode'` 取得真机字段 truth（category=0、scopes=[]、breaking=0、text="add dark mode"）；`e25snap` 在 `_parseEntry` 入口抓到完整现场（PP/dispatch/THR/32MB heap/64MB ISO/Dart SP 栈窗口）。
+- **离线进展**：同一现场在 Unicorn 上恢复并推进到 118080 条指令（期间补齐 x15 栈窗口、向下 ISO 窗口、tagged 别名、LSE flag、SVC CPU 兼容）。
+- **未达成**：返回值解码与真机 truth 不一致；该路径进入运行期生成的 JIT/原生代码，与 E38 的方法边界一致。因此 U9 的「第二 App 端到端 truth」仍标记为进行中，不宣称通过；金标准仍是 E30 的 ddg 18/18。

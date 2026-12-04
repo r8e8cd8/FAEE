@@ -579,3 +579,11 @@ PP getter 解析结果：
 - 64MB 快照回放 313 条；截断成 16MB 仍 313 → 与 dump 长度无关。
 - 连抓两次同 trap 现场快照，回放推进 313 vs 113 条、卡点 READ vs FETCH；两次 ISO dump md5 不同、非零页 644 vs 387。
 - 结论：Dart JIT 按运行时 profile 动态生成，每次运行代码布局/对象图不同，一次快照无法离线端到端重放含 JIT 的长函数——这是方法边界，非工程缺口。端到端 truth 限定在 AOT 静态代码函数（E30 ddg 18/18）；含 JIT 函数用"真机断点现场恢复→离线重放→必要时回真机再抓"迭代调试。已入 POSITIONING.md 第八节。回归 E25 9/9、E26 7/7、E30 18/18。
+
+### U9 —— LocalSend 第二 App 跨版本验证（2026-12-04，进行中）
+
+- 版本隔离：`gen_probe_config.py` 从符号化 libflutter / libapp 动态符号 / ELF PT_LOAD 生成 `faee_probe_config.h`；同一份 `faee_probe.c` 编出 Billd 3.10.8 与 LocalSend 3.11.5 两个变体，VM API、flag、null_、THR、DLRT、RW 段、LSE flag、初始化指纹不再写死。
+- 真机：LocalSend 1.19.0 SO 推入 `/data/local/tmp/faee`（设备原装 1.17.0 不动）；`e9closure` 扫出 204 个 App 私有函数；`_parseEntry 's:feat: add dark mode'` truth 为 category=0/scopes=[]/breaking=0/text="add dark mode"。
+- 抓现场：新增 x15(Dart SP) 栈窗口、向下 ISO 窗口、32MB heap、版本化 LSE flag 元数据、`s:` 实参支持。
+- 回放：扩展 `e34_trap_restore.py` 的返回停靠/返回值解码/truth 对照/SVC 兼容，推进 118080 条指令后返回值仍与 truth 不符（进入 JIT/原生代码），按 E38 边界如实标记 U9 未通过。
+- 回归：E25 9/9、E26 7/7、E30 18/18、Maven 32/32。
