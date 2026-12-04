@@ -196,6 +196,18 @@ def main():
         meta["full_regs"].get(0, 0), meta["full_regs"].get(9, 0),
         meta["full_regs"].get(15, 0), meta["snap_stack_base"]))
 
+    # E38 边界判定:收集所有静态映射的可执行PT_LOAD区间。取指失败(FETCH_UNMAPPED)
+    # 若目标落在这些区间之外,说明是运行期生成的JIT代码,不是漏dump —— 堆/页
+    # dump 再多也无法覆盖,应如实标注边界而非继续补页。
+    static_exec_ranges = []  # [(start, end, label)]
+
+    def collect_exec_ranges(e, base, label):
+        for p in e.seg_by_type(PT_LOAD):
+            if p["flags"] & 1:  # PF_X
+                s = base + p["vaddr"]
+                static_exec_ranges.append((s, s + p["memsz"], label))
+
+    collect_exec_ranges(elf, bias, "libapp.so")
     uc, _ = load_native(elf, bias, log, label="libapp.so")
 
     # E37: 大区(HEAP/ISO 16~32MB)必须在所有子区之前整段映射 —— 否则与
@@ -241,6 +253,7 @@ def main():
 
     if args.libflutter and meta.get("bias_flutter"):
         fdata = open(args.libflutter, "rb").read()
+        collect_exec_ranges(Elf64(fdata), meta["bias_flutter"], "libflutter.so")
         load_native(Elf64(fdata), meta["bias_flutter"], log, uc=uc, label="libflutter.so")
         for label, blob, vaddr in (
                 ("FLUTTER_RW1", rw1, meta.get("flutter_rw1_vaddr")),
@@ -456,6 +469,17 @@ def main():
             except Exception:
                 pass
 
+    def classify_boundary(kind, addr):
+        """E38: 取指失败且目标不在任何静态可执行段内 => 运行期JIT代码边界。
+        这类目标由 PLT/GOT 间接跳转(br x17)指向,不是快照漏 dump,补页无收益。"""
+        if kind != "FETCH_UNMAPPED":
+            return None
+        a = addr & 0x00FFFFFFFFFFFFFF  # 去 ARM64 TBI 顶层标签
+        for s, e, label in static_exec_ranges:
+            if s <= a < e:
+                return None  # 静态段内,属真正的漏映射/未加载
+        return "JIT_RUNTIME"
+
     def on_mem_invalid(uc_, access, addr, size, value, user):
         # U9: ARM64 TBI 顶层字节 0xB4 的 tagged 指针可能指向之前只映射了
         # untagged 别名的代码/数据页。按真实 TBI 语义为该页建同内容别名，
@@ -482,13 +506,18 @@ def main():
             UC_MEM_FETCH_PROT: "FETCH_PROT",
         }.get(access, str(access))
         pc_ = trace[-1] if trace else 0
+        boundary = classify_boundary(kind, addr)
         ev = dict(kind=kind, access=access, addr=addr, size=size, pc=pc_,
+                  boundary=boundary,
                   regs={n: hex(uc_.reg_read(REG[n]))
                         for n in ("x0", "x1", "x8", "x9", "x15", "x21",
                                   "x26", "x27", "x29", "x30")})
         mem_events.append(ev)
         if first_error["kind"] is None:
             first_error.update(ev)
+            if boundary == "JIT_RUNTIME":
+                log("E38 边界: 取指目标 0x%x 不在任何静态可执行段内,判定为"
+                    "运行期JIT代码(非漏dump,补页无收益)" % addr)
         return False
 
     # E36: 可选清 LSE feature flag(libflutter+0xab751c),让 0x481050 casl 走 ldxr 兼容路径。
@@ -647,6 +676,9 @@ def main():
     log("首个内存事件=%s" % (json.dumps(first_error, ensure_ascii=False)
                             if first_error["kind"] else "无"))
     verdict = "RESTORED_AND_PROGRESSED" if len(trace) > 1 else "STALLED"
+    jit_boundary = (first_error.get("boundary") == "JIT_RUNTIME")
+    if jit_boundary:
+        verdict = "E38_JIT_BOUNDARY"
     report = dict(
         experiment="E34: 卡点现场精确恢复回放",
         time=datetime.datetime.now().isoformat(timespec="seconds"),
@@ -661,11 +693,14 @@ def main():
         svc_hits=svc_hits,
         first_error=first_error if first_error["kind"] else None,
         mem_events=mem_events[:12],
+        boundary=("JIT_RUNTIME" if jit_boundary else None),
         limits=[
             "本实验从真机 libflutter+0x8D9CEC 卡点现场恢复,不是从 body 入口端到端",
             "现场快照含 0x2000 栈窗口;更深层栈帧/新分配对象未覆盖时会在下一个卡点停下",
             "验证的是'断点现场离线恢复并继续执行'能力,非整函数 truth 对照",
-        ])
+        ] + (["E38: 首个取指失败目标不在静态可执行段内,判定为运行期JIT代码边界;"
+              "非快照漏dump,补页无收益;需回真机断点再抓或按JIT迭代调试"]
+             if jit_boundary else []))
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print("RESTORED verdict=%s insns=%d last_pc=%s err=%s first_err=%s" % (
