@@ -3,7 +3,8 @@
 > 权威口径：本文把 FAEE 的目标拆成可核对的条目，逐条记录成功标志与当前状态。
 > 定位见 [`POSITIONING.md`](POSITIONING.md)，技术路线见 [`UNIDBG_ROADMAP.md`](UNIDBG_ROADMAP.md)。
 > 最后核对：2026-12-05（U11 关卡 A + 独立 VM 叶子 truth 4/4 + 自定义参数传递 + 业务函数 9/9 truth 全过
-> + **eBay 3.6.2 跨版本执行链 + 真机 oracle 逐字段一致**；Maven 51/51；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
+> + **eBay 3.6.2 跨版本执行链 + 真机 oracle 逐字段一致** + **闲鱼 2.19.6 符号错位边界实测（关卡 A 未通过，如实入账）**；
+> Maven 52/52（含 1 项闲鱼已知阻塞诊断测试）；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
 > ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
 
 ## 目标总纲
@@ -73,6 +74,10 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
   - ✅ **eBay 3.6.2 独立 VM 初始化 + 叶子/带参调用 + 真机 oracle 逐字段一致**（`U11CrossVersionRuntimeTest`，二进制不入库故缺文件时跳过）：关卡 A、8GiB mmap、`_newEmpty`、`max` 均通；`_newEmpty` cid/ToString/0x20 字节逐字节一致。
   - ✅ **真机 C 探针可自动跨版本生成**：`gen_ebay_probe.py` 从 `.vm.json` 替换 32 API / 4 snapshot / 3 flag / null / DLRT / 指纹 / InitializeParams version=8，逐项断言命中，不手改源码。
   - ❌ eBay 的复杂业务函数（如 LocalSend `_parseEntry` 式的 String→对象）尚未做真机 oracle；C 探针的对象布局解码器仍绑 3.11.5。
+  - ❌ **第 4 个 App（闲鱼 2.19.6）关卡 A 未通过**：官方 `symbols_2.19.6.zip` 的 libflutter.so 与 APK 内 SO
+    虽同为 2.19.6 但属不同构建、代码段布局不同；符号表 `Dart_Initialize@0x818a90` 在 APK SO 里是函数中间，
+    跳过去立即返回 -1 且零 syscall。配置层已正确（version=7、DLRT 全 0），但静态符号偏移不可移植。
+    详见 `docs/IDLEFISH_SYMBOL_MISALIGNMENT.md`；`U11IdlefishRuntimeTest` 断言这一已知阻塞可复现，**不是通过证明**。
   - ❌ 快照 truth 4/4 绑定原验证设备，不宣称跨设备/跨 OS 版本通用。
 - **判定**：通用性的敌人是 **Dart 版本**不是 App；关卡 A、函数级调用与真机 oracle 比对已在 3.11.5 与 3.6.2 两个版本上验证，
   但仍缺第二个版本的复杂业务对象解码与 JIT 边界，执行层"真通用"尚未达成。
@@ -96,7 +101,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 | 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致（补环境）；第二版本复杂业务函数/JIT 未通 |
 | 2 | 动态调试 | ✅ 达成 | U6/U7 12/12 |
 | 3 | 对象动态解析 | ⚠️ 部分 | 4 类可解码，非全覆盖 |
-| 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动，探针绑版本 |
+| 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动；闲鱼 2.19.6 符号源与 APK SO 不对齐，关卡 A 未通过 |
 | 5 | 加密函数还原 | ✅ 达成 | 40/40 + 40/40 真机真值 |
 | 6 | 工具化 | ✅ 达成 | CLI/导入/CI 41/41 |
 
@@ -112,4 +117,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
   独立 VM 已能跑任意 Dart 函数并与真机一致（当前仅 LocalSend 3.11.5 的零参数 AOT 叶子 4/4 +
   业务函数 `_parseEntry` 9/9 truth；eBay 3.6.2 只有 `_newEmpty`/`max` 的真机 oracle（无复杂业务函数）；
   都需要补环境（12+ 笔，`clean=false`）；跨 App/版本的复杂对象解码与 JIT 仍未通）。
+  闲鱼 2.19.6 关卡 A 明确未通过，不列入任何"已通"口径。
+- **符号源前提**：U11 静态偏移路线只在"官方 symbols.zip 与 APK 内 SO 同构建"时成立，
+  指纹校验是这道闸门；闲鱼是首个反例，遇到指纹不符必须停下，不得换指纹字节或平移地址凑结果。
 - **补环境纪律**：所有模拟侧补环境进 `EnvLedger`（非白名单），结果不标 clean；测试只断言真实结果对象，不伪造绿灯。

@@ -116,11 +116,14 @@ def optional(syms, name, default=0):
 # DART_INITIALIZE_PARAMS_CURRENT_VERSION 决定，随 Dart 版本变化：
 #   Dart 3.11.5 / 3.10.8 -> 0x9
 #   Dart 3.6.2           -> 0x8（dart-lang/sdk 3.6.2 runtime/include/dart_api.h）
+#   Dart 2.19.6          -> 0x7（dart-lang/sdk 2.19.6 runtime/include/dart_api.h：
+#                              DART_INITIALIZE_PARAMS_CURRENT_VERSION (0x00000007)）
 # 未列出的 profile 用 9 并需在文档中说明；绝不猜值。
 INITIALIZE_PARAMS_VERSION = {
     "BilldDesk 3.10.8": 9,
     "LocalSend 3.11.5": 9,
     "eBay Motors 3.6.2": 8,
+    "闲鱼 2.19.6": 7,
 }
 
 
@@ -162,9 +165,12 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json, legacy
         "precompiled_mode": hx(need(syms, "dart::FLAG_precompiled_mode")),
         "interpret_irregexp": hx(need(syms, "dart::FLAG_interpret_irregexp")),
     }
+    # DLRT 是 Dart 3.x 才有的机制；Dart 2.19.6（闲鱼）完全没有这些符号。
+    # 与 eBay 缺 DLRT_ExitIsolateGroupBoundIsolate 同一口径：缺失写 0，消费方按 0 跳过，
+    # 不中断配置生成，也不伪造地址。
     dlrt = [
-        hx(need(syms, "DLRT_GetFfiCallbackMetadata")),
-        hx(need(syms, "DLRT_ExitTemporaryIsolate")),
+        hx(optional(syms, "DLRT_GetFfiCallbackMetadata")),
+        hx(optional(syms, "DLRT_ExitTemporaryIsolate")),
         hx(optional(syms, "DLRT_ExitIsolateGroupBoundIsolate")),
     ]
     sizes = {
@@ -202,7 +208,8 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json, legacy
             "reverse_pc_lookup": hx(rev_pc),
             "emutls_wrapper": hx(need(syms, "__emutls_v._ZN4dart8OSThread18current_vm_thread_E")),
             "emutls_get_address": hx(need(syms, "__emutls_get_address")),
-            "lse_flag": hx(need(syms, "__aarch64_have_lse_atomics")),
+            # Dart 2.19.6 不导出该符号；Java 侧不消费此字段，缺失写 0 即可，不伪造地址。
+            "lse_flag": hx(optional(syms, "__aarch64_have_lse_atomics")),
         },
         "dlrt_slots": dlrt,
         "instruction_sizes": sizes,
@@ -283,6 +290,11 @@ def main():
     ap.add_argument("--ebay-dyn", help="eBay Motors 的 llvm-readelf --dyn-syms 输出")
     ap.add_argument("--ebay-libflutter", help="eBay Motors 符号化 libflutter.so（符号包解压）")
     ap.add_argument("--ebay-runtime-profile", help="eBay Motors 同源 runtime profile（可选）")
+    ap.add_argument("--idlefish-vm-json", help="闲鱼的 .vm.json 输出路径（第四个 App，Dart 2.19.6）")
+    ap.add_argument("--idlefish-nm", help="闲鱼的 llvm-nm -C --defined-only 输出")
+    ap.add_argument("--idlefish-dyn", help="闲鱼的 llvm-readelf --dyn-syms -W 输出")
+    ap.add_argument("--idlefish-libflutter", help="闲鱼符号化 libflutter.so（官方 symbols.zip 解压）")
+    ap.add_argument("--idlefish-runtime-profile", help="闲鱼同源 runtime profile（取 sha256）")
     a = ap.parse_args()
 
     if a.json:
@@ -297,6 +309,9 @@ def main():
             (a.ebay_vm_json, "eBay Motors 3.6.2", "ebay-arm64",
              a.ebay_nm, a.ebay_dyn, a.ebay_libflutter,
              a.ebay_runtime_profile, False),
+            (a.idlefish_vm_json, "闲鱼 2.19.6", "idlefish-arm64",
+             a.idlefish_nm, a.idlefish_dyn, a.idlefish_libflutter,
+             a.idlefish_runtime_profile, False),
         ]
         for out, tag, pid, nm, dyn, flutter, prof, legacy in jobs:
             if not out:

@@ -341,3 +341,24 @@ Dart 版本（eBay 3.6.2）以验证执行层通用性，再测 JIT 边界。
 **边界（收紧）**：cid=20683 与 LocalSend 的 88 不同，证明对象布局随 Dart 版本变化，
 LocalSend 的 `ChangelogEntry` 解码器不能套到 eBay；eBay 的复杂业务函数真机 oracle 尚未采集，
 JIT 仍未验证。目标 1 维持 ⚠️ 部分达成；但"第二个 Dart 版本上也有真机逐字节 truth"已成立。
+
+## 十九、闲鱼 2.19.6：符号源与 APK SO 不对齐，关卡 A 未通过（2026-12-05）
+
+按计划阶段 4 接入第 4 个 App（闲鱼 v7.23.61，Dart 2.19.6）。配置层做了正确的事：
+官方 `dart_api.h` 宏写入 `initialize_params_version=7`；Dart 2.19.6 没有 DLRT / LSE 符号，
+4 个字段按既有降级口径写 0、消费方跳过；32 个 VM API 与 4 个 snapshot 全部由官方符号表生成。
+
+**但执行层失败，且不伪造通过**：
+
+- 官方 `symbols_2.19.6.zip` 的带符号 libflutter.so（153MB）与 APK 内 libflutter.so（10MB）
+  虽然都自称 Dart 2.19.6，却属于不同构建，代码段布局不同。
+- 符号表 `Dart_Initialize@0x818a90` 在符号化 SO 里确为入口（`cbz x0` → `cmp w8,#7` → `Dart::Init`），
+  在 APK SO 的同一地址却是另一个函数的中间（`cbnz` / `bl` / `ret`）。
+- 实测 `Dart_Initialize` 立即返回 -1、svc=0，根本没进入 VM 初始化路径；`U11IdlefishRuntimeTest`
+  把这一已知阻塞固化为可执行断言（并断言配置层 version=7 / DLRT 全 0 正确）。
+
+这划出一条真实边界：**U11 静态偏移路线成立的前提是"符号源与被测二进制同构建"**，
+指纹校验就是这道闸门。此前 3 个 App 满足该前提，闲鱼是首个反例。
+后续若要支持这类 App，需要做 stripped SO 的符号恢复/二进制匹配，成本远高于换 profile；
+当前不承诺、不把 -1 解释成成功。完整证据与复现命令见
+`docs/IDLEFISH_SYMBOL_MISALIGNMENT.md`。Maven 新增 1 项诊断测试（52/52）。
