@@ -31,8 +31,7 @@ import java.util.List;
  */
 public final class DartVmRuntime implements AutoCloseable {
 
-    /** Dart_InitializeParams 当前版本（dart_api.h: DART_INITIALIZE_PARAMS_CURRENT_VERSION）。 */
-    private static final int DART_INITIALIZE_PARAMS_CURRENT_VERSION = 9;
+    /** 版本来自 profile 的 initialize_params_version（dart_api.h 宏随 Dart 版本变）。 */
 
     /** Dart_InitializeParams 结构布局（64 位）：共 0x90 字节。 */
     private static final int OFF_VERSION = 0x00;              // int32
@@ -196,14 +195,15 @@ public final class DartVmRuntime implements AutoCloseable {
             faee.backend().mem_write(stub, entropyStub);
             ledger.symbolStub("entropy_source", "mov w0,#1; ret @0x" + Long.toHexString(stub));
 
-            // 清零 params 区
+            // 清零 params 区；版本按 profile 的 Dart 版本写入（3.6.2=8 / 3.11.5=9）
+            int paramsVersion = offsets.initializeParamsVersion();
             faee.backend().mem_write(params, new byte[SIZEOF_PARAMS]);
-            writeLong(params + OFF_VERSION, DART_INITIALIZE_PARAMS_CURRENT_VERSION & 0xffffffffL);
+            writeLong(params + OFF_VERSION, paramsVersion & 0xffffffffL);
             writeLong(params + OFF_VM_SNAPSHOT_DATA, appBase() + offsets.snapshot("_kDartVmSnapshotData"));
             writeLong(params + OFF_VM_SNAPSHOT_INSTR, appBase() + offsets.snapshot("_kDartVmSnapshotInstructions"));
             writeLong(params + OFF_ENTROPY_SOURCE, stub);
             step("params @0x%x version=%d vmData=0x%x vmInstr=0x%x entropy=0x%x",
-                    params, DART_INITIALIZE_PARAMS_CURRENT_VERSION,
+                    params, paramsVersion,
                     appBase() + offsets.snapshot("_kDartVmSnapshotData"),
                     appBase() + offsets.snapshot("_kDartVmSnapshotInstructions"), stub);
 

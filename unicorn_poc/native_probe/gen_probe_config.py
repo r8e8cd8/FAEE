@@ -112,6 +112,18 @@ def optional(syms, name, default=0):
     return syms.get(name, default)
 
 
+# Dart_InitializeParams 的 ABI 版本由 dart_api.h 的
+# DART_INITIALIZE_PARAMS_CURRENT_VERSION 决定，随 Dart 版本变化：
+#   Dart 3.11.5 / 3.10.8 -> 0x9
+#   Dart 3.6.2           -> 0x8（dart-lang/sdk 3.6.2 runtime/include/dart_api.h）
+# 未列出的 profile 用 9 并需在文档中说明；绝不猜值。
+INITIALIZE_PARAMS_VERSION = {
+    "BilldDesk 3.10.8": 9,
+    "LocalSend 3.11.5": 9,
+    "eBay Motors 3.6.2": 8,
+}
+
+
 def profile_sha256(profile_json):
     """从同源 runtime profile JSON 读取 libflutter/libapp 的 sha256，用于 VmOffsets 校验。
     缺失时返回空 dict（校验方据此跳过，不伪造）。"""
@@ -166,6 +178,7 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json, legacy
     out = {
         "schema_version": "1.0",
         "profile_id": profile_id,
+        "initialize_params_version": INITIALIZE_PARAMS_VERSION.get(tag, 9),
         "description": (
             tag + " VM 自初始化偏移。全部字段由 gen_probe_config.py 从官方符号表/ELF "
             "与 faee_probe_config.h 同源推导，供 Unidbg 内重建 Dart VM 使用（U11）。"

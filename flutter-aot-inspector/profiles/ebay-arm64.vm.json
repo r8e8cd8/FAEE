@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
   "profile_id": "ebay-arm64",
+  "initialize_params_version": 8,
   "description": "eBay Motors 3.6.2 VM 自初始化偏移。全部字段由 gen_probe_config.py 从官方符号表/ELF 与 faee_probe_config.h 同源推导，供 Unidbg 内重建 Dart VM 使用（U11）。",
   "source": {
     "nm": "ebay_nm.txt",

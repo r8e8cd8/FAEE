@@ -45,6 +45,8 @@ public final class VmOffsets {
     }
 
     private final String profileId;
+    /** Dart_InitializeParams.version；缺省 9 兼容旧 profile（Dart 3.11.5）。 */
+    private final int initializeParamsVersion;
     private final Map<String, Long> vmApi;
     private final Map<String, Long> snapshot;
     private final Map<String, Long> flags;
@@ -58,6 +60,8 @@ public final class VmOffsets {
 
     private VmOffsets(Map<String, Object> root) {
         this.profileId = (String) root.get("profile_id");
+        Object v = root.get("initialize_params_version");
+        this.initializeParamsVersion = v == null ? 9 : Integer.parseInt(String.valueOf(v));
         this.vmApi = longs(root, "vm_api_offsets");
         this.snapshot = longs(root, "snapshot_symbols");
         this.flags = longs(root, "flags");
@@ -88,6 +92,11 @@ public final class VmOffsets {
 
     public String profileId() {
         return profileId;
+    }
+
+    /** Dart API 初始化结构体版本（DART_INITIALIZE_PARAMS_CURRENT_VERSION）。 */
+    public int initializeParamsVersion() {
+        return initializeParamsVersion;
     }
 
     public long api(String name) {

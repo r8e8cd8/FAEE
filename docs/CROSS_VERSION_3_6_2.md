@@ -50,3 +50,19 @@ Dart 3.6.2 没有 `DLRT_ExitIsolateGroupBoundIsolate` 符号（3.11.5 有）。�
   ClassId）。对 eBay 跑真机 oracle 需移植这些结构，本轮未做，不宣称已支持。
 - 因而"具体函数 = 哪种魔改加密"的端到端结论对 eBay 尚未产出；本轮证明的是
   "发现 + 配置 + 加载 + 校验"这一跨版本通用底座。
+
+## 追加：执行层跨版本验证（2026-12-05，晚）
+
+上文"边界（未承诺）"里"本轮只做到配置/加载层"已被后续工作推进，追加实测结果：
+
+- **新的版本差异**：`Dart_InitializeParams.version` 在 3.6.2 是 **8**（3.11.5 是 9），
+  直接套 9 会得到 `Dart_Initialize: Invalid Dart_InitializeParams version`。
+  已把该值做成 `.vm.json` 的 `initialize_params_version` 字段，`gen_probe_config.py` 按版本表生成，
+  `VmOffsets` / `DartVmRuntime` 读取；三份 profile 均已补齐并有测试断言。
+- **eBay 3.6.2 独立 VM 真实执行**（`U11CrossVersionRuntimeTest`）：
+  关卡 A 返回 NULL（svc=53，8GiB mmap 拦截 1 次，MAP_FIXED→mprotect 1 次，PR_GET_NAME 1 次）；
+  `_newEmpty→"{}"`、`max(3,7)→7`、`max(10,2)→10`，全部走官方 `Dart_InvokeClosure`。
+- **边界不变（收紧口径）**：eBay 未采真机 oracle，断言的是跨版本**语义一致性**；
+  实测 `_newEmpty` 的 cid 从 3.11.5 的 88 变成 3.6.2 的 20683，
+  真机 C 探针仍绑 3.11.5 结构，逐字节 truth 与 JIT 均未在 eBay 验证。
+- Maven **51/51**；inspector 本环境离线自检 38 项全 ok（37 passed / 1 skipped）。

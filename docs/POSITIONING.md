@@ -280,3 +280,40 @@ Dart 版本（eBay 3.6.2）以验证执行层通用性，再测 JIT 边界。
 
 **终局口径**：用户终极目标"研究好后脱机、不用手机"在**该函数级**已达成——执行与真值都脱离真机完成；
 真机只在"一次性采集 truth / 定位偏移"时用到，运行期 0 真机依赖。不把它夸大为"任意 App 任意函数脱机"。
+
+## 十七、U11 跨 Dart 版本执行链：eBay 3.6.2 独立 VM 真实跑通（2026-12-05）
+
+上一节提出的"迁移到第二个 Dart 版本"已完成第一阶段，结论分两层：
+
+**1. 发现并修复一个真实的版本差异（不是猜值）**
+
+- 用 eBay 3.6.2 的 profile + 二进制直接跑关卡 A，首轮报错
+  `Dart_Initialize: Invalid Dart_InitializeParams version`——Java 侧把 `version=9` 写死了。
+- 查 Dart 官方头文件 `dart-lang/sdk/3.6.2/runtime/include/dart_api.h`：
+  `DART_INITIALIZE_PARAMS_CURRENT_VERSION = 0x8`（3.11.5 是 0x9）；前 0x18 字节布局一致，
+  `entropy_source` 仍在 0x70。
+- 修法是把版本做成 **profile 字段** `initialize_params_version`，由
+  `gen_probe_config.py` 按 Dart 版本表写入，`VmOffsets` 读取（旧 profile 缺省 9），
+  `DartVmRuntime.callDartInitialize` 不再硬编码。三份 `.vm.json` 均已补该字段。
+  `eBayVmOffsetsTest` 断言 3.6.2=8 / 3.11.5=9，防止回归。
+
+**2. eBay 3.6.2 上真实执行（不是静态推断）**
+
+`U11CrossVersionRuntimeTest`（SO 不入库，缺文件跳过；本地实际执行）：
+
+- 关卡 A：`Dart_Initialize` 返回 NULL、`blocker=NONE`、svc=53；
+  8GiB mmap 拦截 1 次、MAP_FIXED→mprotect 1 次、PR_GET_NAME 1 次，账本 12 笔、`clean=false`。
+- `dart:_compact_hash::_newEmpty` 经 compressed heap Closure 扫描 + 官方 `Dart_InvokeClosure` 返回 `{}`。
+- `max(3,7)→7`、`max(10,2)→10`：`Dart_NewInteger` 构造的实参在第二个 Dart 版本上同样影响返回值。
+- 根库 URL 探测为 `package:motorsapp/main.dart`，`dart:core` / `dart:_compact_hash` 可查到。
+
+**3. 诚实边界（不能写成"真机 truth 跨版本通过"）**
+
+- eBay 没有采集真机 oracle；这里断言的是**跨 Dart 版本语义一致性**，不是逐字节真值。
+- 实测 cid 明显不同：`_newEmpty` 在 3.6.2 是 **20683**，在 3.11.5 是 **88**；
+  对象布局、flag 偏移、cid 表都随版本变化，不能把 LocalSend 的解码器直接套过去。
+- JIT / 运行期生成代码仍未验证；目标 1 维持 ⚠️ 部分达成。
+- Maven **51/51**；inspector 本环境离线自检 38 项全 ok（37 passed / 1 skipped）。
+
+**下一步**：在 eBay 3.6.2 上采集一组真机 oracle（复用 E9/E13 流程），把 LocalSend 的
+9/9 逐字节真值矩阵迁移过去；之后才测 JIT 边界。

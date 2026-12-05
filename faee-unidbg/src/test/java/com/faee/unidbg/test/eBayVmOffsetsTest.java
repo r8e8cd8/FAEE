@@ -40,6 +40,8 @@ public class eBayVmOffsetsTest {
         VmOffsets off = VmOffsets.load(VM_JSON);
 
         assertEquals("ebay-arm64", off.profileId());
+        assertEquals("Dart 3.6.2 的 DART_INITIALIZE_PARAMS_CURRENT_VERSION=0x8",
+                8, off.initializeParamsVersion());
         assertEquals("3.6.2 的 Dart_Initialize 偏移应来自官方符号包",
                 0x99ed3cL, off.api("Dart_Initialize"));
         assertTrue("null_ sentinel 应为非零", off.sentinel("null_") != 0);
@@ -55,6 +57,14 @@ public class eBayVmOffsetsTest {
                 + Long.toHexString(off.api("Dart_Initialize"))
                 + " dlrt=[" + Long.toHexString(dlrt[0]) + ","
                 + Long.toHexString(dlrt[1]) + "," + dlrt[2] + "]");
+    }
+
+    @Test
+    public void testParamsVersionFollowsDartVersion() throws Exception {
+        Path local = Paths.get("../flutter-aot-inspector/profiles/localsend-arm64.vm.json");
+        require("localsend vm.json", local);
+        assertEquals("Dart 3.11.5 的 DART_INITIALIZE_PARAMS_CURRENT_VERSION=0x9",
+                9, VmOffsets.load(local).initializeParamsVersion());
     }
 
     @Test
