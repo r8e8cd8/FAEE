@@ -1,6 +1,7 @@
 package com.faee.unidbg.test;
 
 import com.faee.unidbg.emulator.FaeeEmulator;
+import com.faee.unidbg.json.Json;
 import com.faee.unidbg.vm.DartVmRuntime;
 import com.faee.unidbg.vm.VmOffsets;
 import org.junit.Test;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Map;
 
 import static org.junit.Assert.*;
 
@@ -38,6 +40,113 @@ public class U11ArgInvokeTest {
      * 注意：U9 truth 里的 "z:" 是 E25 现场寄存器字符串常量，不是叶子实参；
      * 叶子是零参数函数（Dart 官方报错的签名已证实）。
      */
+    /**
+     * E12 结论：_parseEntry 内部走 RegExp AOT 路径会触发 object.cc:9223 Fn::CreateNameArray UNREACHABLE；
+     * 真机解法是置 FLAG_interpret_irregexp=1 走解释执行。Java 侧 patchFlags 已实现该 flag，
+     * 这里用 interpretIrregexp=true 复现真机修复，先看返回对象能否解码。
+     */
+    @Test
+    public void testParseEntryWithIrregexp() throws Exception {
+        require("vm.json", VM_JSON);
+        require("libflutter.so", FLUTTER);
+        require("libapp.so", LIBAPP);
+        VmOffsets off = VmOffsets.load(VM_JSON);
+
+        System.out.println("[u11-arg] === _parseEntry + interpret_irregexp=1（E12 修复）===");
+        try (FaeeEmulator faee = new FaeeEmulator("com.faee.u11.irregexp", true)) {
+            DartVmRuntime rt = new DartVmRuntime(faee, off, FLUTTER, LIBAPP, true, true);
+            rt.verifyBinaries();
+            rt.loadLibraries();
+            assertTrue(rt.verifyInitFingerprint());
+            rt.patchFlags();
+            DartVmRuntime.GateAResult gate = rt.callDartInitialize(2_000_000);
+            System.out.println("[u11-arg] 关卡 A: " + gate);
+            assertTrue("关卡 A 必须真实通过: " + gate, gate.passed);
+
+            DartVmRuntime.InvokeResult r = rt.invokeClosureWithArgs(
+                    "_parseEntry", "feat: add dark mode");
+            System.out.println("[u11-arg] _parseEntry(feat: add dark mode) = " + r);
+            assertNull("_parseEntry 在 irregexp=1 下不应报错: " + r.error, r.error);
+            assertNotNull("ToString 必须是真实 ChangelogEntry", r.toString);
+            assertTrue("ToString 必须是 ChangelogEntry 实例: " + r.toString,
+                    r.toString.contains("ChangelogEntry"));
+
+            DartVmRuntime.ChangelogFields f = rt.decodeChangelogEntry(r);
+            System.out.println("[u11-arg] 字段解码 = " + f);
+
+            // 与真机 truth_feat.json 逐字段比对（E13 真机 dump，非推测）。
+            Map<String, Object> truth = Json.parseObject(Files.readString(
+                    Paths.get("../unicorn_poc/u9_out/truth_feat.json")));
+            int truthCat = ((Number) ((Map<?, ?>) truth.get("category")).get("value")).intValue();
+            int truthScopes = ((Number) ((Map<?, ?>) truth.get("scopes")).get("length")).intValue();
+            int truthBreaking = ((Number) ((Map<?, ?>) truth.get("breaking")).get("value")).intValue();
+            String truthText = (String) ((Map<?, ?>) truth.get("text")).get("value");
+
+            assertEquals("category.value 必须与真机一致", truthCat, f.categoryValue);
+            assertEquals("scopes.length 必须与真机一致", truthScopes, f.scopesLength);
+            assertEquals("breaking.value 必须与真机一致", truthBreaking, f.breakingValue);
+            assertEquals("text 必须与真机一致", truthText, f.text);
+            System.out.printf("[u11-arg] TRUTH-FEAT PASS: category=%d scopes=%d breaking=%d text=%s%n",
+                    f.categoryValue, f.scopesLength, f.breakingValue, f.text);
+        }
+    }
+
+    /**
+     * 9 组 String 实参 → 堆分配型业务函数 _parseEntry → ChangelogEntry 四字段，
+     * 与真机 e2e_validation_report.json 的 expected 逐字段比对（全在同一个 VM，避免重复初始化）。
+     */
+    @Test
+    public void testParseEntryTruthMatrix() throws Exception {
+        require("vm.json", VM_JSON);
+        require("libflutter.so", FLUTTER);
+        require("libapp.so", LIBAPP);
+        VmOffsets off = VmOffsets.load(VM_JSON);
+
+        Map<String, Object> report = Json.parseObject(Files.readString(
+                Paths.get("../flutter-aot-inspector/e2e_validation_report.json")));
+        java.util.List<?> results = (java.util.List<?>) report.get("results");
+
+        System.out.println("[u11-arg] === _parseEntry 9 组真机 truth 矩阵（interpret_irregexp=1）===");
+        try (FaeeEmulator faee = new FaeeEmulator("com.faee.u11.truthmatrix9", true)) {
+            DartVmRuntime rt = new DartVmRuntime(faee, off, FLUTTER, LIBAPP, true, true);
+            rt.verifyBinaries();
+            rt.loadLibraries();
+            assertTrue(rt.verifyInitFingerprint());
+            rt.patchFlags();
+            DartVmRuntime.GateAResult gate = rt.callDartInitialize(2_000_000);
+            assertTrue("关卡 A 必须真实通过: " + gate, gate.passed);
+
+            int passed = 0;
+            for (Object ro : results) {
+                Map<?, ?> row = (Map<?, ?>) ro;
+                String input = (String) row.get("entry");
+                Map<?, ?> exp = (Map<?, ?>) row.get("expected");
+                int expCat = ((Number) exp.get("category")).intValue();
+                int expBreak = ((Number) exp.get("breaking")).intValue();
+                String expText = (String) exp.get("text");
+                java.util.List<?> expScopes = (java.util.List<?>) exp.get("scopes");
+
+                DartVmRuntime.InvokeResult r = rt.invokeClosureWithArgs("_parseEntry", input);
+                DartVmRuntime.ChangelogFields f = r.error == null
+                        ? rt.decodeChangelogEntry(r) : new DartVmRuntime.ChangelogFields();
+                boolean ok = r.error == null
+                        && f.categoryValue == expCat
+                        && f.breakingValue == expBreak
+                        && expText.equals(f.text)
+                        && f.scopesLength == expScopes.size()
+                        && expScopes.equals(f.scopesItems);
+                if (ok) {
+                    passed++;
+                }
+                System.out.printf("[u11-arg] %-32s cat=%d/%d brk=%d/%d text=%s/%s scopes=%s/%s pass=%s err=%s%n",
+                        input, f.categoryValue, expCat, f.breakingValue, expBreak,
+                        f.text, expText, f.scopesItems, expScopes, ok, r.error);
+            }
+            System.out.println("[u11-arg] PARSE-TRUTH MATRIX " + passed + "/" + results.size());
+            assertEquals("_parseEntry 9 组 truth 必须全过", results.size(), passed);
+        }
+    }
+
     @Test
     public void testZeroArgLeafRejectsExtraArg() throws Exception {
         require("vm.json", VM_JSON);

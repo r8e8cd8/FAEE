@@ -795,6 +795,77 @@ public final class DartVmRuntime implements AutoCloseable {
     }
 
     /** 顶层函数调用结果；所有字段来自真实执行，不伪造。 */
+    /**
+     * ChangelogEntry 字段级解码（只读，复刻 faee_host.c E13.2 + 真机 truth_feat.json）。
+     * 压缩指针按 null sentinel 的 heapBase 解引用；不构造 handle、不改对象。
+     */
+    public static final class ChangelogFields {
+        public int categoryCid = -1;
+        public int categoryValue = -1;
+        public int scopesCid = -1;
+        public int scopesLength = -1;
+        public int breakingCid = -1;
+        public int breakingValue = -1;
+        public int textCid = -1;
+        public String text;
+        public java.util.List<String> scopesItems = new java.util.ArrayList<>();
+
+        @Override
+        public String toString() {
+            return String.format("ChangelogEntry{category=cid%d/v%d, scopes=cid%d/len%d/%s, "
+                            + "breaking=cid%d/v%d, text=cid%d/%s}",
+                    categoryCid, categoryValue, scopesCid, scopesLength, scopesItems,
+                    breakingCid, breakingValue, textCid, text);
+        }
+    }
+
+    /** 只读解码 ChangelogEntry 对象；失败字段留 -1/null，不抛异常、不伪造。 */
+    public ChangelogFields decodeChangelogEntry(InvokeResult res) {
+        ChangelogFields f = new ChangelogFields();
+        if (res == null || res.rawObjHex == null || res.cid <= 0) {
+            return f;
+        }
+        try {
+            long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
+            long heapBase = nullPtr & 0xFFFFFFFF00000000L;
+            // 从 handle 槽重新取对象基址（decodeResult 已校验 tagged；这里独立重取以便字段解码）。
+            long raw = readU64(res.handle);
+            long obj = raw - 1L;
+
+            int cat = readU32(obj + 0x08);
+            int scp = readU32(obj + 0x0c);
+            int brk = readU32(obj + 0x10);
+            int txt = readU32(obj + 0x14);
+
+            long cu = derefCompressed(heapBase, cat);
+            f.categoryCid = cidAt(cu);
+            // E13.2 工程修正（E14.1 C7）：category index 是 +0x08 的 int32 原始值，
+            // 不是 SmI<<1（+0x04 恒为 0；用"第一个偶数槽"会把 other=4 误读成 0）。
+            f.categoryValue = readU32(cu + 0x08);
+
+            long su = derefCompressed(heapBase, scp);
+            f.scopesCid = cidAt(su);
+            f.scopesLength = (int) (readU32(su + 0x0c) >> 1);
+            // GrowableObjectArray: data@+0x10 → Array，elements@+0x10；按 length 截断裂余 null 槽。
+            if (f.scopesLength > 0 && f.scopesLength < 16) {
+                long dau = derefCompressed(heapBase, readU32(su + 0x10));
+                for (int k = 0; k < f.scopesLength; k++) {
+                    f.scopesItems.add(readDartString(heapBase, readU32(dau + 0x10 + 4L * k)));
+                }
+            }
+
+            long bu = derefCompressed(heapBase, brk);
+            f.breakingCid = cidAt(bu);
+            f.breakingValue = faee.backend().mem_read(bu + 0x08, 1)[0] & 0xff;
+
+            f.textCid = cidAt(derefCompressed(heapBase, txt));
+            f.text = readDartString(heapBase, txt);
+        } catch (Throwable t) {
+            step("ChangelogEntry 字段解码失败: " + t.getClass().getSimpleName() + ": " + t.getMessage());
+        }
+        return f;
+    }
+
     public static final class InvokeResult {
         public String libraryUrl;
         public String functionName;

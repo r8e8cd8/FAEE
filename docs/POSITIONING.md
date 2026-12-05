@@ -240,3 +240,43 @@ large_mmap_64bit，新增 `prctl_PR_GET_NAME` 与 `mmap_fixed_remap`。**关卡 
 **当前边界**：独立 VM 已证明"零参数 AOT 叶子 4/4 逐字段一致 + 参数构造/传递机制 2/2 生效"。
 尚未证明"堆分配型参数函数（String→复杂对象）+ JIT"与真机一致。下一步：定位 `unreachable code` 的具体
 Dart 对象路径（先用 int→int 的更浅参数敏感函数扩大样本，再攻 `object.cc:9223`），并测量 JIT 边界。
+
+## 十六、U11 业务函数真值闭环：_parseEntry 9/9（2026-12-05）
+
+上一节留下的 `object.cc:9223 unreachable code` 墙已破，靠复用真机 E12 的既有结论而非新猜测：
+
+- **根因与解法（E12 已证）**：`object.cc:9223` 是 `dart::Function::CreateNameArray` 的 UNREACHABLE，
+  由 RegExp 的 AOT 特化路径（`CreateSpecializedFunction`）触发；置 VM 级 `FLAG_interpret_irregexp=1`
+  让 RegExp 走解释执行即可绕过。真机 `e12_parseentry_fix_raw.log` 已验证 `_parseEntry` 返回
+  `Instance of 'ChangelogEntry'`。Java 侧 `DartVmRuntime.patchFlags()` 早已实现该 flag，
+  前几轮测试传了 `interpretIrregexp=false` 才撞墙——本轮改传 `true` 即通。
+- **字段级解码（复刻 faee_host.c E13.2 + E14.1 C7 修正）**：新增 `ChangelogFields` /
+  `decodeChangelogEntry`，只读解引用 compressed heap：
+  - category = enum 实例 `+0x08` 的 **int32 原始值**（不是 SmI>>1；+0x04 恒 0 是陷阱）；
+  - scopes = GrowableObjectArray `+0x0c` length、`+0x10` data → Array elements，按 length 截断裂余 null 槽；
+  - breaking = Bool 单例 `+0x08` 字节；text = OneByteString 直接读字节。
+- **9 组自定义 String 实参真值矩阵**（`U11ArgInvokeTest#testParseEntryTruthMatrix`，同一 VM 连续调用）：
+
+| 输入 | category | breaking | text | scopes |
+|---|---|---|---|---|
+| `feat: add dark mode` | 0 | 0 | add dark mode | [] |
+| `fix: crash` | 3 | 0 | crash | [] |
+| `security: urgent` | 1 | 0 | urgent | [] |
+| `random text` | 4 | 0 | random text | [] |
+| `feat(ui)!: breaking change` | 0 | 1 | breaking change | [ui] |
+| `fix(android, ios): mobile crash` | 3 | 0 | mobile crash | [android, ios] |
+| `perf: speed up` | 2 | 0 | speed up | [] |
+| `i18n: translate` | 0 | 0 | translate | [i18n] |
+| `docs: update readme` | 4 | 0 | docs: update readme | [] |
+
+全部与真机 `flutter-aot-inspector/e2e_validation_report.json` 的 `expected` 逐字段一致 **9/9**。
+`rawObjHex` 与真机 E13 dump 的对象头/字段指针也逐字节一致。
+Maven **49/49**；补环境账本 12+ 笔、`clean=false`；`interpret_irregexp` 本身是 VM 级全局 flag 改动，已入账。
+
+**当前边界（收紧）**：这是"传参 → 独立 VM 执行 → 对象解码 → 真机真值比对"的真实业务函数闭环，
+但只在 **LocalSend 3.11.5 的 `_parseEntry`** 上成立；flag 偏移、cid 布局、wrapper 都随 Dart 版本变化，
+跨 App/跨版本需重新定位（目标 4）。JIT/运行期生成代码仍未验证。下一步：把 9/9 闭环迁移到第二个
+Dart 版本（eBay 3.6.2）以验证执行层通用性，再测 JIT 边界。
+
+**终局口径**：用户终极目标"研究好后脱机、不用手机"在**该函数级**已达成——执行与真值都脱离真机完成；
+真机只在"一次性采集 truth / 定位偏移"时用到，运行期 0 真机依赖。不把它夸大为"任意 App 任意函数脱机"。

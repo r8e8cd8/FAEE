@@ -2,8 +2,8 @@
 
 > 权威口径：本文把 FAEE 的目标拆成可核对的条目，逐条记录成功标志与当前状态。
 > 定位见 [`POSITIONING.md`](POSITIONING.md)，技术路线见 [`UNIDBG_ROADMAP.md`](UNIDBG_ROADMAP.md)。
-> 最后核对：2026-12-05（U11 关卡 A 通过 + 独立 VM 叶子 truth 4/4 + **自定义参数传递已验证**；
-> Maven 47/47；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
+> 最后核对：2026-12-05（U11 关卡 A + 独立 VM 叶子 truth 4/4 + 自定义参数传递 + **业务函数 9/9 truth 全过**；
+> Maven 49/49；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
 > ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
 
 ## 目标总纲
@@ -34,10 +34,16 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
     - `Dart_NewInteger` 构造 int 实参，参数敏感闭包 `max(3,7)→7`、`max(10,2)→10`，返回值随实参变化且符合 Dart 语义。
     - `Dart_NewStringFromCString` 构造 String 实参，Dart 官方报错精确显示
       `Tried calling: _emptyPatterns("z:")` / `Found: _emptyPatterns()`，证明实参真实抵达调用点且被正确计数。
-  - ❌ 尚未证明"任意函数 + 自定义参数"与真机 oracle 逐字段一致：`_parseEntry("feat: add dark mode")`
-    触发 Dart `object.cc:9223 unreachable code`（String 参数进入堆分配/Dart 内部对象路径时的墙）。
+  - ✅ **堆分配型业务函数 9/9 truth 全过**（U11 第四阶段）：`_parseEntry(String)` 曾触发
+    `object.cc:9223 unreachable code`；复用真机 E12 结论置 `FLAG_interpret_irregexp=1`（走解释执行）后消除。
+    9 组自定义 String 实参在独立 VM 内真实执行，返回的 `ChangelogEntry` 四字段
+    （category/breaking/text/scopes）与真机 `e2e_validation_report.json` oracle **逐字段一致 9/9**。
+    `U11ArgInvokeTest#testParseEntryTruthMatrix` 强制断言；Maven 49/49。
+  - ❌ 尚未证明"任意 App / 任意 Dart 版本"的业务函数都可达：当前仅 LocalSend 3.11.5 的 `_parseEntry`，
+    `interpret_irregexp` flag 偏移需按版本重新定位（见通用性目标 4）。
   - ❌ JIT/运行期生成代码的长函数未打通。
-- **判定**：零参数 AOT 叶子 + 参数传递机制已打通；分水岭推进到"堆分配型参数函数（如 String→复杂对象）+ JIT"。
+- **判定**：**传参→执行→对象解码→真机真值比对**的完整闭环已在真实业务函数上打通（9/9）；
+  分水岭推进到"跨 App/跨版本通用 + JIT"。
 
 ### 目标 2 — 动态调试（断点、单步、参数、返回值、调用轨迹）
 
@@ -76,7 +82,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 
 | # | 目标 | 状态 | 一句话依据 |
 |---|---|---|---|
-| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4（补环境）；自定义参数/JIT 未通 |
+| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth（补环境）；跨 App/版本/JIT 未通 |
 | 2 | 动态调试 | ✅ 达成 | U6/U7 12/12 |
 | 3 | 对象动态解析 | ⚠️ 部分 | 4 类可解码，非全覆盖 |
 | 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动，探针绑版本 |
@@ -92,6 +98,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 - **做不到**：加固/反调试 App 拿不到干净 SO；"输入 APK 自动指出哪个函数是加密"（那是 IDA/Blutter 的活）；冷门/私有 Dart 分支。
 - **不宣称**：含 JIT 的任意 Dart 长函数一次快照跑到底；跨设备/跨 OS 版本 truth 通用；
   U11 独立 VM 是 clean 执行（实际有 12+ 笔补环境，`clean=false`）；
-  独立 VM 已能跑任意 Dart 函数并与真机一致（当前仅零参数 AOT 叶子 4/4 + 参数传递机制验证 2/2，
-  堆分配型参数函数仍卡 `object.cc:9223 unreachable code`）。
+  独立 VM 已能跑任意 Dart 函数并与真机一致（当前仅 LocalSend 3.11.5 的零参数 AOT 叶子 4/4 +
+  业务函数 `_parseEntry` 9/9 truth；都需要 `FLAG_interpret_irregexp=1` 且 12+ 笔补环境，非 clean；
+  跨 App/版本与 JIT 仍未通）。
 - **补环境纪律**：所有模拟侧补环境进 `EnvLedger`（非白名单），结果不标 clean；测试只断言真实结果对象，不伪造绿灯。
