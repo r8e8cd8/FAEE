@@ -66,3 +66,15 @@ Dart 3.6.2 没有 `DLRT_ExitIsolateGroupBoundIsolate` 符号（3.11.5 有）。�
   实测 `_newEmpty` 的 cid 从 3.11.5 的 88 变成 3.6.2 的 20683，
   真机 C 探针仍绑 3.11.5 结构，逐字节 truth 与 JIT 均未在 eBay 验证。
 - Maven **51/51**；inspector 本环境离线自检 38 项全 ok（37 passed / 1 skipped）。
+
+## 追加：3.6.2 真机 C 探针自动生成与 oracle 采集（2026-12-05 晚）
+
+- `host/faee_host/gen_ebay_probe.py`：从 `.vm.json` 自动生成 3.6.2 版 `faee_host.c`
+  （32 API / 4 snapshot / 3 flag / null / DLRT / 指纹 / version=8），逐项断言替换命中；
+  生成物不入库，不手改原 3000 行源码。
+- Pixel 6 上 `/data/local/tmp/faee_ebay/` 独立部署（不覆盖 LocalSend 现场），
+  `e9base` 指纹通过、`Dart_Initialize` 返回 NULL、isolate 可运行。
+- 真机 oracle：`_newEmpty` cid=20683 / `{}` / 0x20 字节与独立 VM **逐字节一致**；
+  `max(3,7)=7`、`max(10,2)=10` 一致。日志 `host/ebay_e9*_raw.log`，
+  truth `unicorn_poc/u9_out/ebay_truth.json`，测试 `U11CrossVersionRuntimeTest` 强制断言。
+- 边界：cid 与 3.11.5 不同（20683 vs 88），复杂业务对象解码器不通用；eBay 复杂函数真机 oracle 与 JIT 未做。

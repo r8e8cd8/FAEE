@@ -1,0 +1,43 @@
+[FAEE] stage=e9base dir=/data/local/tmp/faee_ebay
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x78774fa000 bias(app)=0x785028e000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x1300060 bss=0x78522fe060
+[FAEE]   slot[0] 0x7877dff534 -> 0x7877dff534
+[FAEE]   slot[1] 0x7877dff8a8 -> 0x7877dff8a8
+[FAEE]   slot[2] 0x0 -> 0x78774fa000
+[FAEE] BSS(ISO): bss_offset=0x12e9530 bss=0x78522fe070
+[FAEE]   slot[0] 0x78774fa000 -> 0x7877dff534
+[FAEE]   slot[1] 0x0 -> 0x7877dff8a8
+[FAEE]   slot[2] 0x0 -> 0x78774fa000
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb400007a10116a00
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:motorsapp/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.1] ===== 合法调用基准（官方 API，零伪造）=====
+[E9.1] target = dart:core::identityHashCode
+[E9.1] target = dart:core::identityHashCode  nargs=0
+[E9.1] Dart_LookupLibrary(dart:core) = OK
+[E9.1] Dart_IsLibrary = 1
+[E9.1] Dart_LibraryUrl = "dart:core"
+[E9.1] Dart_Invoke(dart:core, identityHashCode, 0) ...
+[E9.1] Invoke returned
+[E9.1-FAIL] Unhandled exception:
+NoSuchMethodError: No top-level method 'identityHashCode' with matching arguments declared.
+Receiver: top-level
+Tried calling: identityHashCode()
+Found: identityHashCode(Object?) => int
+#0      NoSuchMethodError._throwNew (dart:core-patch/errors_patch.dart:163)

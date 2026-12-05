@@ -1,0 +1,31 @@
+{
+  "profile_id": "ebay-arm64",
+  "dart_version": "3.6.2",
+  "oracle": " Pixel 6 /data/local/tmp/faee_ebay/faee_host e9invoke (FAEE_DUMP=1)",
+  "note": "真机不启动 App，仅 dlopen SO；raw_obj_hex 为返回对象前 0x20 字节（小端压缩槽）",
+  "cases": [
+    {
+      "name": "_newEmpty",
+      "args": [],
+      "cid": 20683,
+      "tostring": "{}",
+      "raw_obj_hex": "1cb30c05000000004902c80200000000000000006902c8020000000000000000"
+    },
+    {
+      "name": "max(3,7)",
+      "args": [
+        3,
+        7
+      ],
+      "tostring": "7"
+    },
+    {
+      "name": "max(10,2)",
+      "args": [
+        10,
+        2
+      ],
+      "tostring": "10"
+    }
+  ]
+}

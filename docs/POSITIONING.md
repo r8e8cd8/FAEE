@@ -317,3 +317,27 @@ Dart 版本（eBay 3.6.2）以验证执行层通用性，再测 JIT 边界。
 
 **下一步**：在 eBay 3.6.2 上采集一组真机 oracle（复用 E9/E13 流程），把 LocalSend 的
 9/9 逐字节真值矩阵迁移过去；之后才测 JIT 边界。
+
+## 十八、eBay 3.6.2 真机 oracle：跨版本逐字节闭环（2026-12-05）
+
+上一节"eBay 无真机 oracle"的边界已推进：真机 Pixel 6 只用于**一次性采集真值/定位偏移**，
+运行期仍 0 真机依赖。
+
+- **探针自动跨版本生成**：`host/faee_host/gen_ebay_probe.py` 读 `ebay-arm64.vm.json`，
+  把 `faee_host.c` 中的 32 个 VM API、4 个 snapshot 符号、3 个 flag、null sentinel、
+  DLRT 三槽、Dart_Initialize 指纹全部替换；`dart_api.h` 的 version 宏改为 8。
+  每处替换断言命中次数（NULL_SENTINEL 必须 7 处、指纹必须 32 字节），不手改 3000 行源码。
+  生成物写到临时构建目录，不入库。
+- **真机执行（不启动 App，只 dlopen SO）**：部署到 `/data/local/tmp/faee_ebay/`
+  （与 LocalSend 现场隔离），`e9base` 显示 3.6.2 指纹通过、version=8、
+  `Dart_Initialize` 返回 NULL、isolate+makeRunnable 全通。
+- **采集结果**（`host/ebay_e9*_raw.log`、`unicorn_poc/u9_out/ebay_truth.json`）：
+  - `_newEmpty`：真机 cid=**20683**、ToString=`{}`、返回对象 0x20 字节
+    `1cb30c05000000004902c80200000000000000006902c8020000000000000000`
+    ——与 Java 独立 VM 输出**逐字节一致**。
+  - `max(3,7)→7`、`max(10,2)→10`：真机返回值与独立 VM 一致（SmI 无堆对象，仅断言 ToString）。
+- `U11CrossVersionRuntimeTest` 现在读 truth 文件强制断言 cid/ToString/raw；Maven **51/51**。
+
+**边界（收紧）**：cid=20683 与 LocalSend 的 88 不同，证明对象布局随 Dart 版本变化，
+LocalSend 的 `ChangelogEntry` 解码器不能套到 eBay；eBay 的复杂业务函数真机 oracle 尚未采集，
+JIT 仍未验证。目标 1 维持 ⚠️ 部分达成；但"第二个 Dart 版本上也有真机逐字节 truth"已成立。

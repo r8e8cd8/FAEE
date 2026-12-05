@@ -3,7 +3,7 @@
 > 权威口径：本文把 FAEE 的目标拆成可核对的条目，逐条记录成功标志与当前状态。
 > 定位见 [`POSITIONING.md`](POSITIONING.md)，技术路线见 [`UNIDBG_ROADMAP.md`](UNIDBG_ROADMAP.md)。
 > 最后核对：2026-12-05（U11 关卡 A + 独立 VM 叶子 truth 4/4 + 自定义参数传递 + 业务函数 9/9 truth 全过
-> + **eBay 3.6.2 跨版本执行链打通**；Maven 51/51；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
+> + **eBay 3.6.2 跨版本执行链 + 真机 oracle 逐字段一致**；Maven 51/51；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
 > ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
 
 ## 目标总纲
@@ -43,13 +43,16 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
     `Dart_InitializeParams.version` 由 profile 提供（3.11.5=9 / 3.6.2=8），关卡 A 在 3.6.2 上真实返回 NULL
     （svc=53、8GiB mmap 拦截 1 次、MAP_FIXED→mprotect 1 次、PR_GET_NAME 1 次）；
     同一套 Closure 扫描 + 官方 `Dart_InvokeClosure` 在 3.6.2 上调用
-    `_newEmpty→"{}"`、`max(3,7)→7`、`max(10,2)→10`。断言的是**跨版本语义一致性**，
-    eBay 未采真机 oracle，不宣称逐字节 truth（实测 cid 20683 vs LocalSend 88，布局随版本变）。
+    `_newEmpty→"{}"`、`max(3,7)→7`、`max(10,2)→10`。随后用同一 `.vm.json` 自动生成的
+    3.6.2 版真机 C 探针（`gen_ebay_probe.py`）在 Pixel 6 上采集 oracle（`host/ebay_e*_raw.log`）：
+    `_newEmpty` 的真机 cid=20683 / ToString / 返回对象 0x20 字节与独立 VM **逐字节一致**，
+    `max` 两组返回值也一致（`unicorn_poc/u9_out/ebay_truth.json` 断言）。
+    实测 cid 20683 vs LocalSend 88，证明布局随版本变，不能套用解码器。
   - ❌ 尚未证明"任意 App / 任意 Dart 版本"的业务函数都可达：逐字节 truth 仅 LocalSend 3.11.5 的 `_parseEntry`；
     `interpret_irregexp` flag 偏移需按版本重新定位（见通用性目标 4）。
   - ❌ JIT/运行期生成代码的长函数未打通。
 - **判定**：**传参→执行→对象解码→真机真值比对**的完整闭环已在真实业务函数上打通（9/9）；
-  执行链已在第二个 Dart 版本上跑通（语义级），分水岭推进到"跨版本真机 oracle + JIT"。
+  执行链与真机 oracle 逐字段比对已在第二个 Dart 版本上跑通，分水岭推进到"第二个版本的业务函数复杂对象解码 + JIT"。
 
 ### 目标 2 — 动态调试（断点、单步、参数、返回值、调用轨迹）
 
@@ -64,14 +67,15 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 ### 目标 4 — 通用性（跨 App / 跨 Dart 版本）
 
 - **成功标志**：给任意 Dart 版本的 App 一个函数地址，即可加载、执行、调试，无需为每个 App 重做。
-- **当前状态**：⚠️ **底座通用，执行链已在两个 Dart 版本语义级打通**。
+- **当前状态**：⚠️ **底座通用，执行链 + 真机 oracle 已在两个 Dart 版本打通**。
   - ✅ 零改动跨版本：3 个闭源 App / 3 个 Dart 版本（Billd 3.10.8、LocalSend 3.11.5、eBay 3.6.2）的 AOT 加载、配置生成、sha256 校验全通。
   - ✅ 配置自动化：`gen_probe_config.py` 从官方符号表自动生成 41 项偏移；版本差异自动降级——3.6.2 缺 DLRT 槽记 0、`Dart_InitializeParams.version` 按 Dart 版本写 8/9。
-  - ✅ **eBay 3.6.2 独立 VM 初始化 + 叶子/带参调用真实通过**（`U11CrossVersionRuntimeTest`，二进制不入库故缺文件时跳过）：关卡 A、8GiB mmap、`_newEmpty`、`max` 均通。
-  - ❌ 真机 C 探针仍绑 Dart 3.11.5 结构；eBay 3.6.2 无真机 oracle，只做语义一致性断言，不做逐字节 truth。
+  - ✅ **eBay 3.6.2 独立 VM 初始化 + 叶子/带参调用 + 真机 oracle 逐字段一致**（`U11CrossVersionRuntimeTest`，二进制不入库故缺文件时跳过）：关卡 A、8GiB mmap、`_newEmpty`、`max` 均通；`_newEmpty` cid/ToString/0x20 字节逐字节一致。
+  - ✅ **真机 C 探针可自动跨版本生成**：`gen_ebay_probe.py` 从 `.vm.json` 替换 32 API / 4 snapshot / 3 flag / null / DLRT / 指纹 / InitializeParams version=8，逐项断言命中，不手改源码。
+  - ❌ eBay 的复杂业务函数（如 LocalSend `_parseEntry` 式的 String→对象）尚未做真机 oracle；C 探针的对象布局解码器仍绑 3.11.5。
   - ❌ 快照 truth 4/4 绑定原验证设备，不宣称跨设备/跨 OS 版本通用。
-- **判定**：通用性的敌人是 **Dart 版本**不是 App；关卡 A 与函数级调用已在 3.11.5 与 3.6.2 两个版本上验证，
-  但仍缺第二个版本的真机逐字节真值与 JIT 边界，执行层"真通用"尚未达成。
+- **判定**：通用性的敌人是 **Dart 版本**不是 App；关卡 A、函数级调用与真机 oracle 比对已在 3.11.5 与 3.6.2 两个版本上验证，
+  但仍缺第二个版本的复杂业务对象解码与 JIT 边界，执行层"真通用"尚未达成。
 
 ### 目标 5 — 端到端加密函数还原（业务验证）
 
@@ -89,7 +93,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 
 | # | 目标 | 状态 | 一句话依据 |
 |---|---|---|---|
-| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本语义级执行链通（补环境）；第二版本真机 truth/JIT 未通 |
+| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致（补环境）；第二版本复杂业务函数/JIT 未通 |
 | 2 | 动态调试 | ✅ 达成 | U6/U7 12/12 |
 | 3 | 对象动态解析 | ⚠️ 部分 | 4 类可解码，非全覆盖 |
 | 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动，探针绑版本 |
@@ -106,6 +110,6 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 - **不宣称**：含 JIT 的任意 Dart 长函数一次快照跑到底；跨设备/跨 OS 版本 truth 通用；
   U11 独立 VM 是 clean 执行（实际有 12+ 笔补环境，`clean=false`）；
   独立 VM 已能跑任意 Dart 函数并与真机一致（当前仅 LocalSend 3.11.5 的零参数 AOT 叶子 4/4 +
-  业务函数 `_parseEntry` 9/9 truth；eBay 3.6.2 仅语义级执行链（`_newEmpty`/`max`），无真机 oracle；
-  都需要补环境（12+ 笔，`clean=false`）；跨 App/版本的逐字节 truth 与 JIT 仍未通）。
+  业务函数 `_parseEntry` 9/9 truth；eBay 3.6.2 只有 `_newEmpty`/`max` 的真机 oracle（无复杂业务函数）；
+  都需要补环境（12+ 笔，`clean=false`）；跨 App/版本的复杂对象解码与 JIT 仍未通）。
 - **补环境纪律**：所有模拟侧补环境进 `EnvLedger`（非白名单），结果不标 clean；测试只断言真实结果对象，不伪造绿灯。

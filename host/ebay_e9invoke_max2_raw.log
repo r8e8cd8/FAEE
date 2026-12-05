@@ -1,0 +1,106 @@
+[FAEE] stage=e9invoke dir=/data/local/tmp/faee_ebay
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x75482bf000 bias(app)=0x7534d29000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x1300060 bss=0x7536d99060
+[FAEE]   slot[0] 0x7548bc4534 -> 0x7548bc4534
+[FAEE]   slot[1] 0x7548bc48a8 -> 0x7548bc48a8
+[FAEE]   slot[2] 0x0 -> 0x75482bf000
+[FAEE] BSS(ISO): bss_offset=0x12e9530 bss=0x7536d99070
+[FAEE]   slot[0] 0x75482bf000 -> 0x7548bc4534
+[FAEE]   slot[1] 0x0 -> 0x7548bc48a8
+[FAEE]   slot[2] 0x0 -> 0x75482bf000
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb4000076f133c0a0
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:motorsapp/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3b] ===== 真实 Closure 间接调用（Dart_InvokeClosure，零伪造）=====
+[E9.3b] want="max" heap_base=0x7400000000
+[E9.3b] candidate Closure=0x7401f21231 fn=01a92401 name=max nfix=3
+[E9.3b]   精确签名: type_params=1 implicit=1 fixed=3 optional=0 named=0 => 值参数=2
+[E9.3b] selected Closure ObjectPtr=0x7401f21231 name=max nfix=3
+[E9.3b] Dart_IsError(closure)=0
+[E9.3b]   arg[0]=i:10
+[E9.3b]   arg[1]=i:2
+[E9.3b] Dart_InvokeClosure(max, 2 args) ...
+[E9.3b] InvokeClosure returned
+[E9.3b] result: integer = 10
+[E9.3b] result.ToString() = "10"
+[E12] result tagged=0x7400000014 untagged=0x7400000013 cid=0
+[E12]   +0x00 = 0x00000000
+[E12]   +0x04 = 0x00000000
+[E12]   +0x08 = 0x00000000
+[E12]   +0x0c = 0x00000000
+[E12]   +0x10 = 0x00000000
+[E12]   +0x14 = 0x00000000
+[E12]   +0x18 = 0x00000000
+[E12]   +0x1c = 0x00000000
+[E12]   +0x20 = 0x00000000
+[E12]   +0x24 = 0x08000000
+[E12]   +0x28 = 0x00007400
+[E12]   +0x2c = 0x00000000
+[E12]   +0x04 -> SmI 0
+[E12]   +0x08 -> SmI 0
+[E12]   +0x0c -> SmI 0
+[E12]   +0x10 -> SmI 0
+[E12]   +0x14 -> SmI 0
+[E12]   +0x18 -> SmI 0
+[E12]   +0x1c -> SmI 0
+[E12]   +0x20 -> SmI 0
+[E13] +0x08 category ptr=0x00000000 cid=-1
+[E13] +0x0c scopes   ptr=0x00000000 cid=-1
+[E13] +0x10 breaking ptr=0x00000000 cid=-1
+[E13] +0x14 text     ptr=0x00000000 cid=-1
+[E13] text="<decode-failed>" (len=-1, cid=-1)
+[E13] breaking=0 (bool cid=-1 ptr=0x00000000 value_byte=0)
+[E13] category cid=-1 slots:[SEGV] addr=0x73ffffffff pc=0x5bd92241c0 sp=0x7fe65fa720 lr=x30=0x5bd92241c0
+[SEGV] x0=0x1c x1=0x7fe65fa0d0 x2=0x1c
+[SEGV] x3=0xffffffffffffffff x4=0xffffffffffffffff x5=0x7fe65fa0ec
+[SEGV] x6=0x6f6c7320 x7=0x3a73746f x8=0xa9a79f5f997c1be8
+[SEGV] x9=0xa9a79f5f997c1be8 x10=0x4552 x11=0x4552
+[SEGV] x12=0x6765746163205d33 x13=0x3d6469632079726f x14=0x0
+[SEGV] x15=0x77f13ba85a x16=0x77f1465c58 x17=0x77f1458890
+[SEGV] x18=0x77f5f1e000 x19=0xb40000770133f998 x20=0x0
+[SEGV] x21=0x7400000000 x22=0x0 x23=0x7400000000
+[SEGV] x24=0x0 x25=0x0 x26=0x7400000000
+[SEGV] x27=0x7400000000 x28=0x7fe65fd104 x29=0x7fe65fc050
+[SEGV] Thread(x26)=0x7400000000 heapbase guess: [0x50]=0x0 [0x58]=0x7ffc0
+[DIAG] [SEGV] Thread.raw @0x7400000000+00: 0000000000000008 b40000760135c9f0
+[DIAG] [SEGV] Thread.raw @0x7400000000+10: 0000000000000000 0000000000000000
+[DIAG] [SEGV] Thread.raw @0x7400000000+20: 0000000000000000 0000000000000000
+[DIAG] [SEGV] Thread.raw @0x7400000000+30: 0000000000000000 0000007400080000
+[DIAG] [SEGV] fault-ctx @0x73fffffff0: <不可读>
+[DIAG] [SEGV] code@pc-0x20 @0x5bd92241a0+00: aa1501172a1903e1 94001a08aa1703f5
+[DIAG] [SEGV] code@pc-0x20 @0x5bd92241a0+10: d0ffff802a0003e1 94001d15913adc00
+[DIAG] [SEGV] code@pc-0x20 @0x5bd92241a0+20: b0ffffb6b85ff2e2 2a1f03e1910552d6
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+00: 54fffe692a0003ed 39401d383600006d
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+10: 1280001814000002 2a1603e1f941cbfa
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+20: aa1a03e02a1503f9 2a0003e294001a15
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+30: 9114500090ffffa0 2a1603e32a1803e1
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+40: 94001d1f2a1803e4 aa1a03e0f941c3e8
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+50: aa1501172a1903e1 94001a08aa1703f5
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+60: d0ffff802a0003e1 94001d15913adc00
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+70: b0ffffb6b85ff2e2 2a1f03e1910552d6
+[DIAG] [SEGV] code@lr-0x70 @0x5bd9224150+80: 94001d0faa1603e0 aa1603e0b84032e2
+[SEGV] bl@lr-4 -> callee=0x5bd922b610
+[DIAG] [SEGV] code@callee-0x10 @0x5bd922b600+00: f945e61190000030 d61f0220912f2210
+[DIAG] [SEGV] code@callee-0x10 @0x5bd922b600+10: f945ea1190000030 d61f0220912f4210
+[DIAG] [SEGV] code@callee-0x10 @0x5bd922b600+20: f945ee1190000030 d61f0220912f6210
+[DIAG] [SEGV] code@callee-0x10 @0x5bd922b600+30: f945f21190000030 d61f0220912f8210
+[DIAG] [SEGV] code@callee-0x10 @0x5bd922b600+40: f945f61190000030 d61f0220912fa210
+[SEGV] pc=0x5bd92241c0 -> /data/local/tmp/faee_ebay/faee_host
+[SEGV] lr=0x5bd92241c0 -> /data/local/tmp/faee_ebay/faee_host
+[SEGV] exit

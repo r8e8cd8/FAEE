@@ -1,0 +1,35 @@
+[FAEE] stage=e9closure dir=/data/local/tmp/faee_ebay
+[FAEE] dlopen libflutter.so + libapp.so OK
+[FAEE] bias(flutter)=0x7783cc9000 bias(app)=0x776c93e000
+[FAEE] Dart_Initialize 指纹校验通过
+[FAEE] Flags::initialized_ 0 -> 1
+[FAEE] FLAG_precompiled_mode 0 -> 1
+[FAEE] Dart_Initialize ...
+[FAEE] Dart_Initialize 返回 NULL
+[FAEE] BSS(VM): bss_offset=0x1300060 bss=0x776e9ae060
+[FAEE]   slot[0] 0x77845ce534 -> 0x77845ce534
+[FAEE]   slot[1] 0x77845ce8a8 -> 0x77845ce8a8
+[FAEE]   slot[2] 0x0 -> 0x7783cc9000
+[FAEE] BSS(ISO): bss_offset=0x12e9530 bss=0x776e9ae070
+[FAEE]   slot[0] 0x7783cc9000 -> 0x77845ce534
+[FAEE]   slot[1] 0x0 -> 0x77845ce8a8
+[FAEE]   slot[2] 0x0 -> 0x7783cc9000
+[FAEE] Dart_CreateIsolateGroup ...
+[FAEE] isolate=0xb40000792c24ccf0
+[FAEE] EnterScope OK
+
+----- E3-5 元数据探测 -----
+[FAEE] RootLibrary = <non-null handle, type not classified>
+[FAEE] RootLibrary.url = string: "package:motorsapp/main.dart" (conv ok)
+[FAEE] LookupLibrary(dart:core) = <non-null handle, type not classified>
+[FAEE] dart:core.url = string: "dart:core" (conv ok)
+[FAEE] Dart_ExitIsolate -> current NULL
+[FAEE] Dart_IsolateMakeRunnable 返回 NULL
+[FAEE] runnable 后 EnterIsolate OK
+
+[E9.3] ===== Closure 对象取证（只读）=====
+[E9.3] heap_base=0x7600000000 filter="_newEmpty"
+[E9.3] Closure 实例 1491 个，去重 3 个（按 function），SEGV段 0
+[E9.3]   _newEmpty@3099033                        fn=01cdf801 entry=0x776e0ad900 prag=0 code=1 x3 lib=dart:_compact_hash
+[E9.3]   _newEmpty@3099033                        fn=01df66c1 entry=0x776e55b3e8 prag=0 code=1 x3 lib=dart:_compact_hash
+[E9.3]   _newEmpty@3099033                        fn=01df6781 entry=0x776e55b5b4 prag=0 code=1 x3 lib=dart:_compact_hash
