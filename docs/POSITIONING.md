@@ -154,3 +154,37 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
   本轮证明的是"结构性阻塞中的第一堵墙可拆"，不是"关卡 A 通过"。
 - 回归：Maven 39/39、inspector 41/41。测试 `U11LargeMmapTest` / `U11MmapBaseTest` 只断言真实结果对象，
   不因关卡 A 通过而伪造绿。
+
+## 十三、U11 关卡 A 真实通过：第二堵墙的三个具体缺陷（2026-12-05）
+
+本节**更新第十一/十二节的"不可行"结论**：第十一节记录的是原始 Unidbg API 上限，第十二节记录的是第一堵墙；
+二者都是历史证据，不再是当前边界。关卡 A 现已真实通过：`Dart_Initialize` 返回 `0x0 (NULL)`，
+`passed=true`、`blocker=NONE`、svc=52、write/writev 捕获 0 条（没有 FATAL 输出）。
+
+第二堵墙不是抽象的"TLS/线程/信号墙"，而是三个可定位、可修复的具体缺陷：
+
+1. **mmap 返回值写错寄存器（根因）**：`LargeMmapSyscallHandler` 映射成功后调用
+   `backend.reg_write(0, base)`；ARM64 下 `UC_ARM64_REG_INVALID=0`、`UC_ARM64_REG_X0=199`，
+   所以 X0 没被改写，Dart 把 mmap 入参 `addr=0` 当作返回地址。
+   反汇编 `dart::GenericMapAligned`（`0x978fb8`）确认：`aligned_base = RoundUp(base, alignment)`，
+   `base=0` 时 aligned_base 仍为 0，`VirtualMemory::Init` 因此 FATAL
+   `Failed to reserve region for compressed heap: 0 (Success)`。
+   修正为 `Arm64Regs.writeX(backend, 0, base)`，munmap/prctl 的返回值写入同样修正。
+2. **Unidbg 0.9.9 未实现 `prctl`（nr=167）**：Dart 调 `PR_GET_NAME(16)` 取线程名，
+   默认 handler 抛 `UnsupportedOperationException: option=16`，执行停在第 13 个 syscall。
+   已补：向 x1 缓冲写 16 字节线程名并返回 0，其他 option 仍交回默认 handler 真实报错。
+3. **保留区内 `MAP_FIXED mmap` 被当成新映射**：Dart 对 compressed heap 子区间发
+   `mmap(addr=0x100000000, len=0x80000, prot=3, flags=0x32)`，Unidbg 默认路径对已映射地址
+   `mem_map` 失败。已补：MAP_FIXED 且落在保留区内时等价改成 `mem_protect`，保持 Linux 替换语义。
+
+补环境账本（7 笔，`clean=false`）：原 init_array / 两个 flag / RWX params 页 / entropy stub /
+large_mmap_64bit，新增 `prctl_PR_GET_NAME` 与 `mmap_fixed_remap`。**关卡 A 通过不等于 clean**。
+
+验证：`U11LargeMmapTest#testGateAPassedWithLedger` 断言 `errorPtr==0`、`passed==true`、
+`blocker==NONE`，并强制要求账本含 large-mmap / prctl / `clean=false`；
+`U11WriteTraceTest` 的 iovec 解析单测继续通过。Maven 42/42；inspector 本环境离线自检 38 项全 ok
+（37 passed / 1 skipped，ReplayTests 因缺 unicorn 整类跳过；装 unicorn 的环境历史 41/41）。
+
+**当前边界（收紧）**：已证明"模拟器内可独立初始化 Dart VM"，但尚未证明"独立 VM 内任意 Dart 函数
+传自定义参数后的返回值与真机一致"；目标 1 仍为部分达成。下一步是把函数级调用接到初始化后的 VM 上，
+先做零参数叶子函数与真机 oracle 比对。

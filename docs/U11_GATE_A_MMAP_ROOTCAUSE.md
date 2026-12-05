@@ -239,3 +239,33 @@ javap -classpath "$CP" -c -p com.github.unidbg.linux.ARM64SyscallHandler | grep 
 - 补环境纪律：拦截进 `EnvLedger`（SYSCALL / large_mmap_64bit，非白名单），结果不标 clean。
   代码见 `LargeMmapSyscallHandler` / `FaeeAndroid64Emulator`；测试 `U11LargeMmapTest` / `U11MmapBaseTest`；
   Maven 39/39。
+
+---
+
+## 10. 2026-12-05 关卡 A 真实通过：第二堵墙的根因是 X0 写错寄存器
+
+§9 把 FATAL 定位到 `Failed to reserve region for compressed heap`，并列出两个假设。
+用 `dart::GenericMapAligned`（LocalSend `0x978fb8`）反汇编逐条核对后，**根因已确认**：
+
+- `LargeMmapSyscallHandler` 原代码用 `backend.reg_write(0, base)` 写 mmap 返回值。
+  Unicorn ARM64 常量：`UC_ARM64_REG_INVALID=0`、`UC_ARM64_REG_X0=199`——写 0 根本没改 X0。
+- Dart 因此读到 mmap 返回 `base=0`（入参 addr 的残留），
+  `aligned_base = RoundUp(0, 4GiB) = 0`，`VirtualMemory::Init` 判定 compressed heap 为 NULL，
+  打印 `errno=0 (Success)` 的 FATAL。§9 中"munmap 释放了 heap 本体"的假设**不成立**；
+  SVC 日志里的 `x0` 是 handler 执行后的返回值，不是入参，不能再按入参解读。
+
+修正 `Arm64Regs.writeX(backend, 0, base)` 后，又暴露并补掉两个具体依赖，关卡 A 才真正通过：
+
+| # | 卡点 | 证据 | 修正 |
+|---|---|---|---|
+| 1 | mmap/munmap/prctl 返回值写无效寄存器 0 | SVC#10 x0 从 0 变成 0x100000000；FATAL 消失 | 统一写 `UC_ARM64_REG_X0` |
+| 2 | Unidbg 0.9.9 未实现 `prctl`(nr=167)，Dart 调 `PR_GET_NAME(16)` | `UnsupportedOperationException: option=16`，停在 svc=13 | 补 PR_GET_NAME，写 16 字节线程名，返回 0 |
+| 3 | 保留区内 `MAP_FIXED mmap` 被默认路径当作新映射 | `mem_map address=0x100000000, size=524288, perms=0x3` 失败，svc=36 | 等价改为 `mem_protect` |
+
+**最终实测**：`Dart_Initialize` 返回 `0x0`，`passed=true`、`blocker=NONE`、svc=52、
+write/writev 捕获 0 条；补环境账本 7 笔、`clean=false`。
+Maven 42/42。回归测试 `U11LargeMmapTest#testGateAPassedWithLedger` 强制断言真实 NULL 与账本存在。
+
+本档案 §0 的"关卡 A 在 Unidbg 0.9.9 上不可达"结论**已被 §9 + 本节的工程绕行更新**：
+原始 API 上限仍成立，但通过 syscall 层拦截可以绕过；不要再按旧结论停止探索。
+仍需诚实边界：这是补环境通过的 VM 初始化，不等于函数级独立执行已与真机一致。

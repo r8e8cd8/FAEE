@@ -101,4 +101,34 @@ public class U11LargeMmapTest {
             assertTrue("结果对象必须生成", a.steps != null && !a.steps.isEmpty());
         }
     }
+
+    /**
+     * 回归断言：修好 X0 返回寄存器、prctl(PR_GET_NAME) 与保留区内 MAP_FIXED 后，
+     * Dart_Initialize 必须真实返回 NULL。断言同时要求补环境账本非空，
+     * 避免把"补环境通过"误标为 clean。
+     */
+    @Test
+    public void testGateAPassedWithLedger() throws Exception {
+        require("vm.json", VM_JSON);
+        require("libflutter.so", FLUTTER);
+        require("libapp.so", LIBAPP);
+        VmOffsets off = VmOffsets.load(VM_JSON);
+
+        try (FaeeEmulator faee = new FaeeEmulator("com.faee.u11.gatea.assert", true)) {
+            DartVmRuntime rt = new DartVmRuntime(faee, off, FLUTTER, LIBAPP, true, false);
+            rt.verifyBinaries();
+            rt.loadLibraries();
+            assertTrue("Dart_Initialize 指纹必须一致", rt.verifyInitFingerprint());
+            rt.patchFlags();
+            DartVmRuntime.GateAResult a = rt.callDartInitialize(2_000_000);
+
+            assertEquals("Dart_Initialize 必须真实返回 NULL", 0L, a.errorPtr);
+            assertTrue("关卡 A 必须通过", a.passed);
+            assertEquals("通过后 blocker 必须是 NONE", DartVmRuntime.Blocker.NONE, a.blocker);
+            assertTrue("large mmap 补环境必须入账", a.ledgerSnapshot.contains("large_mmap_64bit"));
+            assertTrue("prctl 补环境必须入账", a.ledgerSnapshot.contains("prctl_PR_GET_NAME"));
+            assertTrue("结果绝不标 clean", a.ledgerSnapshot.contains("clean=false"));
+            System.out.println("[u11-mmap] 回归断言通过：" + a);
+        }
+    }
 }

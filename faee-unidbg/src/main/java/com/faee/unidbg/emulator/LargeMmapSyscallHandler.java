@@ -1,5 +1,6 @@
 package com.faee.unidbg.emulator;
 
+import com.faee.unidbg.arm.Arm64Regs;
 import com.github.unidbg.Emulator;
 import com.github.unidbg.arm.backend.Backend;
 import com.github.unidbg.linux.ARM64SyscallHandler;
@@ -26,11 +27,22 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
     /** ARM64 Linux syscall 号。 */
     private static final int SYS_MMAP = 222;
     private static final int SYS_MUNMAP = 215;
+    /** ARM64 prctl；Unidbg 0.9.9 的 tableswitch 未实现该号，Dart 会调用 PR_GET_NAME。 */
+    private static final int SYS_PRCTL = 167;
+    /** linux/prctl.h: PR_GET_NAME = 16。 */
+    private static final int PR_GET_NAME = 16;
     /** 超过此长度才拦截（4GiB）。Unidbg int length 表达不了。 */
     private static final long THRESHOLD = 0x1_0000_0000L;
 
     private long intercepted = 0;
     private long munmapIntercepted = 0;
+    private long fixedRemapIntercepted = 0;
+    private long lastFixedRemapAddr = 0;
+    private long lastFixedRemapLength = 0;
+    private long lastFixedRemapProt = 0;
+    private long prctlIntercepted = 0;
+    private int lastPrctlOption = -1;
+    private long lastPrctlBuffer = 0;
     private long lastAddr = 0;
     private long lastLength = 0;
     private long lastProt = 0;
@@ -46,6 +58,9 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
         if (nr == SYS_MUNMAP) {
             return handleMunmap(emulator);
         }
+        if (nr == SYS_PRCTL) {
+            return handlePrctl(emulator);
+        }
         if (nr != SYS_MMAP) {
             return false;
         }
@@ -53,16 +68,20 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
         long addr;
         long length;
         long prot;
+        long flags;
         try {
             addr = reg(backend, 0);   // x0 = addr
             length = reg(backend, 1); // x1 = length (64 位真值)
             prot = reg(backend, 2);   // x2 = prot
+            flags = reg(backend, 3);  // x3 = flags
         } catch (Throwable t) {
             lastError = "reg_read: " + t;
             return false;
         }
+        // Dart 在 reserved compressed heap 内用 MAP_FIXED mmap 子区间改权限。
+        // Unidbg 默认 mmap 对已映射地址直接 mem_map 会失败；这里等价改成 mem_protect。
         if (length < THRESHOLD) {
-            return false; // 小 mmap 走 Unidbg 原生路径（语义一致）
+            return handleFixedRemap(emulator, backend, addr, length, prot, flags);
         }
 
         intercepted++;
@@ -79,14 +98,82 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
         try {
             // 后端原生 64 位 size；Unidbg 的 int-length mmap2 被完全绕过。
             backend.mem_map(base, aligned, (int) prot);
-            backend.reg_write(0, base); // x0 = 返回地址
+            // 关键修正：Unicorn ARM64 的 X0 寄存器 ID 是 199（UC_ARM64_REG_X0），
+            // 0 是 UC_ARM64_REG_INVALID。写 0 不会改 X0，Dart 会继续把 mmap 入参 addr=0
+            // 当作返回地址，GenericMapAligned 因此算出 aligned_base=0 并 FATAL。
+            Arm64Regs.writeX(backend, 0, base);
             lastAddr = base;
             lastError = null;
             return true; // 消费：hook 直接 return，不再进 mmap2 截断路径
         } catch (Throwable t) {
             lastError = "mem_map: " + t.getClass().getSimpleName() + ": " + t.getMessage();
-            // 映射失败时不消费，让默认 handler 走原路径真实报错（不伪造成功）
-            backend.reg_write(0, -1L);
+            // 映射失败时不伪造成功：按 Linux mmap 语义返回 MAP_FAILED(-1)，消费掉避免截断路径再报错。
+            Arm64Regs.writeX(backend, 0, -1L);
+            return true;
+        }
+    }
+
+    /** Linux MAP_FIXED = 0x10。 */
+    private static final long MAP_FIXED = 0x10L;
+
+    /**
+     * 小 mmap 若带 MAP_FIXED 且落在我们建立的 8GiB 保留区内，等价于 mprotect：
+     * Linux 会替换该区间映射，Unidbg 默认路径会因"已映射"报错，故用 mem_protect 保持语义。
+     * 不满足条件时返回 false，原样交回 Unidbg handler。
+     */
+    private boolean handleFixedRemap(Emulator<?> emulator, Backend backend,
+                                     long addr, long length, long prot, long flags) {
+        if ((flags & MAP_FIXED) == 0 || lastAddr == 0 || length <= 0) {
+            return false;
+        }
+        if (addr < lastAddr || addr >= lastAddr + lastLength) {
+            return false;
+        }
+        long page = emulator.getPageAlign();
+        long aligned = (length + page - 1) & ~((long) page - 1);
+        if (addr + aligned > lastAddr + lastLength) {
+            return false;
+        }
+        fixedRemapIntercepted++;
+        lastFixedRemapAddr = addr;
+        lastFixedRemapLength = aligned;
+        lastFixedRemapProt = prot;
+        try {
+            backend.mem_protect(addr, aligned, (int) prot);
+            Arm64Regs.writeX(backend, 0, addr);
+            return true;
+        } catch (Throwable t) {
+            lastError = "fixed mmap mem_protect: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+            Arm64Regs.writeX(backend, 0, -1L);
+            return true;
+        }
+    }
+
+    /**
+     * Unidbg 0.9.9 未实现 nr=167 prctl，Dart 初始化调用 PR_GET_NAME 取线程名。
+     * 这里只补这个已观测到的选项：往 x1 指向的 16 字节缓冲写入固定线程名并返回 0；
+     * 其他 option 一律 false 交回默认 handler，真实报 UnsupportedOperationException，不伪造成功。
+     */
+    private boolean handlePrctl(Emulator<?> emulator) {
+        Backend backend = emulator.getBackend();
+        int option = (int) Arm64Regs.readX(backend, 0);
+        if (option != PR_GET_NAME) {
+            return false;
+        }
+        long buf = Arm64Regs.readX(backend, 1);
+        prctlIntercepted++;
+        lastPrctlOption = option;
+        lastPrctlBuffer = buf;
+        try {
+            byte[] name = new byte[16];
+            byte[] value = "FAEE-U11".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            System.arraycopy(value, 0, name, 0, value.length);
+            backend.mem_write(buf, name);
+            Arm64Regs.writeX(backend, 0, 0L);
+            return true;
+        } catch (Throwable t) {
+            lastMunmapError = "prctl PR_GET_NAME write: " + t;
+            Arm64Regs.writeX(backend, 0, -1L);
             return true;
         }
     }
@@ -115,7 +202,7 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
             long page = emulator.getPageAlign();
             long aligned = (length + page - 1) & ~((long) page - 1);
             backend.mem_unmap(addr & ~((long) page - 1), aligned);
-            backend.reg_write(0, 0L); // munmap 成功返回 0
+            Arm64Regs.writeX(backend, 0, 0L); // munmap 成功返回 0（必须写真实 X0）
             lastError = null;
             return true;
         } catch (Throwable t) {
@@ -123,7 +210,7 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
             // 仅在地址落在我们建立的 large-mmap 区内时才记为真实失败。
             boolean inOurRegion = addr >= lastAddr && addr < lastAddr + lastLength;
             lastMunmapError = "munmap mem_unmap: " + t.getClass().getSimpleName() + ": " + t.getMessage();
-            backend.reg_write(0, inOurRegion ? -1L : 0L);
+            Arm64Regs.writeX(backend, 0, inOurRegion ? -1L : 0L);
             return true;
         }
     }
@@ -139,6 +226,34 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
 
     public long munmapIntercepted() {
         return munmapIntercepted;
+    }
+
+    public long fixedRemapIntercepted() {
+        return fixedRemapIntercepted;
+    }
+
+    public long lastFixedRemapAddr() {
+        return lastFixedRemapAddr;
+    }
+
+    public long lastFixedRemapLength() {
+        return lastFixedRemapLength;
+    }
+
+    public long lastFixedRemapProt() {
+        return lastFixedRemapProt;
+    }
+
+    public long prctlIntercepted() {
+        return prctlIntercepted;
+    }
+
+    public int lastPrctlOption() {
+        return lastPrctlOption;
+    }
+
+    public long lastPrctlBuffer() {
+        return lastPrctlBuffer;
     }
 
     public long lastAddr() {

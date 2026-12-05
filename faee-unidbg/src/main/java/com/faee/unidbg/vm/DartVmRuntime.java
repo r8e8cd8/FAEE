@@ -205,6 +205,11 @@ public final class DartVmRuntime implements AutoCloseable {
             long fn = flutterBase() + offsets.api("Dart_Initialize");
             step("调用 Dart_Initialize @0x%x", fn);
             Emulator<?> emu = faee.raw();
+            // U11 诊断：Dart_Initialize 通过 64 位 mmap 后会走更长的初始化路径，
+            // 默认 Unicorn 超时（~1.7s）会在第 13 个 syscall 截断执行，必须显式放宽。
+            // 这里只影响诊断执行时长，不改变执行语义；真实返回值仍如实记录。
+            emu.setTimeout(20_000L);
+            step("Dart_Initialize 诊断超时设为 20000ms");
 
             // 诊断 SVC hook：记录 syscall 号 + x0..x5 + PC/LR，定位卡点（不改执行语义）。
             com.github.unidbg.arm.backend.InterruptHook diagHook =
@@ -267,6 +272,27 @@ public final class DartVmRuntime implements AutoCloseable {
                     0L);
             step("超大 mmap 拦截 %d 次 last=0x%x @0x%x",
                     lm.intercepted(), lm.lastLength(), lm.lastAddr());
+        }
+        if (lm != null && lm.fixedRemapIntercepted() > 0) {
+            res.fixedRemapIntercepted = lm.fixedRemapIntercepted();
+            res.fixedRemapAddr = lm.lastFixedRemapAddr();
+            res.fixedRemapLength = lm.lastFixedRemapLength();
+            res.fixedRemapProt = lm.lastFixedRemapProt();
+            ledger.syscall("mmap_fixed_remap",
+                    String.format("MAP_FIXED 落在保留区内改用 mem_protect：%d 次 addr=0x%x len=0x%x prot=%d",
+                            res.fixedRemapIntercepted, res.fixedRemapAddr,
+                            res.fixedRemapLength, res.fixedRemapProt), 0L);
+            step("mmap MAP_FIXED 等价 mprotect %d 次 addr=0x%x len=0x%x prot=%d",
+                    res.fixedRemapIntercepted, res.fixedRemapAddr, res.fixedRemapLength, res.fixedRemapProt);
+        }
+        if (lm != null && lm.prctlIntercepted() > 0) {
+            res.prctlIntercepted = lm.prctlIntercepted();
+            res.prctlOption = lm.lastPrctlOption();
+            res.prctlBuffer = lm.lastPrctlBuffer();
+            ledger.syscall("prctl_PR_GET_NAME",
+                    String.format("Unidbg 0.9.9 未实现 nr=167；补 option=%d buf=0x%x 写线程名 %d 次",
+                            res.prctlOption, res.prctlBuffer, res.prctlIntercepted), 0L);
+            step("prctl PR_GET_NAME 补环境 %d 次 buf=0x%x", res.prctlIntercepted, res.prctlBuffer);
         }
         res.ledgerSnapshot = ledger.report();
         res.steps = new ArrayList<>(steps);
@@ -340,6 +366,15 @@ public final class DartVmRuntime implements AutoCloseable {
         public long largeMmapLength = 0;
         /** U11 诊断：write/writev 捕获的输出内容（Dart FATAL 信息），只读不改语义。 */
         public List<String> writeTraces = new ArrayList<>();
+        /** U11 补环境：保留区内 MAP_FIXED mmap 改用 mem_protect 的次数。 */
+        public long fixedRemapIntercepted = 0;
+        public long fixedRemapAddr = 0;
+        public long fixedRemapLength = 0;
+        public long fixedRemapProt = 0;
+        /** U11 补环境：Unidbg 0.9.9 未实现的 prctl(PR_GET_NAME) 次数。 */
+        public long prctlIntercepted = 0;
+        public int prctlOption = -1;
+        public long prctlBuffer = 0;
         public Blocker blocker = Blocker.NONE;
 
         /** 从异常链与 SVC 轨迹判定根因。证据：nr=222 mmap + length 0x1fffff000。 */
@@ -353,8 +388,10 @@ public final class DartVmRuntime implements AutoCloseable {
                 t = t.getCause();
             }
             // Dart VirtualMemory::Reserve 保留 >4GB：smap length = 0x1fffff000，超出 mmap2(int length)。
-            // 若已被 64 位拦截接管，则不是 mmap 墙，而是更深的初始化失败（Dart 主动 exit_group(1)）。
-            if (largeMmapIntercepted > 0 && largeMmapAddr != 0) {
+            // 关卡 A 真实返回 NULL 时无 blocker（补环境入账，但分类必须如实为 NONE）。
+            if (passed) {
+                blocker = Blocker.NONE;
+            } else if (largeMmapIntercepted > 0 && largeMmapAddr != 0) {
                 blocker = Blocker.LARGE_MMAP_HANDLED_DEEPER_BLOCKER;
             } else if (lastMmapLen >= 0x100000000L) {
                 blocker = Blocker.LARGE_MMAP_UNSUPPORTED;
@@ -376,7 +413,9 @@ public final class DartVmRuntime implements AutoCloseable {
                     .append(" blocker=").append(blocker)
                     .append(" svc=").append(svcCount)
                     .append(" mmapLen=0x").append(Long.toHexString(lastMmapLen))
-                    .append(" largeMmapIntercept=").append(largeMmapIntercepted);
+                    .append(" largeMmapIntercept=").append(largeMmapIntercepted)
+                    .append(" fixedRemap=").append(fixedRemapIntercepted)
+                    .append(" prctlIntercept=").append(prctlIntercepted);
             if (largeMmapIntercepted > 0) {
                 sb.append(" mapped=0x").append(Long.toHexString(largeMmapAddr))
                         .append(" len=0x").append(Long.toHexString(largeMmapLength));

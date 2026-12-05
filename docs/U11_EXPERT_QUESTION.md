@@ -223,3 +223,28 @@ Unmap(aligned_base + size, base + allocated_size);  // 对齐后丢弃
 
 **边界不变**：关卡 A 仍未通过，不宣称独立 VM 初始化。本轮新增的是"根因从信号修正为
 compressed heap reserve"这一精确结论，证据为真实捕获的 FATAL 字符串。
+
+---
+
+## 10. 2026-12-05 结案：不需要专家介入，根因是 X0 写错寄存器
+
+后续用 `dart::GenericMapAligned`（`0x978fb8`）反汇编核对，§9 的两个待验证假设都被排除，
+真正根因是我们自己的 handler 实现缺陷：
+
+- `backend.reg_write(0, base)` 写的是 `UC_ARM64_REG_INVALID(0)`，不是 `UC_ARM64_REG_X0(199)`。
+  Dart 一直把 mmap 入参 `addr=0` 当作返回地址，`aligned_base=0`，于是 FATAL
+  `Failed to reserve region for compressed heap: 0 (Success)`。
+- §9 中"munmap 释放 heap 本体"的推断不成立：SVC 日志记录的 x0 是 syscall handler 执行后的返回值，
+  不是入参；`munmap` 的 x0=0 表示成功，不是"从 0 开始释放"。
+
+修正 X0 后又补掉两个具体缺失，关卡 A 真实通过：
+
+1. `prctl`(nr=167) 在 Unidbg 0.9.9 未实现，Dart 的 `PR_GET_NAME(16)` 抛 `option=16`；
+   已补 PR_GET_NAME（写 16 字节线程名，返回 0）。
+2. 保留区内 `MAP_FIXED mmap`（`addr=0x100000000, len=0x80000, prot=3, flags=0x32`）
+   被默认路径当成新映射而失败；已等价改成 `mem_protect`。
+
+**最终结果**：`Dart_Initialize` 返回 NULL，`passed=true`、`blocker=NONE`、svc=52、
+无 FATAL 输出；补环境 7 笔、`clean=false`；Maven 42/42。
+本求助文档中 Q1–Q5 的信号/safepoint 推断全部作废——那只是 abort 尾巴，不是根因。
+仍需验证的下一步是函数级独立执行与真机 oracle 比对，不再是 VM 初始化。
