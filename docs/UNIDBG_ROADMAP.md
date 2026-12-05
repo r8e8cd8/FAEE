@@ -31,6 +31,7 @@ Unidbg 侧（本路线图 U1–U10）**全部未开始**：
 | U8 静态分析联动 | ✅（2026-12-04，docs/U8_ACCEPTANCE.md；Blutter/DAE/AOTopsy 产物导入 + 地址定位 + 断点） |
 | U9 第二个 Flutter App 通过 | ✅ 完成：LocalSend 3.11.5 的 4 个 AOT 叶子闭包端到端 truth 矩阵 4/4（cid=86/86/10327/88，返回对象 0x20 字节逐字段一致，可重复）；含 JIT 长函数仍按 §8 边界迭代调试 |
 | U10 发布完整 FAEE | 🔶 进行中：v1.2.0 发布文档已整理，未推送/未建远端 tag |
+| U11 VM 内重建 Dart VM | ❌ 关卡 A 未通过：实测 `Dart_Initialize` 内部 mmap 8GB（Dart 压缩指针堆保留）超出 Unidbg 0.9.9 `Memory.mmap2` 的 int length 上限；根因工具化为 `blocker=LARGE_MMAP_UNSUPPORTED`。阶段 0/1 骨架完成，Maven 34/34。详见 [`U11_VM_MODE.md`](U11_VM_MODE.md) |
 
 > 注意：U3/U4 的「验收对象」是 Unidbg 侧结果，现有 FAEE（Unicorn/真机）已完成的功能不直接抵扣 U 里程碑，只能作为输入复用（Dump 格式、对象解析、函数发现结果）。
 
@@ -294,6 +295,7 @@ LocalSend 完成全部基础测试后，用 BilldDesk 重新执行；识别 Dart
 | U8 | 静态分析联动 |
 | U9 | 第二个 Flutter App 通过 |
 | U10 | 发布完整 FAEE |
+| U11 | 在 Unidbg 内重建 Dart VM（关卡 A 实测：卡在 32 位 mmap 上限，见 [`U11_VM_MODE.md`](U11_VM_MODE.md)） |
 
 ---
 

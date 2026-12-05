@@ -106,3 +106,20 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 为避免 `Dart_InvokeClosure` wrapper 及其运行期生成代码，本轮在 `e34_trap_restore.py` 中增加了 AOT 直接调用模式（`--direct-entry-vaddr` / `--direct-x0` / `--direct-x1` / `--direct-arg-on-stack`），并补上 `FLAG_interpret_irregexp` 设置、`ThrowExceptionHelper` 捕获 hook 与执行尾迹记录。对 `_parseEntry` 的 AOT 函数体（`0xbb4c14`）和 wrapper（`0xbb4be4`）分别直调，均落入 `dart::ThrowExceptionHelper` → `dart::StackFrameIterator::NextFrame()`，最终因假栈帧上的野指针读失败；没有取得真机 truth。这与 E38 的结论一致：缺口不在参数传递或寄存器恢复，而在离线快照无法复现运行期生成代码与异常/栈展开所需的 VM 状态。
 
 因此 v1.2.0 的发布口径是：**宣称已具备跨版本快照恢复、断点现场离线执行、真实 AOT 静态代码函数端到端 truth（E30 ddg 18/18、U9 LocalSend 四个 AOT 叶子闭包 4/4 逐字段一致）和完整的调试器能力；不宣称含 JIT 的任意 Dart 长函数可一次快照端到端重放；U9 的 4/4 绑定原验证设备，不宣称跨设备/跨 OS 版本通用。**
+
+## 十一、U11 VM 自初始化路线：关卡 A 边界（2026-12-05 实测）
+
+为绕开 E38「一次快照盖不住 JIT 运行期代码」的边界，按 Unidbg 补环境思路尝试第三条路：
+不依赖真机快照，在 Unidbg 内复刻 `faee_host.c` 独立初始化 Dart VM，让运行期状态在模拟器内产生。
+蓝本是真实的——`faee_host.c` 在真机上不依赖 App 进程即可初始化 VM 并调用私有函数（E2–E4/E9/E13）。
+
+实测结论：**关卡 A（`Dart_Initialize` 返回 NULL）在 Unidbg 0.9.9 上不可达**。SVC 轨迹显示
+`Dart_Initialize` 内部发出 `mmap(addr=0, len=0x1fffff000≈8GB, prot=PROT_NONE)`——这是 Dart
+为压缩指针堆保留的连续地址空间；而 Unidbg 的 `Memory.mmap2` length 是 32 位 int，无法表达 ≥4GB，
+被截断成 size=0 触发 `UC_ERR_ARG`。根因工具化为 `GateAResult.blocker=LARGE_MMAP_UNSUPPORTED`，
+由实测 `lastMmapLen` 判定，不伪造通过。这是模拟器内存 API 的能力上限，不是漏采集或配置错误。
+
+因此 E38 的边界不变，并新增 U11 边界：**「在 Unidbg 内独立重建完整 Dart VM」当前不可行**；
+长函数仍按第八节做「真机断点 → 离线重放 → 回真机再抓」的迭代调试。快照路线零改动、Maven 34/34 无回归。
+阶段 0（`.vm.json` 同源偏移）与阶段 1 骨架保留，可作为将来 Unidbg 支持 64 位 mmap 后的起点。
+详见 [`U11_VM_MODE.md`](U11_VM_MODE.md)。

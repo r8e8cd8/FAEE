@@ -12,6 +12,8 @@
 所有偏移都来自符号表/ELF 头，不从真实 App 地址猜测，也不写死任何 AOT 函数地址。
 """
 import argparse
+import json
+import os
 import re
 import struct
 
@@ -101,6 +103,96 @@ def need(syms, name):
     return syms[name]
 
 
+def profile_sha256(profile_json):
+    """从同源 runtime profile JSON 读取 libflutter/libapp 的 sha256，用于 VmOffsets 校验。
+    缺失时返回空 dict（校验方据此跳过，不伪造）。"""
+    if not profile_json or not os.path.exists(profile_json):
+        return {}
+    with open(profile_json, encoding="utf-8") as f:
+        data = json.load(f)
+    out = {}
+    bins = data.get("runtime", {}).get("binaries", {})
+    for name, info in bins.items():
+        if isinstance(info, dict) and info.get("sha256"):
+            out[name] = info["sha256"]
+    return out
+
+
+def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json, legacy=False):
+    """从与 C 头文件完全相同的符号表解析出 VM JSON。
+
+    字段与 emit_branch 同源（调用同样的 parse_nm/parse_dyn/rw_loads/code_bytes），
+    因此 .vm.json 与 faee_probe_config.h 逐值一致。Java 侧 VmOffsets 只读本 JSON，
+    不解析 C 头文件。
+    """
+    syms = parse_nm(nm)
+    app = parse_dyn(dyn)
+    rw1, rw2 = rw_loads(libflutter)
+
+    def hx(v):
+        return "0x%x" % v
+
+    vm_offsets = {n: hx(need(syms, n)) for n in VM_SYMS}
+    snapshot = {n: hx(app[n][0]) for n in APP_SYMS}
+    fp = code_bytes(libflutter, need(syms, "Dart_Initialize"), 32)
+    rev_pc = next(v for k, v in syms.items() if k.startswith("dart::ReversePc::Lookup("))
+    flags = {
+        "initialized_": hx(need(syms, "dart::Flags::initialized_")),
+        "precompiled_mode": hx(need(syms, "dart::FLAG_precompiled_mode")),
+        "interpret_irregexp": hx(need(syms, "dart::FLAG_interpret_irregexp")),
+    }
+    dlrt = [
+        hx(need(syms, "DLRT_GetFfiCallbackMetadata")),
+        hx(need(syms, "DLRT_ExitTemporaryIsolate")),
+        hx(need(syms, "DLRT_ExitIsolateGroupBoundIsolate")),
+    ]
+    sizes = {
+        "vm_instr_sz": hx(app["_kDartVmSnapshotInstructions"][1]),
+        "iso_instr_sz": hx(app["_kDartIsolateSnapshotInstructions"][1]),
+    }
+    if legacy:
+        # Billd 历史探针逐值沿用取证常量（与 emit_branch 的 BILLD_LEGACY 一致）。
+        sizes["vm_instr_sz"] = hx(BILLD_LEGACY["VM_INSTR_SZ"])
+        sizes["iso_instr_sz"] = hx(BILLD_LEGACY["ISO_INSTR_SZ"])
+    out = {
+        "schema_version": "1.0",
+        "profile_id": profile_id,
+        "description": (
+            tag + " VM 自初始化偏移。全部字段由 gen_probe_config.py 从官方符号表/ELF "
+            "与 faee_probe_config.h 同源推导，供 Unidbg 内重建 Dart VM 使用（U11）。"
+        ),
+        "source": {
+            "nm": os.path.basename(nm),
+            "dyn": os.path.basename(dyn),
+            "libflutter": os.path.basename(libflutter),
+            "runtime_profile": os.path.basename(profile_json) if profile_json else None,
+            "derivation": "llvm-nm -C + llvm-readelf --dyn-syms -W + ELF PT_LOAD",
+        },
+        "sha256_expected": profile_sha256(profile_json),
+        "vm_api_offsets": vm_offsets,
+        "snapshot_symbols": snapshot,
+        "flags": flags,
+        "sentinels": {
+            "null_": hx(need(syms, "dart::Object::null_")),
+        },
+        "support_offsets": {
+            "vm_isolate_": hx(need(syms, "dart::Dart::vm_isolate_")),
+            "reverse_pc_lookup": hx(rev_pc),
+            "emutls_wrapper": hx(need(syms, "__emutls_v._ZN4dart8OSThread18current_vm_thread_E")),
+            "emutls_get_address": hx(need(syms, "__emutls_get_address")),
+            "lse_flag": hx(need(syms, "__aarch64_have_lse_atomics")),
+        },
+        "dlrt_slots": dlrt,
+        "instruction_sizes": sizes,
+        "rw_pt_load": [
+            {"vaddr": hx(rw1[0]), "len": hx(rw1[1])},
+            {"vaddr": hx(rw2[0]), "len": hx(rw2[1])},
+        ],
+        "dart_init_first32": "".join("%02x" % b for b in fp),
+    }
+    return out
+
+
 def emit_branch(tag, nm, dyn, libflutter, legacy=False):
     syms = parse_nm(nm)
     app = parse_dyn(dyn)
@@ -158,8 +250,36 @@ def main():
     ap.add_argument("--local-nm", required=True)
     ap.add_argument("--local-dyn", required=True)
     ap.add_argument("--local-libflutter", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", help="faee_probe_config.h 输出路径（--json 模式下可省略）")
+    ap.add_argument("--json", action="store_true", help="同时输出同源 .vm.json")
+    ap.add_argument("--billd-vm-json", help="BilldDesk 的 .vm.json 输出路径")
+    ap.add_argument("--local-vm-json", help="LocalSend 的 .vm.json 输出路径")
+    ap.add_argument("--billd-runtime-profile", help="BilldDesk 同源 runtime profile（取 sha256）")
+    ap.add_argument("--local-runtime-profile", help="LocalSend 同源 runtime profile（取 sha256）")
     a = ap.parse_args()
+
+    if a.json:
+        # JSON 模式：每份 .vm.json 独立落盘，不与 C 头耦合；用 --json 显式开启。
+        jobs = [
+            (a.billd_vm_json, "BilldDesk 3.10.8", "billd-arm64",
+             a.billd_nm, a.billd_dyn, a.billd_libflutter,
+             a.billd_runtime_profile, True),
+            (a.local_vm_json, "LocalSend 3.11.5", "localsend-arm64",
+             a.local_nm, a.local_dyn, a.local_libflutter,
+             a.local_runtime_profile, False),
+        ]
+        for out, tag, pid, nm, dyn, flutter, prof, legacy in jobs:
+            if not out:
+                continue
+            data = emit_profile_json(tag, pid, nm, dyn, flutter, prof, legacy)
+            os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+            with open(out, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+            print(f"wrote {out}")
+        if not a.out:
+            return
+
     billd = emit_branch("BilldDesk 3.10.8", a.billd_nm, a.billd_dyn,
                         a.billd_libflutter, legacy=True)
     local = emit_branch("LocalSend 3.11.5", a.local_nm, a.local_dyn,
@@ -176,9 +296,10 @@ def main():
 
 #endif /* FAEE_PROBE_CONFIG_H */
 """
-    with open(a.out, "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"wrote {a.out}")
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"wrote {a.out}")
 
 
 if __name__ == "__main__":
