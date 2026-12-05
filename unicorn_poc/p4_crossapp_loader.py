@@ -16,10 +16,22 @@ from e16_elf_loader import PT_LOAD  # noqa: E402
 
 
 def dart_version_from_bytes(data):
-    for needle in (b"3.11.5", b"3.10.8", b"3.7.2", b"3.14.0"):
+    for needle in (b"3.11.5", b"3.10.8", b"3.7.2", b"3.14.0", b"3.6.2"):
         if needle in data:
             return needle.decode()
     return None
+
+
+def app_label(libapp_path):
+    """从 libapp.so 路径推断 App 名，避免展示硬编码成 LocalSend。"""
+    parts = [p for p in os.path.normpath(libapp_path).replace("\\", "/").split("/") if p]
+    for i, part in enumerate(parts):
+        if part.lower() in ("arm64-v8a", "armeabi-v7a", "x86_64", "x86"):
+            if i >= 2:
+                return parts[i - 2]  # analysis/<app>/lib/<abi>/libapp.so
+            if i >= 1:
+                return parts[i - 1]
+    return os.path.basename(libapp_path)
 
 
 def main():
@@ -44,8 +56,8 @@ def main():
             if s["name"].startswith("_kDart")}
     data = open(args.libapp, "rb").read()
     report = {
-        "experiment": "P4 部分：第二个 Flutter App 的 AOT 加载器适配",
-        "app": "LocalSend v1.19.0", "abi": "arm64-v8a",
+        "experiment": "P4 部分：任意 Flutter App 的 AOT 加载器适配",
+        "app": app_label(args.libapp), "abi": "arm64-v8a",
         "libapp_sha256": hashlib.sha256(data).hexdigest(),
         "dart_version_hint": dart_version_from_bytes(data),
         "load_base": hex(LOAD_BASE),
@@ -57,9 +69,9 @@ def main():
             "has_snapshot_data_symbol": any("Data" in k for k in syms),
         },
         "limits": [
-            "只验证加载器，不执行任何 LocalSend 函数",
-            "设备离线，无真机入口绑定；按 E17 教训不静态猜入口",
-            "RuntimeContext 的 PP/dispatch/对象池仍按 BilldDesk 口径，未做 LocalSend 版本适配",
+            "只验证加载器，不执行任何被测 App 函数",
+            "无真机入口绑定；按 E17 教训不静态猜入口",
+            "RuntimeContext 的 PP/dispatch/对象池仍按 BilldDesk 口径，未做本 App 版本适配",
         ],
     }
     report["passed"] = all(report["checks"].values())

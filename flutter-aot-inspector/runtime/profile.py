@@ -116,7 +116,10 @@ class ProfileLoader:
         self.logger = logger or get_logger("runtime.profile")
 
     def list_profiles(self) -> List[str]:
-        return sorted(p.stem for p in self.profiles_dir.glob("*.json"))
+        # .vm.json 是给 Java 侧 VmOffsets 用的 U11 配置，不是 runtime profile；
+        # 不能让自检把它当成 profile 枚举，否则会因缺 app/offsets 块误报失败。
+        return sorted(p.stem for p in self.profiles_dir.glob("*.json")
+                      if not p.name.endswith(".vm.json"))
 
     def load(self, profile_id: str) -> RuntimeProfile:
         path = self.profiles_dir / f"{profile_id}.json"

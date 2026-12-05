@@ -103,6 +103,15 @@ def need(syms, name):
     return syms[name]
 
 
+def optional(syms, name, default=0):
+    """版本相关可选符号：缺失时返回 default，不中断跨版本配置生成。
+
+    Dart 3.6.2 没有 DLRT_ExitIsolateGroupBoundIsolate（3.11.5 才有），
+    这类差异不应让整个 profile 生成失败；消费方按 0 跳过即可。
+    """
+    return syms.get(name, default)
+
+
 def profile_sha256(profile_json):
     """从同源 runtime profile JSON 读取 libflutter/libapp 的 sha256，用于 VmOffsets 校验。
     缺失时返回空 dict（校验方据此跳过，不伪造）。"""
@@ -144,7 +153,7 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json, legacy
     dlrt = [
         hx(need(syms, "DLRT_GetFfiCallbackMetadata")),
         hx(need(syms, "DLRT_ExitTemporaryIsolate")),
-        hx(need(syms, "DLRT_ExitIsolateGroupBoundIsolate")),
+        hx(optional(syms, "DLRT_ExitIsolateGroupBoundIsolate")),
     ]
     sizes = {
         "vm_instr_sz": hx(app["_kDartVmSnapshotInstructions"][1]),
@@ -224,7 +233,7 @@ def emit_branch(tag, nm, dyn, libflutter, legacy=False):
         "LSE_FLAG_ADDR": need(syms, "__aarch64_have_lse_atomics"),
         "DLRT_0": need(syms, "DLRT_GetFfiCallbackMetadata"),
         "DLRT_1": need(syms, "DLRT_ExitTemporaryIsolate"),
-        "DLRT_2": need(syms, "DLRT_ExitIsolateGroupBoundIsolate"),
+        "DLRT_2": optional(syms, "DLRT_ExitIsolateGroupBoundIsolate"),
         "RW1_VADDR": rw1[0], "RW1_LEN": rw1[1],
         "RW2_VADDR": rw2[0], "RW2_LEN": rw2[1],
         "VM_INSTR_SZ": app["_kDartVmSnapshotInstructions"][1],
@@ -254,8 +263,13 @@ def main():
     ap.add_argument("--json", action="store_true", help="同时输出同源 .vm.json")
     ap.add_argument("--billd-vm-json", help="BilldDesk 的 .vm.json 输出路径")
     ap.add_argument("--local-vm-json", help="LocalSend 的 .vm.json 输出路径")
+    ap.add_argument("--ebay-vm-json", help="eBay Motors 的 .vm.json 输出路径（第三个 App，验证跨版本）")
     ap.add_argument("--billd-runtime-profile", help="BilldDesk 同源 runtime profile（取 sha256）")
     ap.add_argument("--local-runtime-profile", help="LocalSend 同源 runtime profile（取 sha256）")
+    ap.add_argument("--ebay-nm", help="eBay Motors 的 llvm-nm -C 输出")
+    ap.add_argument("--ebay-dyn", help="eBay Motors 的 llvm-readelf --dyn-syms 输出")
+    ap.add_argument("--ebay-libflutter", help="eBay Motors 符号化 libflutter.so（符号包解压）")
+    ap.add_argument("--ebay-runtime-profile", help="eBay Motors 同源 runtime profile（可选）")
     a = ap.parse_args()
 
     if a.json:
@@ -267,6 +281,9 @@ def main():
             (a.local_vm_json, "LocalSend 3.11.5", "localsend-arm64",
              a.local_nm, a.local_dyn, a.local_libflutter,
              a.local_runtime_profile, False),
+            (a.ebay_vm_json, "eBay Motors 3.6.2", "ebay-arm64",
+             a.ebay_nm, a.ebay_dyn, a.ebay_libflutter,
+             a.ebay_runtime_profile, False),
         ]
         for out, tag, pid, nm, dyn, flutter, prof, legacy in jobs:
             if not out:

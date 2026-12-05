@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "ebay-arm64",
+  "description": "eBay Motors v3.70.0 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "eBay Motors",
+    "package": "com.ebay.motorsapp",
+    "apk": "ebay_arm64_full.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_ebay-arm64"
+  },
+  "runtime": {
+    "dart_vm": "3.6.2 (stable)",
+    "dart_build_date": "Wed Jan 29 01:20:39 2025 -0800",
+    "engine_revision": "82bd5b7209295a5b7ff8cae0df96e7870171e3a5",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\ebay_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/82bd5b7209295a5b7ff8cae0df96e7870171e3a5/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "20a72488d7abf95572f98865cf1b4d17388498ffb78dca90b1f9ccc481c94c41",
+        "size_bytes": 10814048
+      },
+      "libapp.so": {
+        "sha256": "3b43b5bc39949842d9bd9aaf8269e9e3f11ad1400d1c7265327a438dabd0781a",
+        "size_bytes": 34014112
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9000300b4080040b91f21007121030054f30300aa4207009042303f91"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0x99ed3c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0x9a089c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0x9a1598",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0x9a16c4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0x9a1830",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0x9a1104",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0x9a3274",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0x9a351c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0x9a1958",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0x9b0038",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0x9b6104",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0x9b46fc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0x9b5c5c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0x9b4a38",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0x9a7a54",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0x9a6588",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0x9a7624",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0x9a84d0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0x9a6e50",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0x9a76a8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_IsError": {
+      "value": "0x999aa4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_GetError": {
+      "value": "0x99a750",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0x9a38a8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_IsString": {
+      "value": "0x9a45e4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0x9a4178",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0x9a4c3c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_GetField": {
+      "value": "0x9b1048",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0x9b0a00",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_NewList": {
+      "value": "0x9a9040",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_ToString": {
+      "value": "0x99c6f8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_IsList": {
+      "value": "0x9a481c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0x9a9e80",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "data",
+      "applies_to": "libapp.so@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0xd70000",
+      "kind": "data",
+      "applies_to": "libapp.so@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x4280",
+      "kind": "data",
+      "applies_to": "libapp.so@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0xd86b40",
+      "kind": "data",
+      "applies_to": "libapp.so@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "flags_initialized": {
+      "value": "0xa86fd8",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xa83080",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xa83070",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "vm_isolate": {
+      "value": "0xa88638",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    },
+    "null_sentinel": {
+      "value": "0xa7f400",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.6.2@eBay Motors-3.70.0-arm64",
+      "evidence": "auto profile_builder: engine 82bd5b720929 官方 symbols.zip -> llvm-nm 解析；Dart 3.6.2"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "82bd5b7209295a5b7ff8cae0df96e7870171e3a5",
+    "verification": "verified",
+    "built_at": "2026-12-05T08:09:04.621133+00:00",
+    "degraded": []
+  }
+}
