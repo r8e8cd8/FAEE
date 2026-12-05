@@ -31,7 +31,7 @@ Unidbg 侧（本路线图 U1–U10）**全部未开始**：
 | U8 静态分析联动 | ✅（2026-12-04，docs/U8_ACCEPTANCE.md；Blutter/DAE/AOTopsy 产物导入 + 地址定位 + 断点） |
 | U9 第二个 Flutter App 通过 | ✅ 完成：LocalSend 3.11.5 的 4 个 AOT 叶子闭包端到端 truth 矩阵 4/4（cid=86/86/10327/88，返回对象 0x20 字节逐字段一致，可重复）；含 JIT 长函数仍按 §8 边界迭代调试 |
 | U10 发布完整 FAEE | 🔶 进行中：v1.2.0 发布文档已整理，未推送/未建远端 tag |
-| U11 VM 内重建 Dart VM | 🔶 关卡 A 已通过（补环境，非 clean）：`Dart_Initialize` 真实返回 NULL，`blocker=NONE`、svc=52、Maven 42/42。三个具体缺陷已修：X0 写无效寄存器 0、Unidbg 0.9.9 的 `prctl` 缺 `PR_GET_NAME(16)` option、保留区内 MAP_FIXED mmap 需等价 `mem_protect`。函数级调用已完成：独立 VM 内 AOT 零参数叶子 truth 4/4（cid/ToString/0x20 字节全一致），Maven 45/45。下一步是自定义参数与 JIT 边界。详见 [`POSITIONING.md`](POSITIONING.md) §13、**一手证据见 [`U11_GATE_A_MMAP_ROOTCAUSE.md`](U11_GATE_A_MMAP_ROOTCAUSE.md)** §9–§10 |
+| U11 VM 内重建 Dart VM | 🔶 关卡 A 已通过（补环境，非 clean）：`Dart_Initialize` 真实返回 NULL，`blocker=NONE`、svc=52、Maven 42/42。三个具体缺陷已修：X0 写无效寄存器 0、Unidbg 0.9.9 的 `prctl` 缺 `PR_GET_NAME(16)` option、保留区内 MAP_FIXED mmap 需等价 `mem_protect`。函数级调用已完成：独立 VM 内 AOT 零参数叶子 truth 4/4（cid/ToString/0x20 字节全一致）；自定义参数传递已验证 2/2（`max(3,7)→7`、`max(10,2)→10` 整数生效；String 抵达被 Dart 精确报 `Tried calling`/`Found`），Maven 47/47。新墙：`_parseEntry(String)` 触发 `object.cc:9223 unreachable code`。下一步是堆分配型参数函数与 JIT 边界。详见 [`POSITIONING.md`](POSITIONING.md) §13–§15、**一手证据见 [`U11_GATE_A_MMAP_ROOTCAUSE.md`](U11_GATE_A_MMAP_ROOTCAUSE.md)** §9–§10 |
 
 > 注意：U3/U4 的「验收对象」是 Unidbg 侧结果，现有 FAEE（Unicorn/真机）已完成的功能不直接抵扣 U 里程碑，只能作为输入复用（Dump 格式、对象解析、函数发现结果）。
 

@@ -695,6 +695,73 @@ public final class DartVmRuntime implements AutoCloseable {
         return res;
     }
 
+    /**
+     * 用堆中真实 Closure 调用带自定义参数的函数。
+     * Number → Dart_NewInteger；String → Dart_NewStringFromCString。
+     * 参数 handle 在 Dart_EnterScope/ExitScope 内构造，符合 Dart API 生命周期。
+     *
+     * 纪律：不伪造 handle、不伪造返回值；任何构造/调用失败都如实记入 InvokeResult.error。
+     */
+    public InvokeResult invokeClosureWithArgs(String nameSubstr, Object... args) {
+        InvokeResult res = new InvokeResult();
+        res.libraryUrl = "(heap closure,args)";
+        res.functionName = nameSubstr;
+        String prep = prepareIsolate();
+        if (prep != null) {
+            res.error = prep;
+            return res;
+        }
+        callApi("Dart_EnterScope");
+        try {
+            long tagged = findClosureInHeap(nameSubstr);
+            if (tagged == 0) {
+                tagged = findClosureTagged(nameSubstr);
+            }
+            if (tagged == 0) {
+                res.error = "堆中找不到名字含 " + nameSubstr + " 的 Closure";
+                return res;
+            }
+            long base = ensureScratch();
+            long argArray = base + 0xB00;
+            for (int i = 0; i < args.length; i++) {
+                Object a = args[i];
+                long h;
+                if (a instanceof Number) {
+                    h = handleApi("Dart_NewInteger", ((Number) a).longValue());
+                } else if (a instanceof String) {
+                    h = handleApi("Dart_NewStringFromCString", cstr((String) a));
+                } else {
+                    res.error = "不支持的参数类型 #" + i + ": "
+                            + (a == null ? "null" : a.getClass().getName());
+                    return res;
+                }
+                if (isError(h)) {
+                    res.error = "构造参数 #" + i + " 失败: " + errorText(h);
+                    return res;
+                }
+                writeLong(argArray + 8L * i, h);
+            }
+            long slot = base + 0xA00;
+            writeLong(slot, tagged);
+            step("Dart_InvokeClosure(%s) argc=%d closure=0x%x args@0x%x",
+                    nameSubstr, args.length, tagged, argArray);
+            long result = handleApi("Dart_InvokeClosure", slot, (long) args.length, argArray);
+            res.returned = true;
+            res.handle = result;
+            if (isError(result)) {
+                res.error = "InvokeClosure: " + errorText(result);
+                return res;
+            }
+            decodeResult(res, result);
+        } catch (Throwable t) {
+            res.error = "invokeClosureWithArgs 抛异常: "
+                    + t.getClass().getSimpleName() + ": " + t.getMessage();
+        } finally {
+            callApi("Dart_ExitScope");
+        }
+        return res;
+    }
+
     /** 诊断：打印 root library URL，并逐个试查候选库 URL；不修改执行语义。 */
     public String probeLibraries(String[] urls) {
         StringBuilder out = new StringBuilder();

@@ -214,3 +214,29 @@ large_mmap_64bit，新增 `prctl_PR_GET_NAME` 与 `mmap_fixed_remap`。**关卡 
 **当前边界（再次收紧）**：这证明"独立 VM 可真实执行 AOT 零参数叶子并与真机逐字段一致"，
 但**不**证明自定义参数、JIT/运行期生成代码、跨 App 任意函数均可执行。
 下一步是带参数调用（先 int/String 叶子）与 JIT 边界测量。
+
+## 十五、U11 自定义参数传递：int 生效、String 抵达，堆分配型函数遇新墙（2026-12-05）
+
+上一节承诺的"带参数调用"已完成第一阶段，`U11ArgInvokeTest`（Maven 47/47）如实记录：
+
+- 在 `DartVmRuntime` 增加 `invokeClosureWithArgs`：把 `Number` 用 `Dart_NewInteger`、
+  `String` 用 `Dart_NewStringFromCString` 构造成真实 `Dart_Handle`，写入 scratch 参数数组，
+  再走官方 `Dart_InvokeClosure(slot, argc, args)`。所有 handle 在 `EnterScope/ExitScope` 内构造，不伪造返回值。
+- **int 参数（参数敏感函数）真实生效**：
+  `max(3,7) → 7`、`max(10,2) → 10`（dart:math 的 `max<T extends num>`）。
+  返回值随实参变化且符合 Dart 语义，证明整数参数真的影响了函数执行。
+- **String 参数真实抵达 Dart 调用点**：给零参数叶子 `_emptyPatterns` 传 `"z:"`，
+  Dart 官方 `NoSuchMethodError` 精确打印 `Tried calling: _emptyPatterns("z:")` 与
+  `Found: _emptyPatterns() => Map<String, Map<String, String>>`——证明我们构造的 String handle
+  被正确识别为 1 个实参且被 Dart 正确计数（不是被吞掉、不是伪造成功）。
+  - 附带纠偏：U9 truth matrix 里的 `"z:"` 是 E25 断点现场寄存器里的字符串常量，
+    **不是**这些叶子的实参；叶子本身是零参数函数（Dart 报错签名已证实）。
+- **新墙（如实记录，不掩盖）**：`_parseEntry("feat: add dark mode")`（真机 truth 见 `truth_feat.json`）
+  触发 Dart `../../../flutter/third_party/dart/runtime/vm/object.cc: 9223: error: unreachable code`，
+  随后 `Dart_IsError` 读 handle=1 触发 `UC_ERR_READ_UNMAPPED`，`error` 无法读取。
+  推断是 String 参数进入 `package:localsend_app` 的堆分配/复杂对象构造路径时触发 Dart 内部断言，
+  与 U11 关卡 A 的 mmap 墙、零参数叶子路径均不同。此函数**未**纳入 truth 断言，不宣称通过。
+
+**当前边界**：独立 VM 已证明"零参数 AOT 叶子 4/4 逐字段一致 + 参数构造/传递机制 2/2 生效"。
+尚未证明"堆分配型参数函数（String→复杂对象）+ JIT"与真机一致。下一步：定位 `unreachable code` 的具体
+Dart 对象路径（先用 int→int 的更浅参数敏感函数扩大样本，再攻 `object.cc:9223`），并测量 JIT 边界。

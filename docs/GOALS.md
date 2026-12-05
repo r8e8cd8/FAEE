@@ -2,8 +2,9 @@
 
 > 权威口径：本文把 FAEE 的目标拆成可核对的条目，逐条记录成功标志与当前状态。
 > 定位见 [`POSITIONING.md`](POSITIONING.md)，技术路线见 [`UNIDBG_ROADMAP.md`](UNIDBG_ROADMAP.md)。
-> 最后核对：2026-12-05（U11 关卡 A 通过 + 独立 VM 叶子 truth 4/4；Maven 45/45；inspector 本环境离线自检 38 项全 ok，
-> 37 passed / 1 skipped——缺 unicorn 导致 ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
+> 最后核对：2026-12-05（U11 关卡 A 通过 + 独立 VM 叶子 truth 4/4 + **自定义参数传递已验证**；
+> Maven 47/47；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
+> ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
 
 ## 目标总纲
 
@@ -29,8 +30,14 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
   - ✅ U11 关卡 A：`Dart_Initialize` 在模拟器内真实返回 NULL（补环境，非 clean；svc=52，无 FATAL 输出）。
   - ✅ **独立 VM 函数级 truth 4/4**：不依赖真机快照，在初始化后的 VM 内用官方 `Dart_InvokeClosure`
     调用 U9 四个 AOT 零参数叶子，cid / ToString / 返回对象 0x20 字节与真机 truth 全部一致。
-  - ❌ 尚未证明"任意函数 + 自定义参数"（含 JIT 长函数）在独立 VM 内与真机 oracle 一致。
-- **判定**：零参数 AOT 叶子已打通；分水岭推进到"自定义参数 + JIT/运行期生成代码"。
+  - ✅ **自定义参数传递已验证**（U11 第三阶段，`U11ArgInvokeTest` 2/2）：
+    - `Dart_NewInteger` 构造 int 实参，参数敏感闭包 `max(3,7)→7`、`max(10,2)→10`，返回值随实参变化且符合 Dart 语义。
+    - `Dart_NewStringFromCString` 构造 String 实参，Dart 官方报错精确显示
+      `Tried calling: _emptyPatterns("z:")` / `Found: _emptyPatterns()`，证明实参真实抵达调用点且被正确计数。
+  - ❌ 尚未证明"任意函数 + 自定义参数"与真机 oracle 逐字段一致：`_parseEntry("feat: add dark mode")`
+    触发 Dart `object.cc:9223 unreachable code`（String 参数进入堆分配/Dart 内部对象路径时的墙）。
+  - ❌ JIT/运行期生成代码的长函数未打通。
+- **判定**：零参数 AOT 叶子 + 参数传递机制已打通；分水岭推进到"堆分配型参数函数（如 String→复杂对象）+ JIT"。
 
 ### 目标 2 — 动态调试（断点、单步、参数、返回值、调用轨迹）
 
@@ -85,5 +92,6 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 - **做不到**：加固/反调试 App 拿不到干净 SO；"输入 APK 自动指出哪个函数是加密"（那是 IDA/Blutter 的活）；冷门/私有 Dart 分支。
 - **不宣称**：含 JIT 的任意 Dart 长函数一次快照跑到底；跨设备/跨 OS 版本 truth 通用；
   U11 独立 VM 是 clean 执行（实际有 12+ 笔补环境，`clean=false`）；
-  独立 VM 已能跑任意 Dart 函数并与真机一致（当前仅零参数 AOT 叶子 4/4）。
+  独立 VM 已能跑任意 Dart 函数并与真机一致（当前仅零参数 AOT 叶子 4/4 + 参数传递机制验证 2/2，
+  堆分配型参数函数仍卡 `object.cc:9223 unreachable code`）。
 - **补环境纪律**：所有模拟侧补环境进 `EnvLedger`（非白名单），结果不标 clean；测试只断言真实结果对象，不伪造绿灯。
