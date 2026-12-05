@@ -217,3 +217,25 @@ javap -classpath "$CP" -c -p com.github.unidbg.linux.ARM64SyscallHandler | grep 
 - `faee-unidbg/src/main/java/com/faee/unidbg/vm/DartVmRuntime.java` — 卡点分类实现
 - `faee-unidbg/src/test/java/com/faee/unidbg/test/DartVmRuntimeTest.java` — 关卡 A 测试
 - `flutter-aot-inspector/profiles/{billd,localsend}-arm64.vm.json` — 阶段 0 偏移产物
+
+---
+
+## 9. 2026-12-05 重开实测更新：条件 2 已满足，第一堵墙已破
+
+本节不推翻上面 0–8 节的一手证据链（它们解释原始卡点，仍然成立），只更新"可重开条件"的状态。
+
+- **条件 2 已满足**：`Backend.mem_map(long, long, int)` 和 Unicorn `uc_mem_map` 的 size 本来就是 64 位；
+  截断只在 Unidbg `Memory.mmap2(JIIIII)` 抽象层。§6 担心的"拆段高风险"被更干净的方案替代：
+  不拆段，直接在 syscall 层 override `handleSyscall`，把单次 8GiB 映射交给后端原生 API。
+- **条件 1 仍未满足**：0.9.10-SNAPSHOT 的 `Memory.mmap2` 仍是 int，但已不需要。
+- **实测结果**：
+  - 8GiB `PROT_NONE` 映射成功（可用基址 `0x100000000`，见 `U11MmapBaseTest`）；
+  - `Dart_Initialize` 的 SVC 轨迹 11 → 28 条，返回值 -1 → 0x1；
+  - SVC#28 = `exit_group(1)`：Dart 初始化后段主动退出，撞上 §6 预警的更深墙（TLS / 线程 / 信号）。
+- **新 blocker**：`LARGE_MMAP_HANDLED_DEEPER_BLOCKER`，与原始 `LARGE_MMAP_UNSUPPORTED` 区分，
+  不再把已处理的 mmap 误报为卡点。
+- **结论不变**：关卡 A 仍未通过（Dart_Initialize 未返回 NULL）；
+  "Unidbg 内完全脱离真机初始化 Dart VM"仍不可行；本轮只拆掉第一堵墙，不宣称通关。
+- 补环境纪律：拦截进 `EnvLedger`（SYSCALL / large_mmap_64bit，非白名单），结果不标 clean。
+  代码见 `LargeMmapSyscallHandler` / `FaeeAndroid64Emulator`；测试 `U11LargeMmapTest` / `U11MmapBaseTest`；
+  Maven 39/39。

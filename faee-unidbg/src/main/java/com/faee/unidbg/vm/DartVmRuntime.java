@@ -247,6 +247,20 @@ public final class DartVmRuntime implements AutoCloseable {
             res.exception = t;
             step("Dart_Initialize 抛异常: " + t.getClass().getSimpleName() + ": " + t.getMessage());
         }
+        // U11 关卡 A 补环境记账：超大 mmap 拦截属于非白名单 syscall 改动，必须如实入账。
+        com.faee.unidbg.emulator.LargeMmapSyscallHandler lm = faee.largeMmapHandler();
+        if (lm != null && lm.intercepted() > 0) {
+            res.largeMmapIntercepted = lm.intercepted();
+            res.largeMmapAddr = lm.lastAddr();
+            res.largeMmapLength = lm.lastLength();
+            ledger.syscall("large_mmap_64bit",
+                    String.format("拦截 %d 次 nr=222 length=0x%x → backend.mem_map base=0x%x%s",
+                            lm.intercepted(), lm.lastLength(), lm.lastAddr(),
+                            lm.lastError() == null ? "" : " error=" + lm.lastError()),
+                    0L);
+            step("超大 mmap 拦截 %d 次 last=0x%x @0x%x",
+                    lm.intercepted(), lm.lastLength(), lm.lastAddr());
+        }
         res.ledgerSnapshot = ledger.report();
         res.steps = new ArrayList<>(steps);
         res.svcCount = svcCount[0];
@@ -297,6 +311,8 @@ public final class DartVmRuntime implements AutoCloseable {
         FINGERPRINT_MISMATCH,
         /** Dart VirtualMemory::Reserve 请求 >4GB PROT_NONE 区，Unidbg 0.9.9 Memory.mmap2 的 length 为 int 无法表达。 */
         LARGE_MMAP_UNSUPPORTED,
+        /** 超大 mmap 已被 64 位拦截接管，但 Dart 初始化仍失败（更深的 TLS/线程/信号墙）。 */
+        LARGE_MMAP_HANDLED_DEEPER_BLOCKER,
         UNKNOWN
     }
 
@@ -311,6 +327,10 @@ public final class DartVmRuntime implements AutoCloseable {
         public List<String> steps;
         public long svcCount;
         public long lastMmapLen;
+        /** U11 补环境：被 64 位拦截接管的超大 mmap 次数（0=未启用或未触发）。 */
+        public long largeMmapIntercepted = 0;
+        public long largeMmapAddr = 0;
+        public long largeMmapLength = 0;
         public Blocker blocker = Blocker.NONE;
 
         /** 从异常链与 SVC 轨迹判定根因。证据：nr=222 mmap + length 0x1fffff000。 */
@@ -324,7 +344,10 @@ public final class DartVmRuntime implements AutoCloseable {
                 t = t.getCause();
             }
             // Dart VirtualMemory::Reserve 保留 >4GB：smap length = 0x1fffff000，超出 mmap2(int length)。
-            if (lastMmapLen >= 0x100000000L) {
+            // 若已被 64 位拦截接管，则不是 mmap 墙，而是更深的初始化失败（Dart 主动 exit_group(1)）。
+            if (largeMmapIntercepted > 0 && largeMmapAddr != 0) {
+                blocker = Blocker.LARGE_MMAP_HANDLED_DEEPER_BLOCKER;
+            } else if (lastMmapLen >= 0x100000000L) {
                 blocker = Blocker.LARGE_MMAP_UNSUPPORTED;
             } else if (msg.contains("mem_map") && msg.contains("size=0")) {
                 blocker = Blocker.LARGE_MMAP_UNSUPPORTED;
@@ -343,7 +366,12 @@ public final class DartVmRuntime implements AutoCloseable {
             sb.append("关卡A passed=").append(passed).append(" returned=").append(returned)
                     .append(" blocker=").append(blocker)
                     .append(" svc=").append(svcCount)
-                    .append(" mmapLen=0x").append(Long.toHexString(lastMmapLen));
+                    .append(" mmapLen=0x").append(Long.toHexString(lastMmapLen))
+                    .append(" largeMmapIntercept=").append(largeMmapIntercepted);
+            if (largeMmapIntercepted > 0) {
+                sb.append(" mapped=0x").append(Long.toHexString(largeMmapAddr))
+                        .append(" len=0x").append(Long.toHexString(largeMmapLength));
+            }
             if (errorPtr != 0) {
                 sb.append(" errorPtr=0x").append(Long.toHexString(errorPtr))
                         .append(" error=").append(errorText);

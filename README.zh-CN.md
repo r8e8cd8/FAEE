@@ -1,5 +1,5 @@
 <!-- Repository-root display copy. Keep in sync with flutter-aot-inspector/README.zh-CN.md; only relative paths differ. -->
-![FAEE — flutter-aot-inspector](flutter-aot-inspector/docs/assets/logo.svg)
+![FAEE — Flutter AOT 独立执行与动态调试框架](flutter-aot-inspector/docs/assets/logo.svg)
 
 > **语言 / Language**: 简体中文 | [English](https://github.com/r8e8cd8/FAEE/blob/main/README.md)
 
@@ -9,12 +9,16 @@
 ![Platform](https://img.shields.io/badge/platform-arm64--v8a-lightgrey)
 ![Version](https://img.shields.io/badge/version-v1.2.0-blue)
 
-# flutter-aot-inspector
+# FAEE — Flutter AOT 独立执行与动态调试框架
 
-在真实 Android 设备上，对 Flutter / Dart AOT 应用做**对象发现、签名分析与业务语义验证**——不修改目标 App、不伪造结果，每条结论都可回溯到实验证据。
+FAEE 填补 Flutter / Dart AOT 逆向中「只能静态分析」到「能够独立模拟执行与动态调试」之间的缺口。借鉴 Unidbg 的设计思路、以 Unicorn 为底层：别人负责用 IDA / Blutter 找到 Dart 函数，FAEE 负责让这些函数脱离原 App 独立运行，并像调试 Native SO 一样下断点、看参数/返回值和 Dart 对象。
+
+`flutter-aot-inspector` 是 FAEE 的 Python CLI 工具链（对象画像 / 部署 / 真机验证），完整框架还包括 `faee-unidbg`（Unidbg 执行与调试）、`host/`（真机 host）、`unicorn_poc/`（快照回放）。**权威定位与能力边界见 [`docs/POSITIONING.md`](docs/POSITIONING.md)。**
 
 ## 能做什么
 
+- **独立执行真实 Dart 函数** — 自定义参数、获取真实返回值；真机 oracle 取真值 + Unicorn 快照回放（E30 ddg 18/18、U9 AOT 叶子 4/4）。
+- **动态调试** — 断点、条件断点、单步、步过、调用链、寄存器与内存观察（U6/U7，12/12）。
 - **执行真实 Closure** — 让目标 App 自己的 Dart 函数在 AOT 环境里跑起来，不是模拟、不是重写（E9.3 / E11）。
 - **发现 AOT 堆里的对象** — 扫描 Library / Closure / Function，解析参数签名与入口点（E9 / E10；第二 App BilldDesk 实测 172 对象 + 172 签名全解析）。
 - **验证业务语义** — 调用 App 自有解析器拿到返回对象，逐字段与源码预期比对（E12 / E13）。

@@ -124,3 +124,33 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 阶段 0（`.vm.json` 同源偏移）与阶段 1 骨架保留，可作为将来 Unidbg 支持 64 位 mmap 后的起点。
 详见 [`U11_VM_MODE.md`](U11_VM_MODE.md)；**一手字节码证据与误判排除清单见
 [`U11_GATE_A_MMAP_ROOTCAUSE.md`](U11_GATE_A_MMAP_ROOTCAUSE.md)**——在重开 U11 前必读。
+
+## 十二、U11 关卡 A 重开实测：mmap 墙已破，撞上更深的墙（2026-12-05）
+
+根因档案 §6 给出重开条件 2「后端 mmap API 原生支持 64 位 length」。实测确认该条件**已经满足**：
+
+- `Backend.mem_map(long, long, int)` 与 Unicorn `uc_mem_map` 的 size 都是 64 位；
+  截断只发生在 Unidbg 的 `Memory.mmap2(JIIIII)` 抽象层及其 syscall handler 的 `Number.intValue()`。
+- 0.9.10-SNAPSHOT 的 `Memory.mmap2` 仍是 int，条件 1 未满足；但不需要等它——可从 syscall 层拦截。
+
+实现（补环境，不标 clean）：
+
+- `LargeMmapSyscallHandler` 继承 `ARM64SyscallHandler`，override `handleSyscall`：
+  nr=222（mmap）length≥4GiB 时用 `backend.mem_map` 直接映射，nr=215（munmap）length≥2GiB 时用
+  `backend.mem_unmap`；写回 x0 后返回 true 消费，绕开 int 截断路径。
+- `FaeeAndroid64Emulator` override `createSyscallHandler` 注入上述 handler；`FaeeEmulator(name, true)` 启用。
+- 实测可用基址（U11MmapBaseTest）：`0x80000000`/`0x200000000` 失败，`0x100000000`(4GiB) 成功。
+- 每一笔拦截进 `EnvLedger`（SYSCALL / large_mmap_64bit，非白名单）。
+
+结果（如实记录，未伪造通过）：
+
+- **mmap 墙已破**：8GiB PROT_NONE 区映射成功；`Dart_Initialize` 的 SVC 轨迹从 11 条推进到 28 条，
+  返回值从 `-1`（BackendException 被吞）变成 `0x1`（Dart 业务逻辑错误）。
+- **关卡 A 仍未通过**：SVC#28 是 `exit_group(1)` —— Dart VM 在初始化后段主动退出，
+  说明撞上根因档案 §6 预警的更深墙（TLS `__emutls` / 线程 / safepoint 信号之一）。
+  新 blocker 枚举 `LARGE_MMAP_HANDLED_DEEPER_BLOCKER`（区别于原来的 `LARGE_MMAP_UNSUPPORTED`），
+  不再把已处理的 mmap 误报为卡点。
+- 边界不变：**「在 Unidbg 内完全脱离真机初始化 Dart VM」仍不可行**；快照路线零改动。
+  本轮证明的是"结构性阻塞中的第一堵墙可拆"，不是"关卡 A 通过"。
+- 回归：Maven 39/39、inspector 41/41。测试 `U11LargeMmapTest` / `U11MmapBaseTest` 只断言真实结果对象，
+  不因关卡 A 通过而伪造绿。
