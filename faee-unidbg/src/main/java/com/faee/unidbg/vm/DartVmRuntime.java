@@ -218,9 +218,16 @@ public final class DartVmRuntime implements AutoCloseable {
                         if (nr == 222) {
                             lastMmapLen[0] = x1;   // mmap length
                         }
+                        long pc = reg(b, Arm64Const.UC_ARM64_REG_PC);
                         step("SVC#%d nr=%d x0=0x%x x1=0x%x x2=0x%x x3=0x%x pc=0x%x lr=0x%x",
                                 svcCount[0], nr, reg(b, 0), x1, reg(b, 2), reg(b, 3),
-                                reg(b, Arm64Const.UC_ARM64_REG_PC), reg(b, Arm64Const.UC_ARM64_REG_LR));
+                                pc, reg(b, Arm64Const.UC_ARM64_REG_LR));
+                        // U11 诊断：捕获 Dart 写向 stderr 的 FATAL 信息（只读，不改语义）。
+                        if (WriteTraceHook.isWriteSyscall(nr)) {
+                            String trace = WriteTraceHook.capture(b, nr, pc);
+                            res.writeTraces.add(trace);
+                            step("  %s", trace);
+                        }
                     }
                 }
                 @Override public void onAttach(com.github.unidbg.arm.backend.UnHook u) { }
@@ -331,6 +338,8 @@ public final class DartVmRuntime implements AutoCloseable {
         public long largeMmapIntercepted = 0;
         public long largeMmapAddr = 0;
         public long largeMmapLength = 0;
+        /** U11 诊断：write/writev 捕获的输出内容（Dart FATAL 信息），只读不改语义。 */
+        public List<String> writeTraces = new ArrayList<>();
         public Blocker blocker = Blocker.NONE;
 
         /** 从异常链与 SVC 轨迹判定根因。证据：nr=222 mmap + length 0x1fffff000。 */

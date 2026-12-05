@@ -169,3 +169,57 @@ mvn -o test -Dtest=U11LargeMmapTest#testGateAWithLargeMmap
 - 所有模拟侧补环境进 `EnvLedger`（非白名单），结果不标 clean。
 - 测试只断言真实结果对象，不伪造绿灯。
 - syscall 号已用 Unidbg 字节码逐个核实（nr=94→exit_group、nr=131→tgkill、nr=134→sigaction、nr=135→sigprocmask），nr=198/203 未解析，标注为"未解析"而非猜测。
+
+---
+
+## 9. 2026-12-05 追加：write/writev hook 已捕获真实 FATAL（重大更新）
+
+按用户决定，先在 syscall 层 hook `write`/`writev`（`WriteTraceHook`，只读不改语义），
+再用 iovec 64 位解析单测（`U11WriteTraceTest.testWritevIovecParsing`）验证捕获正确性，
+然后跑关卡 A，捕获到 Dart 在 `exit_group(1)` 前打印的真实错误：
+
+```
+virtual_memory_posix.cc: 573: error:
+Failed to reserve region for compressed heap: 0 (Success)
+```
+
+**这推翻了第 4 节的信号/safepoint 推断**（该推断基于 SVC#21–27 的 tgkill/sigaction 序列）：
+信号序列只是 Dart 判定 fatal 后的 **abort 尾巴**（`tgkill(SIGABRT)` → `exit_group(1)`），
+不是根因。真正的 CHECK 失败在 compressed heap 保留阶段。
+
+### Dart 官方源码调用链（已核对）
+
+`VirtualMemory::Init()`（virtual_memory_posix.cc:179）:
+```c
+compressed_heap_ = Reserve(kCompressedHeapSize, kCompressedHeapAlignment);
+if (compressed_heap_ == nullptr) {
+  FATAL("Failed to reserve region for compressed heap: %d (%s)", errno, ...);
+}
+```
+
+`Reserve()`（line 446）→ `GenericMapAligned()`（line 91）→ `Map()`（line 57，调 mmap）。
+`errno=0 (Success)` 说明 `Map()` 本身没失败，而是 `GenericMapAligned` 的裁剪逻辑或
+`Reserve` 的返回检查让 `compressed_heap_` 保持 NULL。
+
+### 参数反推（从 SVC 轨迹）
+
+- SVC#10: `mmap(len=0x1fffff000 ≈ 8GiB-4K)` = `allocated_size = size + alignment - PageSize()`
+- SVC#11: `munmap(0x100000000, 0xfffff000 ≈ 4GiB-4K)`
+- 反推：`kCompressedHeapSize ≈ 4GiB`，`kCompressedHeapAlignment = 4GiB`
+- 我的 mmap 拦截返回 base=`0x100000000`（4GiB 对齐，符合约束）
+
+### 新的待验证假设
+
+`munmap(0x100000000, 0xfffff000)` 释放的正是我 mmap 返回区的**前半段**。
+对照 `GenericMapAligned`（line 102–107）:
+```c
+aligned_base = RoundUp(base, alignment);
+Unmap(base, aligned_base);                    // 对齐前丢弃
+Unmap(aligned_base + size, base + allocated_size);  // 对齐后丢弃
+```
+若 base 已对齐，第一个 Unmap 应为空；但轨迹显示 unmap 从 base 开始，
+**怀疑我的 munmap 拦截把 Dart 需要的 compressed heap 本体释放了**，或
+**Dart 读到的 mmap 返回值与我写回的 x0 不一致**。下一步做对照实验确认。
+
+**边界不变**：关卡 A 仍未通过，不宣称独立 VM 初始化。本轮新增的是"根因从信号修正为
+compressed heap reserve"这一精确结论，证据为真实捕获的 FATAL 字符串。
