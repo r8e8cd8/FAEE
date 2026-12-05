@@ -239,7 +239,7 @@ compressed heap reserve"这一精确结论，证据为真实捕获的 FATAL 字�
 
 修正 X0 后又补掉两个具体缺失，关卡 A 真实通过：
 
-1. `prctl`(nr=167) 在 Unidbg 0.9.9 未实现，Dart 的 `PR_GET_NAME(16)` 抛 `option=16`；
+1. `prctl`(nr=167) 在 Unidbg 0.9.9 已实现，但仅支持 5 个 option；Dart 的 `PR_GET_NAME(16)` 不在其中，抛 `option=16`；
    已补 PR_GET_NAME（写 16 字节线程名，返回 0）。
 2. 保留区内 `MAP_FIXED mmap`（`addr=0x100000000, len=0x80000, prot=3, flags=0x32`）
    被默认路径当成新映射而失败；已等价改成 `mem_protect`。
@@ -247,4 +247,5 @@ compressed heap reserve"这一精确结论，证据为真实捕获的 FATAL 字�
 **最终结果**：`Dart_Initialize` 返回 NULL，`passed=true`、`blocker=NONE`、svc=52、
 无 FATAL 输出；补环境 7 笔、`clean=false`；Maven 42/42。
 本求助文档中 Q1–Q5 的信号/safepoint 推断全部作废——那只是 abort 尾巴，不是根因。
-仍需验证的下一步是函数级独立执行与真机 oracle 比对，不再是 VM 初始化。
+函数级独立执行已补：独立 VM 内零参数 AOT 叶子 truth 4/4（见 `POSITIONING.md` §14）；
+仍需验证的是自定义参数与 JIT/运行期生成代码，不再是 VM 初始化。

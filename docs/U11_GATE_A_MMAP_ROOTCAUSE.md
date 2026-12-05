@@ -259,7 +259,7 @@ javap -classpath "$CP" -c -p com.github.unidbg.linux.ARM64SyscallHandler | grep 
 | # | 卡点 | 证据 | 修正 |
 |---|---|---|---|
 | 1 | mmap/munmap/prctl 返回值写无效寄存器 0 | SVC#10 x0 从 0 变成 0x100000000；FATAL 消失 | 统一写 `UC_ARM64_REG_X0` |
-| 2 | Unidbg 0.9.9 未实现 `prctl`(nr=167)，Dart 调 `PR_GET_NAME(16)` | `UnsupportedOperationException: option=16`，停在 svc=13 | 补 PR_GET_NAME，写 16 字节线程名，返回 0 |
+| 2 | Unidbg 0.9.9 的 `prctl`(nr=167) 缺 `PR_GET_NAME(16)` option（nr 本身已实现） | `UnsupportedOperationException: option=16`，停在 svc=13 | 补 PR_GET_NAME，写 16 字节线程名，返回 0 |
 | 3 | 保留区内 `MAP_FIXED mmap` 被默认路径当作新映射 | `mem_map address=0x100000000, size=524288, perms=0x3` 失败，svc=36 | 等价改为 `mem_protect` |
 
 **最终实测**：`Dart_Initialize` 返回 `0x0`，`passed=true`、`blocker=NONE`、svc=52、
@@ -268,4 +268,34 @@ Maven 42/42。回归测试 `U11LargeMmapTest#testGateAPassedWithLedger` 强制�
 
 本档案 §0 的"关卡 A 在 Unidbg 0.9.9 上不可达"结论**已被 §9 + 本节的工程绕行更新**：
 原始 API 上限仍成立，但通过 syscall 层拦截可以绕过；不要再按旧结论停止探索。
-仍需诚实边界：这是补环境通过的 VM 初始化，不等于函数级独立执行已与真机一致。
+仍需诚实边界：这是补环境通过的 VM 初始化；后续 `U11FunctionInvokeTest#testLeafTruthMatrix`
+已把零参数 AOT 叶子做到独立 VM truth 4/4（见 `POSITIONING.md` §14），但自定义参数与 JIT 仍未通。
+
+### 10.1 Unidbg `prctl` option 缺口清单（0.9.9）
+
+先纠正一处口径：**Unidbg 0.9.9 已实现 `prctl`(nr=167)**，不是整个 syscall 缺失。
+其 `prctl` 字节码 `lookupswitch` 只支持 5 个 option：
+
+| 支持状态 | option | 值 | 备注 |
+|---|---|---|---|
+| 0.9.9 已支持 | `PR_SET_NAME` | 15 | 读 x1 字符串，返回 0 |
+| 0.9.9 已支持 | `PR_SET_NO_NEW_PRIVS` | 38 | 只返回 0，不保存状态 |
+| 0.9.9 已支持 | `PR_SET_THP_DISABLE` | 41 | 返回 0 |
+| 0.9.9 已支持 | `PR_SET_VMA` (Bionic) | `0x53564d41` | 读 x2/x3/x4 并忽略，返回 0 |
+| 0.9.9 已支持 | `PR_SET_PTRACER` | `0x59616d61` | 返回 0 |
+| 0.9.10 新增 | `PR_GET_DUMPABLE` | 3 | 返回内部 `dumpable` |
+| 0.9.10 新增 | `PR_SET_DUMPABLE` | 4 | 保存内部状态 |
+| 0.9.10 新增 | `PR_GET_NO_NEW_PRIVS` | 39 | 返回内部 `noNewPrivs` |
+
+**0.9.9 缺失、且 Dart 实际触发的只有**：`PR_GET_NAME(16)`——已由我们补上（写 16 字节线程名，返回 0）。
+
+**0.9.9 与 0.9.10 均缺失**（`default → UnsupportedOperationException("option=" + n)`）的主要 `PR_*`：
+
+| 范围 | 缺失 option（值） |
+|---|---|
+| 基础 | `PR_SET_PDEATHSIG(1)`, `PR_GET_PDEATHSIG(2)`, `PR_GET_UNALIGN(5)`, `PR_SET_UNALIGN(6)`, `PR_GET_KEEPCAPS(7)`, `PR_SET_KEEPCAPS(8)`, `PR_GET_FPEMU(9)`, `PR_SET_FPEMU(10)`, `PR_GET_FPEXC(11)`, `PR_SET_FPEXC(12)`, `PR_GET_TIMING(13)`, `PR_SET_TIMING(14)`, **`PR_GET_NAME(16)`** |
+| 内存/能力 | `PR_GET_ENDIAN(19)`, `PR_SET_ENDIAN(20)`, `PR_GET_SECCOMP(21)`, `PR_SET_SECCOMP(22)`, `PR_CAPBSET_READ(23)`, `PR_CAPBSET_DROP(24)`, `PR_GET_TSC(25)`, `PR_SET_TSC(26)`, `PR_GET_SECUREBITS(27)`, `PR_SET_SECUREBITS(28)`, `PR_SET_TIMERSLACK(29)`, `PR_GET_TIMERSLACK(30)`, `PR_TASK_PERF_EVENTS_DISABLE(31)`, `PR_TASK_PERF_EVENTS_ENABLE(32)`, `PR_MCE_KILL(33)`, `PR_MCE_KILL_GET(34)`, `PR_SET_MM(35)`, `PR_SET_CHILD_SUBREAPER(36)`, `PR_GET_CHILD_SUBREAPER(37)` |
+| 线程/架构 | `PR_GET_TID_ADDRESS(40)`, `PR_GET_THP_DISABLE(42)`, `PR_MPX_ENABLE_MANAGEMENT(43)`, `PR_MPX_DISABLE_MANAGEMENT(44)`, `PR_SET_FP_MODE(45)`, `PR_GET_FP_MODE(46)`, `PR_CAP_AMBIENT(47)`, `PR_SVE_SET_VL(50)`, `PR_SVE_GET_VL(51)`, `PR_GET_SPECULATION_CTRL(52)`, `PR_SET_SPECULATION_CTRL(53)`, `PR_PAC_RESET_KEYS(54)`, `PR_SET_TAGGED_ADDR_CTRL(55)`, `PR_GET_TAGGED_ADDR_CTRL(56)`, `PR_SET_IO_FLUSHER(57)`, `PR_GET_IO_FLUSHER(58)`, `PR_SET_SYSCALL_USER_DISPATCH(59)`, `PR_PAC_SET_ENABLED_KEYS(60)`, `PR_PAC_GET_ENABLED_KEYS(61)`, `PR_SCHED_CORE(62)`, `PR_SME_SET_VL(63)`, `PR_SME_GET_VL(64)`, `PR_SET_MDWE(65)`, `PR_GET_MDWE(66)`, `PR_GET_AUXV(0x41555856)`, `PR_SET_MEMORY_MERGE(67)`, `PR_GET_MEMORY_MERGE(68)`, `PR_RISCV_V_SET_CONTROL(69)`, `PR_RISCV_V_GET_CONTROL(70)`, `PR_RISCV_SET_ICACHE_FLUSH_CTX(71)`, `PR_PPC_GET_DEXCR(72)`, `PR_PPC_SET_DEXCR(73)`, `PR_GET_SHADOW_STACK_STATUS(74)`, `PR_SET_SHADOW_STACK_STATUS(75)`, `PR_LOCK_SHADOW_STACK_STATUS(76)`, `PR_TIMER_CREATE_RESTORE_IDS(77)`, `PR_FUTEX_HASH(78)`, `PR_RSEQ_SLICE_EXTENSION(79)`, `PR_GET_CFI(80)`, `PR_SET_CFI(81)` |
+
+纪律：只补**实际被 Dart 触发**的 option（当前仅 16）；其他 option 保持交回默认 handler 真实报错。
+不要为了"消灭异常"而 blanket 返回 0——那会制造无痕补环境，违反 `EnvLedger` 纪律。

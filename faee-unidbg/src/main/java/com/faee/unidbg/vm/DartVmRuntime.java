@@ -54,6 +54,12 @@ public final class DartVmRuntime implements AutoCloseable {
     private Module flutterModule;
     private Module appModule;
     private VM vm;
+    /** callDartInitialize 真实返回 NULL 后才允许进入函数级调用。 */
+    private boolean initialized;
+    /** 调用期 scratch 页：C 字符串、错误缓冲、参数数组。 */
+    private long scratch;
+    /** 独立 VM 内创建的 isolate。 */
+    private long isolate;
 
     public DartVmRuntime(FaeeEmulator faee, VmOffsets offsets,
                          Path libflutter, Path libapp,
@@ -245,6 +251,7 @@ public final class DartVmRuntime implements AutoCloseable {
             res.returned = true;
             res.errorPtr = err;
             res.passed = err == 0L;
+            initialized = res.passed;
             step("Dart_Initialize 返回 0x%x (%s)", err, res.passed ? "NULL=关卡A通过" : "非NULL=错误串");
             if (err != 0L) {
                 try {
@@ -290,7 +297,7 @@ public final class DartVmRuntime implements AutoCloseable {
             res.prctlOption = lm.lastPrctlOption();
             res.prctlBuffer = lm.lastPrctlBuffer();
             ledger.syscall("prctl_PR_GET_NAME",
-                    String.format("Unidbg 0.9.9 未实现 nr=167；补 option=%d buf=0x%x 写线程名 %d 次",
+                    String.format("Unidbg 0.9.9 prctl 缺 option=%d；补 buf=0x%x 写线程名 %d 次",
                             res.prctlOption, res.prctlBuffer, res.prctlIntercepted), 0L);
             step("prctl PR_GET_NAME 补环境 %d 次 buf=0x%x", res.prctlIntercepted, res.prctlBuffer);
         }
@@ -299,6 +306,504 @@ public final class DartVmRuntime implements AutoCloseable {
         res.svcCount = svcCount[0];
         res.lastMmapLen = lastMmapLen[0];
         res.classify();
+        return res;
+    }
+
+    // ---------------------------------------------------------------- 函数级调用（U11 第二阶段）
+
+    private long ensureScratch() {
+        if (scratch == 0) {
+            UnidbgPointer block = faee.memory().mmap(0x1000, UnicornConst.UC_PROT_ALL);
+            scratch = block.peer;
+            ledger.memoryMap("invoke scratch", String.format("0x%x size=0x1000", scratch), 0L);
+            step("invoke scratch @0x%x", scratch);
+        }
+        return scratch;
+    }
+
+    /** 在 scratch 页写一个 NUL 结尾 C 字符串，返回地址。 */
+    private long cstr(String s) {
+        long base = ensureScratch();
+        long addr = base + 0x400 + (cstrNext++ & 0x1f) * 0x40;
+        byte[] bytes = s.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        byte[] buf = new byte[bytes.length + 1];
+        System.arraycopy(bytes, 0, buf, 0, bytes.length);
+        faee.backend().mem_write(addr, buf);
+        return addr;
+    }
+
+    private int cstrNext = 0;
+
+    private long readU64(long addr) {
+        byte[] b = faee.backend().mem_read(addr, 8);
+        long v = 0;
+        for (int i = 0; i < 8; i++) {
+            v |= ((long) (b[i] & 0xff)) << (8 * i);
+        }
+        return v;
+    }
+
+    private int readU32(long addr) {
+        byte[] b = faee.backend().mem_read(addr, 4);
+        return (b[0] & 0xff) | ((b[1] & 0xff) << 8) | ((b[2] & 0xff) << 16) | ((b[3] & 0xff) << 24);
+    }
+
+    private int cidAt(long obj) {
+        return (readU32(obj) >>> 12) & 0xFFFFF;
+    }
+
+    /** Dart compressed tagged pointer（低 1 位为 tag）→ 完整堆地址。 */
+    private long derefCompressed(long heapBase, int tagged) {
+        return (heapBase | (tagged & 0xffffffffL)) - 1L;
+    }
+
+    /** 读取 OneByteString（cid=94）；失败返回 null，不抛异常、不中断扫描。 */
+    private String readDartString(long heapBase, int tagged) {
+        if ((tagged & 1) == 0) {
+            return null;
+        }
+        try {
+            long u = derefCompressed(heapBase, tagged);
+            if (cidAt(u) != 94) {
+                return null;
+            }
+            int len = readU32(u + 8) >> 1;
+            if (len < 0 || len > 4096) {
+                return null;
+            }
+            byte[] bytes = faee.backend().mem_read(u + 0x10, len);
+            char[] chars = new char[len];
+            for (int i = 0; i < len; i++) {
+                int c = bytes[i] & 0xff;
+                chars[i] = (c >= 32 && c < 127) ? (char) c : '?';
+            }
+            return new String(chars);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * 在 snapshot data 区扫描真实 Closure 对象（cid=57），按 Function.name 子串匹配。
+     * 这是 faee_host E9.3b 的离线等价实现：只读扫描，不修改堆对象。
+     */
+    private long findClosureTagged(String want) {
+        long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
+        long heapBase = nullPtr & 0xFFFFFFFF00000000L;
+        long[] ranges = {
+                appBase() + offsets.snapshot("_kDartIsolateSnapshotData"),
+                appBase() + offsets.snapshot("_kDartIsolateSnapshotInstructions"),
+                appBase() + offsets.snapshot("_kDartVmSnapshotData"),
+                appBase() + offsets.snapshot("_kDartVmSnapshotInstructions")
+        };
+        // 两段：[start0,end0) 为 ISO data，[start1,end1) 为 VM data（止于 ISO data 起点）。
+        long[][] regions = {
+                {ranges[0], ranges[1]},
+                {ranges[2], ranges[0]}
+        };
+        step("Closure 扫描 heapBase=0x%x null=0x%x ISO=[0x%x,0x%x) VM=[0x%x,0x%x)",
+                heapBase, nullPtr, ranges[0], ranges[1], ranges[2], ranges[0]);
+        int nClosure = 0;
+        java.util.List<String> samples = new ArrayList<>();
+        for (long[] region : regions) {
+            long start = region[0];
+            long end = region[1];
+            if (end <= start) {
+                continue;
+            }
+            final int chunkSize = 0x10000;
+            for (long p = start; p + 4 <= end; p += chunkSize) {
+                int take = (int) Math.min(chunkSize, end - p);
+                byte[] chunk;
+                try {
+                    chunk = faee.backend().mem_read(p, take);
+                } catch (Throwable t) {
+                    continue;
+                }
+                for (int i = 0; i + 4 <= chunk.length; i += 4) {
+                    int v = (chunk[i] & 0xff) | ((chunk[i + 1] & 0xff) << 8)
+                            | ((chunk[i + 2] & 0xff) << 16) | ((chunk[i + 3] & 0xff) << 24);
+                    if ((v & 1) == 0) {
+                        continue;
+                    }
+                    try {
+                        long obj = derefCompressed(heapBase, v);
+                        if (cidAt(obj) != 57) { // Closure
+                            continue;
+                        }
+                        nClosure++;
+                        int fc = readU32(obj + 0x14);
+                        if ((fc & 1) == 0) {
+                            continue;
+                        }
+                        long fn = derefCompressed(heapBase, fc);
+                        if (cidAt(fn) != 7) { // Function
+                            continue;
+                        }
+                        String nm = readDartString(heapBase, readU32(fn + 0x18));
+                        if (nm != null && samples.size() < 12) {
+                            samples.add(nm);
+                        }
+                        if (nm != null && nm.contains(want)) {
+                            step("找到 Closure name=%s tagged=0x%x obj=0x%x", nm,
+                                    heapBase | (v & 0xffffffffL), obj);
+                            return heapBase | (v & 0xffffffffL);
+                        }
+                    } catch (Throwable ignored) {
+                        // 扫描期读失败属正常（非对象数据），继续。
+                    }
+                }
+            }
+        }
+        step("Closure 扫描结束 candidates=%d samples=%s", nClosure, samples);
+        return 0;
+    }
+
+    /**
+     * 直接在 compressed heap 上按 8 字节扫描对象头（cid=57 Closure），
+     * snapshot data 只是序列化流，真正的堆对象在 isolate 创建后才落在 heap 区。
+     */
+    private long findClosureInHeap(String want) {
+        long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
+        long heapBase = nullPtr & 0xFFFFFFFF00000000L;
+        final long limit = 0x4000_0000L; // 先扫 1GiB；compressed heap 总共 4GiB
+        int nClosure = 0;
+        java.util.List<String> samples = new ArrayList<>();
+        step("Heap Closure 扫描 [0x%x,0x%x)", heapBase, heapBase + limit);
+        for (long base = heapBase; base < heapBase + limit; base += 0x10000) {
+            byte[] chunk;
+            try {
+                chunk = faee.backend().mem_read(base, 0x10000);
+            } catch (Throwable t) {
+                continue; // 未提交页，正常
+            }
+            for (int i = 0; i + 8 <= chunk.length; i += 8) {
+                int tag = (chunk[i] & 0xff) | ((chunk[i + 1] & 0xff) << 8)
+                        | ((chunk[i + 2] & 0xff) << 16) | ((chunk[i + 3] & 0xff) << 24);
+                if (((tag >>> 12) & 0xFFFFF) != 57) {
+                    continue;
+                }
+                long obj = base + i;
+                nClosure++;
+                try {
+                    int fc = readU32(obj + 0x14);
+                    if ((fc & 1) == 0) {
+                        continue;
+                    }
+                    long fn = derefCompressed(heapBase, fc);
+                    if (cidAt(fn) != 7) {
+                        continue;
+                    }
+                    String nm = readDartString(heapBase, readU32(fn + 0x18));
+                    if (nm != null && samples.size() < 16) {
+                        samples.add(nm);
+                    }
+                    if (nm != null && nm.contains(want)) {
+                        step("Heap 找到 Closure name=%s obj=0x%x tagged=0x%x", nm, obj, obj + 1);
+                        return obj + 1;
+                    }
+                } catch (Throwable ignored) {
+                    // 非对象对齐位置，继续。
+                }
+            }
+        }
+        step("Heap Closure 扫描结束 candidates=%d samples=%s", nClosure, samples);
+        return 0;
+    }
+
+    private Number callApi(String name, Object... args) {
+        long fn = flutterBase() + offsets.api(name);
+        return flutterModule.callFunction(faee.raw(), fn - flutterModule.base, args);
+    }
+
+    private long handleApi(String name, Object... args) {
+        Number n = callApi(name, args);
+        return n == null ? 0L : n.longValue();
+    }
+
+    private boolean isError(long handle) {
+        Number n = callApi("Dart_IsError", handle);
+        return n != null && n.intValue() != 0;
+    }
+
+    private String errorText(long handle) {
+        Number p = callApi("Dart_GetError", handle);
+        long addr = p == null ? 0 : p.longValue();
+        if (addr == 0) {
+            return "(null)";
+        }
+        try {
+            return readCString(addr);
+        } catch (Throwable t) {
+            return "(无法读取错误串 " + t.getClass().getSimpleName() + ")";
+        }
+    }
+
+    /**
+     * 复刻 faee_host.c patch_bss()：Dart_Initialize 后把 3 个 DLRT 槽写成官方函数地址。
+     * 槽地址从 VM/ISO snapshot instructions 的 stream header 读取，不写死 App 地址。
+     */
+    public void patchDlrtSlots() {
+        if (!initialized) {
+            throw new IllegalStateException("必须先通过关卡 A：Dart_Initialize 返回 NULL");
+        }
+        long[] slots = offsets.dlrtSlots();
+        String[] tags = {"_kDartVmSnapshotInstructions", "_kDartIsolateSnapshotInstructions"};
+        String[] names = {"VM", "ISO"};
+        for (int i = 0; i < tags.length; i++) {
+            long img = appBase() + offsets.snapshot(tags[i]);
+            long sec = img + 0x40;
+            long bssOff = readU64(sec + 0x10);
+            long bss = img + bssOff;
+            StringBuilder old = new StringBuilder();
+            for (int j = 0; j < slots.length; j++) {
+                long target = flutterBase() + slots[j];
+                if (j > 0) {
+                    old.append(' ');
+                }
+                old.append(String.format("0x%x->0x%x", readU64(bss + j * 8L), target));
+                writeLong(bss + j * 8L, target);
+            }
+            ledger.memoryPatch("dlrt_slots_" + names[i], bss + ": " + old, false);
+            step("DLRT %s bss @0x%x: %s", names[i], bss, old);
+        }
+    }
+
+    /** 复刻 faee_host.c 的 isolate 建立顺序；返回 null 表示成功。 */
+    public String prepareIsolate() {
+        if (!initialized) {
+            return "Dart_Initialize 未通过，禁止创建 isolate";
+        }
+        if (isolate != 0) {
+            return null;
+        }
+        try {
+            ensureScratch();
+            patchDlrtSlots();
+
+            Number cur = callApi("Dart_CurrentIsolate");
+            if (cur != null && cur.longValue() != 0) {
+                return "创建前 Dart_CurrentIsolate 非空: 0x" + Long.toHexString(cur.longValue());
+            }
+            long script = cstr("file:///main.dart");
+            long name = cstr("faee-main");
+            long errBuf = scratch + 0x800;
+            writeLong(errBuf, 0L);
+            long isoData = appBase() + offsets.snapshot("_kDartIsolateSnapshotData");
+            long isoInstr = appBase() + offsets.snapshot("_kDartIsolateSnapshotInstructions");
+            step("Dart_CreateIsolateGroup data=0x%x instr=0x%x", isoData, isoInstr);
+
+            Number r = callApi("Dart_CreateIsolateGroup", script, name, isoData, isoInstr,
+                    0L, 0L, 0L, errBuf);
+            long iso = r == null ? 0 : r.longValue();
+            if (iso == 0) {
+                long ep = readU64(errBuf);
+                return "CreateIsolateGroup 失败: " + (ep == 0 ? "(null)" : readCString(ep));
+            }
+            step("isolate=0x%x", iso);
+            Number cur2 = callApi("Dart_CurrentIsolate");
+            if (cur2 == null || cur2.longValue() != iso) {
+                return "CreateIsolateGroup 后 current != iso";
+            }
+
+            callApi("Dart_EnterScope");
+            callApi("Dart_ExitScope");
+            callApi("Dart_ExitIsolate");
+            Number merr = callApi("Dart_IsolateMakeRunnable", iso);
+            if (merr != null && merr.longValue() != 0) {
+                return "IsolateMakeRunnable: " + readCString(merr.longValue());
+            }
+            callApi("Dart_EnterIsolate", iso);
+            Number cur3 = callApi("Dart_CurrentIsolate");
+            if (cur3 == null || cur3.longValue() != iso) {
+                return "runnable 后无法重入 isolate";
+            }
+            isolate = iso;
+            ledger.memoryPatch("isolate", "Dart_CreateIsolateGroup + MakeRunnable + EnterIsolate @0x"
+                    + Long.toHexString(iso), false);
+            step("isolate runnable 并已重入");
+            return null;
+        } catch (Throwable t) {
+            return "prepareIsolate 抛异常: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
+    /** 从真实返回 handle 解码 cid / ToString / 0x20 字节原始对象；失败字段留空。 */
+    private void decodeResult(InvokeResult res, long result) {
+        try {
+            long raw = readU64(result);
+            if ((raw & 1L) != 0) {
+                long obj = raw - 1L;
+                res.cid = cidAt(obj);
+                res.rawObjHex = hex(faee.backend().mem_read(obj, 0x20));
+            }
+            long ts = handleApi("Dart_ToString", result);
+            if (!isError(ts)) {
+                long lenPtr = scratch + 0x900;
+                writeLong(lenPtr, 0L);
+                handleApi("Dart_StringToCString", ts, lenPtr);
+                long cs = readU64(lenPtr);
+                if (cs != 0) {
+                    res.toString = readCString(cs);
+                }
+            }
+            step("函数级结果 cid=%d toString=%s", res.cid, res.toString);
+        } catch (Throwable t) {
+            res.error = "decodeResult: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
+    /**
+     * 用堆中真实 Closure 调用零参数叶子函数（Dart_InvokeClosure）。
+     * 与 invokeTopLevel 互补：闭包不是顶层方法，Dart_Invoke 会报 NoSuchMethodError。
+     */
+    public InvokeResult invokeClosure(String nameSubstr) {
+        InvokeResult res = new InvokeResult();
+        res.libraryUrl = "(heap closure)";
+        res.functionName = nameSubstr;
+        String prep = prepareIsolate();
+        if (prep != null) {
+            res.error = prep;
+            return res;
+        }
+        callApi("Dart_EnterScope");
+        try {
+            long tagged = findClosureInHeap(nameSubstr);
+            if (tagged == 0) {
+                tagged = findClosureTagged(nameSubstr);
+            }
+            if (tagged == 0) {
+                res.error = "堆中找不到名字含 " + nameSubstr + " 的 Closure";
+                return res;
+            }
+            long slot = scratch + 0xA00;
+            writeLong(slot, tagged);
+            step("Dart_InvokeClosure slot=0x%x tagged=0x%x", slot, tagged);
+            long result = handleApi("Dart_InvokeClosure", slot, 0, 0L);
+            res.returned = true;
+            res.handle = result;
+            if (isError(result)) {
+                res.error = "InvokeClosure: " + errorText(result);
+                return res;
+            }
+            decodeResult(res, result);
+        } catch (Throwable t) {
+            res.error = "invokeClosure 抛异常: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        } finally {
+            callApi("Dart_ExitScope");
+        }
+        return res;
+    }
+
+    /** 诊断：打印 root library URL，并逐个试查候选库 URL；不修改执行语义。 */
+    public String probeLibraries(String[] urls) {
+        StringBuilder out = new StringBuilder();
+        String prep = prepareIsolate();
+        if (prep != null) {
+            return "prepareIsolate: " + prep;
+        }
+        callApi("Dart_EnterScope");
+        try {
+            long root = handleApi("Dart_RootLibrary");
+            if (!isError(root)) {
+                long urlHandle = handleApi("Dart_LibraryUrl", root);
+                if (!isError(urlHandle)) {
+                    long lenPtr = scratch + 0x980;
+                    writeLong(lenPtr, 0L);
+                    handleApi("Dart_StringToCString", urlHandle, lenPtr);
+                    long cs = readU64(lenPtr);
+                    out.append("root=").append(cs == 0 ? "(null)" : readCString(cs)).append('\n');
+                }
+            }
+            for (String u : urls) {
+                long h = handleApi("Dart_NewStringFromCString", cstr(u));
+                long lib = handleApi("Dart_LookupLibrary", h);
+                out.append(isError(lib) ? "MISS " : "FOUND ").append(u)
+                        .append(isError(lib) ? " (" + errorText(lib) + ")" : "").append('\n');
+            }
+        } finally {
+            callApi("Dart_ExitScope");
+        }
+        return out.toString();
+    }
+
+    /** 顶层函数调用结果；所有字段来自真实执行，不伪造。 */
+    public static final class InvokeResult {
+        public String libraryUrl;
+        public String functionName;
+        public boolean returned;
+        public String error;
+        public long handle;
+        public int cid = -1;
+        public String toString;
+        public String rawObjHex;
+
+        @Override
+        public String toString() {
+            return String.format("invoke %s::%s returned=%s cid=%d toString=%s error=%s raw=[%s]",
+                    libraryUrl, functionName, returned, cid, toString, error, rawObjHex);
+        }
+    }
+
+    /**
+     * 在独立 VM 内用官方 Dart API 调用零参数顶层函数：
+     * Dart_LookupLibrary → Dart_NewStringFromCString → Dart_Invoke → Dart_ToString。
+     * 返回对象的 cid 从 handle 槽的真实 tagged pointer 解码。
+     */
+    public InvokeResult invokeTopLevel(String libraryUrl, String functionName) {
+        InvokeResult res = new InvokeResult();
+        res.libraryUrl = libraryUrl;
+        res.functionName = functionName;
+        String prep = prepareIsolate();
+        if (prep != null) {
+            res.error = prep;
+            return res;
+        }
+        try {
+            callApi("Dart_EnterScope");
+            try {
+                long urlPtr = cstr(libraryUrl);
+                long urlHandle = handleApi("Dart_NewStringFromCString", urlPtr);
+                if (urlHandle == 0 || isError(urlHandle)) {
+                    res.error = "NewStringFromCString(url): " + (urlHandle == 0 ? "返回 0" : errorText(urlHandle));
+                    return res;
+                }
+                long lib = handleApi("Dart_LookupLibrary", urlHandle);
+                step("url cstr=0x%x handle=0x%x lib=0x%x libRaw=0x%x",
+                        urlPtr, urlHandle, lib, lib == 0 ? 0 : readU64(lib));
+                if (isError(lib)) {
+                    res.error = "LookupLibrary: " + errorText(lib);
+                    return res;
+                }
+                long fnPtr = cstr(functionName);
+                long fn = handleApi("Dart_NewStringFromCString", fnPtr);
+                Number isStr = callApi("Dart_IsString", fn);
+                step("fn cstr=0x%x fn=0x%x fnRaw=0x%x isString=%s", fnPtr, fn,
+                        fn == 0 ? 0 : readU64(fn), isStr == null ? "null" : isStr.toString());
+                if (fn == 0 || isError(fn)) {
+                    res.error = "NewStringFromCString: " + (fn == 0 ? "返回 0" : errorText(fn));
+                    return res;
+                }
+                if (isStr == null || isStr.intValue() == 0) {
+                    res.error = "NewStringFromCString 返回值不是 String";
+                    return res;
+                }
+                step("Dart_Invoke %s::%s lib=0x%x fn=0x%x", libraryUrl, functionName, lib, fn);
+                long result = handleApi("Dart_Invoke", lib, fn, 0, 0L);
+                res.returned = true;
+                res.handle = result;
+                if (isError(result)) {
+                    res.error = "Invoke: " + errorText(result);
+                    return res;
+                }
+                decodeResult(res, result);
+            } finally {
+                callApi("Dart_ExitScope");
+            }
+        } catch (Throwable t) {
+            res.error = "invokeTopLevel 抛异常: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+            step("%s", res.error);
+        }
         return res;
     }
 
@@ -371,7 +876,7 @@ public final class DartVmRuntime implements AutoCloseable {
         public long fixedRemapAddr = 0;
         public long fixedRemapLength = 0;
         public long fixedRemapProt = 0;
-        /** U11 补环境：Unidbg 0.9.9 未实现的 prctl(PR_GET_NAME) 次数。 */
+        /** U11 补环境：Unidbg 0.9.9 prctl 缺失的 PR_GET_NAME(16) 次数。 */
         public long prctlIntercepted = 0;
         public int prctlOption = -1;
         public long prctlBuffer = 0;

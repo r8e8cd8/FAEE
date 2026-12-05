@@ -27,7 +27,7 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
     /** ARM64 Linux syscall 号。 */
     private static final int SYS_MMAP = 222;
     private static final int SYS_MUNMAP = 215;
-    /** ARM64 prctl；Unidbg 0.9.9 的 tableswitch 未实现该号，Dart 会调用 PR_GET_NAME。 */
+    /** ARM64 prctl；Unidbg 0.9.9 已实现 nr=167，但 lookupswitch 缺 PR_GET_NAME(16)。 */
     private static final int SYS_PRCTL = 167;
     /** linux/prctl.h: PR_GET_NAME = 16。 */
     private static final int PR_GET_NAME = 16;
@@ -150,7 +150,8 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
     }
 
     /**
-     * Unidbg 0.9.9 未实现 nr=167 prctl，Dart 初始化调用 PR_GET_NAME 取线程名。
+     * Unidbg 0.9.9 的 prctl lookupswitch 只支持 15/38/41/0x53564d41/0x59616d61，
+     * 缺 PR_GET_NAME(16)；Dart 初始化会用它取线程名。
      * 这里只补这个已观测到的选项：往 x1 指向的 16 字节缓冲写入固定线程名并返回 0；
      * 其他 option 一律 false 交回默认 handler，真实报 UnsupportedOperationException，不伪造成功。
      */

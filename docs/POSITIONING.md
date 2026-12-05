@@ -170,7 +170,7 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
    `base=0` 时 aligned_base 仍为 0，`VirtualMemory::Init` 因此 FATAL
    `Failed to reserve region for compressed heap: 0 (Success)`。
    修正为 `Arm64Regs.writeX(backend, 0, base)`，munmap/prctl 的返回值写入同样修正。
-2. **Unidbg 0.9.9 未实现 `prctl`（nr=167）**：Dart 调 `PR_GET_NAME(16)` 取线程名，
+2. **Unidbg 0.9.9 的 `prctl` 缺 `PR_GET_NAME(16)` option**（nr=167 本身已实现，但只支持 15/38/41/0x53564d41/0x59616d61）：Dart 调 `PR_GET_NAME(16)` 取线程名，
    默认 handler 抛 `UnsupportedOperationException: option=16`，执行停在第 13 个 syscall。
    已补：向 x1 缓冲写 16 字节线程名并返回 0，其他 option 仍交回默认 handler 真实报错。
 3. **保留区内 `MAP_FIXED mmap` 被当成新映射**：Dart 对 compressed heap 子区间发
@@ -188,3 +188,29 @@ large_mmap_64bit，新增 `prctl_PR_GET_NAME` 与 `mmap_fixed_remap`。**关卡 
 **当前边界（收紧）**：已证明"模拟器内可独立初始化 Dart VM"，但尚未证明"独立 VM 内任意 Dart 函数
 传自定义参数后的返回值与真机一致"；目标 1 仍为部分达成。下一步是把函数级调用接到初始化后的 VM 上，
 先做零参数叶子函数与真机 oracle 比对。
+
+## 十四、U11 函数级真值：独立 VM 内 AOT 叶子 4/4（2026-12-05）
+
+上一节承诺的"零参数叶子与真机 oracle 比对"已经完成，**全程不依赖真机快照**：
+
+- 在已初始化的 VM 内补齐 `faee_host.c` 的后续流程：DLRT 三个 BSS 槽按 stream header 定位并写入官方函数地址、
+  `Dart_CreateIsolateGroup` → `EnterScope/ExitScope` → `ExitIsolate` → `Dart_IsolateMakeRunnable` → `EnterIsolate`。
+- `package:intl/*` 两个库 URL 在 AOT 快照中 `Dart_LookupLibrary` 查不到；`dart:core`、`dart:_compact_hash`、
+  root library 可查到。叶子是 Closure 不是顶层方法，`Dart_Invoke` 会报 `NoSuchMethodError`，
+  因此复刻 E9.3b：在 compressed heap 上按 8 字节扫对象头找 `cid=57 Closure`，
+  用 `Dart_InvokeClosure` 调官方入口。
+- 4 个 U9 零参数叶子在独立 VM 内全部与真机 truth 逐字段一致：
+
+| 函数 | cid（实测/真机） | ToString | 0x20 字节原始对象 |
+|---|---|---|---|
+| `_emptyPatterns` | 86 / 86 | `{}` / `{}` | 一致 |
+| `_emptySymbols@939519251` | 86 / 86 | `{}` / `{}` | 一致 |
+| `_sl_rule@1044013397` | 10327 / 10327 | `PluralCase.OTHER` | 一致 |
+| `_newEmpty@3099033` | 88 / 88 | `{}` / `{}` | 一致 |
+
+复现：`U11FunctionInvokeTest#testLeafTruthMatrix`（Maven 45/45）。
+补环境账本继续如实入账（DLRT patch、isolate、scratch 页等），`clean=false`。
+
+**当前边界（再次收紧）**：这证明"独立 VM 可真实执行 AOT 零参数叶子并与真机逐字段一致"，
+但**不**证明自定义参数、JIT/运行期生成代码、跨 App 任意函数均可执行。
+下一步是带参数调用（先 int/String 叶子）与 JIT 边界测量。
