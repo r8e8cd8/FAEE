@@ -122,4 +122,5 @@ FAEE：Flutter AOT 独立执行与动态调试框架。
 因此 E38 的边界不变，并新增 U11 边界：**「在 Unidbg 内独立重建完整 Dart VM」当前不可行**；
 长函数仍按第八节做「真机断点 → 离线重放 → 回真机再抓」的迭代调试。快照路线零改动、Maven 34/34 无回归。
 阶段 0（`.vm.json` 同源偏移）与阶段 1 骨架保留，可作为将来 Unidbg 支持 64 位 mmap 后的起点。
-详见 [`U11_VM_MODE.md`](U11_VM_MODE.md)。
+详见 [`U11_VM_MODE.md`](U11_VM_MODE.md)；**一手字节码证据与误判排除清单见
+[`U11_GATE_A_MMAP_ROOTCAUSE.md`](U11_GATE_A_MMAP_ROOTCAUSE.md)**——在重开 U11 前必读。

@@ -1,5 +1,9 @@
 # U11 VM 模式：在 Unidbg 内重建 Dart VM（关卡 A 实测报告）
 
+> **关键结论档案**：关卡 A 的根因（Unidbg 32 位 mmap vs Dart 8GB 堆保留）另有一份带一手字节码证据的
+> 独立档案 [`U11_GATE_A_MMAP_ROOTCAUSE.md`](U11_GATE_A_MMAP_ROOTCAUSE.md)。
+> 在考虑重开 U11 / 换 App / 换设备重试之前，请先读那份档案。
+
 ## 一句话目标
 
 不依赖真机快照，在 Unidbg 里复刻 `host/faee_host/faee_host.c` 的独立 VM 初始化路径，

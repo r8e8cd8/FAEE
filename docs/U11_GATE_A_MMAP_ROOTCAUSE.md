@@ -1,0 +1,219 @@
+# U11 关卡 A 根因档案：Unidbg 0.9.9 无法表达 Dart 的 8GB 堆保留 mmap
+
+> **这是一份关键结论档案，不是实验流水账。**
+> 它用实测证据钉死了「在 Unidbg 内独立重建完整 Dart VM」这条路在当前版本下的天花板。
+> 任何考虑重开 U11 / 换 App 重试 / 换设备重试的人，请先读完本文件。
+
+- 记录日期：2026-12-05
+- 结论等级：**结构性阻塞（structural blocker）**，非配置错误、非漏采集、非设备相关
+- 关联实验：U11（`docs/U11_VM_MODE.md`）、E38（`docs/POSITIONING.md` 第八节）
+- 可复现测试：`faee-unidbg/src/test/java/com/faee/unidbg/test/DartVmRuntimeTest.java#testGateA`
+
+---
+
+## 0. 一句话结论
+
+Dart VM 在初始化时调用 `mmap(NULL, 0x1fffff000, PROT_NONE, …)` 保留 **8GiB−4KiB** 的压缩指针堆地址空间；
+Unidbg 0.9.9 的 `Memory.mmap2` 用 **32 位 int** 表示 length，无法表达 ≥4GiB，
+length 被截断后向后端传入 `size=0`，触发 `UC_ERR_ARG`，`Dart_Initialize` 返回 -1（非 NULL）。
+**因此关卡 A 在 Unidbg 0.9.9 上不可达，与样本、设备、配置均无关。**
+
+---
+
+## 1. 为什么这个结论关键
+
+| 如果误判为… | 会导致的浪费 |
+|---|---|
+| 「dump 漏了 / 快照不对」 | 反复换设备、反复重 dump 真实对象池和 dispatch，永远修不好 |
+| 「flags 没补对」 | 反复试 `initialized_` / `precompiled_mode` / `interpret_irregexp` 组合 |
+| 「参数结构体版本不对」 | 反复改 `Dart_InitializeParams.version` 和字段布局 |
+| 「换个 App 就行」 | 8GB 保留是 Dart VM 自身行为，与 App 无关，换 App 必然复现 |
+| 「Unidbg 升级个小版本就好」 | 需要的是 `mmap2` length 从 int 改成 long 的 API 级变更，不是补丁版本 |
+
+这份档案的价值在于：**用一手证据把上面五种误判全部排除**，避免后续重复投入。
+
+---
+
+## 2. 证据链（四层，逐层收敛）
+
+### 2.1 第一层：SVC 轨迹（运行时实测）
+
+在 `Dart_Initialize` 调用期间挂 `InterruptHook`，只读打印 x8/x0..x3，不改变执行语义：
+
+```
+SVC#10 nr=222 x0=0x0 x1=0x1fffff000 x2=0x0 x3=0x4022 pc=0x4022 lr=0x0
+```
+
+解码：
+
+| 寄存器 | 值 | 含义 |
+|---|---|---|
+| x8 | 222 | ARM64 `mmap` syscall 号 |
+| x0 | 0x0 | addr = NULL，让内核选地址 |
+| x1 | **0x1fffff000** | **length = 8,589,930,496 字节 = 8GiB − 4KiB** |
+| x2 | 0x0 | prot = PROT_NONE |
+| x3 | 0x4022 | MAP_PRIVATE \| MAP_ANONYMOUS \| MAP_NORESERVE 类标志 |
+
+`0x1fffff000 == 8 * 1024**3 - 4096` 已用脚本精确验证。
+这是 Dart `VirtualMemory::Reserve` 为压缩指针（compressed pointers）堆保留的连续地址空间：
+先占住 8GB 的 PROT_NONE 区间，后续再按需 mprotect 子区间。这是 Dart VM 的标准启动行为。
+
+### 2.2 第二层：异常与返回值（执行结果）
+
+```
+BackendException: mem_map address=0x12c83000, size=0, perms=0x0
+  at com.github.unidbg.linux.AndroidElfLoader.mmap2(AndroidElfLoader.java:794)
+  at com.github.unidbg.linux.ARM64SyscallHandler.mmap(ARM64SyscallHandler.java:1342)
+```
+
+- 后端收到的 `size=0`，但 SVC 轨迹明确显示请求的是 `0x1fffff000`。
+- `callFunction` 把异常吞成返回值 `0xffffffffffffffff`（-1），所以从外层只能看到 `Dart_Initialize` 返回 -1，
+  必须靠 SVC hook 才能看到真实卡点。这正是「没有伪造通过」的技术保障。
+
+### 2.3 第三层：Unidbg 字节码反编译（根因定位）
+
+对 `D:/repository/com/github/zhkl0228/unidbg-android/0.9.9/unidbg-android-0.9.9.jar`
+里的 `com.github.unidbg.linux.ARM64SyscallHandler.mmap` 做 `javap -c -p`，得到一手字节码：
+
+```
+ 0: aload_1
+ 1: sipush 199                       # UC_ARM64_REG_X0 = 199
+ 4: reg_read(I)
+ 9: Number.longValue()               # x0 (addr) 用 64 位读取 ✅
+12: lstore_3
+
+13: aload_1
+14: sipush 200                       # UC_ARM64_REG_X1 = 200
+17: reg_read(I)
+22: Number.intValue()                # x1 (length) 用 32 位读取 ❌ 根因
+25: istore_5
+
+27-39:  x2 (prot)    -> intValue  -> istore_6
+41-53:  x3 (flags)   -> intValue  -> istore_7
+55-67:  x4 (fd)      -> intValue  -> istore_8
+69-81:  x5 (offset)  -> intValue  -> istore_9
+```
+
+关键对比：**同一个 handler 里，addr 用 `longValue()`，length 却用 `intValue()`**。
+`0x1fffff000` 截断为 32 位有符号 int 后是 `-4096`（0xFFFFF000 作为 int 为负），
+后续对齐/映射路径把它处理成 `size=0`，交给 Unicorn 后端即 `UC_ERR_ARG`。
+
+handler 末尾的调用（偏移 298-320）证明截断后的 `istore_5` 直接传进 `mmap2`：
+
+```
+298: getMemory()
+304: lload_3        # addr (long)
+305: iload 5        # length (int, 已截断)  ❌
+307: iload 6        # prot
+309: iload 7        # flags
+311: iload 8        # fd
+313: iload 9        # offset
+315: invokeinterface Memory.mmap2:(JIIIII)J
+```
+
+### 2.4 第四层：API 签名（能力上限，无法在调用侧绕过）
+
+```
+$ javap -classpath <cp> com.github.unidbg.memory.Memory
+  public abstract long mmap2(long, int, int, int, int, int);
+                              ^^^^ length 是 int
+```
+
+`Memory.mmap2` 的第二个参数就是 `int length`。这意味着：
+即使子类化 `AndroidARM64Emulator`、覆写 `createSyscallHandler`、自己读 64 位 length，
+**调用链末端仍必须经过这个 int 参数的 API**。要真正支持 8GB mmap，必须修改 Unidbg 本身
+（把 `mmap2` length 改成 `long`，并同步 `AndroidElfLoader` 等实现），不是 FAEE 侧能补的环境。
+
+---
+
+## 3. 排除项（明确排除的误判）
+
+| 误判 | 排除依据 |
+|---|---|
+| 配置错误 | sha256 校验通过、`Dart_Initialize` 32 字节机器码指纹一致（`fd7bbaa9…5bd03bd5`）、flags 已按蓝本补 |
+| 漏 dump | U11 路线不依赖真机 dump，SO 由 Unidbg 原生 loader 加载 |
+| 设备相关 | 全程无设备参与，`mvn -o test` 纯离线复现 |
+| App 相关 | 8GB 保留来自 Dart VM 自身，LocalSend 3.11.5 上复现；换 App 同样会触发 |
+| 参数结构体版本错误 | 卡点在 `Dart_Initialize` 内部第一条 mmap 之前，尚未消费 params 内容 |
+| 可通过关 flag 规避 | `precompiled_mode=1` 已按真机蓝本设置；压缩指针堆保留发生在 flag 消费之前 |
+
+---
+
+## 4. 工具化落地（防止未来误判）
+
+实测卡点已固化为代码，不是仅存在于文档里的口述结论：
+
+- `DartVmRuntime.GateAResult.blocker` 枚举值 `LARGE_MMAP_UNSUPPORTED`
+- 判定条件：`lastMmapLen >= 0x100000000`（由 SVC hook 实测的 x1 值驱动）
+- 账本：`EnvLedger` 5 笔补环境，`clean=false`、`含非预期=true`
+- 测试断言：`DartVmRuntimeTest.testGateA` 打印真实卡点，不把失败伪装成通过
+
+实测输出（可复现）：
+
+```
+关卡A passed=false returned=true blocker=LARGE_MMAP_UNSUPPORTED
+  svc=10 mmapLen=0x1fffff000 errorPtr=0xffffffffffffffff
+SVC#10 nr=222 x0=0x0 x1=0x1fffff000 x2=0x0 x3=0x4022
+Tests run: 2, Failures: 0, Errors: 0
+```
+
+注意：`Tests run: 2, Failures: 0` 表示**测试正确捕获并断言了失败**，不是关卡 A 通过了。
+
+---
+
+## 5. 影响范围与不变边界
+
+**被封的路**：
+- 在 Unidbg 0.9.9 内独立初始化完整 Dart VM（`Dart_Initialize` 都过不去）
+- 由此衍生的「VM 自生成运行期状态 → 长函数离线全跑」愿景
+
+**不受影响的路**：
+- 快照路线（`snapshot/` 包、Unicorn 侧）零改动，Maven 34/34 全绿
+- 真机 oracle（`e9invoke`/`e20hash`）+ 静态机器码判定具体加密方式
+- E38 的迭代调试策略：真机断点 → 离线重放 → 回真机再抓
+- U9 零参数叶子 truth 4/4、加密还原 40/40、黑盒还原 40/40
+
+**E38 边界不变**，并新增 U11 边界：完整 VM 自初始化当前不可行。
+
+---
+
+## 6. 什么条件下可以重开这个结论
+
+只有满足以下**任一**条件，才应重新评估 U11（否则视为重复踩坑）：
+
+1. Unidbg 的 `Memory.mmap2` length 参数从 `int` 改为 `long`，且 `AndroidElfLoader` 同步支持 ≥4GiB 映射；
+2. 换用另一个模拟器后端，其 mmap API 原生支持 64 位 length；
+3. 证明存在 Dart flag / 编译选项能关闭 8GB 压缩指针堆保留，且不改变目标函数语义
+   （注意：`precompiled_mode=1` 已在真机蓝本中设置，不能作为新方案）。
+
+在条件 1/2 满足前，子类化 `createSyscallHandler` 把 8GB 拆段属于**高风险补环境**：
+即使绕过 mmap，后面还有 TLS（`__emutls`）、线程（GC 后台线程）、信号（safepoint）
+三道更深的墙，且按方案纪律，带补环境的结果永远不标 clean。
+
+---
+
+## 7. 复现命令
+
+```bash
+# 关卡 A 实测（纯离线，无需设备）
+cd faee-unidbg && mvn -o test -Dtest=DartVmRuntimeTest
+
+# 一手字节码复核（需要本地 Maven 依赖，classpath 见 analysis/cp.txt）
+CP=$(cat ../../analysis/cp.txt)
+javap -classpath "$CP" com.github.unidbg.memory.Memory | grep mmap2
+javap -classpath "$CP" -c -p com.github.unidbg.linux.ARM64SyscallHandler | grep -A340 'private long mmap'
+```
+
+期望看到：`mmap2(long, int, ...)`、`x1 -> Number.intValue()`、`blocker=LARGE_MMAP_UNSUPPORTED`。
+
+---
+
+## 8. 相关文件索引
+
+- `docs/U11_VM_MODE.md` — U11 完整实验报告（阶段 0/1、账本、边界）
+- `docs/POSITIONING.md` 第十一节 — 项目定位中的 U11 边界声明
+- `docs/UNIDBG_ROADMAP.md` — 路线图 U11 条目
+- `实验记录.md` — U11 实验流水
+- `faee-unidbg/src/main/java/com/faee/unidbg/vm/DartVmRuntime.java` — 卡点分类实现
+- `faee-unidbg/src/test/java/com/faee/unidbg/test/DartVmRuntimeTest.java` — 关卡 A 测试
+- `flutter-aot-inspector/profiles/{billd,localsend}-arm64.vm.json` — 阶段 0 偏移产物
