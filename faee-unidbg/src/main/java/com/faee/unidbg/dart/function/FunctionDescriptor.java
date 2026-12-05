@@ -23,6 +23,8 @@ public final class FunctionDescriptor {
     public String lib = "";
     public String module = "libapp.so";
     public long entryVaddr;
+    /** 函数结束地址（不含），来自静态工具的函数边界；未知为 -1。 */
+    public long endVaddr = -1;
     public long innerVaddr = -1;
     public String callingConvention = "unverified";
     public int paramCount;
@@ -38,6 +40,9 @@ public final class FunctionDescriptor {
         m.put("lib", lib);
         m.put("module", module);
         m.put("entry_vaddr", String.format("0x%x", entryVaddr));
+        if (endVaddr >= 0) {
+            m.put("end_vaddr", String.format("0x%x", endVaddr));
+        }
         if (innerVaddr >= 0) {
             m.put("inner_vaddr", String.format("0x%x", innerVaddr));
         }
@@ -72,6 +77,8 @@ public final class FunctionDescriptor {
             throw new IllegalArgumentException("FunctionDescriptor 缺少 entry_vaddr");
         }
         d.entryVaddr = entry;
+        Long end = Json.num(m, "end_vaddr");
+        d.endVaddr = end == null ? -1 : end;
         Long inner = Json.num(m, "inner_vaddr");
         d.innerVaddr = inner == null ? -1 : inner;
         d.callingConvention = m.containsKey("calling_convention")
