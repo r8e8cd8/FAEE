@@ -410,7 +410,13 @@ JIT 仍未验证。目标 1 维持 ⚠️ 部分达成；但"第二个 Dart 版�
   （billd 的 `max` 是 double 签名且无 `Dart_NewDouble`，未跨版本通过，如实记录）。
   `Q3DirectDebugTest` 验证脱离 Dart API 的 AOT 现场上 `FaeeDebugger` 断点命中、
   寄存器现场可读、单步前进 4 字节——"独立模拟执行 + 动态调试"在 Q3 现场闭环。
+  **复杂业务函数也已突破**：`Q3BusinessFunctionTest` 把 localsend `_parseEntry(String)`
+  （堆分配 / 多 basic block / RegExp 解释执行）脱离 Dart API 直接回放，
+  9 组真机 truth 输入全过，返回 ChangelogEntry 经 `decodeChangelogEntryAt()` 解码后
+  category/breaking/text/scopes 逐字段对齐真机。此前"Q3 仅限单次进入 AOT 的叶子函数"
+  的边界被推翻；新增解码方法按 tagged 指针工作、不经 handle/Dart API。
 
-**边界不变**：Q3' 只在 3.6.2 的 `_newEmpty`/`max` 三条调用与两版本 heapBase 等价性上验证；
-不推广到任意 App、业务长函数、JIT、stripped SO 符号恢复（闲鱼关卡 A 仍未通过）；
-运行期 `clean=false`（12 笔补环境），目标 1 不宣称完成。详见 `实验记录.md` §Q1。
+**边界不变**：Q3' 已在 eBay 3.6.2（叶子）、billd 3.10.8（叶子）、localsend 3.11.5
+（复杂业务函数 9/9）三类目标上验证，但不推广到任意 App 的任意复杂函数、JIT、
+stripped SO 符号恢复（闲鱼关卡 A 仍未通过）；运行期 `clean=false`（12 笔补环境），
+目标 1 不宣称完成。详见 `实验记录.md` §Q1 与 §Q3 第八节。

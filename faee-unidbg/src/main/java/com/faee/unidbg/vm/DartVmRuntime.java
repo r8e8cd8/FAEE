@@ -969,11 +969,20 @@ public final class DartVmRuntime implements AutoCloseable {
         if (res == null || res.rawObjHex == null || res.cid <= 0) {
             return f;
         }
+        // 从 handle 槽重新取对象基址（decodeResult 已校验 tagged；这里独立重取以便字段解码）。
+        return decodeChangelogEntryAt(readU64(res.handle));
+    }
+
+    /**
+     * 按 tagged 对象指针解码 ChangelogEntry，不经过任何 handle / Dart API。
+     * 供 Q3' 脱离 Dart API 直接回放后校验返回 X0 指向的业务对象（同一套字段解码逻辑）。
+     * 失败字段留 -1/null，不抛异常、不伪造。
+     */
+    public ChangelogFields decodeChangelogEntryAt(long taggedObj) {
+        ChangelogFields f = new ChangelogFields();
         try {
             long heapBase = heapBase();
-            // 从 handle 槽重新取对象基址（decodeResult 已校验 tagged；这里独立重取以便字段解码）。
-            long raw = readU64(res.handle);
-            long obj = raw - 1L;
+            long obj = taggedObj - 1L;
 
             int cat = readU32(obj + 0x08);
             int scp = readU32(obj + 0x0c);
