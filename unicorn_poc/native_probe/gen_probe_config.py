@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""从版本化符号表生成 faee_probe_config.h —— 把探针里的版本相关偏移隔离出来。
+"""从官方符号表推导 Dart VM 的版本相关偏移，与具体 App 无关。
 
-输入（每个 App 各一份）:
-  --nm   : llvm-nm -C <symbolized libflutter.so> 的输出
-  --dyn  : llvm-readelf --dyn-syms -W <libapp.so> 的输出
-  --ptload/--llvm-readelf: 用 -W -l 输出解析 RW PT_LOAD（或直接在脚本内读 ELF）
+接入任何 App 一律走 --target SPEC.json（或 --targets-dir 批量）：一份 spec 描述该 App 的
+符号表、APK 内原始 libflutter.so、Dart 版本，产出 VmOffsets 读取的 .vm.json。
+  - 数值全部由符号表 / ELF 推导，没有手工常量，脚本里不枚举任何 App。
+  - 符号源必须与被加载的 libflutter.so 同构建（Dart_Initialize 入口机器码一致），否则拒绝。
+  - Dart_InitializeParams 的 ABI 版本按 Dart 版本查表，未登记直接报错。
 
-输出: faee_probe_config.h，默认分支是 BilldDesk 3.10.8（与历史探针逐值一致），
-      -DFAEE_PROFILE_LOCAL 分支是 LocalSend 3.11.5。
-
-所有偏移都来自符号表/ELF 头，不从真实 App 地址猜测，也不写死任何 AOT 函数地址。
+真机探针用的 faee_probe_config.h 由 --out 与 --billd-*/--local-* 参数生成，那是探针源码
+自己的双分支结构，与 .vm.json 路径无关。
 """
 import argparse
 import json
@@ -113,18 +112,78 @@ def optional(syms, name, default=0):
 
 
 # Dart_InitializeParams 的 ABI 版本由 dart_api.h 的
-# DART_INITIALIZE_PARAMS_CURRENT_VERSION 决定，随 Dart 版本变化：
-#   Dart 3.11.5 / 3.10.8 -> 0x9
-#   Dart 3.6.2           -> 0x8（dart-lang/sdk 3.6.2 runtime/include/dart_api.h）
-#   Dart 2.19.6          -> 0x7（dart-lang/sdk 2.19.6 runtime/include/dart_api.h：
-#                              DART_INITIALIZE_PARAMS_CURRENT_VERSION (0x00000007)）
-# 未列出的 profile 用 9 并需在文档中说明；绝不猜值。
-INITIALIZE_PARAMS_VERSION = {
-    "BilldDesk 3.10.8": 9,
-    "LocalSend 3.11.5": 9,
-    "eBay Motors 3.6.2": 8,
-    "闲鱼 2.19.6": 7,
+# DART_INITIALIZE_PARAMS_CURRENT_VERSION 决定，随 **Dart 版本**变化，与 App 无关。
+# 只登记已从官方 dart-lang/sdk <version>/runtime/include/dart_api.h 核对过的值：
+#   Dart 3.11.5 / 3.10.8 -> 9
+#   Dart 3.6.2           -> 8
+#   Dart 2.19.6          -> 7 (0x00000007)
+# 通用性底线：任意新 App 只按 Dart 版本查表；未登记版本一律报错并要求去官方头文件
+# 核对，绝不静默套用 9（旧实现按 App 标签查表 + 缺省 9，换个 App 就会静默用错 ABI）。
+DART_INITIALIZE_PARAMS_VERSION = {
+    "3.11.5": 9,
+    "3.10.8": 9,
+    "3.6.2": 8,
+    "2.19.6": 7,
 }
+_DART_VER_RE = re.compile(r"(\d+\.\d+\.\d+)")
+
+def resolve_params_version(dart_version=None, tag=None, explicit=None):
+    """按 Dart 版本解析 Dart_InitializeParams.version；查不到就报错，绝不猜值。
+
+    优先级：target spec 显式值 > dart_version 字段 > 从 tag 里正则提取 > ValueError。
+    返回 (version, source)，source 记录版本值的来历，写进 .vm.json 供审计。
+    显式值只接受已登记的版本号，且不得与已登记的 Dart 版本冲突。
+    """
+    key = (dart_version or "").strip()
+    if not key and tag:
+        m = _DART_VER_RE.search(tag)
+        key = m.group(1) if m else ""
+    if explicit is not None:
+        v = int(explicit)
+        if v <= 0:
+            raise ValueError("initialize_params_version 必须是正整数，实际 %r" % explicit)
+        if key in DART_INITIALIZE_PARAMS_VERSION and DART_INITIALIZE_PARAMS_VERSION[key] != v:
+            raise ValueError(
+                "initialize_params_version=%d 与 Dart %s 已登记的 %d 冲突；"
+                "以官方 dart_api.h 为准并更正表或 spec。" %
+                (v, key, DART_INITIALIZE_PARAMS_VERSION[key]))
+        return v, ("table+explicit" if key in DART_INITIALIZE_PARAMS_VERSION else "explicit")
+    if key not in DART_INITIALIZE_PARAMS_VERSION:
+        raise ValueError(
+            "Dart 版本 %r 的 Dart_InitializeParams ABI 版本未登记（tag=%r）。"
+            "请从 dart-lang/sdk <version>/runtime/include/dart_api.h 查 "
+            "DART_INITIALIZE_PARAMS_CURRENT_VERSION，写入 DART_INITIALIZE_PARAMS_VERSION，"
+            "或在 target spec 里显式给 initialize_params_version；绝不猜默认值。" % (key, tag)
+        )
+    return DART_INITIALIZE_PARAMS_VERSION[key], "dart_version_table"
+
+
+class SymbolSourceMismatch(RuntimeError):
+    """官方符号 SO 与被测 APK 内 libflutter.so 不是同一构建，偏移不可用。"""
+
+
+def assert_same_build(symbolized, target, dart_init_va):
+    """通用接入闸门：符号来源 SO 与真正加载的 libflutter.so 必须在
+    Dart_Initialize 入口处机器码一致。
+
+    闲鱼 2.19.6 就栽在这里：官方 symbols_2.19.6.zip 与 APK 内 SO 同版本但不同构建，
+    符号表的 Dart_Initialize@0x818a90 在 APK SO 里是另一个函数的中间。以前靠人写
+    docs/IDLEFISH_SYMBOL_MISALIGNMENT.md 记录；现在在生成 profile 时直接拒绝，
+    任意 App 接入都自动受这道闸门保护，不靠人工判断、不平移地址、不换指纹字节。
+    """
+    ref = code_bytes(symbolized, dart_init_va, 32)
+    got = code_bytes(target, dart_init_va, 32)
+    if ref != got:
+        raise SymbolSourceMismatch(
+            "符号来源与被测 libflutter.so 不是同一构建：\n"
+            "  symbolized = %s\n  target     = %s\n"
+            "  Dart_Initialize@0x%x\n"
+            "  symbolized[:32] = %s\n  target[:32]      = %s\n"
+            "这些偏移不可用：请找与 APK 内 libflutter.so 同构建的符号包，或对 stripped "
+            "SO 做符号恢复。不要平移地址或替换指纹字节凑结果。" %
+            (symbolized, target, dart_init_va, ref.hex(), got.hex())
+        )
+    return True
 
 
 def profile_sha256(profile_json):
@@ -142,23 +201,35 @@ def profile_sha256(profile_json):
     return out
 
 
-def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json, legacy=False):
-    """从与 C 头文件完全相同的符号表解析出 VM JSON。
+def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
+                      target_libflutter, dart_version=None, initialize_params_version=None):
+    """从符号表解析出 VM JSON（与 App 无关，纯数据驱动）。
 
-    字段与 emit_branch 同源（调用同样的 parse_nm/parse_dyn/rw_loads/code_bytes），
-    因此 .vm.json 与 faee_probe_config.h 逐值一致。Java 侧 VmOffsets 只读本 JSON，
-    不解析 C 头文件。
+    调用 emit_branch 同样的 parse_nm/parse_dyn/rw_loads/code_bytes。Java 侧 VmOffsets 只读
+    本 JSON，不解析 C 头文件。
+
+    target_libflutter 是必填：真正要加载的 libflutter.so（APK 内原件）。符号表与它不是
+    同一构建时直接拒绝——偏移对不上却照常生成，是最难被发现的一类错误，没有例外。
+    所有数值一律由符号表/ELF 推导，不接受手工常量。
     """
+    if not target_libflutter:
+        raise ValueError(
+            "必须提供 target_libflutter（APK 内原始 libflutter.so）做同构建校验；"
+            "不校验就无法保证符号偏移适用于被加载的 SO")
     syms = parse_nm(nm)
     app = parse_dyn(dyn)
     rw1, rw2 = rw_loads(libflutter)
+    init_version, version_source = resolve_params_version(
+        dart_version, tag, initialize_params_version)
+    init_va = need(syms, "Dart_Initialize")
+    assert_same_build(libflutter, target_libflutter, init_va)
 
     def hx(v):
         return "0x%x" % v
 
     vm_offsets = {n: hx(need(syms, n)) for n in VM_SYMS}
     snapshot = {n: hx(app[n][0]) for n in APP_SYMS}
-    fp = code_bytes(libflutter, need(syms, "Dart_Initialize"), 32)
+    fp = code_bytes(libflutter, init_va, 32)
     rev_pc = next(v for k, v in syms.items() if k.startswith("dart::ReversePc::Lookup("))
     flags = {
         "initialized_": hx(need(syms, "dart::Flags::initialized_")),
@@ -177,14 +248,11 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json, legacy
         "vm_instr_sz": hx(app["_kDartVmSnapshotInstructions"][1]),
         "iso_instr_sz": hx(app["_kDartIsolateSnapshotInstructions"][1]),
     }
-    if legacy:
-        # Billd 历史探针逐值沿用取证常量（与 emit_branch 的 BILLD_LEGACY 一致）。
-        sizes["vm_instr_sz"] = hx(BILLD_LEGACY["VM_INSTR_SZ"])
-        sizes["iso_instr_sz"] = hx(BILLD_LEGACY["ISO_INSTR_SZ"])
     out = {
         "schema_version": "1.0",
         "profile_id": profile_id,
-        "initialize_params_version": INITIALIZE_PARAMS_VERSION.get(tag, 9),
+        "initialize_params_version": init_version,
+        "initialize_params_version_source": version_source,
         "description": (
             tag + " VM 自初始化偏移。全部字段由 gen_probe_config.py 从官方符号表/ELF "
             "与 faee_probe_config.h 同源推导，供 Unidbg 内重建 Dart VM 使用（U11）。"
@@ -194,6 +262,7 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json, legacy
             "dyn": os.path.basename(dyn),
             "libflutter": os.path.basename(libflutter),
             "runtime_profile": os.path.basename(profile_json) if profile_json else None,
+            "target_libflutter": os.path.basename(target_libflutter),
             "derivation": "llvm-nm -C + llvm-readelf --dyn-syms -W + ELF PT_LOAD",
         },
         "sha256_expected": profile_sha256(profile_json),
@@ -271,59 +340,93 @@ def emit_branch(tag, nm, dyn, libflutter, legacy=False):
     return "\n".join(L)
 
 
+def run_target(spec_path):
+    """通用 App 接入：读一份 target spec JSON，产出 .vm.json。
+
+    任意新 App 只需写一份 spec，无需改本脚本、无需加 CLI 参数、无需重编译 Java。
+    spec 字段（路径相对 spec 文件所在目录）：
+      id                         (必填) profile id，如 "anyapp-arm64"
+      nm / dyn / libflutter      (必填) 符号表 / 动态符号 / 符号化 libflutter.so
+      target_libflutter          (必填) APK 内原始 libflutter.so；必须与符号源同构建
+      runtime_profile            (可选) 同源 runtime profile，用于 sha256_expected
+      tag                        (可选) 描述，含 Dart 版本便于自动解析 ABI version
+      dart_version               (可选) 如 "3.6.2"；也可由 tag 正则提取
+      initialize_params_version  (可选) 已自行核对官方 dart_api.h 时显式给
+      vm_json                    (可选) 输出路径；不给则只打印摘要
+    """
+    with open(spec_path, encoding="utf-8") as f:
+        s = json.load(f)
+    base = os.path.dirname(os.path.abspath(spec_path))
+
+    def path_of(key):
+        v = s.get(key)
+        if not v:
+            return None
+        return v if os.path.isabs(v) else os.path.normpath(os.path.join(base, v))
+
+    for key in ("id", "nm", "dyn", "libflutter", "target_libflutter"):
+        if not s.get(key):
+            raise ValueError("%s: target spec 缺必填字段 %s" % (spec_path, key))
+
+    data = emit_profile_json(
+        tag=s.get("tag") or s["id"],
+        profile_id=s["id"],
+        nm=path_of("nm"), dyn=path_of("dyn"), libflutter=path_of("libflutter"),
+        profile_json=path_of("runtime_profile"),
+        target_libflutter=path_of("target_libflutter"),
+        dart_version=s.get("dart_version"),
+        initialize_params_version=s.get("initialize_params_version"),
+    )
+    out = path_of("vm_json")
+    if out:
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print("wrote %s (dart_init_first32=%s)" %
+              (out, data["dart_init_first32"][:16]))
+    else:
+        print(json.dumps({"profile_id": data["profile_id"],
+                          "initialize_params_version": data["initialize_params_version"],
+                          "dart_init_first32": data["dart_init_first32"]},
+                         ensure_ascii=False))
+    return data
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--billd-nm", required=True)
-    ap.add_argument("--billd-dyn", required=True)
-    ap.add_argument("--billd-libflutter", required=True)
-    ap.add_argument("--local-nm", required=True)
-    ap.add_argument("--local-dyn", required=True)
-    ap.add_argument("--local-libflutter", required=True)
-    ap.add_argument("--out", help="faee_probe_config.h 输出路径（--json 模式下可省略）")
-    ap.add_argument("--json", action="store_true", help="同时输出同源 .vm.json")
-    ap.add_argument("--billd-vm-json", help="BilldDesk 的 .vm.json 输出路径")
-    ap.add_argument("--local-vm-json", help="LocalSend 的 .vm.json 输出路径")
-    ap.add_argument("--ebay-vm-json", help="eBay Motors 的 .vm.json 输出路径（第三个 App，验证跨版本）")
-    ap.add_argument("--billd-runtime-profile", help="BilldDesk 同源 runtime profile（取 sha256）")
-    ap.add_argument("--local-runtime-profile", help="LocalSend 同源 runtime profile（取 sha256）")
-    ap.add_argument("--ebay-nm", help="eBay Motors 的 llvm-nm -C 输出")
-    ap.add_argument("--ebay-dyn", help="eBay Motors 的 llvm-readelf --dyn-syms 输出")
-    ap.add_argument("--ebay-libflutter", help="eBay Motors 符号化 libflutter.so（符号包解压）")
-    ap.add_argument("--ebay-runtime-profile", help="eBay Motors 同源 runtime profile（可选）")
-    ap.add_argument("--idlefish-vm-json", help="闲鱼的 .vm.json 输出路径（第四个 App，Dart 2.19.6）")
-    ap.add_argument("--idlefish-nm", help="闲鱼的 llvm-nm -C --defined-only 输出")
-    ap.add_argument("--idlefish-dyn", help="闲鱼的 llvm-readelf --dyn-syms -W 输出")
-    ap.add_argument("--idlefish-libflutter", help="闲鱼符号化 libflutter.so（官方 symbols.zip 解压）")
-    ap.add_argument("--idlefish-runtime-profile", help="闲鱼同源 runtime profile（取 sha256）")
+    ap = argparse.ArgumentParser(
+        description="从官方符号表生成 Dart VM 偏移配置。接入任何 App 一律走 --target / "
+                    "--targets-dir，一份 spec 对应一个 App，脚本本身不枚举 App。")
+    ap.add_argument("--target", action="append", default=[], metavar="SPEC.json",
+                    help="App 接入描述（JSON），可重复；换任何 App 不改代码")
+    ap.add_argument("--targets-dir", metavar="DIR",
+                    help="批量扫描目录下所有 *.target.json")
+    # 真机探针 C 头文件的生成入口：探针 faee_probe.c 以 #ifdef 在两个分支间切换，
+    # 这是探针源码的结构，不是 .vm.json 路径的一部分。
+    ap.add_argument("--billd-nm")
+    ap.add_argument("--billd-dyn")
+    ap.add_argument("--billd-libflutter")
+    ap.add_argument("--local-nm")
+    ap.add_argument("--local-dyn")
+    ap.add_argument("--local-libflutter")
+    ap.add_argument("--out", help="faee_probe_config.h 输出路径")
     a = ap.parse_args()
 
-    if a.json:
-        # JSON 模式：每份 .vm.json 独立落盘，不与 C 头耦合；用 --json 显式开启。
-        jobs = [
-            (a.billd_vm_json, "BilldDesk 3.10.8", "billd-arm64",
-             a.billd_nm, a.billd_dyn, a.billd_libflutter,
-             a.billd_runtime_profile, True),
-            (a.local_vm_json, "LocalSend 3.11.5", "localsend-arm64",
-             a.local_nm, a.local_dyn, a.local_libflutter,
-             a.local_runtime_profile, False),
-            (a.ebay_vm_json, "eBay Motors 3.6.2", "ebay-arm64",
-             a.ebay_nm, a.ebay_dyn, a.ebay_libflutter,
-             a.ebay_runtime_profile, False),
-            (a.idlefish_vm_json, "闲鱼 2.19.6", "idlefish-arm64",
-             a.idlefish_nm, a.idlefish_dyn, a.idlefish_libflutter,
-             a.idlefish_runtime_profile, False),
-        ]
-        for out, tag, pid, nm, dyn, flutter, prof, legacy in jobs:
-            if not out:
-                continue
-            data = emit_profile_json(tag, pid, nm, dyn, flutter, prof, legacy)
-            os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-            with open(out, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-                f.write("\n")
-            print(f"wrote {out}")
-        if not a.out:
-            return
+    specs = list(a.target)
+    if a.targets_dir:
+        import glob
+        specs += sorted(glob.glob(os.path.join(a.targets_dir, "*.target.json")))
+    if specs:
+        for sp in specs:
+            run_target(sp)
+        return
+
+    missing = [k for k in ("billd_nm", "billd_dyn", "billd_libflutter",
+                           "local_nm", "local_dyn", "local_libflutter")
+               if not getattr(a, k)]
+    if missing or not a.out:
+        ap.error("生成探针头文件需要 --out 和 %s；接入 App 请用 --target SPEC.json" %
+                 ", ".join("--" + k.replace("_", "-") for k in missing))
 
     billd = emit_branch("BilldDesk 3.10.8", a.billd_nm, a.billd_dyn,
                         a.billd_libflutter, legacy=True)
@@ -337,14 +440,13 @@ def main():
 {local}
 #else
 {billd}
-#endif
+#endif /* FAEE_PROBE_CONFIG_H */
 
 #endif /* FAEE_PROBE_CONFIG_H */
 """
-    if a.out:
-        with open(a.out, "w", encoding="utf-8") as f:
-            f.write(text)
-        print(f"wrote {a.out}")
+    with open(a.out, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"wrote {a.out}")
 
 
 if __name__ == "__main__":
