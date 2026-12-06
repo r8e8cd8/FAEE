@@ -415,8 +415,13 @@ JIT 仍未验证。目标 1 维持 ⚠️ 部分达成；但"第二个 Dart 版�
   9 组真机 truth 输入全过，返回 ChangelogEntry 经 `decodeChangelogEntryAt()` 解码后
   category/breaking/text/scopes 逐字段对齐真机。此前"Q3 仅限单次进入 AOT 的叶子函数"
   的边界被推翻；新增解码方法按 tagged 指针工作、不经 handle/Dart API。
+  参数方面：`Q3ArgRewriteTest` 验证录一次现场仅换 r2/r15 即可驱动不同结果；
+  `Q3ParamConstructTest` 更进一步——dump 出 boxed-int 对象布局（`[raw+16]` 高 32 位 = Smi(a)、
+  `[raw+24]` = Smi(b)），只录一次基线现场、之后 0 次 Dart API 直接改 payload，
+  4/4 组参数对齐（给定参数值 → 直接执行）。
 
 **边界不变**：Q3' 已在 eBay 3.6.2（叶子）、billd 3.10.8（叶子）、localsend 3.11.5
-（复杂业务函数 9/9）三类目标上验证，但不推广到任意 App 的任意复杂函数、JIT、
+（复杂业务函数 9/9）三类目标上验证，Smi 参数可从零构造（4/4），但不推广到任意 App 的任意复杂函数、
+JIT、对象/String 类型参数从零构造（需手写分配布局、有堆污染风险）、
 stripped SO 符号恢复（闲鱼关卡 A 仍未通过）；运行期 `clean=false`（12 笔补环境），
-目标 1 不宣称完成。详见 `实验记录.md` §Q1 与 §Q3 第八节。
+目标 1 不宣称完成。详见 `实验记录.md` §Q1 与 §Q3 第八～十节。

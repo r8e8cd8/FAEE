@@ -8,7 +8,8 @@
 > + **Q1 收口：null_ 哨兵不需恢复，profile 可完全无 sentinels，无 null_ profile 跑通完整链并与真机逐字段一致**
 > + **Q3' 闭环并产品化：活 VM 内直接跳 AOT code entry，0 次 Dart API、停在自身 ret、X0=compressed Smi；能力固化为 `AotDirectEntryExecutor`，跨参数/返回类型 3 条 + 跨 Dart 版本 1 条调用全过**
 > + **Q3' 突破复杂业务函数：`_parseEntry` 9 组真机 truth 输入脱离 Dart API 直接回放全过，返回 ChangelogEntry 逐字段对齐真机（推翻"Q3 仅限叶子"边界）**
-> + **Q3' 现场复用：录一次 AOT 现场，仅改写 r2/r15 参数寄存器即可驱动不同 Smi 结果（不必每组参数重新录现场）**；
+> + **Q3' 现场复用：录一次 AOT 现场，仅改写 r2/r15 参数寄存器即可驱动不同 Smi 结果（不必每组参数重新录现场）**
+> + **Q3' 从零构造 Smi 参数：只录一次基线现场，之后 0 次 Dart API，直接改写堆对象 Smi payload，4/4 组参数对齐（给定参数值 → 直接执行）**；
 > Maven `mvn -o test` 全量通过；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
 > ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
 
@@ -87,6 +88,12 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
     得到 `Smi(10)`（141 指令、0 fault、停 ret），与 B 真值一致。证明栈/context/THR 现场可复用、
     结果由参数寄存器决定，不必每组参数都重新调用 Dart API 录现场。
     边界：r2 指向的 boxed int 由正常调用分配、复用同一 VM 内对象，不宣称从零构造任意参数。
+  - ✅ **Q3' 从零构造 Smi 参数（`Q3ParamConstructTest` 4/4 PASS）**：去掉上一节"录第二组现场取 r2/r15"
+    的依赖。dump boxed-int 对象布局得 `[raw+16]` 高 32 位 = Smi(a)、`[raw+24]` = Smi(b)。
+    只录一次基线 `max(3,7)` 现场，之后全程 0 次 Dart API，直接改对象 payload 驱动
+    `max(10,2)→10`、`max(42,9)→42`、`max(100,100)→100`、`max(7,3)→7`，全部 0 fault、停 ret、
+    X0=heapBase+Smi(预期)<<1。朝"给定函数入口 + 给定参数值 → 直接执行"迈出关键一步。
+    边界：初始现场仍需一次正常调用录制；只验证 Smi 参数，对象/String 参数从零构造需手写分配布局、有堆污染风险。
   - ✅ **Q3' 现场动态调试（2026-12-06 晚续）**：`AotDirectEntryExecutor.restore()` 只写回现场供调试器接管；
     `Q3DirectDebugTest` 在 eBay 活 VM AOT 现场上验证断点命中（PC 停在入口、x26=THR 现场可读）、
     `stepInto` 单步前进 4 字节，1/1 PASS。"独立模拟执行 + 动态调试"在 Q3 现场闭环。
@@ -142,7 +149,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 
 | # | 目标 | 状态 | 一句话依据 |
 |---|---|---|---|
-| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致；Q3' 活 VM 内直接跳 AOT code entry 已固化为 `AotDirectEntryExecutor`，跨参数/返回类型 3 条 + 跨 Dart 版本（billd v9）1 条全过；**复杂业务函数 `_parseEntry` 9 组真机 truth 输入直接回放全过（脱离 Dart API、返回对象逐字段对齐真机）**、现场复用+参数寄存器改写可驱动不同结果；仍 `clean=false`、JIT 长函数/从零构造参数/第二版本复杂对象未通 |
+| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致；Q3' 活 VM 内直接跳 AOT code entry 已固化为 `AotDirectEntryExecutor`，跨参数/返回类型 3 条 + 跨 Dart 版本（billd v9）1 条全过；**复杂业务函数 `_parseEntry` 9 组真机 truth 输入直接回放全过（脱离 Dart API、返回对象逐字段对齐真机）**、现场复用+参数寄存器改写可驱动不同结果、**Smi 参数从零构造 4/4（只录一次现场、0 次 Dart API、直接改堆对象 payload）**；仍 `clean=false`、JIT 长函数/对象与 String 参数从零构造/第二版本复杂对象未通 |
 | 2 | 动态调试 | ✅ 达成 | U6/U7 12/12 |
 | 3 | 对象动态解析 | ⚠️ 部分 | 4 类可解码，非全覆盖 |
 | 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动；Q1 null_ 已不需恢复、profile 可无 sentinels；闲鱼 2.19.6 符号源与 APK SO 不对齐，关卡 A 未通过 |
