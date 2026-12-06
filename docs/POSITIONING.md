@@ -402,7 +402,10 @@ JIT 仍未验证。目标 1 维持 ⚠️ 部分达成；但"第二个 Dart 版�
   X0=`0x10000000e` 等于运行期 reserve 推出的 `heapBase + Smi(7)<<1`。真机 dump 不是必需前提。
   关键工程细节：`emu_start` 的 `until` 只在翻译块边界检查，必须用 CodeHook 停在 AOT `ret`
   之前，否则越界进入 Dart API 尾段并因 `x20=0` 写 `0x28` 崩溃。
+  该能力已固化为 `vm/AotDirectEntryExecutor`（主代码），`Q3DirectMultiFunctionTest`
+  在同一活 VM 验证 `max(3,7)`、`max(10,2)`、`_newEmpty` 三条调用全部 0 次 Dart API、
+  0 次未映射访问、停在录制 ret；证明同一执行器跨参数/返回类型可复用，而非一次性技巧。
 
-**边界不变**：只在 3.6.2 的 `_newEmpty`/`max` 与两版本 heapBase 等价性上验证；
+**边界不变**：Q3' 只在 3.6.2 的 `_newEmpty`/`max` 三条调用与两版本 heapBase 等价性上验证；
 不推广到任意 App、业务长函数、JIT、stripped SO 符号恢复（闲鱼关卡 A 仍未通过）；
 运行期 `clean=false`（12 笔补环境），目标 1 不宣称完成。详见 `实验记录.md` §Q1。

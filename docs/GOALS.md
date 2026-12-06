@@ -6,8 +6,8 @@
 > + **eBay 3.6.2 跨版本执行链 + 真机 oracle 逐字段一致** + **闲鱼 2.19.6 符号错位边界实测（关卡 A 未通过，如实入账）**
 > + **N1 补丁消融（DLRT 冗余 / initialized_ 必需 / precompiled_mode 影响 ToString）**
 > + **Q1 收口：null_ 哨兵不需恢复，profile 可完全无 sentinels，无 null_ profile 跑通完整链并与真机逐字段一致**
-> + **Q3' 闭环：活 VM 内直接跳 AOT code entry，0 次 Dart API、358 条 AOT 指令、停在自身 ret、X0=compressed Smi 7（2/2 PASS）**；
-> Maven `mvn -o test` **57/57 BUILD SUCCESS**（含 2 个 Q3 测试）；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
+> + **Q3' 闭环并产品化：活 VM 内直接跳 AOT code entry，0 次 Dart API、停在自身 ret、X0=compressed Smi；能力固化为 `AotDirectEntryExecutor`，跨参数/返回类型 3 条调用全过**；
+> Maven `mvn -o test` 全量通过；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
 > ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
 
 ## 目标总纲
@@ -59,6 +59,12 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
     自身 `ret` 前精确停靠（不能用 `emu_start` 的 `until`，会越 TB 进入 Dart API 尾段并写 `0x28` 崩溃），
     0 次未映射访问；X0=`0x10000000e` = 运行期 reserve 推出的 `heapBase 0x100000000 + Smi(7)<<1`，
     与正常调用 `max→7` 语义一致。至此 Q1/N1/Q3' 三个可行性未知数全部闭环。
+  - ✅ **Q3' 能力产品化与跨函数验证（2026-12-06 晚续）**：录制/回放固化为
+    `vm/AotDirectEntryExecutor.record/replay`（主代码）。`Q3DirectMultiFunctionTest` 在同一活 VM
+    验证 `max(3,7)→Smi 7`、`max(10,2)→Smi 10`、`_newEmpty→非 0 对象指针` 共 3 条，全部
+    `faults=[]`、停在录制 ret，证明同一执行器跨参数/返回类型可复用。
+    注意：录制期 AOT 命中数（358/339/1581）≠ 回放指令数（160/141/170）；Hook 在 ret 执行前读到的
+    `retX0` 不等于 `emu_stop()` 后的 `endX0`，不能当返回值断言基线。
   - ❌ 尚未证明"任意 App / 任意 Dart 版本"的业务函数都可达：逐字节 truth 仅 LocalSend 3.11.5 的 `_parseEntry`；
     `interpret_irregexp` flag 偏移需按版本重新定位（见通用性目标 4）。
   - ❌ JIT/运行期生成代码的长函数未打通。
@@ -111,7 +117,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 
 | # | 目标 | 状态 | 一句话依据 |
 |---|---|---|---|
-| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致；Q3' 活 VM 内直接跳 AOT code entry 2/2（0 次 Dart API，X0=Smi 7，补环境）；第二版本复杂业务函数/JIT 未通 |
+| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致；Q3' 活 VM 内直接跳 AOT code entry 已固化为 `AotDirectEntryExecutor`，跨参数/返回类型 3 条调用全过（0 次 Dart API，X0=Smi/对象指针，补环境）；第二版本复杂业务函数/JIT 未通 |
 | 2 | 动态调试 | ✅ 达成 | U6/U7 12/12 |
 | 3 | 对象动态解析 | ⚠️ 部分 | 4 类可解码，非全覆盖 |
 | 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动；Q1 null_ 已不需恢复、profile 可无 sentinels；闲鱼 2.19.6 符号源与 APK SO 不对齐，关卡 A 未通过 |
