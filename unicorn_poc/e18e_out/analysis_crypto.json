@@ -1,0 +1,30 @@
+{
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\idlefish\\runtime\\libapp.so",
+  "size": 48869128,
+  "sha256": "63b1d4b52fa6ea0480d9ea0da3dc130e4e76dbb977b979a14cdca319adebbf0e"
+ },
+ "sha256_k_constants": {
+  "matched_values": 0,
+  "total_values": 64,
+  "hits": {}
+ },
+ "aes_sbox": {
+  "sbox16": [],
+  "sbox256": []
+ },
+ "crypto_package_hints": {
+  "package:crypto/": [
+   "0x22d5451",
+   "0x23b802c",
+   "0x24901c6",
+   "0x24cf8ee"
+  ],
+  "package:pointycastle/": [],
+  "package:encrypt/": [],
+  "package:cryptography/": []
+ },
+ "e18e": null,
+ "verdict": "NO_CONCRETE_CRYPTO_ANCHOR",
+ "note": "字符串常量（如 RSA_ECB_PKCS1Padding）不等于可执行加密函数；本工具需要机器码常量/已验证 hash 家族作为定位锚点。"
+}

@@ -145,6 +145,21 @@ public final class AotDirectEntryExecutor {
     }
 
     /**
+     * 只把录制现场写回后端，不执行任何指令。
+     * 供外部调试器（FaeeDebugger）在同一 AOT 现场上下断点、单步、读寄存器。
+     */
+    public static void restore(Backend backend, CapturedFrame frame) {
+        if (frame == null || !frame.valid()) {
+            throw new IllegalArgumentException("无有效录制现场");
+        }
+        for (int i = 0; i <= 30; i++) {
+            Arm64Regs.writeX(backend, i, frame.regs[i]);
+        }
+        backend.reg_write(Arm64Const.UC_ARM64_REG_SP, frame.regs[31]);
+        backend.reg_write(Arm64Const.UC_ARM64_REG_NZCV, frame.regs[33]);
+    }
+
+    /**
      * 脱离 Dart API，把录制现场写回后直接执行同一段 AOT 机器码。
      * 全程不调用任何 Dart_* 函数；未映射访问只记录不修复，便于如实判定失败。
      */
@@ -153,12 +168,7 @@ public final class AotDirectEntryExecutor {
             return new ReplayResult(0, 0, false, 0, "无有效录制现场",
                     Collections.emptyList(), Collections.emptyList());
         }
-
-        for (int i = 0; i <= 30; i++) {
-            Arm64Regs.writeX(backend, i, frame.regs[i]);
-        }
-        backend.reg_write(Arm64Const.UC_ARM64_REG_SP, frame.regs[31]);
-        backend.reg_write(Arm64Const.UC_ARM64_REG_NZCV, frame.regs[33]);
+        restore(backend, frame);
 
         final List<String> faults = new ArrayList<>();
         final List<String> tail = new ArrayList<>();

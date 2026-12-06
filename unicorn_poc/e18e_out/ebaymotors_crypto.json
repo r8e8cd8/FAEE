@@ -1,0 +1,30 @@
+{
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\ebaymotors\\lib\\arm64-v8a\\libapp.so",
+  "size": 34014112,
+  "sha256": "3b43b5bc39949842d9bd9aaf8269e9e3f11ad1400d1c7265327a438dabd0781a"
+ },
+ "sha256_k_constants": {
+  "matched_values": 0,
+  "total_values": 64,
+  "hits": {}
+ },
+ "aes_sbox": {
+  "sbox16": [],
+  "sbox256": []
+ },
+ "crypto_package_hints": {
+  "package:crypto/": [
+   "0xe3953",
+   "0x1a17a4",
+   "0x238e32",
+   "0x2a3ab3"
+  ],
+  "package:pointycastle/": [],
+  "package:encrypt/": [],
+  "package:cryptography/": []
+ },
+ "e18e": null,
+ "verdict": "NO_CONCRETE_CRYPTO_ANCHOR",
+ "note": "字符串常量（如 RSA_ECB_PKCS1Padding）不等于可执行加密函数；本工具需要机器码常量/已验证 hash 家族作为定位锚点。"
+}

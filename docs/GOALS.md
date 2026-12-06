@@ -70,6 +70,9 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
     125 条指令、0 fault、停在 ret，`endX0=34803<<1` 与正常调用 ToString 严格一致。
     证明执行器跨 Dart 版本可用。billd 的 `max` 是 double 签名且 profile 无 `Dart_NewDouble`，
     未跨版本通过（如实记录，不包装）。
+  - ✅ **Q3' 现场动态调试（2026-12-06 晚续）**：`AotDirectEntryExecutor.restore()` 只写回现场供调试器接管；
+    `Q3DirectDebugTest` 在 eBay 活 VM AOT 现场上验证断点命中（PC 停在入口、x26=THR 现场可读）、
+    `stepInto` 单步前进 4 字节，1/1 PASS。"独立模拟执行 + 动态调试"在 Q3 现场闭环。
   - ❌ 尚未证明"任意 App / 任意 Dart 版本"的业务函数都可达：逐字节 truth 仅 LocalSend 3.11.5 的 `_parseEntry`；
     `interpret_irregexp` flag 偏移需按版本重新定位（见通用性目标 4）。
   - ❌ JIT/运行期生成代码的长函数未打通。

@@ -1,0 +1,25 @@
+{
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\weappdev\\lib\\arm64-v8a\\libapp.so",
+  "size": 7963544,
+  "sha256": "d01129b08660cb256bcc60937eaf9bd2c3ed2de20b2db48d2773aec8a0b89aca"
+ },
+ "sha256_k_constants": {
+  "matched_values": 0,
+  "total_values": 64,
+  "hits": {}
+ },
+ "aes_sbox": {
+  "sbox16": [],
+  "sbox256": []
+ },
+ "crypto_package_hints": {
+  "package:crypto/": [],
+  "package:pointycastle/": [],
+  "package:encrypt/": [],
+  "package:cryptography/": []
+ },
+ "e18e": null,
+ "verdict": "NO_CONCRETE_CRYPTO_ANCHOR",
+ "note": "字符串常量（如 RSA_ECB_PKCS1Padding）不等于可执行加密函数；本工具需要机器码常量/已验证 hash 家族作为定位锚点。"
+}
