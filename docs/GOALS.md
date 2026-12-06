@@ -79,6 +79,8 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
     跳过去立即返回 -1 且零 syscall。配置层已正确（version=7、DLRT 全 0），但静态符号偏移不可移植。
     详见 `docs/IDLEFISH_SYMBOL_MISALIGNMENT.md`；`U11IdlefishRuntimeTest` 断言这一已知阻塞可复现，**不是通过证明**。
   - ❌ 快照 truth 4/4 绑定原验证设备，不宣称跨设备/跨 OS 版本通用。
+  - ✅ **N1 补丁消融已闭环（2026-12-06，eBay 3.6.2）**：`initialized_` 是硬性前置（跳过即 `VM Flags not initialized`）；`precompiled_mode` 不影响初始化与原始字节，但 `ToString` 依赖它；**DLRT 函数地址补丁在这条调用链上冗余**（跳过仍逐字段一致）。无符号接入必须恢复的变量由此收窄，N2 生成器很可能不必恢复 DLRT 函数地址。详见 `实验记录.md` §N1。
+  - ✅ **配置生成改为通用接入**：`gen_probe_config.py` 改为 `--target SPEC.json` / `--targets-dir` 数据驱动，任意新 App 零代码改动；ABI 版本按 Dart 版本查表、未登记直接报错；新增「符号源与 APK 内 SO 同构建」闸门，闲鱼类错位由机器拒绝而非人工判断。
 - **判定**：通用性的敌人是 **Dart 版本**不是 App；关卡 A、函数级调用与真机 oracle 比对已在 3.11.5 与 3.6.2 两个版本上验证，
   但仍缺第二个版本的复杂业务对象解码与 JIT 边界，执行层"真通用"尚未达成。
 

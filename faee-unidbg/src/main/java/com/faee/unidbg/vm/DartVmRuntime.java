@@ -143,20 +143,40 @@ public final class DartVmRuntime implements AutoCloseable {
         return ok;
     }
 
+    /** N1 消融：FAEE_ABLATION 含 "flags" 时跳过 patchFlags，含 "dlrt" 时跳过 patchDlrtSlots。 */
+    private static boolean ablationSkip(String key) {
+        String a = System.getenv("FAEE_ABLATION");
+        return a != null && a.toLowerCase(java.util.Locale.ROOT).contains(key);
+    }
+
     /** 打 flags：initialized_=1、precompiled_mode=1，可选 interpret_irregexp。 */
     public void patchFlags() {
+        if (ablationSkip("flags")) {
+            ledger.flag("Flags::initialized_", "N1消融: 跳过");
+            ledger.flag("FLAG_precompiled_mode", "N1消融: 跳过");
+            step("N1消融: 跳过 patchFlags（initialized_/precompiled_mode 不写）");
+            return;
+        }
         byte[] one = {1};
-        long fi = flutterBase() + offsets.flag("initialized_");
-        byte[] oldI = faee.backend().mem_read(fi, 1);
-        faee.backend().mem_write(fi, one);
-        ledger.flag("Flags::initialized_", String.format("0x%x: %d->1", fi, oldI[0] & 0xff));
-        step("Flags::initialized_ @0x%x = 1", fi);
+        if (!ablationSkip("init")) {
+            long fi = flutterBase() + offsets.flag("initialized_");
+            byte[] oldI = faee.backend().mem_read(fi, 1);
+            faee.backend().mem_write(fi, one);
+            ledger.flag("Flags::initialized_", String.format("0x%x: %d->1", fi, oldI[0] & 0xff));
+            step("Flags::initialized_ @0x%x = 1", fi);
+        } else {
+            ledger.flag("Flags::initialized_", "N1消融: 跳过");
+        }
 
-        long fp = flutterBase() + offsets.flag("precompiled_mode");
-        byte[] oldP = faee.backend().mem_read(fp, 1);
-        faee.backend().mem_write(fp, one);
-        ledger.flag("FLAG_precompiled_mode", String.format("0x%x: %d->1", fp, oldP[0] & 0xff));
-        step("FLAG_precompiled_mode @0x%x = 1", fp);
+        if (!ablationSkip("pre")) {
+            long fp = flutterBase() + offsets.flag("precompiled_mode");
+            byte[] oldP = faee.backend().mem_read(fp, 1);
+            faee.backend().mem_write(fp, one);
+            ledger.flag("FLAG_precompiled_mode", String.format("0x%x: %d->1", fp, oldP[0] & 0xff));
+            step("FLAG_precompiled_mode @0x%x = 1", fp);
+        } else {
+            ledger.flag("FLAG_precompiled_mode", "N1消融: 跳过");
+        }
 
         if (interpretIrregexp) {
             long fr = flutterBase() + offsets.flag("interpret_irregexp");
@@ -546,6 +566,11 @@ public final class DartVmRuntime implements AutoCloseable {
     public void patchDlrtSlots() {
         if (!initialized) {
             throw new IllegalStateException("必须先通过关卡 A：Dart_Initialize 返回 NULL");
+        }
+        if (ablationSkip("dlrt")) {
+            ledger.memoryPatch("dlrt_slots_ablation", "N1消融: 跳过", false);
+            step("N1消融: 跳过 patchDlrtSlots（快照 BSS 槽保持原值）");
+            return;
         }
         long[] slots = offsets.dlrtSlots();
         String[] tags = {"_kDartVmSnapshotInstructions", "_kDartIsolateSnapshotInstructions"};
