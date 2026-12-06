@@ -1,0 +1,478 @@
+{
+ "family": [],
+ "others": [
+  {
+   "entry": "0xdbef40",
+   "insns": 43,
+   "behavior": "0/24",
+   "shape": "ldp x0, x1, [x15, #0x28]; sxtw x0, w0; add x1, x1, x0, lsl #1; ldur x3, [x1, #0x17]",
+   "identification": null,
+   "stores": 3,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0xdbefec",
+   "insns": 57,
+   "behavior": "0/24",
+   "shape": "ldr x4, [x15, #0x10]; ldur x3, [x4, #0x17]; ldp x0, x1, [x15]; sxtw x0, w0",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0xde34c8",
+   "insns": 35,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; sub x2, x1, #0x7b2; mov x16, #0x16d",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0xf86784",
+   "insns": 4,
+   "behavior": "0/24",
+   "shape": "orr x3, x2, #1; stur x3, [x1, #0x17]; ldur x0, [x1, #0x2b]; ret ",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0xf86d4c",
+   "insns": 12,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; lsl x4, x2, #2; mov x16, #0x11",
+   "identification": null,
+   "stores": 2,
+   "frame": true,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0xffe02c",
+   "insns": 4,
+   "behavior": "0/24",
+   "shape": "ldur x2, [x1, #0xb]; add x0, x2, #1; stur x0, [x1, #0xb]; ret ",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x137fbf8",
+   "insns": 4,
+   "behavior": "0/24",
+   "shape": "ldur x0, [x1, #7]; add x2, x0, #1; stur x2, [x1, #7]; ret ",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x13ea564",
+   "insns": 90,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; cmp x1, #0x30; b.lt #0x13ea588",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1952af8",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, x6; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0x1c38c9c",
+   "insns": 19,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; sub x2, x1, #1; asr x1, x2, #1",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1c496f0",
+   "insns": 3,
+   "behavior": "0/24",
+   "shape": "ldr x1, [x15]; ldur w0, [x1, #0xb]; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x1c75e54",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, #0x10; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0x1da2520",
+   "insns": 217,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da2884",
+   "insns": 207,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da2bc0",
+   "insns": 197,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da2ed4",
+   "insns": 187,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da31c0",
+   "insns": 177,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da3484",
+   "insns": 167,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da3720",
+   "insns": 157,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da3994",
+   "insns": 147,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da3be0",
+   "insns": 137,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da3e04",
+   "insns": 127,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da4000",
+   "insns": 117,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da41d4",
+   "insns": 107,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da4380",
+   "insns": 97,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da4504",
+   "insns": 87,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da4660",
+   "insns": 77,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da4794",
+   "insns": 67,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da48a0",
+   "insns": 58,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x9, #0x1fffffff; mov x8, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da4988",
+   "insns": 49,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x8, #0x1fffffff; mov x7, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1da4a4c",
+   "insns": 40,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x7, #0x1fffffff; mov x6, #0x7ffff",
+   "identification": null,
+   "stores": 1,
+   "frame": true,
+   "fail_reasons": {
+    "有store": 24
+   }
+  },
+  {
+   "entry": "0x1deb6a0",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, #2; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0x1e2e78c",
+   "insns": 17,
+   "behavior": "24/24",
+   "shape": "tbz x1, #0x3f, #0x1e2e798; neg x3, x1; mov x1, x3; tbz x2, #0x3f, #0x1e2e7a4",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0x1e5e2c4",
+   "insns": 32,
+   "behavior": "0/24",
+   "shape": "ldr x1, [x15]; ldur w0, [x1, #3]; adds x0, x0, x0; b.eq #0x1e5e2d8",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x1ebbad8",
+   "insns": 4,
+   "behavior": "0/24",
+   "shape": "orr x3, x2, #1; stur x3, [x1, #0x17]; ldur x0, [x1, #0x27]; ret ",
+   "identification": null,
+   "stores": 1,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x1ebc1a8",
+   "insns": 12,
+   "behavior": "0/24",
+   "shape": "stp x29, x30, [x15, #-0x10]!; mov x29, x15; lsl x4, x2, #2; mov x16, #0x11",
+   "identification": null,
+   "stores": 2,
+   "frame": true,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x204ff84",
+   "insns": 3,
+   "behavior": "0/24",
+   "shape": "ldur w2, [x1, #0x13]; sbfx x0, x2, #1, #0x1f; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {
+    "访存异常(需真实对象/栈)": 24
+   }
+  },
+  {
+   "entry": "0x2054170",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, x2; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0x2059d64",
+   "insns": 2,
+   "behavior": "24/24",
+   "shape": "mov x0, x1; ret ",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  },
+  {
+   "entry": "0x205d344",
+   "insns": 8,
+   "behavior": "24/24",
+   "shape": "ldr x0, [x15]; sbfx x0, x0, #1, #0x1f; eor w0, w0, w0, asr #31; clz w0, w0",
+   "identification": null,
+   "stores": 0,
+   "frame": false,
+   "fail_reasons": {}
+  }
+ ],
+ "heap_required": [],
+ "generated": "2026-12-06T19:19:51",
+ "input": {
+  "libapp": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\ebaymotors\\lib\\arm64-v8a\\libapp.so",
+  "sha256": "3b43b5bc39949842d9bd9aaf8269e9e3f11ad1400d1c7265327a438dabd0781a",
+  "seed": 1234
+ }
+}

@@ -1,0 +1,57 @@
+E18e —— hash 家族结构解码 + 差分验证(收官轮)
+时间: 2026-12-06T19:19:51
+输入: C:\Users\yfh\Desktop\FAEE_P0\analysis\ebaymotors\lib\arm64-v8a\libapp.so (sha256 3b43b5bc39949842d9bd9aaf8269e9e3f11ad1400d1c7265327a438dabd0781a)
+叶子函数: 纯寄存器 6, 触内存 34
+
+=== hash 家族(结构解码 + 差分) ===
+家族成员识别: 0 个
+
+=== 其余叶子 ===
+  0xdbef40  insns=43  行为 0/24  形态: ldp x0, x1, [x15, #0x28]; sxtw x0, w0; add x1, x1, x0, lsl #1; ldur x3, [x1, #0x17]  失败原因: 访存异常(需真实对象/栈) 24
+  0xdbefec  insns=57  行为 0/24  形态: ldr x4, [x15, #0x10]; ldur x3, [x4, #0x17]; ldp x0, x1, [x15]; sxtw x0, w0  失败原因: 访存异常(需真实对象/栈) 24
+  0xde34c8  insns=35  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; sub x2, x1, #0x7b2; mov x16, #0x16d  失败原因: 有store 24
+  0xf86784  insns=4   行为 0/24  形态: orr x3, x2, #1; stur x3, [x1, #0x17]; ldur x0, [x1, #0x2b]; ret   失败原因: 访存异常(需真实对象/栈) 24
+  0xf86d4c  insns=12  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; lsl x4, x2, #2; mov x16, #0x11  失败原因: 访存异常(需真实对象/栈) 24
+  0xffe02c  insns=4   行为 0/24  形态: ldur x2, [x1, #0xb]; add x0, x2, #1; stur x0, [x1, #0xb]; ret   失败原因: 访存异常(需真实对象/栈) 24
+  0x137fbf8  insns=4   行为 0/24  形态: ldur x0, [x1, #7]; add x2, x0, #1; stur x2, [x1, #7]; ret   失败原因: 访存异常(需真实对象/栈) 24
+  0x13ea564  insns=90  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; cmp x1, #0x30; b.lt #0x13ea588  失败原因: 有store 24
+  0x1952af8  insns=2   行为 24/24  形态: mov x0, x6; ret 
+  0x1c38c9c  insns=19  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; sub x2, x1, #1; asr x1, x2, #1  失败原因: 有store 24
+  0x1c496f0  insns=3   行为 0/24  形态: ldr x1, [x15]; ldur w0, [x1, #0xb]; ret   失败原因: 访存异常(需真实对象/栈) 24
+  0x1c75e54  insns=2   行为 24/24  形态: mov x0, #0x10; ret 
+  0x1da2520  insns=217 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da2884  insns=207 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da2bc0  insns=197 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da2ed4  insns=187 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da31c0  insns=177 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da3484  insns=167 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da3720  insns=157 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da3994  insns=147 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da3be0  insns=137 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da3e04  insns=127 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da4000  insns=117 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da41d4  insns=107 行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da4380  insns=97  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da4504  insns=87  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da4660  insns=77  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da4794  insns=67  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x10, #0x1fffffff; mov x9, #0x7ffff  失败原因: 有store 24
+  0x1da48a0  insns=58  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x9, #0x1fffffff; mov x8, #0x7ffff  失败原因: 有store 24
+  0x1da4988  insns=49  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x8, #0x1fffffff; mov x7, #0x7ffff  失败原因: 有store 24
+  0x1da4a4c  insns=40  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; mov x7, #0x1fffffff; mov x6, #0x7ffff  失败原因: 有store 24
+  0x1deb6a0  insns=2   行为 24/24  形态: mov x0, #2; ret 
+  0x1e2e78c  insns=17  行为 24/24  形态: tbz x1, #0x3f, #0x1e2e798; neg x3, x1; mov x1, x3; tbz x2, #0x3f, #0x1e2e7a4
+  0x1e5e2c4  insns=32  行为 0/24  形态: ldr x1, [x15]; ldur w0, [x1, #3]; adds x0, x0, x0; b.eq #0x1e5e2d8  失败原因: 访存异常(需真实对象/栈) 24
+  0x1ebbad8  insns=4   行为 0/24  形态: orr x3, x2, #1; stur x3, [x1, #0x17]; ldur x0, [x1, #0x27]; ret   失败原因: 访存异常(需真实对象/栈) 24
+  0x1ebc1a8  insns=12  行为 0/24  形态: stp x29, x30, [x15, #-0x10]!; mov x29, x15; lsl x4, x2, #2; mov x16, #0x11  失败原因: 访存异常(需真实对象/栈) 24
+  0x204ff84  insns=3   行为 0/24  形态: ldur w2, [x1, #0x13]; sbfx x0, x2, #1, #0x1f; ret   失败原因: 访存异常(需真实对象/栈) 24
+  0x2054170  insns=2   行为 24/24  形态: mov x0, x2; ret 
+  0x2059d64  insns=2   行为 24/24  形态: mov x0, x1; ret 
+  0x205d344  insns=8   行为 24/24  形态: ldr x0, [x15]; sbfx x0, x0, #1, #0x1f; eor w0, w0, w0, asr #31; clz w0, w0
+
+=== 结论 ===
+已验证:hash 家族全部成员的 SystemHash 语义;参数槽位 = x1,x2,x3,x5,x6,x7 后接栈,seed 为最后一个参数
+        (寄存器表与 ARGS_DESC_REG=R4 见 constants_arm64.h:638/152,调用点 0x378804/0x378918/0x378c1c 同证)。
+注意:seed 与 v1 在差分上可互换(combine 首步对称),日志按 SDK 签名取 seed=末位参数。
+未验证:Dart 名字绑定;0x6be3d0/0x79e914 需要真实 tagged 对象(Heap 依赖)。
+
+报告: C:/Users/yfh/Desktop/FAEE_P0/unicorn_poc/e18e_out/ebay_e18e\e18e_report.json

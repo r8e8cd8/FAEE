@@ -78,3 +78,19 @@ Dart 3.6.2 没有 `DLRT_ExitIsolateGroupBoundIsolate` 符号（3.11.5 有）。�
   `max(3,7)=7`、`max(10,2)=10` 一致。日志 `host/ebay_e9*_raw.log`，
   truth `unicorn_poc/u9_out/ebay_truth.json`，测试 `U11CrossVersionRuntimeTest` 强制断言。
 - 边界：cid 与 3.11.5 不同（20683 vs 88），复杂业务对象解码器不通用；eBay 复杂函数真机 oracle 与 JIT 未做。
+
+## 追加：具体加密函数锚点复核（2026-12-06）
+
+任务 #107 要求把「某函数 = 何种魔改算法/何种模式」做成证据链。对 eBay 3.6.2 做了可复核的前置扫描，
+结论是**当前样本没有本工具链可定位的具体加密函数锚点**，不把字段字符串冒充加密实现：
+
+- 新增 `unicorn_poc/ebay_crypto_recon.py`：只读扫描 SHA-256 64 个标准 K 常量、AES S-box
+  （16 字节前缀与完整 256 字节表）、加密库 package 字符串，并可合并 E18e 差分报告。
+- 实测 eBay `libapp.so`：`sha256_k=0/64`、`aes_sbox256=False`、E18e 已验证 hash 家族 `0`
+  （`unicorn_poc/e18e_out/ebay_e18e/e18e_report.json`：`family=0`、`others=40`）。
+- `package:crypto/` 命中 4 处（digest_sink / hash / hash_sink / sha256.dart），
+  但 `pointycastle` / `encrypt` / `cryptography` 均为 0；`RSA_ECB_PKCS1Padding` /
+  `AES_CBC_PKCS7Padding` 是快照数据里的字段名字符串，不能由此推出存在可执行的 RSA/AES 函数。
+- 报告：`unicorn_poc/e18e_out/ebay_e18e/crypto_recon.json`，
+  `verdict=NO_CONCRETE_CRYPTO_ANCHOR`。口径：这只说明当前方法不能给出「具体函数=算法」结论，
+  不等于 App 没有加密；若要继续该目标，需用户提供含可执行加密常量/已命名函数的样本或目标入口。

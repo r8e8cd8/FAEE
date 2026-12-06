@@ -98,7 +98,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 ### 目标 5 — 端到端加密函数还原（业务验证）
 
 - **成功标志**：从闭源 App 中不靠源码，取得真实加密函数输入输出并还原算法。
-- **当前状态**：✅ **达成**。Billd/LocalSend 加密原语 40/40、闭源黑盒 40/40（真机唯一真值）；eBay 3.6.2 已定位 `RSA_ECB_PKCS1Padding` / `AES_CBC_PKCS7Padding` 常量，具体函数未拿下。
+- **当前状态**：✅ **达成**。Billd/LocalSend 加密原语 40/40、闭源黑盒 40/40（真机唯一真值）；eBay 3.6.2 的 `RSA_ECB_PKCS1Padding` / `AES_CBC_PKCS7Padding` 已复核为字段名字符串，SHA-256 K 常量 0/64、AES S-box 不存在、E18e hash 家族 0，`verdict=NO_CONCRETE_CRYPTO_ANCHOR`（不是「App 没有加密」，而是当前样本无可定位的具体函数锚点）。
 
 ### 目标 6 — 工具化（形成完整框架）
 
