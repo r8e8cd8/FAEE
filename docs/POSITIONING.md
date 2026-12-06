@@ -405,6 +405,9 @@ JIT 仍未验证。目标 1 维持 ⚠️ 部分达成；但"第二个 Dart 版�
   该能力已固化为 `vm/AotDirectEntryExecutor`（主代码），`Q3DirectMultiFunctionTest`
   在同一活 VM 验证 `max(3,7)`、`max(10,2)`、`_newEmpty` 三条调用全部 0 次 Dart API、
   0 次未映射访问、停在录制 ret；证明同一执行器跨参数/返回类型可复用，而非一次性技巧。
+  `Q3CrossVersionDirectTest` 进一步在 billd 3.10.8（params v9）上用 `identityHashCode(3)`
+  直接回放 125 条指令、0 fault、X0 与正常调用严格一致，证明执行器跨 Dart 版本可用
+  （billd 的 `max` 是 double 签名且无 `Dart_NewDouble`，未跨版本通过，如实记录）。
 
 **边界不变**：Q3' 只在 3.6.2 的 `_newEmpty`/`max` 三条调用与两版本 heapBase 等价性上验证；
 不推广到任意 App、业务长函数、JIT、stripped SO 符号恢复（闲鱼关卡 A 仍未通过）；
