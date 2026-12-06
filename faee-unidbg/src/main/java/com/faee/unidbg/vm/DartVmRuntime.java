@@ -143,6 +143,117 @@ public final class DartVmRuntime implements AutoCloseable {
         return ok;
     }
 
+    /** 诊断专用：profile 仍带 null_ 哨兵时读其运行时值，否则返回 0（Q1 后该字段可选）。 */
+    private long nullSentinelOrZero() {
+        return offsets.hasSentinel("null_")
+                ? readU64(flutterBase() + offsets.sentinel("null_")) : 0L;
+    }
+
+    /**
+     * null_ 消融诊断（不依赖任何已有 handle）：建 isolate 后立刻用 Dart_NewStringFromCString
+     * 造一个对象，取其 heapBase，与哨兵推出的值对比。
+     */
+    public String heapBaseFromNewString() {
+        String prep = prepareIsolate();
+        if (prep != null) {
+            return "prepareIsolate 失败: " + prep;
+        }
+        callApi("Dart_EnterScope");
+        long h = handleApi("Dart_NewStringFromCString", cstr("faee"));
+        long nullPtr = nullSentinelOrZero();
+        long obj = (h == 0) ? 0 : readU64(h);
+        callApi("Dart_ExitScope");
+        if (h == 0 || isError(h)) {
+            return "Dart_NewStringFromCString 失败: " + errorText(h);
+        }
+        long fromSentinel = nullPtr & 0xFFFFFFFF00000000L;
+        long fromApi = obj & 0xFFFFFFFF00000000L;
+        step("heapBase(新字符串) 对比: 哨兵 -> 0x%x；handle=0x%x obj=0x%x -> 0x%x",
+                fromSentinel, h, obj, fromApi);
+        return String.format("sentinel=0x%x api=0x%x equal=%b handleObj=0x%x",
+                fromSentinel, fromApi, fromSentinel == fromApi, obj);
+    }
+
+    private long cachedHeapBase;
+    private String heapBaseSource = "未解析";
+
+    /**
+     * 压缩指针 heapBase。默认取模拟器自己拦截的 8GiB compressed-heap reserve 基址
+     * （零符号依赖、零 Dart 对象分配，不污染堆布局）；Q1 后 null_ 哨兵不再是运行期必需。
+     *
+     * FAEE_ABLATION 含 "usesentinel" 时强制回到旧的 null_ 哨兵路径，用于等价性对照/回归。
+     *
+     * 为什么不用 Dart_NewStringFromCString 造对象取：那会在堆里多占 0x20 字节，改变后续对象地址，
+     * 使 _newEmpty 返回对象的 raw 字节与真机 oracle 不一致（实测 4902c802 -> 6902c802）。
+     */
+    private long heapBase() {
+        if (cachedHeapBase != 0) {
+            return cachedHeapBase;
+        }
+        if (ablationSkip("usesentinel")) {
+            long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
+            cachedHeapBase = nullPtr & 0xFFFFFFFF00000000L;
+            heapBaseSource = "null_ 哨兵 0x" + Long.toHexString(nullPtr) + "（对照路径）";
+        } else {
+            com.faee.unidbg.emulator.LargeMmapSyscallHandler lm = faee.largeMmapHandler();
+            long reserve = (lm == null) ? 0 : lm.lastAddr();
+            if (reserve == 0) {
+                throw new IllegalStateException(
+                        "heapBase: 8GiB compressed-heap reserve 未发生，lastAddr=0，无法取基址");
+            }
+            cachedHeapBase = reserve & 0xFFFFFFFF00000000L;
+            heapBaseSource = "8GiB reserve lastAddr=0x" + Long.toHexString(reserve);
+            // 若旧 profile 仍带哨兵，做一次只读交叉校验；不一致要报出来，不静默。
+            if (offsets.hasSentinel("null_")) {
+                long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
+                long fromSentinel = nullPtr & 0xFFFFFFFF00000000L;
+                if (fromSentinel != cachedHeapBase) {
+                    step("警告: null_ 哨兵推出 0x%x 与 reserve 0x%x 不一致",
+                            fromSentinel, cachedHeapBase);
+                }
+            }
+        }
+        step("heapBase=0x%x 来源=%s", cachedHeapBase, heapBaseSource);
+        return cachedHeapBase;
+    }
+
+    /** heapBase 的实际来源（测试用于断言不依赖 null_ 哨兵）。 */
+    public String heapBaseSource() {
+        return heapBaseSource;
+    }
+
+    /**
+     * Q1 等价性诊断：同时给出 null_ 哨兵推出的 heapBase 与模拟器 8GiB reserve 基址，
+     * 供测试断言二者相等。只在诊断时读哨兵；主链 heapBase() 在消融模式下完全不读它。
+     */
+    public String heapBaseReserveComparison() {
+        long nullPtr = nullSentinelOrZero();
+        long fromSentinel = nullPtr & 0xFFFFFFFF00000000L;
+        com.faee.unidbg.emulator.LargeMmapSyscallHandler lm = faee.largeMmapHandler();
+        long reserve = (lm == null) ? 0 : lm.lastAddr();
+        long fromReserve = reserve & 0xFFFFFFFF00000000L;
+        step("heapBase 等价性: null_哨兵 0x%x -> 0x%x；reserve 0x%x -> 0x%x",
+                nullPtr, fromSentinel, reserve, fromReserve);
+        return String.format("sentinel=0x%x reserve=0x%x equal=%b nullPtr=0x%x lastAddr=0x%x",
+                fromSentinel, fromReserve,
+                reserve != 0 && fromSentinel == fromReserve, nullPtr, reserve);
+    }
+
+    public String heapBaseReport(long anyHandle) {
+        long nullPtr = nullSentinelOrZero();
+        long fromSentinel = nullPtr & 0xFFFFFFFF00000000L;
+        if (anyHandle == 0 || isError(anyHandle)) {
+            return "给定 handle 无效: " + errorText(anyHandle);
+        }
+        long handle = anyHandle;
+        long obj = readU64(handle);
+        long fromApi = obj & 0xFFFFFFFF00000000L;
+        step("heapBase 对比: 哨兵 null_=0x%x -> 0x%x；handle=0x%x obj=0x%x -> 0x%x",
+                nullPtr, fromSentinel, handle, obj, fromApi);
+        return String.format("sentinel=0x%x api=0x%x equal=%b nullPtr=0x%x handleObj=0x%x",
+                fromSentinel, fromApi, fromSentinel == fromApi, nullPtr, obj);
+    }
+
     /** N1 消融：FAEE_ABLATION 含 "flags" 时跳过 patchFlags，含 "dlrt" 时跳过 patchDlrtSlots。 */
     private static boolean ablationSkip(String key) {
         String a = System.getenv("FAEE_ABLATION");
@@ -408,8 +519,7 @@ public final class DartVmRuntime implements AutoCloseable {
      * 这是 faee_host E9.3b 的离线等价实现：只读扫描，不修改堆对象。
      */
     private long findClosureTagged(String want) {
-        long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
-        long heapBase = nullPtr & 0xFFFFFFFF00000000L;
+        long heapBase = heapBase();
         long[] ranges = {
                 appBase() + offsets.snapshot("_kDartIsolateSnapshotData"),
                 appBase() + offsets.snapshot("_kDartIsolateSnapshotInstructions"),
@@ -421,8 +531,8 @@ public final class DartVmRuntime implements AutoCloseable {
                 {ranges[0], ranges[1]},
                 {ranges[2], ranges[0]}
         };
-        step("Closure 扫描 heapBase=0x%x null=0x%x ISO=[0x%x,0x%x) VM=[0x%x,0x%x)",
-                heapBase, nullPtr, ranges[0], ranges[1], ranges[2], ranges[0]);
+        step("Closure 扫描 heapBase=0x%x(%s) ISO=[0x%x,0x%x) VM=[0x%x,0x%x)",
+                heapBase, heapBaseSource, ranges[0], ranges[1], ranges[2], ranges[0]);
         int nClosure = 0;
         java.util.List<String> samples = new ArrayList<>();
         for (long[] region : regions) {
@@ -484,8 +594,7 @@ public final class DartVmRuntime implements AutoCloseable {
      * snapshot data 只是序列化流，真正的堆对象在 isolate 创建后才落在 heap 区。
      */
     private long findClosureInHeap(String want) {
-        long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
-        long heapBase = nullPtr & 0xFFFFFFFF00000000L;
+        long heapBase = heapBase();
         final long limit = 0x4000_0000L; // 先扫 1GiB；compressed heap 总共 4GiB
         int nClosure = 0;
         java.util.List<String> samples = new ArrayList<>();
@@ -576,6 +685,16 @@ public final class DartVmRuntime implements AutoCloseable {
         String[] tags = {"_kDartVmSnapshotInstructions", "_kDartIsolateSnapshotInstructions"};
         String[] names = {"VM", "ISO"};
         for (int i = 0; i < tags.length; i++) {
+            if (i == 0 && ablationSkip("vmslots")) {
+                ledger.memoryPatch("dlrt_slots_VM", "N1消融: 跳过 VM 槽", false);
+                step("N1消融: 跳过 VM 快照 DLRT 槽");
+                continue;
+            }
+            if (i == 1 && ablationSkip("isoslots")) {
+                ledger.memoryPatch("dlrt_slots_ISO", "N1消融: 跳过 ISO 槽", false);
+                step("N1消融: 跳过 ISO 快照 DLRT 槽");
+                continue;
+            }
             long img = appBase() + offsets.snapshot(tags[i]);
             long sec = img + 0x40;
             long bssOff = readU64(sec + 0x10);
@@ -851,8 +970,7 @@ public final class DartVmRuntime implements AutoCloseable {
             return f;
         }
         try {
-            long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
-            long heapBase = nullPtr & 0xFFFFFFFF00000000L;
+            long heapBase = heapBase();
             // 从 handle 槽重新取对象基址（decodeResult 已校验 tagged；这里独立重取以便字段解码）。
             long raw = readU64(res.handle);
             long obj = raw - 1L;

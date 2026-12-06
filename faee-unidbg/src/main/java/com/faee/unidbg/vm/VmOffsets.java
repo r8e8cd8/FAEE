@@ -65,7 +65,10 @@ public final class VmOffsets {
         this.vmApi = longs(root, "vm_api_offsets");
         this.snapshot = longs(root, "snapshot_symbols");
         this.flags = longs(root, "flags");
-        this.sentinels = longs(root, "sentinels");
+        // Q1：Java 独立 VM 的 heapBase 已改由模拟器自己分配的 8GiB reserve 基址提供，
+        // 不再需要 null_ 哨兵地址。sentinels 成为可选字段（旧的带符号 profile 仍可保留）。
+        // 真机 C 探针仍需它做一次性 oracle 采集，与脱机运行期无关。
+        this.sentinels = optionalLongs(root, "sentinels");
         this.support = longs(root, "support_offsets");
 
         Object dl = root.get("dlrt_slots");
@@ -206,6 +209,24 @@ public final class VmOffsets {
             out.put(e.getKey(), parseHex(e.getValue()));
         }
         return Collections.unmodifiableMap(out);
+    }
+
+    /** 可选字段：缺对象时返回空 map（Q1 后 sentinels 不再是运行期必需）。 */
+    private static Map<String, Long> optionalLongs(Map<String, Object> root, String key) {
+        Object v = root.get(key);
+        if (!(v instanceof Map)) {
+            return Collections.emptyMap();
+        }
+        Map<String, Long> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : ((Map<String, Object>) v).entrySet()) {
+            out.put(e.getKey(), parseHex(e.getValue()));
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /** 该 profile 是否带有指定哨兵（用于诊断分支避免缺字段异常）。 */
+    public boolean hasSentinel(String name) {
+        return sentinels.containsKey(name);
     }
 
     private static Map<String, String> strings(Map<String, Object> o) {

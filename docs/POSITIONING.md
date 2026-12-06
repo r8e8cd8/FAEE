@@ -362,3 +362,44 @@ JIT 仍未验证。目标 1 维持 ⚠️ 部分达成；但"第二个 Dart 版�
 后续若要支持这类 App，需要做 stripped SO 的符号恢复/二进制匹配，成本远高于换 profile；
 当前不承诺、不把 -1 解释成成功。完整证据与复现命令见
 `docs/IDLEFISH_SYMBOL_MISALIGNMENT.md`。Maven 新增 1 项诊断测试（52/52）。
+
+## 二十、Q1 收口：null_ 不需要恢复，无符号接入的最后一块未知数消失（2026-12-06 晚）
+
+此前的口径把「无符号引擎接入」拆成 6 个硬骨头，N1 消融后剩 1.5 个：`null_`（642 refs、无名字锚）
+与 `reverse_pc_lookup`（0 refs）。本轮实测把 `null_` 从「待恢复」改写为「**根本不需要**」。
+
+**关键洞察**：引擎只用 `null_` 取运行时值的高 32 位作为 compressed-heap 基址（低 32 位仅打印）。
+而这个基址就是 FAEE 自己在关卡 A 拦截 8GiB mmap 时分配的 `lastAddr()=0x100000000` ——
+由执行器决定、零符号依赖、零 Dart 对象分配，不必从 Dart 反推。
+
+**实证链**（每步都有真值背书，不是「看起来像」）：
+
+1. 两版本等价性：LocalSend 3.11.5 与 eBay 3.6.2 上，`null_` 哨兵 / `Dart_NewStringFromCString`
+   对象指针 / 8GiB reserve 三者推出的 heapBase 均为 `0x100000000`（`equal=true` ×4）。
+2. 一次失败的消融及其根因：用造字符串对象取 heapBase 时，堆里多占 0x20 使 `_newEmpty` 返回对象的
+   内部指针由 `4902c802` 变成 `6902c802`，cid / ToString / max 全对、只有被污染的指针字段不一致。
+   这是**手段的副作用**，不是 null_ 去不掉；改用零分配 reserve 后 raw 恢复逐字节一致。
+3. 代码级删除依赖：`heapBase()` 默认改走 reserve（旧哨兵路径退为 `FAEE_ABLATION=usesentinel`
+   对照，仍通过）；`VmOffsets.sentinels` 变可选字段；生成器 `null_` 降为 optional。
+4. 硬验收 `U11NoNullSentinelProfileTest`：从已提交 profile **删掉整个 `sentinels` 对象**，
+   用这份无 null_ profile 跑通关卡 A + `_newEmpty` + `max`，与真机 oracle 逐字段一致，
+   并断言 heapBase 来源为 `8GiB reserve`。
+5. N6 跨版本复核：修正 `find_version_cmp()` 为 `ldr wN,[x0]` + `cmp wN,#imm` 寄存器配对后，
+   剥离 SO 上 3.6.2 读 `cmp #8`、3.11.5 读 `cmp #9`，两版本均 6/6（params_version /
+   initialized_ / vm_isolate_ / 两个 FLAG / emutls）。
+
+**对「解决什么 → 必定能做什么」的修正**：
+
+- 旧结论「解决 Q1 → 无符号接入闭环」现在更强：**Q1 不需要解决**，无符号接入清单里
+  又少一项（N1 已减 DLRT 函数地址）。剩余 `reverse_pc_lookup` 只影响调试时 PC→函数名映射，
+  不阻塞执行。
+- 真机 C 探针 `faee_host.c` 仍用 `NULL_SENTINEL` 13 处，但那是**一次性 oracle 采集**，
+  运行期 0 真机依赖，与脱机终极目标不冲突。
+- **唯一剩下的可行性未知数是 Q3'**：在已初始化的 Unidbg VM 内绕过 `Dart_Invoke` 的
+  `has_pragma && HasCode` / `VerifyEntryPoint` 门槛，直接跳函数 code entry 执行。
+  真机 dump 不是必需前提 —— Unidbg VM 本身就是真实运行环境，堆 / Isolate / 对象都在自己进程里活着。
+  现有具体失败样例是 `_parseEntry` 传正确 String 触发 `CreateNameArray` 崩溃，属可迭代的工程问题。
+
+**边界不变**：只在 3.6.2 的 `_newEmpty`/`max` 与两版本 heapBase 等价性上验证；
+不推广到任意 App、业务长函数、JIT、stripped SO 符号恢复（闲鱼关卡 A 仍未通过）；
+运行期 `clean=false`（12 笔补环境），目标 1 不宣称完成。详见 `实验记录.md` §Q1。

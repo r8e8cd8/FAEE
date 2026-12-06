@@ -2,9 +2,11 @@
 
 > 权威口径：本文把 FAEE 的目标拆成可核对的条目，逐条记录成功标志与当前状态。
 > 定位见 [`POSITIONING.md`](POSITIONING.md)，技术路线见 [`UNIDBG_ROADMAP.md`](UNIDBG_ROADMAP.md)。
-> 最后核对：2026-12-05（U11 关卡 A + 独立 VM 叶子 truth 4/4 + 自定义参数传递 + 业务函数 9/9 truth 全过
-> + **eBay 3.6.2 跨版本执行链 + 真机 oracle 逐字段一致** + **闲鱼 2.19.6 符号错位边界实测（关卡 A 未通过，如实入账）**；
-> Maven 52/52（含 1 项闲鱼已知阻塞诊断测试）；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
+> 最后核对：2026-12-06（U11 关卡 A + 独立 VM 叶子 truth 4/4 + 自定义参数传递 + 业务函数 9/9 truth 全过
+> + **eBay 3.6.2 跨版本执行链 + 真机 oracle 逐字段一致** + **闲鱼 2.19.6 符号错位边界实测（关卡 A 未通过，如实入账）**
+> + **N1 补丁消融（DLRT 冗余 / initialized_ 必需 / precompiled_mode 影响 ToString）**
+> + **Q1 收口：null_ 哨兵不需恢复，profile 可完全无 sentinels，无 null_ profile 跑通完整链并与真机逐字段一致**；
+> Maven 见 §Q1 回归；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
 > ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
 
 ## 目标总纲
@@ -80,6 +82,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
     详见 `docs/IDLEFISH_SYMBOL_MISALIGNMENT.md`；`U11IdlefishRuntimeTest` 断言这一已知阻塞可复现，**不是通过证明**。
   - ❌ 快照 truth 4/4 绑定原验证设备，不宣称跨设备/跨 OS 版本通用。
   - ✅ **N1 补丁消融已闭环（2026-12-06，eBay 3.6.2）**：`initialized_` 是硬性前置（跳过即 `VM Flags not initialized`）；`precompiled_mode` 不影响初始化与原始字节，但 `ToString` 依赖它；**DLRT 函数地址补丁在这条调用链上冗余**（跳过仍逐字段一致）。无符号接入必须恢复的变量由此收窄，N2 生成器很可能不必恢复 DLRT 函数地址。详见 `实验记录.md` §N1。
+  - ✅ **Q1（null_ 无符号恢复）已降级为「不需要恢复」（2026-12-06 晚）**：compressed-heap 基址 = 模拟器自己拦截 8GiB mmap 的 `lastAddr()`，零符号、零 Dart 对象分配。两版本等价性实测（`null_` 哨兵 / API 对象指针 / reserve 三者均为 `0x100000000`）；`heapBase()` 默认改走 reserve，`sentinels` 变为 profile 可选字段，生成器把 `null_` 降为 optional；新增 `U11NoNullSentinelProfileTest` 用**完全删掉 `sentinels` 的 profile** 跑通完整调用链并与真机 oracle 逐字段一致。N6 剥离 SO 复核（修正 `find_version_cmp` 的 ldr/cmp 配对判据后）在 3.6.2 与 3.11.5 均 **6/6**。详见 `实验记录.md` §Q1。
   - ✅ **配置生成改为通用接入**：`gen_probe_config.py` 改为 `--target SPEC.json` / `--targets-dir` 数据驱动，任意新 App 零代码改动；ABI 版本按 Dart 版本查表、未登记直接报错；新增「符号源与 APK 内 SO 同构建」闸门，闲鱼类错位由机器拒绝而非人工判断。
 - **判定**：通用性的敌人是 **Dart 版本**不是 App；关卡 A、函数级调用与真机 oracle 比对已在 3.11.5 与 3.6.2 两个版本上验证，
   但仍缺第二个版本的复杂业务对象解码与 JIT 边界，执行层"真通用"尚未达成。
@@ -103,7 +106,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 | 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致（补环境）；第二版本复杂业务函数/JIT 未通 |
 | 2 | 动态调试 | ✅ 达成 | U6/U7 12/12 |
 | 3 | 对象动态解析 | ⚠️ 部分 | 4 类可解码，非全覆盖 |
-| 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动；闲鱼 2.19.6 符号源与 APK SO 不对齐，关卡 A 未通过 |
+| 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动；Q1 null_ 已不需恢复、profile 可无 sentinels；闲鱼 2.19.6 符号源与 APK SO 不对齐，关卡 A 未通过 |
 | 5 | 加密函数还原 | ✅ 达成 | 40/40 + 40/40 真机真值 |
 | 6 | 工具化 | ✅ 达成 | CLI/导入/CI 41/41 |
 

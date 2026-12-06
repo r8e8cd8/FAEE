@@ -270,7 +270,10 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
         "snapshot_symbols": snapshot,
         "flags": flags,
         "sentinels": {
-            "null_": hx(need(syms, "dart::Object::null_")),
+            # Q1：Java 独立 VM 的 heapBase 改由模拟器自己分配的 8GiB reserve 基址提供，
+            # 不再需要 null_ 哨兵地址；该字段仅为真机 C 探针一次性 oracle 采集保留。
+            # 无符号 profile 可整段省略，VmOffsets 已允许 sentinels 缺失。
+            "null_": hx(optional(syms, "dart::Object::null_")),
         },
         "support_offsets": {
             "vm_isolate_": hx(need(syms, "dart::Dart::vm_isolate_")),
