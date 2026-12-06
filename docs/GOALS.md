@@ -5,8 +5,9 @@
 > 最后核对：2026-12-06（U11 关卡 A + 独立 VM 叶子 truth 4/4 + 自定义参数传递 + 业务函数 9/9 truth 全过
 > + **eBay 3.6.2 跨版本执行链 + 真机 oracle 逐字段一致** + **闲鱼 2.19.6 符号错位边界实测（关卡 A 未通过，如实入账）**
 > + **N1 补丁消融（DLRT 冗余 / initialized_ 必需 / precompiled_mode 影响 ToString）**
-> + **Q1 收口：null_ 哨兵不需恢复，profile 可完全无 sentinels，无 null_ profile 跑通完整链并与真机逐字段一致**；
-> Maven 见 §Q1 回归；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
+> + **Q1 收口：null_ 哨兵不需恢复，profile 可完全无 sentinels，无 null_ profile 跑通完整链并与真机逐字段一致**
+> + **Q3' 闭环：活 VM 内直接跳 AOT code entry，0 次 Dart API、358 条 AOT 指令、停在自身 ret、X0=compressed Smi 7（2/2 PASS）**；
+> Maven `mvn -o test` **57/57 BUILD SUCCESS**（含 2 个 Q3 测试）；inspector 本环境离线自检 38 项全 ok，37 passed / 1 skipped——缺 unicorn 导致
 > ReplayTests 整类跳过；装 unicorn 的环境历史 41/41）。
 
 ## 目标总纲
@@ -51,6 +52,13 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
     `_newEmpty` 的真机 cid=20683 / ToString / 返回对象 0x20 字节与独立 VM **逐字节一致**，
     `max` 两组返回值也一致（`unicorn_poc/u9_out/ebay_truth.json` 断言）。
     实测 cid 20683 vs LocalSend 88，证明布局随版本变，不能套用解码器。
+  - ✅ **Q3' 活 VM 内直接跳 AOT code entry（2026-12-06 晚，2/2 PASS）**：
+    `Q3LiveAotEntryTraceTest` 在 eBay 3.6.2 活 VM 内录到 `max(3,7)` 真实 AOT 现场：
+    358 条指令、入口 `0x13b83c5c`、ret `0x13b83d94`、LR `0x1286b4cc`。
+    `Q3LiveDirectEntryTest` 从入口直接 `emu_start`，全程 0 次 `Dart_*` API，CodeHook 在 AOT
+    自身 `ret` 前精确停靠（不能用 `emu_start` 的 `until`，会越 TB 进入 Dart API 尾段并写 `0x28` 崩溃），
+    0 次未映射访问；X0=`0x10000000e` = 运行期 reserve 推出的 `heapBase 0x100000000 + Smi(7)<<1`，
+    与正常调用 `max→7` 语义一致。至此 Q1/N1/Q3' 三个可行性未知数全部闭环。
   - ❌ 尚未证明"任意 App / 任意 Dart 版本"的业务函数都可达：逐字节 truth 仅 LocalSend 3.11.5 的 `_parseEntry`；
     `interpret_irregexp` flag 偏移需按版本重新定位（见通用性目标 4）。
   - ❌ JIT/运行期生成代码的长函数未打通。
@@ -103,7 +111,7 @@ APK → IDA/Blutter 定位函数 → FAEE 构建 Runtime 并独立执行
 
 | # | 目标 | 状态 | 一句话依据 |
 |---|---|---|---|
-| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致（补环境）；第二版本复杂业务函数/JIT 未通 |
+| 1 | 独立模拟执行 | ⚠️ 部分 | 快照路线通；独立 VM 关卡 A + AOT 叶子 truth 4/4 + 业务函数 9/9 truth；eBay 3.6.2 跨版本执行链 + `_newEmpty`/`max` 真机 oracle 逐字段一致；Q3' 活 VM 内直接跳 AOT code entry 2/2（0 次 Dart API，X0=Smi 7，补环境）；第二版本复杂业务函数/JIT 未通 |
 | 2 | 动态调试 | ✅ 达成 | U6/U7 12/12 |
 | 3 | 对象动态解析 | ⚠️ 部分 | 4 类可解码，非全覆盖 |
 | 4 | 通用性 | ⚠️ 底座通 | 3 App/3 版本零改动；Q1 null_ 已不需恢复、profile 可无 sentinels；闲鱼 2.19.6 符号源与 APK SO 不对齐，关卡 A 未通过 |

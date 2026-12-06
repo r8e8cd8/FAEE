@@ -395,10 +395,13 @@ JIT 仍未验证。目标 1 维持 ⚠️ 部分达成；但"第二个 Dart 版�
   不阻塞执行。
 - 真机 C 探针 `faee_host.c` 仍用 `NULL_SENTINEL` 13 处，但那是**一次性 oracle 采集**，
   运行期 0 真机依赖，与脱机终极目标不冲突。
-- **唯一剩下的可行性未知数是 Q3'**：在已初始化的 Unidbg VM 内绕过 `Dart_Invoke` 的
-  `has_pragma && HasCode` / `VerifyEntryPoint` 门槛，直接跳函数 code entry 执行。
-  真机 dump 不是必需前提 —— Unidbg VM 本身就是真实运行环境，堆 / Isolate / 对象都在自己进程里活着。
-  现有具体失败样例是 `_parseEntry` 传正确 String 触发 `CreateNameArray` 崩溃，属可迭代的工程问题。
+- **Q3' 也已闭环**：在已初始化的 Unidbg VM 内绕过 `Dart_Invoke` 的入口资格检查，
+  `Q3LiveAotEntryTraceTest` 录到真实 AOT 入口与现场（358 条指令，入口 `0x13b83c5c`，
+  ret `0x13b83d94`，LR `0x1286b4cc`）；`Q3LiveDirectEntryTest` 从该入口直接 `emu_start`，
+  全程 0 次 `Dart_*` API 调用，CodeHook 在 AOT 自身 `ret` 前精确停靠，无未映射访问，
+  X0=`0x10000000e` 等于运行期 reserve 推出的 `heapBase + Smi(7)<<1`。真机 dump 不是必需前提。
+  关键工程细节：`emu_start` 的 `until` 只在翻译块边界检查，必须用 CodeHook 停在 AOT `ret`
+  之前，否则越界进入 Dart API 尾段并因 `x20=0` 写 `0x28` 崩溃。
 
 **边界不变**：只在 3.6.2 的 `_newEmpty`/`max` 与两版本 heapBase 等价性上验证；
 不推广到任意 App、业务长函数、JIT、stripped SO 符号恢复（闲鱼关卡 A 仍未通过）；
