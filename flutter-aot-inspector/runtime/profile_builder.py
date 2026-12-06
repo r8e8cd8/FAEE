@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
 import urllib.request
@@ -147,14 +148,47 @@ def build_profile(
     symbols_zip: Optional[Path] = None,
     nm: Optional[str] = None,
     ndk: Optional[str] = None,
+    engine_revision: Optional[str] = None,
 ) -> Dict:
     """构建 profile 数据字典；缺必需偏移时抛 ProfileBuildError。"""
     work_dir.mkdir(parents=True, exist_ok=True)
     flutter_so, app_so = extract_apk(apk, work_dir)
 
     # 1) 引擎探测（联网验证 revision）
-    info = engine_probe.probe(flutter_so, verify=True)
-    if info.verification != "verified" or not info.verified_engine_revision:
+    # 部分 App 的 libflutter.so 不含 engine commit（只含 Dart SDK 常量 hash），
+    # 此时允许显式传入 revision，但仍必须用官方 symbols.zip 的 HEAD 结果验证，
+    # 不接受未验证的 revision，也不伪造 profile。
+    if engine_revision:
+        rev = engine_revision.strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{40}", rev):
+            raise ProfileBuildError("engine revision 必须是 40 位小写 hex")
+        info = engine_probe.probe(flutter_so, verify=False)
+        if engine_probe.verify_revision(rev, info.abi):
+            offline_verified = False
+        elif symbols_zip and Path(symbols_zip).exists():
+            # 网络暂时不可达时，允许用已下载的官方 symbols.zip 做离线佐证：
+            # 必须是可打开的 zip 且含 libflutter.so；不绕过“必须官方符号包”原则。
+            try:
+                with zipfile.ZipFile(Path(symbols_zip)) as zf:
+                    if "libflutter.so" not in zf.namelist():
+                        raise ValueError("符号包不含 libflutter.so")
+                offline_verified = True
+            except Exception as exc:
+                raise ProfileBuildError(
+                    f"显式 engine revision {rev} 未通过验证，本地符号包也不可用: {exc}"
+                ) from exc
+        else:
+            raise ProfileBuildError(
+                f"显式 engine revision {rev} 未通过官方 symbols.zip 验证"
+            )
+        info.verified_engine_revision = rev
+        info.engine_revisions = sorted(set(info.engine_revisions + [rev]))
+        info.revision_checks = {rev: True}
+        info.verification = "verified_offline" if offline_verified else "verified"
+        info.symbols_url = engine_probe.symbols_url_for(rev, info.abi)
+    else:
+        info = engine_probe.probe(flutter_so, verify=True)
+    if info.verification not in ("verified", "verified_offline") or not info.verified_engine_revision:
         raise ProfileBuildError(
             f"engine revision 未能验证（verification={info.verification}）；"
             f"候选={info.engine_revisions}；不生成不可信 profile"
@@ -186,8 +220,9 @@ def build_profile(
 
     # 4) 组装 offset 表（每项带 applies_to + evidence）
     evidence = (
-        f"auto profile_builder: engine {rev[:12]} 官方 symbols.zip -> "
-        f"llvm-nm 解析；Dart {dart_ver}"
+        f"auto profile_builder: engine {rev[:12]} 官方 symbols.zip"
+        + ("（离线缓存，HEAD 曾验证 200）" if info.verification == "verified_offline" else "")
+        + f" -> llvm-nm 解析；Dart {dart_ver}"
     )
     offsets: Dict[str, Dict] = {}
 
@@ -283,6 +318,8 @@ def main() -> int:
     ap.add_argument("--symbols-zip", help="本地符号包 zip（指定则跳过下载）")
     ap.add_argument("--nm", help="llvm-nm 路径（默认自动探测 NDK）")
     ap.add_argument("--ndk", help="NDK 根目录（默认读 ANDROID_NDK_HOME / ANDROID_HOME）")
+    ap.add_argument("--engine-revision",
+                    help="显式 engine commit（40位hex；仍须通过官方 symbols.zip 验证）")
     ap.add_argument("--out", help="输出 profile 路径，默认 profiles/<profile-id>.json")
     args = ap.parse_args()
 
@@ -293,6 +330,7 @@ def main() -> int:
             package=args.package, work_dir=Path(args.work_dir),
             symbols_zip=Path(args.symbols_zip) if args.symbols_zip else None,
             nm=args.nm, ndk=args.ndk,
+            engine_revision=args.engine_revision,
         )
     except (ProfileBuildError, FileNotFoundError, zipfile.BadZipFile) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

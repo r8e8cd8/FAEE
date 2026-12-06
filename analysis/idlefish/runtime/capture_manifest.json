@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-12-05T15:24:04.480417",
+  "device": "Pixel 6",
+  "pid": 31307,
+  "package": "com.taobao.idlefish",
+  "version": "7.23.61 (v7.23.61 / 73647732)",
+  "activity": "com.taobao.fleamarket.home.activity.InitActivity",
+  "note": "Flutter 引擎尚未在进程 maps 中映射 libapp.so/libflutter.so；Dart 堆保留区(多个255.8MB ---p)已存在。SO 已从设备拉取并校验与APK提取版一致。",
+  "artifacts": {
+    "cmdline.txt": {
+      "size": 99,
+      "sha256": "36a6f01a50ca4adc"
+    },
+    "fds.txt": {
+      "size": 10888,
+      "sha256": "345714ab07f2f78c"
+    },
+    "libapp.so": {
+      "size": 48869128,
+      "sha256": "63b1d4b52fa6ea04"
+    },
+    "libflutter.so": {
+      "size": 10075352,
+      "sha256": "4c86fb02838ba680"
+    },
+    "maps_root.txt": {
+      "size": 222260,
+      "sha256": "b3e6bdf88deb012c"
+    },
+    "meminfo.txt": {
+      "size": 3084,
+      "sha256": "9c59b2f62973b12f"
+    },
+    "status_root.txt": {
+      "size": 1089,
+      "sha256": "503dbdc525fd0a5d"
+    },
+    "tasks.txt": {
+      "size": 231,
+      "sha256": "e05d6d3d053eeb44"
+    }
+  }
+}

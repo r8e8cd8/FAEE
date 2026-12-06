@@ -1,0 +1,52 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 16169505 Realtime: 71245092
+
+** MEMINFO in pid 31307 [com.taobao.idlefish] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    14197    14172        0       13    17084    22132    15579     1312
+  Dalvik Heap     1922     1792        0        7    11820    11357     3165     8192
+ Dalvik Other     1727     1616        0        0     6504                           
+        Stack      492      492        0        0      504                           
+       Ashmem       12        0        0        0      788                           
+    Other dev       67        0       12        0     1552                           
+     .so mmap     1775      188      536        2    37184                           
+    .jar mmap      516        0        0        0    25948                           
+    .apk mmap      873        0      376        0     3772                           
+    .ttf mmap       67        0        0        0      308                           
+    .dex mmap    37907        4    37900        0    38456                           
+    .oat mmap      279        0        0        0    12536                           
+    .art mmap      767      520        4        0    19644                           
+   Other mmap     2201        8      816        0     6516                           
+    GL mtrack      260      260        0        0      260                           
+      Unknown      424      420        0        2     1184                           
+        TOTAL    63510    19472    39644       24   184060    33489    18744     9504
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     2316                          31464
+         Native Heap:    14172                          17084
+                Code:    39008                         118392
+               Stack:      492                            504
+            Graphics:      260                            260
+       Private Other:     2868
+              System:     4394
+             Unknown:                                   16356
+ 
+           TOTAL PSS:    63510            TOTAL RSS:   184060       TOTAL SWAP PSS:       24
+ 
+ Objects
+               Views:       17         ViewRootImpl:        2
+         AppContexts:        5           Activities:        1
+              Assets:       24        AssetManagers:        0
+       Local Binders:       29        Proxy Binders:       33
+       Parcel memory:        5         Parcel count:       20
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 

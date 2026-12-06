@@ -1,0 +1,51 @@
+Name:	taobao.idlefish
+Umask:	0077
+State:	S (sleeping)
+Tgid:	31307
+Ngid:	0
+Pid:	31307
+PPid:	2478
+TracerPid:	0
+Uid:	10282	10282	10282	10282
+Gid:	10282	10282	10282	10282
+FDSize:	128
+Groups:	3003 9997 20282 50282 
+VmPeak:	15905308 kB
+VmSize:	15804480 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	  184328 kB
+VmRSS:	  182136 kB
+RssAnon:	   62112 kB
+RssFile:	  117508 kB
+RssShmem:	    2516 kB
+VmData:	 1846532 kB
+VmStk:	    8192 kB
+VmExe:	       4 kB
+VmLib:	  166400 kB
+VmPTE:	    1292 kB
+VmSwap:	    2648 kB
+CoreDumping:	0
+THP_enabled:	1
+Threads:	29
+SigQ:	0/27602
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000080001204
+SigIgn:	0000000000000001
+SigCgt:	0000006e400084f8
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	2
+Seccomp_filters:	1
+Speculation_Store_Bypass:	thread vulnerable
+Cpus_allowed:	03
+Cpus_allowed_list:	0-1
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	100
+nonvoluntary_ctxt_switches:	116

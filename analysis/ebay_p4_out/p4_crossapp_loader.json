@@ -1,0 +1,49 @@
+{
+  "experiment": "P4 部分：任意 Flutter App 的 AOT 加载器适配",
+  "app": "ebaymotors",
+  "abi": "arm64-v8a",
+  "libapp_sha256": "3b43b5bc39949842d9bd9aaf8269e9e3f11ad1400d1c7265327a438dabd0781a",
+  "dart_version_hint": null,
+  "load_base": "0x400000",
+  "segments": [
+    {
+      "vaddr": "0x0",
+      "filesz": "0xd6bf42",
+      "memsz": "0xd6bf42",
+      "flags": 4,
+      "bytes_match": true
+    },
+    {
+      "vaddr": "0xd70000",
+      "filesz": "0x12f9080",
+      "memsz": "0x12f9080",
+      "flags": 5,
+      "bytes_match": true
+    },
+    {
+      "vaddr": "0x2070000",
+      "filesz": "0x80",
+      "memsz": "0x80",
+      "flags": 6,
+      "bytes_match": true
+    }
+  ],
+  "snapshot_symbols": {
+    "_kDartVmSnapshotInstructions": "0xd70000",
+    "_kDartIsolateSnapshotInstructions": "0xd86b40",
+    "_kDartVmSnapshotData": "0x340",
+    "_kDartIsolateSnapshotData": "0x4280",
+    "_kDartSnapshotBuildId": "0x1c8"
+  },
+  "checks": {
+    "all_pt_load_bytes_match": true,
+    "has_instructions_symbol": true,
+    "has_snapshot_data_symbol": true
+  },
+  "limits": [
+    "只验证加载器，不执行任何被测 App 函数",
+    "无真机入口绑定；按 E17 教训不静态猜入口",
+    "RuntimeContext 的 PP/dispatch/对象池仍按 BilldDesk 口径，未做本 App 版本适配"
+  ],
+  "passed": true
+}

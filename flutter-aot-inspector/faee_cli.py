@@ -138,6 +138,7 @@ def cmd_profile_build(args, logger):
             package=args.package, work_dir=Path(args.work_dir),
             symbols_zip=Path(args.symbols_zip) if args.symbols_zip else None,
             nm=args.nm, ndk=args.ndk,
+            engine_revision=args.engine_revision,
         )
     except (profile_builder.ProfileBuildError, FileNotFoundError) as exc:
         print(f"画像构建失败: {exc}", file=sys.stderr)
@@ -299,6 +300,8 @@ def main(argv=None) -> int:
     sp.add_argument("--symbols-zip", help="本地符号包（指定则跳过下载）")
     sp.add_argument("--nm", help="llvm-nm 路径（默认自动探测 NDK）")
     sp.add_argument("--ndk", help="NDK 根目录（默认读 ANDROID_NDK_HOME / ANDROID_HOME）")
+    sp.add_argument("--engine-revision",
+                    help="显式 engine commit（40位hex；仍须通过官方 symbols.zip 验证）")
     sp.add_argument("--out", help="输出 profile 路径")
     sp.add_argument("--force", action="store_true", help="允许覆盖已存在的 profile")
     sp.set_defaults(func=cmd_profile_build)

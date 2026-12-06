@@ -64,6 +64,8 @@ public final class FaeeDebugger {
     private UnHook intUnHook;
 
     private final List<String> externalEvents = new ArrayList<>();
+    /** 补环境引擎：默认 OFF（如实失败）。 */
+    private final EnvSupplement supplement = new EnvSupplement(EnvSupplement.Policy.OFF);
     private CallTracer tracer;
 
     private State state = State.IDLE;
@@ -127,7 +129,13 @@ public final class FaeeDebugger {
             @Override
             public boolean hook(Backend b, long address, int size, long value,
                                 Object user, EventMemHook.UnmappedType type) {
-                // 未映射内存访问：不处理、不提供空 Stub，如实记录并让执行报错
+                // 补环境优先：策略允许且成功补页 → 执行继续，补页记录进 supplement 与 externalEvents。
+                // 不允许 → 如实失败（铁律：不提供无痕空补）。
+                if (supplement.handle(b, address, size, type, Arm64Regs.readPc(b))) {
+                    externalEvents.add(String.format("supplemented %s addr=0x%x size=%d pc=0x%x",
+                            type, address, size, Arm64Regs.readPc(b)));
+                    return true;
+                }
                 externalEvents.add(String.format("unmapped %s addr=0x%x size=%d pc=0x%x",
                         type, address, size, Arm64Regs.readPc(b)));
                 return false;
@@ -195,6 +203,7 @@ public final class FaeeDebugger {
         pendingStop = null;
         stopBreakpoint = null;
         externalEvents.clear();
+        supplement.clear();
         // 注意：不能在这里清 stepMode/untilKind —— stepInto/stepOver/runUntil 是先设置控制状态、
         // 再调用 run() 的；在这里清零会把调用方的意图抹掉，导致它们永远跑到底。
         // 统一在 run() 返回前清理（见方法末尾）。
@@ -410,6 +419,16 @@ public final class FaeeDebugger {
     /** 本次 run 期间捕获的外部事件（未映射访问、中断）。空列表 = 没有触达任何未实现的依赖。 */
     public synchronized List<String> externalEvents() {
         return new ArrayList<>(externalEvents);
+    }
+
+    /** 补环境引擎（默认 OFF）。 */
+    public EnvSupplement supplement() {
+        return supplement;
+    }
+
+    /** 本次 run 的补页清单是否为空（空 = 无补环境介入，结果 clean）。 */
+    public synchronized boolean supplementClean() {
+        return supplement.isEmpty();
     }
 
     public FaeeDebugger tracer(CallTracer tracer) {

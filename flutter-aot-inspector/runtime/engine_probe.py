@@ -25,7 +25,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -81,7 +83,21 @@ def verify_revision(rev: str, abi: str, timeout: float = 12.0) -> bool:
     except urllib.error.HTTPError:
         return False
     except Exception:
-        return False  # 网络不可达时保守返回 False
+        # 某些环境 Python SSL 经代理握手失败，curl HEAD 可正常工作；以 curl 兜底。
+        # 仍以官方 GCS 返回 200 为唯一判据，不放宽校验标准。
+        try:
+            # 代理链路上 GCS HEAD 偶发 SSL EOF，重试 3 次；仍只接受官方 200。
+            for _ in range(3):
+                proc = subprocess.run(
+                    ["curl", "-s", "-o", os.devnull, "-w", "%{http_code}",
+                     "-I", "--max-time", str(int(timeout)), url],
+                    capture_output=True, text=True, timeout=timeout + 5,
+                )
+                if proc.stdout.strip() == "200":
+                    return True
+            return False
+        except Exception:
+            return False  # 网络不可达时保守返回 False
 
 
 def pick_engine_revision(revs: List[str], abi: str,

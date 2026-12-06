@@ -65,6 +65,11 @@ unicorn_poc/e38_out/*
 # analysis 下的生成产物（从 APK/profile 可再生；大体积 .so 已被上面 *.so 排除）
 analysis/autobuild/
 analysis/sandbox_billd/host_disasm.txt
+# 闲鱼现场：llvm-nm 输出 7MB+，可由官方 symbols.zip 重新生成，不入库
+analysis/idlefish_autobuild/idlefish_nm.txt
+
+# 工具会话计划目录（带 session id 的内部产物，项目决策以 docs/ 为准）
+.zcode/
 
 # 安装尝试日志（一次性排障产物）
 analysis/install_*.log
