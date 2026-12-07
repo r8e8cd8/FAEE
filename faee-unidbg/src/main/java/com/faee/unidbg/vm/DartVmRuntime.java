@@ -176,6 +176,15 @@ public final class DartVmRuntime implements AutoCloseable {
 
     private long cachedHeapBase;
     private String heapBaseSource = "未解析";
+    /** 脱机冷启动时由调用方静态注入的 heapBase（0=未注入，走 reserve 路径）。 */
+    private long heapBaseOverride = 0;
+
+    /** 脱机模式：设置 heapBase（来自 snapshot/profile 的静态 reserve 基址），无需 Dart_Initialize。 */
+    public void setHeapBaseOverride(long base) {
+        this.heapBaseOverride = base;
+        this.cachedHeapBase = base;
+        this.heapBaseSource = "脱机静态注入 0x" + Long.toHexString(base);
+    }
 
     /**
      * 压缩指针 heapBase。默认取模拟器自己拦截的 8GiB compressed-heap reserve 基址
@@ -188,6 +197,14 @@ public final class DartVmRuntime implements AutoCloseable {
      */
     private long heapBase() {
         if (cachedHeapBase != 0) {
+            return cachedHeapBase;
+        }
+        // 脱机冷启动：没有 Dart_Initialize 触发的 8GiB reserve，调用方按 profile 静态喂 heapBase。
+        // 与 reserve 路径共用同一个 cachedHeapBase 缓存，解码/引用解引用逻辑不变。
+        if (heapBaseOverride != 0) {
+            cachedHeapBase = heapBaseOverride;
+            heapBaseSource = "脱机静态注入 0x" + Long.toHexString(heapBaseOverride);
+            step("heapBase=0x%x 来源=%s", cachedHeapBase, heapBaseSource);
             return cachedHeapBase;
         }
         if (ablationSkip("usesentinel")) {

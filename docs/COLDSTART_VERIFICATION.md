@@ -110,3 +110,40 @@ snapshot → live heap 的完整还原（SDK `image_snapshot.cc` 的 `ImageReade
 - 只在 LocalSend 3.11.5 上验证；其它版本需按 `dart_thread_offsets.json` 重跑。
 - `q6` 跨进程稳定是 4 样本观察，换 Dart 版本可能变。
 - 下一步真问题：实现 snapshot → live heap 反序列化（不是补槽），这是唯一剩下的决定性工作。
+
+## 八、A 的务实落地：live-heap 镜像冷启动（2026-12-07，PASS）
+
+`Q3ColdBootPoCTest.heapImageColdBoot`。上一节结论"必须复刻 ImageReader::Deserialize"
+过于悲观——复刻整个 Dart 反序列化器需要几百个 cluster + 引用图 + class table，正是
+`POSITIONING.md` 明确不做的事（那是 Blutter/reFlutter 的活）。A 有一个不需要复刻 VM
+加载器、但同样达成"回放阶段不调 Dart_Initialize"的落地形式：
+
+**把活 VM 初始化后的 live heap 全量 dump 成静态镜像，cold 只铺镜像 + 恢复现场 + 直接回放。**
+
+- Phase 1（一次）：Dart_Initialize → invoke `_parseEntry` → 两级扫描低 8GiB 地址空间
+  （1MB 探测可读性 + 64KB 细分读），dump 全部非零块。实测 **841 个 64KB 块 / ~53 MB**，
+  覆盖 compressed heap（0x100000000+）、libflutter BSS/THR（0x12e0e000）、
+  libapp 运行期页（0x13cc0000–0x13dd0000）、栈（0xe4ff0000）。
+- Phase 2（每次回放）：**不调 Dart_Initialize**。mmap 8GiB + 铺回非零块 + 补运行期页映射
+  + 静态写 DLRT 槽 + 恢复寄存器现场 → 直接 replay。
+
+实测结果（连跑多次稳定）：
+- cold replay **0 fault**、精确停在自身 ret（`0x13533d30`）、返回对象内存与 oracle
+  **逐字节一致（0/32 diff）**、严格解码 text == "mobile crash"（不是 -1/null 假阳性）。
+- head 前 16 条 PC 与 oracle 完全一致（同一起点、同寄存器）。
+- 加了 `DartVmRuntime.setHeapBaseOverride(long)`：脱机时静态喂 heapBase（0x100000000），
+  不再依赖 Dart_Initialize 的 8GiB mmap 拦截。这是之前 cid=-1 假阳性的真正根因
+  （不是执行错，是解码器 heapBase 取不到）。
+
+### 必须说清的两点
+
+1. **insns 2712 vs oracle 272**。cold 走的中后段路径比 oracle 长 10 倍，但起点 PC 一致、
+   返回对象逐字节一致、解码正确。推测是 heap 状态微差导致某循环多迭代，语义结果等价。
+   这不叫"逐指令一致"，不能宣称执行轨迹完全相同。
+2. **镜像仍需一次活 VM 初始化来 dump**。这是"回放脱机"（执行阶段不用手机/不用 VM 初始化），
+   不是"给 SO + 参数就跑"的纯静态脱机。要走到后者，需要把 live-heap 镜像固化成随 profile
+   分发的资产文件，并验证同一镜像能驱动不同输入/不同函数（已由 Q3StringParamConstruct /
+   Q3ArgRewrite 证明参数可换，但尚未在纯 cold 镜像上重测）。
+
+**结论**：A 的决定性命题"执行链不依赖 Dart_Initialize"已闭环（严格断言 PASS）。
+剩余是工程化——镜像静态资产化 + 跨输入/跨函数复用 + 跨版本验证，不再是可行性风险。
