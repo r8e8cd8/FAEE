@@ -14,8 +14,11 @@
 
 严格约束（违反即拒绝，不伪造）：
   - 必需偏移（32 VM_SYMS + 4 APP_SYMS + flags_initialized +
-    flag_precompiled_mode + vm_isolate + null_sentinel）缺失 -> ProfileBuildError。
-    典型如 Dart 3.14.0 的 vm_isolate/null_sentinel 在重构中消失 -> 明确拒绝。
+    flag_precompiled_mode + vm_isolate）缺失 -> ProfileBuildError。
+    null_sentinel 为可选：Dart 3.12+ 静态 null_ 符号重构为 CObject::null_ /
+    Roots::null_obj()，旧 mangled 名解析不到；执行侧 Q1 消融已证明 heapBase
+    走 8GiB reserve、不依赖该哨兵，故缺失记入 degraded 而不是拒绝。
+    禁止把 CObject::null_ / api_null_ 映射成 sentinel 冒充（语义不同）。
   - 每项 offset 必须带 applies_to + evidence，禁止跨二进制照抄。
   - 不改 faee_host.c。
 

@@ -81,13 +81,18 @@ def _hex(v: int) -> str:
 
 
 # 必需偏移：缺失则无法生成可用的 host 变体（启动链/对象发现依赖）
+# null_sentinel 不在必需里：Dart 3.12+ 把静态 dart::Object::null_ 改成
+# dart::bin::CObject::null_ / Roots::null_obj() 运行时对象，旧 mangled 名解析不到；
+# 而执行侧 Q1 消融（U11NoNullSentinelProfileTest）已证明 heapBase 走 8GiB reserve、
+# 主链不需要 null_ 哨兵。把它列为必需会让 3.12+ 在 profile 生成阶段被误判为
+# "结构性不支持"，实际只是可选能力降级，不能伪造地址补上。
 REQUIRED_KEYS = (
     ["vm_" + n for n in VM_ORDER]
     + APP_ORDER
-    + ["flags_initialized", "flag_precompiled_mode", "vm_isolate", "null_sentinel"]
+    + ["flags_initialized", "flag_precompiled_mode", "vm_isolate"]
 )
 # 可选偏移：缺失时能力降级，不影响 host 主体生成
-OPTIONAL_KEYS = ["flag_interpret_irregexp"]
+OPTIONAL_KEYS = ["flag_interpret_irregexp", "null_sentinel"]
 
 
 def _binary_hints(profile) -> List[str]:
@@ -248,24 +253,33 @@ def generate(source: str, off: Dict, fingerprint_hex: str,
         changes.append(f"{name}: {_hex(old)} -> {_hex(new)}")
 
     # 5) NULL_SENTINEL（多处 static const uintptr_t NULL_SENTINEL = 0x...）
-    pat_null = re.compile(
-        r'static const uintptr_t NULL_SENTINEL\s*=\s*(0x[0-9a-fA-F]+)\s*;'
-    )
-    matches = list(pat_null.finditer(src))
-    if not matches:
-        raise VariantError("未找到 NULL_SENTINEL 定义（拒绝生成）")
-    for m in matches:
-        actual = int(m.group(1), 16)
-        if actual != baseline["null_sentinel"]:
-            raise VariantError(
-                f"NULL_SENTINEL 基准值不符: 期望 {_hex(baseline['null_sentinel'])}，"
-                f"实际 {_hex(actual)}（拒绝生成）"
-            )
-    # 从后往前替换，避免位置偏移
-    rep = f"static const uintptr_t NULL_SENTINEL = {_hex(off['null_sentinel'])};"
-    for m in reversed(matches):
-        src = src[:m.start()] + rep + src[m.end():]
-    changes.append(f"NULL_SENTINEL({len(matches)}处): {_hex(baseline['null_sentinel'])} -> {_hex(off['null_sentinel'])}")
+    # 降级路径：Dart 3.12+ 无静态 null_ 符号（CObject::null_ 语义不同，禁止映射），
+    # 保留源码里的基线常量不替换，并在 changes 里显式声明降级——绝不伪造地址。
+    if "null_sentinel" in degraded or "null_sentinel" not in off:
+        changes.append(
+            "NULL_SENTINEL 未替换（能力降级）：3.12+ 无静态 null_ 符号，"
+            "执行侧 heapBase 走 8GiB reserve，不依赖该哨兵；"
+            "禁止用 CObject::null_ / api_null_ 冒充。"
+        )
+    else:
+        pat_null = re.compile(
+            r'static const uintptr_t NULL_SENTINEL\s*=\s*(0x[0-9a-fA-F]+)\s*;'
+        )
+        matches = list(pat_null.finditer(src))
+        if not matches:
+            raise VariantError("未找到 NULL_SENTINEL 定义（拒绝生成）")
+        for m in matches:
+            actual = int(m.group(1), 16)
+            if actual != baseline["null_sentinel"]:
+                raise VariantError(
+                    f"NULL_SENTINEL 基准值不符: 期望 {_hex(baseline['null_sentinel'])}，"
+                    f"实际 {_hex(actual)}（拒绝生成）"
+                )
+        # 从后往前替换，避免位置偏移
+        rep = f"static const uintptr_t NULL_SENTINEL = {_hex(off['null_sentinel'])};"
+        for m in reversed(matches):
+            src = src[:m.start()] + rep + src[m.end():]
+        changes.append(f"NULL_SENTINEL({len(matches)}处): {_hex(baseline['null_sentinel'])} -> {_hex(off['null_sentinel'])}")
 
     # 6) vm_isolate_ 偏移（g_bias_flutter + 0xaf8868，多处）
     pat_vmi = re.compile(r'g_bias_flutter\s*\+\s*(0x[0-9a-fA-F]+)')

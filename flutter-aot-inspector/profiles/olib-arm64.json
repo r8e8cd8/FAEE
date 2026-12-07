@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "olib-arm64",
+  "description": "olib v3.12.0 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "olib",
+    "package": "",
+    "apk": "olib.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_olib-arm64"
+  },
+  "runtime": {
+    "dart_vm": "3.12.0 (stable)",
+    "dart_build_date": "Fri May 8 01:51:14 2026 -0700",
+    "engine_revision": "4c525dac5ebe5971c5708ef73558ed8edcf4a362",
+    "engine_symbol_source": "..\\analysis\\olib_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/4c525dac5ebe5971c5708ef73558ed8edcf4a362/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "52ac56d38c26198c51ce57429b1356ffb9574c61058562dae771c0610e9e79f2",
+        "size_bytes": 11579872
+      },
+      "libapp.so": {
+        "sha256": "4cef600a3bfd51a42703480e4bfa7aeb0e3edf0936f6925cf4f9bda71f80dafa",
+        "size_bytes": 9503632
+      }
+    },
+    "dart_init_fingerprint_hex": "fd7bbaa9fc6f01a9fa6702a9f85f03a9f65704a9f44f05a9ff4318d15bd03bd5"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0xa53f30",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0xa5736c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0xa57e9c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0xa57fc8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0xa5811c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0xa57a60",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0xa59850",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0xa59ab0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0xa58230",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0xa65508",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0xa6b064",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0xa6984c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0xa6ac4c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0xa69b18",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0xa5d7f8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0xa5c4f4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0xa5d438",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0xa5e124",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0xa5cd30",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0xa5d4bc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_IsError": {
+      "value": "0xa4f8b0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_GetError": {
+      "value": "0xa50380",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0xa59dbc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_IsString": {
+      "value": "0xa5a934",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0xa5a558",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0xa5aec0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_GetField": {
+      "value": "0xa664cc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0xa65e44",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_NewList": {
+      "value": "0xa5eb4c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_ToString": {
+      "value": "0xa51ef8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_IsList": {
+      "value": "0xa5ab24",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0xa5f294",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "data",
+      "applies_to": "libapp.so@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x380000",
+      "kind": "data",
+      "applies_to": "libapp.so@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x45c0",
+      "kind": "data",
+      "applies_to": "libapp.so@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x396a80",
+      "kind": "data",
+      "applies_to": "libapp.so@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "flags_initialized": {
+      "value": "0xb33adc",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xb2f918",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    },
+    "vm_isolate": {
+      "value": "0xb35360",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.12.0@olib-3.12.0-arm64",
+      "evidence": "auto profile_builder: engine 4c525dac5ebe 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.0"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "4c525dac5ebe5971c5708ef73558ed8edcf4a362",
+    "verification": "verified",
+    "built_at": "2026-12-07T13:55:59.350916+00:00",
+    "degraded": [
+      "flag_interpret_irregexp",
+      "null_sentinel"
+    ]
+  }
+}

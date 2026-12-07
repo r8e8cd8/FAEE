@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "bilitune-arm64",
+  "description": "BiliTune v3.12.2 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "BiliTune",
+    "package": "",
+    "apk": "bilitune.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_bilitune-arm64"
+  },
+  "runtime": {
+    "dart_vm": "3.12.2 (stable)",
+    "dart_build_date": "Tue Jun 9 01:11:39 2026 -0700",
+    "engine_revision": "a10d8ac38de835021c8d2f920dbf50a920ccc030",
+    "engine_symbol_source": "..\\analysis\\bilitune_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/a10d8ac38de835021c8d2f920dbf50a920ccc030/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "bc65ea22533619373528334ecab818f8220f2f1136cd09c44fb141d7377f93b2",
+        "size_bytes": 11580816
+      },
+      "libapp.so": {
+        "sha256": "8111d76acd02b496d9002328104b2bcb77d2bd6a63405dfec7656e6a692105c6",
+        "size_bytes": 7734160
+      }
+    },
+    "dart_init_fingerprint_hex": "fd7bbaa9fc6f01a9fa6702a9f85f03a9f65704a9f44f05a9ff4318d15bd03bd5"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0xa542e4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0xa57718",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0xa58248",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0xa58374",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0xa584c8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0xa57e0c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0xa59bfc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0xa59e5c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0xa585dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0xa658b4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0xa6b410",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0xa69bf8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0xa6aff8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0xa69ec4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0xa5dba4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0xa5c8a0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0xa5d7e4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0xa5e4d0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0xa5d0dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0xa5d868",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_IsError": {
+      "value": "0xa4fc64",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_GetError": {
+      "value": "0xa50734",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0xa5a168",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_IsString": {
+      "value": "0xa5ace0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0xa5a904",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0xa5b26c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_GetField": {
+      "value": "0xa66878",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0xa661f0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_NewList": {
+      "value": "0xa5eef8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_ToString": {
+      "value": "0xa522ac",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_IsList": {
+      "value": "0xa5aed0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0xa5f640",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "data",
+      "applies_to": "libapp.so@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x2c0000",
+      "kind": "data",
+      "applies_to": "libapp.so@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x45c0",
+      "kind": "data",
+      "applies_to": "libapp.so@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x2d6a80",
+      "kind": "data",
+      "applies_to": "libapp.so@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "flags_initialized": {
+      "value": "0xb33e9c",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xb2fcd8",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    },
+    "vm_isolate": {
+      "value": "0xb35720",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.12.2@BiliTune-3.12.2-arm64",
+      "evidence": "auto profile_builder: engine a10d8ac38de8 官方 symbols.zip -> llvm-nm 解析；Dart 3.12.2"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "a10d8ac38de835021c8d2f920dbf50a920ccc030",
+    "verification": "verified",
+    "built_at": "2026-12-07T13:55:50.760162+00:00",
+    "degraded": [
+      "flag_interpret_irregexp",
+      "null_sentinel"
+    ]
+  }
+}

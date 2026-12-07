@@ -505,10 +505,13 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
     snapshot = {n: hx(app[n][0]) for n in APP_SYMS}
     fp = code_bytes(libflutter, init_va, 32)
     rev_pc = next(v for k, v in syms.items() if k.startswith("dart::ReversePc::Lookup("))
+    # interpret_irregexp 是可选能力：Dart 3.12+ 官方符号包已无 dart::FLAG_interpret_irregexp
+    # （实测 bilitune 3.12.2 / olib 3.12.0），执行侧 DartVmRuntime 仅在 interpretIrregexp=true
+    # 时才读它，默认关闭。缺失写 0，消费方按 0 跳过——与 host_variant 的 degraded 口径一致。
     flags = {
         "initialized_": hx(need(syms, "dart::Flags::initialized_")),
         "precompiled_mode": hx(need(syms, "dart::FLAG_precompiled_mode")),
-        "interpret_irregexp": hx(need(syms, "dart::FLAG_interpret_irregexp")),
+        "interpret_irregexp": hx(optional(syms, "dart::FLAG_interpret_irregexp")),
     }
     # DLRT 是 Dart 3.x 才有的机制；Dart 2.19.6（闲鱼）完全没有这些符号。
     # 与 eBay 缺 DLRT_ExitIsolateGroupBoundIsolate 同一口径：缺失写 0，消费方按 0 跳过，
