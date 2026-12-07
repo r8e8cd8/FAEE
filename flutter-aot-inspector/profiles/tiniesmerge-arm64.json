@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "tiniesmerge",
+  "description": "TiniesMerge v4.2.0 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "TiniesMerge",
+    "package": "com.ttydev.tiniesmerge",
+    "apk": "tiniesmerge-arm64.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_tiniesmerge"
+  },
+  "runtime": {
+    "dart_vm": "3.3.4 (stable)",
+    "dart_build_date": "Tue Apr 16 19:56:12 2024 +0000",
+    "engine_revision": "c4cd48e186460b32d44585ce3c103271ab676355",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\tiniesmerge_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/c4cd48e186460b32d44585ce3c103271ab676355/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "7761670ca292355e52310d10eaa8f664f430dd93cfe9550934e2a0636ee2372b",
+        "size_bytes": 10554680
+      },
+      "libapp.so": {
+        "sha256": "b4fb1282fa19a1a15e7e8924eb42792c6befcff9ae717d617b37618876025d99",
+        "size_bytes": 8782768
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9800200b4080040b91f210071a1020054f30600b073d21d9128008052"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0x968c90",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0x96a498",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0x96af98",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0x96b078",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0x96b1a4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0x96aba8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0x96c544",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0x96c750",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0x96b264",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0x9778d4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0x97cff4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0x97b8a8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0x97cbd8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0x97bb58",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0x96b5a0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0x96ef5c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0x96fdc4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0x9706ac",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0x96f710",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0x96fe48",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_IsError": {
+      "value": "0x9647cc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_GetError": {
+      "value": "0x965108",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0x96ca48",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_IsString": {
+      "value": "0x96d4ac",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0x96d168",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0x96d9e0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_GetField": {
+      "value": "0x9787cc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0x978210",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_NewList": {
+      "value": "0x971104",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_ToString": {
+      "value": "0x966c54",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_IsList": {
+      "value": "0x96d650",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0x971dbc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x200",
+      "kind": "data",
+      "applies_to": "libapp.so@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x350000",
+      "kind": "data",
+      "applies_to": "libapp.so@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x3f80",
+      "kind": "data",
+      "applies_to": "libapp.so@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x366580",
+      "kind": "data",
+      "applies_to": "libapp.so@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "flags_initialized": {
+      "value": "0xa45780",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xa43904",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xa438f0",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "vm_isolate": {
+      "value": "0xa46d48",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    },
+    "null_sentinel": {
+      "value": "0xa3fd38",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.3.4@TiniesMerge-4.2.0-arm64",
+      "evidence": "auto profile_builder: engine c4cd48e18646 官方 symbols.zip -> llvm-nm 解析；Dart 3.3.4"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "c4cd48e186460b32d44585ce3c103271ab676355",
+    "verification": "verified",
+    "built_at": "2026-12-07T11:53:19.796765+00:00",
+    "degraded": []
+  }
+}

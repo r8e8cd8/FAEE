@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "aves129",
+  "description": "AvesGallery v1.12.9 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "AvesGallery",
+    "package": "com.simplemobiletools.gallery.pro",
+    "apk": "aves-129.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_aves129"
+  },
+  "runtime": {
+    "dart_vm": "3.7.2 (stable)",
+    "dart_build_date": "Tue Mar 11 04:27:50 2025 -0700",
+    "engine_revision": "18b71d647a292a980abb405ac7d16fe1f0b20434",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\aves129_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/18b71d647a292a980abb405ac7d16fe1f0b20434/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "6e2b75facf01ae02a2d9367db197d5a61fb88df8af6233deefb9c90f059e163b",
+        "size_bytes": 11057504
+      },
+      "libapp.so": {
+        "sha256": "a84d52a8dae199947e7dc86b2c32a251b39c4558b03e8dc889b9f891749b660a",
+        "size_bytes": 20841376
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9000300b4080040b91f21007121030054f30300aa420700b042102891"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0x9db1d8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0x9dcd38",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0x9dda34",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0x9ddb60",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0x9ddccc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0x9dd5a0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0x9df710",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0x9df9b8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0x9dddf4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0x9ec4c4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0x9f2418",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0x9f0a34",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0x9f1f70",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0x9f0d70",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0x9e3ef0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0x9e2a24",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0x9e3ac0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0x9e496c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0x9e32ec",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0x9e3b44",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsError": {
+      "value": "0x9d5f40",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_GetError": {
+      "value": "0x9d6bec",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0x9dfd44",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsString": {
+      "value": "0x9e0a80",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0x9e0614",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0x9e10d8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_GetField": {
+      "value": "0x9ed4d4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0x9ece8c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_NewList": {
+      "value": "0x9e54dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ToString": {
+      "value": "0x9d8b94",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsList": {
+      "value": "0x9e0cb8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0x9e62e0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "data",
+      "applies_to": "libapp.so@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x900000",
+      "kind": "data",
+      "applies_to": "libapp.so@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x4280",
+      "kind": "data",
+      "applies_to": "libapp.so@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x916a40",
+      "kind": "data",
+      "applies_to": "libapp.so@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "flags_initialized": {
+      "value": "0xac4a10",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xac0a84",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xac2b20",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_isolate": {
+      "value": "0xac6070",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "null_sentinel": {
+      "value": "0xabab00",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@AvesGallery-1.12.9-arm64",
+      "evidence": "auto profile_builder: engine 18b71d647a29 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "18b71d647a292a980abb405ac7d16fe1f0b20434",
+    "verification": "verified",
+    "built_at": "2026-12-07T11:50:22.114855+00:00",
+    "degraded": []
+  }
+}
