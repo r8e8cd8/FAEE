@@ -121,9 +121,11 @@ public final class AotDirectEntryExecutor {
         public final List<String> faults;
         /** 最后若干条 PC，便于崩溃时定位越界点。 */
         public final List<String> tail;
+        /** 开头若干条（含 x26/x28），用于对比回放最初走了哪里。 */
+        public final List<String> head;
 
         ReplayResult(long endPc, long endX0, boolean stoppedAtRet, long insns, String error,
-                     List<String> faults, List<String> tail) {
+                     List<String> faults, List<String> tail, List<String> head) {
             this.endPc = endPc;
             this.endX0 = endX0;
             this.stoppedAtRet = stoppedAtRet;
@@ -131,6 +133,7 @@ public final class AotDirectEntryExecutor {
             this.error = error;
             this.faults = Collections.unmodifiableList(faults);
             this.tail = Collections.unmodifiableList(tail);
+            this.head = Collections.unmodifiableList(head);
         }
 
         public boolean ok() {
@@ -166,12 +169,13 @@ public final class AotDirectEntryExecutor {
     public static ReplayResult replay(Backend backend, CapturedFrame frame, long maxInsns) {
         if (frame == null || !frame.valid()) {
             return new ReplayResult(0, 0, false, 0, "无有效录制现场",
-                    Collections.emptyList(), Collections.emptyList());
+                    Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
         }
         restore(backend, frame);
 
         final List<String> faults = new ArrayList<>();
         final List<String> tail = new ArrayList<>();
+        final List<String> head = new ArrayList<>();
         final long[] insns = {0};
         final long[] stopSeen = {0};
         final UnHook[] tailHolder = new UnHook[1];
@@ -186,6 +190,11 @@ public final class AotDirectEntryExecutor {
             @Override
             public void hook(Backend b, long address, int size, Object user) {
                 insns[0]++;
+                if (head.size() < 64) {
+                    head.add(String.format("0x%x x26=0x%x x28=0x%x x21=0x%x sp=0x%x",
+                            address, Arm64Regs.readX(b, 26), Arm64Regs.readX(b, 28),
+                            Arm64Regs.readX(b, 21), Arm64Regs.readSp(b)));
+                }
                 if (tail.size() >= 32) {
                     tail.remove(0);
                 }
@@ -245,6 +254,6 @@ public final class AotDirectEntryExecutor {
 
         long endPc = backend.reg_read(Arm64Const.UC_ARM64_REG_PC).longValue();
         long endX0 = backend.reg_read(Arm64Const.UC_ARM64_REG_X0).longValue();
-        return new ReplayResult(endPc, endX0, stopSeen[0] > 0, insns[0], error, faults, tail);
+        return new ReplayResult(endPc, endX0, stopSeen[0] > 0, insns[0], error, faults, tail, head);
     }
 }

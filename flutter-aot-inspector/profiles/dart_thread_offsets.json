@@ -1,0 +1,53 @@
+{
+  "_comment": [
+    "Dart SDK 版本 → Thread 结构偏移表（闭包调用桩 + 目标 AOT 代码所依赖的槽）。",
+    "偏移按 SDK 版本确定，与具体 App 无关：同一 SDK 版本的所有 App 共用。",
+    "来源：调用桩反汇编（同构，仅偏移漂移）+ 逐槽消融实证（Q3SlotAblationTest / Q3SlotAblationLsTest）。",
+    "snapshot_hash 用 SDK 源码 host/ref/make_version_*.py 复算可验证。"
+  ],
+  "versions": {
+    "f956f595844a2f845a55707faaaa51e4": {
+      "sdk": "3.6.2",
+      "engine_example": "82bd5b7209295a5b7ff8cae0df96e7870171e3a5 (eBay Motors 3.6.2)",
+      "thread": {
+        "stack_limit": "0x768",
+        "shadow_slot": "0xb8",
+        "heap_top_hi": "0x40",
+        "heap_top_lo": "0x48",
+        "dispatch_table_x21": "0x60",
+        "x22_slot": "0x78",
+        "class_table_x27": "0x7c8",
+        "counter_slot": "0x7a0",
+        "scratch_slots": ["0x20", "0x778", "0x7f0"],
+        "exception_slot": "0x1a8"
+      },
+      "ablation_required": ["heap_top_lo", "dispatch_table_x21", "class_table_x27"],
+      "ablation_free_construct": ["stack_limit", "scratch_slots", "counter_slot", "shadow_slot"]
+    },
+    "78da37fed6bf1489361a312568249f3f": {
+      "sdk": "3.11.5",
+      "engine_example": "LocalSend",
+      "thread": {
+        "stack_limit": "0x688",
+        "shadow_slot": "0xd0",
+        "heap_top_hi": "0x50",
+        "heap_top_lo": "0x58",
+        "dispatch_table_x21": "0x60",
+        "x22_slot": "0x88",
+        "counter_slot": "0x6c0",
+        "scratch_slots": ["0x20", "0x698", "0x700"],
+        "exception_slot": "0x1a8"
+      },
+      "ablation_required": ["heap_top_lo", "dispatch_table_x21", "x22_slot"],
+      "ablation_free_construct": ["stack_limit", "scratch_slots", "counter_slot", "shadow_slot"]
+    }
+  },
+  "_semantics": {
+    "stack_limit": "桩第2条指令 ldr x16,[thr+X]; sub sp,x16,#0x1000 —— 语义仅是'指向可写栈'，脱机时指向自分配栈即可（自由构造）",
+    "heap_top_hi_lo": "拼成 x28 压缩堆顶基址；指向 snapshot/isolate 常量，必须 snapshot 还原",
+    "dispatch_table_x21": "x21 分发表；x3=thr 与 x21 同值实测，指向 VM 常量数据",
+    "class_table_x27": "部分版本目标函数经 x27 读类表",
+    "scratch_slots": "桩保存→清零→返回时恢复的暂存槽，填零即可",
+    "counter_slot": "桩读出保存后强制写 8，返回从栈恢复，填零即可"
+  }
+}
