@@ -576,3 +576,84 @@ vm.json 的 `description` 字段自证："全部字段由 gen_probe_config.py �
 - 已证明：代码段 API 可用机器码指纹自动重定位（通用能力，有实用价值）。
 - 未完成：bss/data 段符号的自动重定位（需逐符号特征提取，独立工作）。
 - 这是 profile-build 的符号构建匹配问题，不是脱机框架缺陷；修复优先级低于已通的 3 个版本。
+
+### 13.4 根因钉死（2026-12-07 18:15，精确地址对）
+工具：`faee-unidbg/tools/analyze_idlefish_bss.py` + `llvm-objdump` 两边反汇编对照。
+
+**决定性证据：同一个 `Dart_Initialize` 函数入口处第一条 BSS 访问指令不同：**
+
+```
+symbolized SO @0x818aa8:  adrp x19, 0x99c000 ; add x19, x19, #0x4a4
+                          -> Flags::initialized_ = 0x99c4a4
+                          ldaxrb w9,[x19] / stlxrb / cbz -> 检查 params version==7 后原子置1
+stripped    SO @0x81dec0: adrp x19, 0x9a2000 ; add x19, x19, #0x24
+                          -> Flags::initialized_ = 0x9a2024
+                          ldaxrb w9,[x19] / stlxrb / cbz  (完全相同的指令序列)
+```
+- 两个 SO 里 `Dart_Initialize` 入口**机器码语义相同但 BSS 立即数不同**：
+  官方 `0x99c4a4`，APK 真实 `0x9a2024`，delta = **+0x5d80**。
+- 而 profile(`idlefish-arm64.vm.json`) 里记的 `flags.initialized_ = 0x99c4b0`，
+  **连官方 SO 的符号真值 `0x99c4a4` 都对不上**（差 0xc，semantic 串位到 FLAG_print_flags 一侧），
+  说明 profile 的 flags 取值本身还有一轮记错，不只是构建错配。
+- `patchFlags()` 写的是 `flutterBase + 0x99c4b0`，对 APK SO 而言是无关 BSS 单元；
+  真正的 `0x9a2024` 保持 0 -> Dart 自查报 `VM Flags not initialized`。
+
+**段布局对照（tools/analyze_idlefish_bss.py 实测）：**
+```
+PT_LOAD delta: 0x2180 / 0x5840 / 0x5b78（逐段不同）
+Dart_Initialize 代码 delta: 0x5418
+错误串 "VM Flags not initialized" vaddr delta: 0xdb4
+initialized_ BSS delta: 0x5d80
+```
+-> **不存在任何统一平移量能同时修复代码段与数据段**；13.1 的 API 重定位只解决了执行流进对函数，
+   数据符号必须逐个按"引用它的机器码 adrp/add 立即数"重定位（或在 stripped SO 上做符号恢复）。
+
+**结论：** 闲鱼这一例的"symbols.zip 与 APK SO 不同构建"不是抽象说法，已落到具体地址对：
+官方 `initialized_=0x99c4a4` -> APK `initialized_=0x9a2024`（+0x5d80），profile 还错记成 `0x99c4b0`。
+修复路径明确但属 profile-build 增强：对 stripped SO 做 API 指纹定位 + 逐数据符号 adrp/add 特征提取。
+
+### 13.5 一句话定性（用户确认，作为全项目口径）
+> **就差闲鱼这一个 App 的打包方用了定制 SO，需要给它单独做"从 stripped SO 反推符号"的活。
+> 这是 profile-build 的增强，不是脱机框架的洞。**
+
+即：框架、官方符号包、指纹校验三者都正常；闲鱼是唯一反例，问题是它打包的 `libflutter.so`
+与官方同版本产物非同一构建。修复属于 profile-build 能力扩展（stripped SO 符号恢复 / 逐符号
+adrp+add 特征提取），不改变执行框架，也不影响已通过的三个 Dart 版本。
+
+---
+
+## 14. 符号包可下载性的通用判定规律（2026-12-07 18:35，跨样本实测归纳）
+
+### 14.1 URL 模板与唯一变量
+官方符号包 URL 固定模板，只有 `{engine_rev}` 是变量：
+```
+https://storage.googleapis.com/flutter_infra_release/flutter/{engine_rev}/android-{abi}-release/symbols.zip
+```
+代码位置：`flutter-aot-inspector/runtime/engine_probe.py` 的 `SYMBOLS_URL`。
+
+### 14.2 三层通用判定（对任意 App）
+| 层 | 判据 | 通过 | 失败样本 |
+|---|---|---|---|
+| 1 | libflutter.so 内是否写有真 engine commit（40-hex） | 进入第 2 层 | **WeAppDev 2.16.1**：3 个 40-hex 全是噪音（BoringSSL cipher / LLVM toolchain commit），SO 内无真 commit |
+| 2 | 对每个候选发 GCS HEAD，返回 200 的才是真 commit | 得到符号包 URL | 候选全 404 → profile-build fail-closed |
+| 3 | 官方符号 SO 与 APK 内 SO 是否同一构建 | 偏移可直接用（eBay/billd/MyBMW/BiliTune/olib） | **闲鱼 2.19.6**：符号包是官方的，但 APK SO 是定制构建 → 偏移错配 |
+
+第 2 层 HEAD 验证是**唯一通用判据**，实现对任意 Dart 版本有效（`engine_probe.py:verify_revision`）。
+
+### 14.3 已证伪的错误路线（不要再试）
+**官方发布清单 `releases_linux.json` 的 `hash` 字段 ≠ engine commit**。实测：
+- 各 Dart 版本（2.16/2.19/3.6/3.9/3.11…）的清单 hash 对 `android-arm64-release/symbols.zip` **全部 404**；
+- SO 内可下载的真 commit（eBay `82bd5b7…` / billd `587c18f8…` / 闲鱼 `1a65d40…`）**一个都不在**发布清单里。
+- 两者不同层：清单 hash 是 Flutter **framework** commit，符号包按 **engine** commit 存储。
+→ "按 Dart 版本从发布清单反查符号包"路线已否掉。
+
+### 14.4 闲鱼 vs WeAppDev 性质不同
+- **闲鱼**：`engine_probe.py --verify` 也判 failed（SO 内 3 候选全 404），但实际使用的 `1a65d40…`（HEAD 200）
+  来自早期人工符号源。问题在**第 3 层**（官方符号 SO ≠ APK 定制 SO），属"从 stripped SO 反推符号"增强。
+- **WeAppDev**：SO 内**根本没有** engine commit（3 个 hash 全是内部噪音），卡在**第 1 层**，
+  连符号包都定位不到。这是 profile-build 的可探测性边界，fail-closed 是对的。
+
+### 14.5 5 个新样本自动探测复验
+`engine_probe.py --verify` 对 MyBMW(3.9.2) / BiliTune(3.12.2) / olib(3.12.0) / BilldDesk(3.10.8)
+全部 `verified`，各自 SO 内有真 commit 且 HEAD 200（d2913632 / a10d8ac3 / 4c525dac / 587c18f8），
+profile-build 可正常推进，不重蹈 WeAppDev。

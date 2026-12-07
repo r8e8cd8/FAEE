@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "billddesk",
+  "description": "BilldDesk v0.659.0 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "BilldDesk",
+    "package": "",
+    "apk": "BilldDesk_v0.659.0.APK"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_billddesk"
+  },
+  "runtime": {
+    "dart_vm": "3.10.8 (stable)",
+    "dart_build_date": "Tue Jan 27 00:02:04 2026 -0800",
+    "engine_revision": "587c18f873b8ab57330422bce09047420d9c7f42",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\billddesk_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/587c18f873b8ab57330422bce09047420d9c7f42/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "4334bea5a64c893d9dd512ccfc2d1a1de06dc2e9da2ec9be75e644bfa214011f",
+        "size_bytes": 11107920
+      },
+      "libapp.so": {
+        "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
+        "size_bytes": 8192944
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9000300b4080040b91f25007121030054f30300aac20600d042601991"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0x9eb23c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0x9ecb3c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0x9ed7cc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0x9ed8f8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0x9eda4c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0x9ed394",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0x9ef27c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0x9ef4dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0x9edb60",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0x9fb04c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0xa00cfc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0x9ff478",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0xa008c8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0x9ff768",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0x9f3278",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0x9f1fc8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0x9f2ebc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0x9f3bf0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0x9f2794",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0x9f2f40",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_IsError": {
+      "value": "0x9e698c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_GetError": {
+      "value": "0x9e7458",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0x9ef7e0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_IsString": {
+      "value": "0x9f0388",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0x9effac",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0x9f0914",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_GetField": {
+      "value": "0x9fc014",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0x9fb994",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_NewList": {
+      "value": "0x9f4668",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_ToString": {
+      "value": "0x9e907c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_IsList": {
+      "value": "0x9f0578",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0x9f4dd0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "data",
+      "applies_to": "libapp.so@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x210000",
+      "kind": "data",
+      "applies_to": "libapp.so@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x4ac0",
+      "kind": "data",
+      "applies_to": "libapp.so@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x226940",
+      "kind": "data",
+      "applies_to": "libapp.so@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "flags_initialized": {
+      "value": "0xac4014",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xabdae0",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xac1b80",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "vm_isolate": {
+      "value": "0xac5750",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    },
+    "null_sentinel": {
+      "value": "0xab6e78",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.10.8@BilldDesk-0.659.0-arm64",
+      "evidence": "auto profile_builder: engine 587c18f873b8 官方 symbols.zip -> llvm-nm 解析；Dart 3.10.8"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "587c18f873b8ab57330422bce09047420d9c7f42",
+    "verification": "verified",
+    "built_at": "2026-12-07T10:47:11.648092+00:00",
+    "degraded": []
+  }
+}

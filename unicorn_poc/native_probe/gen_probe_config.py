@@ -120,9 +120,14 @@ def optional(syms, name, default=0):
 # 通用性底线：任意新 App 只按 Dart 版本查表；未登记版本一律报错并要求去官方头文件
 # 核对，绝不静默套用 9（旧实现按 App 标签查表 + 缺省 9，换个 App 就会静默用错 ABI）。
 DART_INITIALIZE_PARAMS_VERSION = {
+    "3.12.2": 10,  # 官方 dart_api.h @3.12.2: DART_INITIALIZE_PARAMS_CURRENT_VERSION=0xA=10（实测核对 2026-12-07）
     "3.11.5": 9,
     "3.10.8": 9,
+    "3.10.1": 9,  # 官方 dart_api.h @3.10.1: 0x9=9（实测 2026-12-07 核对）
+    "3.9.2": 9,   # 官方 dart_api.h @3.9.2: 9（实测 2026-12-07 核对）
+    "3.7.2": 8,   # 官方 dart_api.h @3.7.2: 0x8=8（实测 2026-12-07 核对）
     "3.6.2": 8,
+    "3.5.0": 8,   # 官方 dart_api.h @3.5.0: 0x8=8（实测 2026-12-07 核对）
     "2.19.6": 7,
 }
 _DART_VER_RE = re.compile(r"(\d+\.\d+\.\d+)")

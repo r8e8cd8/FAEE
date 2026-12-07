@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "awfar",
+  "description": "Awfar v1.0.40 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "Awfar",
+    "package": "",
+    "apk": "awfar-arm64.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_awfar"
+  },
+  "runtime": {
+    "dart_vm": "3.5.0 (stable)",
+    "dart_build_date": "Tue Jul 30 02:17:59 2024 -0700",
+    "engine_revision": "b8800d88be4866db1b15f8b954ab2573bba9960f",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\awfar_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/b8800d88be4866db1b15f8b954ab2573bba9960f/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "ce3dcf38a24a917643b83af0c9d42a95bb49eb23977b4ae48264338e4000b77a",
+        "size_bytes": 10714128
+      },
+      "libapp.so": {
+        "sha256": "bdedb25eb3fa63afdcfba2a2ed8ad8b44f8176c5e3c738abe4afb30e9c2b461f",
+        "size_bytes": 6947744
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9000300b4080040b91f21007121030054f30300aa020700d042902191"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0x98a8d4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0x98c3d8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0x98d050",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0x98d17c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0x98d2a8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0x98cc50",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0x98e98c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0x98eb8c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0x98d368",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0x999e38",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0x99f2c8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0x99dbe8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0x99eec0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0x99de7c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0x9923f8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0x991264",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0x992068",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0x992d24",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0x9919e4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0x9920ec",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_IsError": {
+      "value": "0x986634",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_GetError": {
+      "value": "0x986ef8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0x98ee70",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_IsString": {
+      "value": "0x98f86c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0x98f550",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0x98fd74",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_GetField": {
+      "value": "0x99ad08",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0x99a760",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_NewList": {
+      "value": "0x993754",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_ToString": {
+      "value": "0x9889b8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_IsList": {
+      "value": "0x98f9fc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0x9943b0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x200",
+      "kind": "data",
+      "applies_to": "libapp.so@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x290000",
+      "kind": "data",
+      "applies_to": "libapp.so@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x40c0",
+      "kind": "data",
+      "applies_to": "libapp.so@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x2a6b40",
+      "kind": "data",
+      "applies_to": "libapp.so@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "flags_initialized": {
+      "value": "0xa6c870",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xa6a958",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xa6a948",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "vm_isolate": {
+      "value": "0xa6dea8",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    },
+    "null_sentinel": {
+      "value": "0xa66ac0",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.5.0@Awfar-1.0.40-arm64",
+      "evidence": "auto profile_builder: engine b8800d88be48 官方 symbols.zip -> llvm-nm 解析；Dart 3.5.0"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "b8800d88be4866db1b15f8b954ab2573bba9960f",
+    "verification": "verified",
+    "built_at": "2026-12-07T10:55:51.339561+00:00",
+    "degraded": []
+  }
+}

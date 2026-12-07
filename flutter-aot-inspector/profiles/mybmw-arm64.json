@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "mybmw",
+  "description": "MyBMW v902861 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "MyBMW",
+    "package": "com.bmw.connected",
+    "apk": "MyBMW_902861 (1).apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_mybmw"
+  },
+  "runtime": {
+    "dart_vm": "3.9.2 (stable)",
+    "dart_build_date": "Wed Aug 27 03:49:40 2025 -0700",
+    "engine_revision": "d2913632a4578ee4d0b8b1c4a69888c8a0672c4b",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\mybmw_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/d2913632a4578ee4d0b8b1c4a69888c8a0672c4b/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "38717cd4b5f56d4f9e5a05dd9b7d1b70a2d6502b59dc6fbd0edb6b60c0de6560",
+        "size_bytes": 11037032
+      },
+      "libapp.so": {
+        "sha256": "4f53272bdbdd1085e35f5f6136a6b51e33bdd1d445fcebc7fb8e1e892a193bad",
+        "size_bytes": 88474544
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9000300b4080040b91f25007121030054f30300aa0207009042801791"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0x9e3550",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0x9e4ec8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0x9e5b90",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0x9e5cbc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0x9e5e10",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0x9e5720",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0x9e76cc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0x9e7944",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0x9e5f3c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0x9f3858",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0x9f9364",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0x9f7b0c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0x9f8f18",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0x9f7e14",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0x9eb8dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0x9ea5c0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0x9eb508",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0x9ec280",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0x9eadb4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0x9eb58c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_IsError": {
+      "value": "0x9dea30",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_GetError": {
+      "value": "0x9df58c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0x9e7c68",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_IsString": {
+      "value": "0x9e8888",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0x9e847c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0x9e8e44",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_GetField": {
+      "value": "0x9f47dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0x9f41e4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_NewList": {
+      "value": "0x9ecd38",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_ToString": {
+      "value": "0x9e1268",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_IsList": {
+      "value": "0x9e8a90",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0x9eda10",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "data",
+      "applies_to": "libapp.so@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x22a0000",
+      "kind": "data",
+      "applies_to": "libapp.so@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x4a80",
+      "kind": "data",
+      "applies_to": "libapp.so@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x22b6940",
+      "kind": "data",
+      "applies_to": "libapp.so@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "flags_initialized": {
+      "value": "0xac1fd4",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xabc018",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xac00b8",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "vm_isolate": {
+      "value": "0xac36e0",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    },
+    "null_sentinel": {
+      "value": "0xab5aa8",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.9.2@MyBMW-902861-arm64",
+      "evidence": "auto profile_builder: engine d2913632a457 官方 symbols.zip -> llvm-nm 解析；Dart 3.9.2"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "d2913632a4578ee4d0b8b1c4a69888c8a0672c4b",
+    "verification": "verified",
+    "built_at": "2026-12-07T10:37:14.917459+00:00",
+    "degraded": []
+  }
+}
