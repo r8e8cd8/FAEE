@@ -9,16 +9,22 @@
 这是 E15 通用加载方案的第一步：不依赖任何写死偏移，从二进制自身取证。
 
 用法:
-  python engine_probe.py <libflutter.so>
-  python engine_probe.py --dir <lib-dir>          # 自动找 libflutter.so
+  python engine_probe.py <libflutter.so>             # 默认即联网 verify（GCS HEAD 200）
+  python engine_probe.py --dir <lib-dir>             # 自动找 libflutter.so
   python engine_probe.py <libflutter.so> --json
-  python engine_probe.py <libflutter.so> --verify # 联网验证 revision（推荐）
+  python engine_probe.py <libflutter.so> --no-verify # 逃生口：离线启发式，标注 unverified
 
 E16 P1 修复：早期版本用"取第一个 revision + 硬编码黑名单"选 engine commit，
 在 Dart 3.0.6 上实证失效（误选 0d31aa1f...，正确应为 cdbeda788...）。
 改为"符号包可达性验证"：逐个候选 revision 对官方 GCS 发 HEAD 请求，
 返回 200 的才是真 engine commit（错误的返回 404）。这是对任意版本通用的判据，
 不依赖任何预置 hash 名单。
+
+2026-12-07 默认行为修正：verify 由默认 False 改为默认 True。原因——通用性测试中
+多个样本（TiniesMerge 87f1315d / Aves Gallery 6062afaa / F-Droid 批次 d9f89f4d）
+实证默认启发式选中 404 噪音 hash，只有 --verify 才拿到真 commit。一个已被证伪的
+策略不应继续当默认。--verify 保留为 no-op（兼容既有脚本与文档），--no-verify
+作为显式逃生口，离线场景可用但结果标注 unverified，不可作为 profile 依据。
 """
 
 from __future__ import annotations
@@ -90,7 +96,7 @@ def verify_revision(rev: str, abi: str, timeout: float = 12.0) -> bool:
             for _ in range(3):
                 proc = subprocess.run(
                     ["curl", "-s", "-o", os.devnull, "-w", "%{http_code}",
-                     "-I", "--max-time", str(int(timeout)), url],
+                     "-I", "--max-time", str(int(timeout)), symbols_url_for(rev, abi)],
                     capture_output=True, text=True, timeout=timeout + 5,
                 )
                 if proc.stdout.strip() == "200":
@@ -104,8 +110,9 @@ def pick_engine_revision(revs: List[str], abi: str,
                          verify: bool) -> tuple[Optional[str], Dict[str, bool], str]:
     """从候选 revision 中选出真 engine commit。
 
-    verify=True：逐个 HEAD 探测，返回第一个 200 的（通用判据）。
-    verify=False：降级为启发式"取第一个"，标注 unverified。
+    verify=True（默认）：逐个 HEAD 探测，返回第一个 200 的（唯一通用判据）。
+    verify=False：仅 --no-verify 逃生口使用，降级为启发式"取第一个"，
+                  标注 unverified——实测常命中噪音 hash，禁止作为 profile 依据。
     """
     checks: Dict[str, bool] = {}
     if verify:
@@ -151,7 +158,7 @@ def detect_abi_from_path(path: Path) -> str:
     return "arm64"  # 默认当前主流设备
 
 
-def probe(path: Path, verify: bool = False) -> EngineInfo:
+def probe(path: Path, verify: bool = True) -> EngineInfo:
     if not path.exists():
         raise FileNotFoundError(path)
     data = path.read_bytes()
@@ -203,8 +210,12 @@ def main() -> int:
     ap.add_argument("so", nargs="?", help="libflutter.so 路径")
     ap.add_argument("--dir", help="包含 libflutter.so 的目录（自动查找）")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    # 2026-12-07：verify 成为默认行为。--verify 保留为 no-op 以兼容既有脚本/文档；
+    # --no-verify 是显式逃生口，仅用于离线取证，结果标注 unverified 不可作为 profile 依据。
     ap.add_argument("--verify", action="store_true",
-                    help="联网 HEAD 探测各候选 revision 的符号包，选出真 engine commit（推荐）")
+                    help="兼容旧参数：默认已启用 verify，此开关为 no-op")
+    ap.add_argument("--no-verify", action="store_true",
+                    help="离线逃生口：跳过 GCS HEAD 验证，启发式取第一个候选（标注 unverified，不作为 profile 依据）")
     args = ap.parse_args()
 
     if args.dir:
@@ -214,7 +225,8 @@ def main() -> int:
     else:
         ap.error("需要 <libflutter.so> 或 --dir")
 
-    info = probe(path, verify=args.verify)
+    do_verify = not args.no_verify
+    info = probe(path, verify=do_verify)
 
     if args.json:
         print(json.dumps(info.to_dict(), ensure_ascii=False, indent=2))
@@ -236,7 +248,10 @@ def main() -> int:
     print(f"验证状态: {info.verification}")
     print(f"选定 engine revision: {info.verified_engine_revision or '无'}")
     print(f"符号包 URL: {info.symbols_url or '无法确定'}")
-    if info.verification == "failed":
+    if info.verification == "unverified":
+        print("警告: --no-verify 逃生口结果未经 GCS HEAD 验证，实测常命中 404 噪音 hash，"
+              "不可作为 profile 依据。", file=sys.stderr)
+    elif info.verification == "failed":
         print("警告: 所有候选 revision 均未通过符号包验证，可能是网络不可达或版本过旧。",
               file=sys.stderr)
     return 0
