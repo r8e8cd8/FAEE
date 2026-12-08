@@ -15,6 +15,7 @@ import json
 import os
 import re
 import struct
+import sys
 
 VM_SYMS = [
     "Dart_Initialize", "Dart_CreateIsolateGroup", "Dart_CurrentIsolate",
@@ -45,9 +46,14 @@ def parse_nm(path):
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             p = line.split()
+            # 2026-12-08：老样本（cone 等 Flutter 2020 构建）nm 输出含 `U <sym>` /
+            # `w <sym>` 未定义/弱符号行（首列非 hex）。原逻辑 len(p)>=3 直接
+            # int(p[0],16) 会 ValueError。先判断首列确为 hex 再解析，跳过非地址行。
+            if not re.fullmatch(r"[0-9a-fA-F]{8,16}", p[0] if p else ""):
+                continue
             if len(p) >= 3:
                 syms.setdefault(p[2], int(p[0], 16))
-            elif len(p) >= 2 and re.fullmatch(r"[0-9a-fA-F]{8,16}", p[0]):
+            elif len(p) >= 2:
                 syms.setdefault(p[1], int(p[0], 16))
     return syms
 
@@ -401,12 +407,18 @@ DART_INITIALIZE_PARAMS_VERSION = {
 }
 _DART_VER_RE = re.compile(r"(\d+\.\d+\.\d+(?:-\d+\.\d+\.(?:beta|dev|alpha))?)")
 
-def resolve_params_version(dart_version=None, tag=None, explicit=None):
+def resolve_params_version(dart_version=None, tag=None, explicit=None, engine_revision=None):
     """按 Dart 版本解析 Dart_InitializeParams.version；查不到就报错，绝不猜值。
 
-    优先级：target spec 显式值 > dart_version 字段 > 从 tag 里正则提取 > ValueError。
+    优先级：target spec 显式值 > dart_version 字段/从 tag 提取的已登记版本
+            > engine_revision 官方链兜底 > ValueError。
     返回 (version, source)，source 记录版本值的来历，写进 .vm.json 供审计。
-    显式值只接受已登记的版本号，且不得与已登记的 Dart 版本冲突。
+    显式值只接受正整数，且不得与已登记的 Dart 版本冲突。
+
+    2026-12-08 A2 兜底：部分 F-Droid 样本 SO 被 strip 掉 Dart 版本串，
+    dart_version 无法解析。此时若 spec 提供已 verified 的 engine_revision，
+    走 scripts/abi_from_commit.py 的精确链（engine DEPS.dart_revision ->
+    dart_api.h 宏），双通道核对，不按主版本号推断、不猜默认值。
     """
     key = (dart_version or "").strip()
     if not key and tag:
@@ -422,14 +434,33 @@ def resolve_params_version(dart_version=None, tag=None, explicit=None):
                 "以官方 dart_api.h 为准并更正表或 spec。" %
                 (v, key, DART_INITIALIZE_PARAMS_VERSION[key]))
         return v, ("table+explicit" if key in DART_INITIALIZE_PARAMS_VERSION else "explicit")
-    if key not in DART_INITIALIZE_PARAMS_VERSION:
-        raise ValueError(
-            "Dart 版本 %r 的 Dart_InitializeParams ABI 版本未登记（tag=%r）。"
-            "请从 dart-lang/sdk <version>/runtime/include/dart_api.h 查 "
-            "DART_INITIALIZE_PARAMS_CURRENT_VERSION，写入 DART_INITIALIZE_PARAMS_VERSION，"
-            "或在 target spec 里显式给 initialize_params_version；绝不猜默认值。" % (key, tag)
-        )
-    return DART_INITIALIZE_PARAMS_VERSION[key], "dart_version_table"
+    if key in DART_INITIALIZE_PARAMS_VERSION:
+        return DART_INITIALIZE_PARAMS_VERSION[key], "dart_version_table"
+    # A2 兜底：版本串缺失/未登记时，用 engine commit 走官方双通道链精确解析。
+    if engine_revision:
+        here = os.path.dirname(os.path.abspath(__file__))
+        project_root = os.path.dirname(os.path.dirname(here))  # native_probe -> unicorn_poc -> 项目根
+        for p in (here, os.path.join(project_root, "scripts")):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        try:
+            from abi_from_commit import resolve as resolve_from_commit
+        except ImportError as ie:
+            raise ValueError("engine_revision 兜底需要 scripts/abi_from_commit.py: %s" % ie)
+        r = resolve_from_commit(engine_revision)
+        if not r.get("ok") or r.get("abi_version") is None:
+            raise ValueError(
+                "engine revision %s 的 ABI 兜底解析失败（如实失败，不猜）: %s" %
+                (engine_revision, r.get("error")))
+        return r["abi_version"], ("engine_commit->DEPS->dart_api.h "
+                                  "(dart_rev=%s)" % r["dart_revision"])
+    raise ValueError(
+        "Dart 版本 %r 的 Dart_InitializeParams ABI 版本未登记（tag=%r）。"
+        "请从 dart-lang/sdk <version>/runtime/include/dart_api.h 查 "
+        "DART_INITIALIZE_PARAMS_CURRENT_VERSION，写入 DART_INITIALIZE_PARAMS_VERSION，"
+        "或在 target spec 里显式给 initialize_params_version / 已 verified 的 "
+        "engine_revision 走官方链兜底；绝不猜默认值。" % (key, tag)
+    )
 
 
 class SymbolSourceMismatch(RuntimeError):
@@ -476,7 +507,8 @@ def profile_sha256(profile_json):
 
 
 def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
-                      target_libflutter, dart_version=None, initialize_params_version=None):
+                      target_libflutter, dart_version=None, initialize_params_version=None,
+                      engine_revision=None):
     """从符号表解析出 VM JSON（与 App 无关，纯数据驱动）。
 
     调用 emit_branch 同样的 parse_nm/parse_dyn/rw_loads/code_bytes。Java 侧 VmOffsets 只读
@@ -494,7 +526,7 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
     app = parse_dyn(dyn)
     rw1, rw2 = rw_loads(libflutter)
     init_version, version_source = resolve_params_version(
-        dart_version, tag, initialize_params_version)
+        dart_version, tag, initialize_params_version, engine_revision)
     init_va = need(syms, "Dart_Initialize")
     assert_same_build(libflutter, target_libflutter, init_va)
 
@@ -632,6 +664,8 @@ def run_target(spec_path):
       tag                        (可选) 描述，含 Dart 版本便于自动解析 ABI version
       dart_version               (可选) 如 "3.6.2"；也可由 tag 正则提取
       initialize_params_version  (可选) 已自行核对官方 dart_api.h 时显式给
+      engine_revision            (可选) 已 verified 的 40-hex engine commit；
+                                 版本串缺失时走官方 DEPS->dart_api.h 双通道链兜底（A2）
       vm_json                    (可选) 输出路径；不给则只打印摘要
     """
     with open(spec_path, encoding="utf-8") as f:
@@ -656,6 +690,7 @@ def run_target(spec_path):
         target_libflutter=path_of("target_libflutter"),
         dart_version=s.get("dart_version"),
         initialize_params_version=s.get("initialize_params_version"),
+        engine_revision=s.get("engine_revision"),
     )
     out = path_of("vm_json")
     if out:

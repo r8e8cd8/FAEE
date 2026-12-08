@@ -612,10 +612,14 @@ public final class DartVmRuntime implements AutoCloseable {
      */
     private long findClosureInHeap(String want) {
         long heapBase = heapBase();
-        final long limit = 0x4000_0000L; // 先扫 1GiB；compressed heap 总共 4GiB
+        // 2026-12-08 诊断：原注释写"4GiB"但常量 0x4000_0000 实为 1GiB。已用
+        // faee.heap.scan.limit=0x100000000 扫满 4GiB 对照，awfar 仍 candidates=0，
+        // 故排除"堆对象落在 1-4GiB 区间"的可能。默认保留 1GiB 避免性能退化，
+        // 仅在诊断时通过系统属性放大。
+        final long limit = Long.getLong("faee.heap.scan.limit", 0x4000_0000L);
         int nClosure = 0;
         java.util.List<String> samples = new ArrayList<>();
-        step("Heap Closure 扫描 [0x%x,0x%x)", heapBase, heapBase + limit);
+        step("Heap Closure 扫描 [0x%x,0x%x) limit=0x%x", heapBase, heapBase + limit, limit);
         for (long base = heapBase; base < heapBase + limit; base += 0x10000) {
             byte[] chunk;
             try {
