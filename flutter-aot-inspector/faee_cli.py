@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """flutter-aot-inspector 统一 CLI 入口。"""
+from __future__ import annotations
 
 import argparse
 import json

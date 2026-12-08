@@ -34,6 +34,7 @@ FAEE 不需要也不应该自己再猜一遍函数边界。
 }
 地址均为 IDA 映像内的虚拟地址；FAEE 侧加上模块基址使用。
 """
+from __future__ import annotations
 import json
 import os
 import sys

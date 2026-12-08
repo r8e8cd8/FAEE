@@ -5,6 +5,7 @@ FAEE P0 / E2-0 步骤 2 —— 判定 APK stripped libflutter.so 与官方 symbo
 
 输出：extract/e2_step2_binary.json
 """
+from __future__ import annotations
 import sys, json, struct, hashlib
 from pathlib import Path
 

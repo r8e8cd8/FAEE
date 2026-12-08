@@ -1,4 +1,5 @@
 """环境识别：从设备实测信息与 profile 声明对照，不臆造环境。"""
+from __future__ import annotations
 
 from typing import Dict
 

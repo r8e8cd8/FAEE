@@ -8,6 +8,7 @@
 
 给出硬上界：可静态取得比例 <= 匹配窗口数 / 高熵窗口数。
 """
+from __future__ import annotations
 import struct
 from pathlib import Path
 

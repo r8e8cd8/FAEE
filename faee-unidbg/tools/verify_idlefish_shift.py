@@ -7,6 +7,7 @@
   3. 计算 delta = stripped_vaddr - profile_vaddr，看是否全部一致
 若 32 个 delta 一致 -> 可用单一平移量自动重定位 profile（通用修复）。
 """
+from __future__ import annotations
 import struct, json, sys
 
 SYM_SO = "../analysis/idlefish_autobuild/symbolized/libflutter.so"

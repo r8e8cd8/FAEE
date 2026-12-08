@@ -6,6 +6,7 @@
   +0x10 data[]  -> slot[4..] 小端 32 位字
 支持 OneByteString(cid=94, Latin-1)与 TwoByteString(cid=95, UTF-16LE)。
 """
+from __future__ import annotations
 
 import re
 import struct

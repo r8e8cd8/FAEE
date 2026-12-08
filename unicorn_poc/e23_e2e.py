@@ -36,6 +36,7 @@ dispatch 表:为 cid=94 的表项填入 libapp.so 里真实函数 0x692e84(mov x
     py -3.12 unicorn_poc/e23_e2e.py analysis/billd/lib/arm64-v8a/libapp.so \
         --e21 unicorn_poc/e21_out/e21_report.json --out unicorn_poc/e23_out
 """
+from __future__ import annotations
 import argparse
 import datetime
 import hashlib

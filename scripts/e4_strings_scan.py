@@ -1,3 +1,4 @@
+from __future__ import annotations
 # FAEE E4 准备 —— 从 libapp.so 字符串池提取候选 Dart 函数名（零成本替代 blutter）
 import re, sys, collections
 

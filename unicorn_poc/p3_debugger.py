@@ -3,6 +3,7 @@
 
 在 identityHashCode（真机入口 0x23e0d8）上验证，不依赖设备。
 """
+from __future__ import annotations
 import argparse
 import json
 import os

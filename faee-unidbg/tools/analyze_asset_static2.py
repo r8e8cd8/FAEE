@@ -7,6 +7,7 @@
  C. THR 块不匹配窗口样例（看差异是否是指针修正）
  D. 直接字节对齐：iso snapshot data 里是否存在某 HEAP 块的"近似完整拷贝"
 """
+from __future__ import annotations
 import struct, json
 from pathlib import Path
 from collections import Counter

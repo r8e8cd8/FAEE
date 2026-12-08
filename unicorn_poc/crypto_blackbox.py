@@ -15,6 +15,7 @@
 用法:
   py -3.12 unicorn_poc/crypto_blackbox.py --per-func 10
 """
+from __future__ import annotations
 import argparse
 import json
 import os

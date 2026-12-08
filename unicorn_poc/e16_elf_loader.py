@@ -10,6 +10,7 @@
         --profile flutter-aot-inspector/profiles/billd-arm64.json \
         --out unicorn_poc/e16_out
 """
+from __future__ import annotations
 import argparse
 import datetime
 import hashlib

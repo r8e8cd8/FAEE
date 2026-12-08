@@ -9,6 +9,7 @@
 
 只读，不改任何资产/代码。
 """
+from __future__ import annotations
 import struct, sys, json, hashlib
 from pathlib import Path
 

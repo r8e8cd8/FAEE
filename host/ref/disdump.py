@@ -1,3 +1,4 @@
+from __future__ import annotations
 import subprocess, sys
 
 CLANG = r"D:/androidsdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android24-clang.cmd"

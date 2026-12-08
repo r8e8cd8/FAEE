@@ -17,6 +17,7 @@
 
 输出 e29_out/e29_candidates.json,按"PP 依赖强度 + 闭包简洁度"排序。
 """
+from __future__ import annotations
 import argparse
 import json
 import os

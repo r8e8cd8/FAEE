@@ -10,6 +10,7 @@
 真机探针用的 faee_probe_config.h 由 --out 与 --billd-*/--local-* 参数生成，那是探针源码
 自己的双分支结构，与 .vm.json 路径无关。
 """
+from __future__ import annotations
 import argparse
 import json
 import os

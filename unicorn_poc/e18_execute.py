@@ -16,6 +16,7 @@ Dart SP = x15(架构 SP 不用),x0 为返回值寄存器。
     py -3.12 unicorn_poc/e18_execute.py analysis/billd/lib/arm64-v8a/libapp.so \
         --out unicorn_poc/e18_out
 """
+from __future__ import annotations
 import argparse
 import datetime
 import hashlib

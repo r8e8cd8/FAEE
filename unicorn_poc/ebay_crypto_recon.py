@@ -16,6 +16,7 @@
   - NO_CONCRETE_CRYPTO_ANCHOR：未发现本工具链可定位的具体函数锚点；
     这只说明「当前方法不能给出具体函数=算法结论」，不等于 App 没有加密。
 """
+from __future__ import annotations
 import argparse
 import hashlib
 import json

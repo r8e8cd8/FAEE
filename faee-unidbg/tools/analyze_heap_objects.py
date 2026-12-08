@@ -4,6 +4,7 @@
 目的：评估"从 snapshot cluster 重建堆对象图"的可行性。
 Dart 对象头：低 32 位 = (cid << 12) | size 相关位；这里用仓库的口径 cid = u32 >> 12 & 0xFFFFF。
 """
+from __future__ import annotations
 import struct
 from pathlib import Path
 from collections import Counter

@@ -18,6 +18,7 @@ e29_candidates.json 筛出的候选逐个 emu_start。判定:
         --snap unicorn_poc/e26_out --candidates unicorn_poc/e29_out/e29_candidates.json \
         --out unicorn_poc/e29_out/e29_drive.json --limit 13
 """
+from __future__ import annotations
 import argparse
 import datetime
 import json

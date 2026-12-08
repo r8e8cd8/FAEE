@@ -3,6 +3,7 @@
 
 用法：python tests/e2e_validate.py
 """
+from __future__ import annotations
 
 import json
 import sys

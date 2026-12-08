@@ -10,6 +10,7 @@
 假设 /data/local/tmp/faee 下已部署 LocalSend 1.19.0 的 libapp.so/libflutter.so
 和用 -DFAEE_PROFILE_LOCAL 编译的 faee_probe。
 """
+from __future__ import annotations
 import argparse
 import json
 import os

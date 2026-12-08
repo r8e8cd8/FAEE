@@ -13,6 +13,7 @@ Dart AOT arm64 / 3.11.5 OneByteString 布局:
 用法:
     py -3.12 unicorn_poc/e21_dump_decode.py unicorn_poc/e21_out/e21_dump*.log
 """
+from __future__ import annotations
 import argparse
 import datetime
 import json

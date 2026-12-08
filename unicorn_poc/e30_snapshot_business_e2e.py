@@ -20,6 +20,7 @@
     py -3.12 unicorn_poc/e30_snapshot_business_e2e.py analysis/billd/lib/arm64-v8a/libapp.so \
         --snap unicorn_poc/e29_out/fresh_snap --out unicorn_poc/e29_out/e30_report.json
 """
+from __future__ import annotations
 import argparse
 import datetime
 import hashlib

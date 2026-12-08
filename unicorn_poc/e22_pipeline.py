@@ -13,6 +13,7 @@
     py -3.12 unicorn_poc/e22_pipeline.py analysis/billd/lib/arm64-v8a/libapp.so \
         --e21 unicorn_poc/e21_out/e21_report.json --out unicorn_poc/e22_out
 """
+from __future__ import annotations
 import argparse
 import datetime
 import json

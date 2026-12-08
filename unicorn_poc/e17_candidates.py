@@ -15,6 +15,7 @@ BilldDesk 现有真机资料(billd_e10sig.log)只有函数名和签名,没有入
     py -3.12 unicorn_poc/e17_candidates.py analysis/billd/lib/arm64-v8a/libapp.so \
         --siglog analysis/billd_e10sig.log --out unicorn_poc/e17_out
 """
+from __future__ import annotations
 import argparse
 import collections
 import datetime

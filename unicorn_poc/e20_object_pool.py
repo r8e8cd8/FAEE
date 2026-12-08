@@ -17,6 +17,7 @@ Dart AOT arm64 约定(已核对 ref/vm_constants_arm64.h.3.10.8):x27 = PP。
     py -3.12 unicorn_poc/e20_object_pool.py analysis/billd/lib/arm64-v8a/libapp.so \
         --out unicorn_poc/e20_pool_out
 """
+from __future__ import annotations
 import argparse
 import datetime
 import hashlib

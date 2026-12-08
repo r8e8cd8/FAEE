@@ -7,6 +7,7 @@ FAEE P0 / E2-0 步骤 3 —— 把符号版 .symtab 中的 Dart API 地址，
   - 全函数体机器码 SHA256 是否一致（而非只看地址相同）
 输出：extract/e2_step3_xref.json
 """
+from __future__ import annotations
 import sys, json, hashlib, struct
 from pathlib import Path
 

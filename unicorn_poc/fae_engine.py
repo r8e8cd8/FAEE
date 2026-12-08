@@ -12,6 +12,7 @@
 - PP/dispatch 表内容仍由调用方显式提供（真机快照反序列化尚未实现）。
 - 不修改 faee_host.c 基线。
 """
+from __future__ import annotations
 import json
 import os
 import re

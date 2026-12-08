@@ -16,6 +16,7 @@ ldr/str 对 x26(THR)/x27(PP) 的偏移,得到:
     py -3.12 unicorn_poc/e27_thr_closure.py analysis/billd/lib/arm64-v8a/libapp.so \
         --out unicorn_poc/e27_out/e27_closure.json --depth 3
 """
+from __future__ import annotations
 import argparse
 import collections
 import json

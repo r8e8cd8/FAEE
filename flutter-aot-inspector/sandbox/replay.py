@@ -6,6 +6,7 @@ PP getter 不写死地址：在 libapp.so 可执行段里按指令模式自动�
 
 依赖 unicorn（可选依赖，仅本模块需要）。
 """
+from __future__ import annotations
 
 import struct
 from typing import Dict, List, Optional, Tuple

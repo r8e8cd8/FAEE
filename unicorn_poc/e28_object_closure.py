@@ -16,6 +16,7 @@ E26 dump 了 PP 槽直接引用的 9200 个真实堆对象,但没检查这些对
     py -3.12 unicorn_poc/e28_object_closure.py \
         --snap unicorn_poc/e26_out --out unicorn_poc/e28_out/e28_report.json
 """
+from __future__ import annotations
 import argparse
 import collections
 import datetime

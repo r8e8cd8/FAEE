@@ -1,3 +1,4 @@
+from __future__ import annotations
 # 遮蔽实验：从剥离版 libflutter.so 反推 Dart C API 包装函数入口。
 # 只用导出表(几乎没有)、字符串、机器码；真值仅用于最后的比对验证。
 import sys, re, json, struct

@@ -9,6 +9,7 @@
 
 三态能力标注沿用 verified / limited / untested，不新造状态。
 """
+from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from typing import Dict, List

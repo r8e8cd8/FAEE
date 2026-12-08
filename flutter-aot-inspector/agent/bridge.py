@@ -2,6 +2,7 @@
 
 唯一与 faee_host 进程交互的地方。上层模块只见 ExecutionResult，不见命令行与 adb。
 """
+from __future__ import annotations
 
 import re
 import shlex

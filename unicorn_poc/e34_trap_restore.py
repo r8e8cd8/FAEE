@@ -18,6 +18,7 @@
       --snap unicorn_poc/e34_out/trap_snap \
       --out unicorn_poc/e34_out/e34_restore.json --debug
 """
+from __future__ import annotations
 import argparse
 import datetime
 import json

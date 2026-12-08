@@ -1,3 +1,4 @@
+from __future__ import annotations
 import struct, sys
 
 def iter_insns(data, off, count=None):

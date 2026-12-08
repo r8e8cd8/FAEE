@@ -3,6 +3,7 @@
 只做静态解析，不加载、不执行、不修改 APK。
 输出 extract/e2b_elf_layout.json
 """
+from __future__ import annotations
 import json
 import struct
 from pathlib import Path

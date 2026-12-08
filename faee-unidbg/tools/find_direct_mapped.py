@@ -4,6 +4,7 @@
 若某 HEAP 块的内容（或其大片段）能在 SO 文件中找到，说明该区域是
 "直接映射/ROData"，可静态从 SO 拷贝；找不到则只能靠反序列化重建。
 """
+from __future__ import annotations
 import struct
 from pathlib import Path
 

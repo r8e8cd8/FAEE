@@ -1,4 +1,5 @@
 """离线自检：不依赖设备，验证骨架自身的配置、接口与证据一致性。"""
+from __future__ import annotations
 
 import json
 import sys

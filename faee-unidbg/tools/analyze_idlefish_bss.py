@@ -12,6 +12,7 @@ shifted profile 只平移了 API 代码段（+0x5418），
   2. 计算 "VM Flags not initialized" 字符串在两个 SO 的 vaddr 及 delta
   3. 检查 profile 里的 flags vaddr 是否落在两个 SO 的 RW 段内
 """
+from __future__ import annotations
 import struct, json
 
 PROFILE = "C:/Users/yfh/Desktop/FAEE_P0/flutter-aot-inspector/profiles/idlefish-arm64.vm.json"

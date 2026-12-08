@@ -34,7 +34,7 @@
 
 | 项目 | 要求 | 说明 |
 |---|---|---|
-| Python | 3.10+ | 零三方依赖，无需 `pip install` |
+| Python | 3.8+（实测 3.8.5） | 使用 postponed annotations，零三方依赖，无需 `pip install` |
 | Android SDK / adb | 任意近期版本 | `adb` 需在 PATH 中，用 `adb devices` 验证 |
 | Android NDK | r25+（推荐 r28） | 提供 `clang` 与 `llvm-nm`，见下方自动探测 |
 | 真机 | arm64-v8a，开启 USB 调试 | emulator 未验证，建议真机 |

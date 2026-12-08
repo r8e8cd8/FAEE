@@ -15,6 +15,7 @@ FAEE P0 / E1 —— 静态提取与校验（不需要 ADB / 设备）
   extract/artifacts/*.bin       按符号切出的四份工件（若能定位）
   extract/e1_report.json       机器可读报告
 """
+from __future__ import annotations
 import sys
 import json
 import re

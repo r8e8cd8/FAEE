@@ -1,4 +1,5 @@
 """签名与调用条件分析。只做判断，不执行函数。"""
+from __future__ import annotations
 
 import re
 from dataclasses import dataclass

@@ -12,6 +12,7 @@ Dart clustered snapshot 布局（参考 clustered_snapshot.cc / datastream.h）�
     num_clusters (LEB128)
     每个 cluster: tag (LEB128) + count (LEB128)
 """
+from __future__ import annotations
 import struct
 from pathlib import Path
 

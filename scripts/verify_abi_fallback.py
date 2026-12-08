@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """验证 A2 兜底链：resolve_params_version(engine_revision=...) 与 fail-closed。"""
+from __future__ import annotations
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

@@ -25,6 +25,7 @@ header bits[12..31] = cid (E19 已确立 header 低 12 位 tags、高 20 位 cid
     py -3.12 unicorn_poc/e20_dispatch.py analysis/billd/lib/arm64-v8a/libapp.so \
         --out unicorn_poc/e20_dispatch_out
 """
+from __future__ import annotations
 import argparse
 import datetime
 import hashlib

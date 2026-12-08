@@ -6,6 +6,7 @@
 - 字段语义对比（若 validate 阶段运行）
 - 原始日志指针（agent 返回的 stdout 存于单阶段报告，不复制大段日志）
 """
+from __future__ import annotations
 
 from pathlib import Path
 from typing import Dict

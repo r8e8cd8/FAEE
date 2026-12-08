@@ -4,6 +4,7 @@
 输出：extract/e2bc_report.json
 只做报告汇总，不加载、不执行、不修改 APK。
 """
+from __future__ import annotations
 import json
 from pathlib import Path
 

@@ -7,6 +7,7 @@
 边界：设备离线时只能确认 e9closure 已记录的名字↔入口绑定；
 新函数入口不能靠静态形态猜测（E17 已证伪过一次）。
 """
+from __future__ import annotations
 import argparse
 import hashlib
 import json

@@ -10,6 +10,7 @@
 用法:
     py -3.12 scripts/u3_reference.py unicorn_poc/e26_out unicorn_poc/u3_out/u3_reference.tsv
 """
+from __future__ import annotations
 import os
 import struct
 import sys

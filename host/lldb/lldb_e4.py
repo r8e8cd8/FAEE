@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 # LLDB Python 回调脚本：E4 根因定位
 # 断点（file/bias 相对偏移，libflutter.so，Dart 3.11.5 / LocalSend v1.19.0）：

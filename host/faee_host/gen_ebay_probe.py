@@ -9,6 +9,7 @@
   python gen_ebay_probe.py --vm-json ../../flutter-aot-inspector/profiles/ebay-arm64.vm.json \
       --src faee_host.c --out-dir /tmp/faee_ebay_build
 """
+from __future__ import annotations
 import argparse
 import json
 import os

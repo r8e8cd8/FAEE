@@ -17,6 +17,7 @@
 
 并发 8 路；实时打印进度。绝不猜值、不套用邻近版本。
 """
+from __future__ import annotations
 import argparse
 import base64
 import concurrent.futures

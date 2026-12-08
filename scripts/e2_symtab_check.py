@@ -6,6 +6,7 @@ FAEE P0 / E2-0 步骤 1 —— 官方 symbols.zip 中 Dart API 符号可用性�
   host/ref/libflutter_symbols.so      解压出的未剥离 libflutter.so
   extract/e2_step1_symtab.json       机器可读结果
 """
+from __future__ import annotations
 import sys, json, struct, zipfile, shutil
 from pathlib import Path
 

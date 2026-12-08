@@ -12,6 +12,7 @@ E3 相比 E2 新增调用：
 
 输出：extract/e3_symbol_audit.json
 """
+from __future__ import annotations
 import sys, json, struct
 from pathlib import Path
 

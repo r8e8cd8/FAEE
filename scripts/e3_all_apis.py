@@ -4,6 +4,7 @@
 用于确定 E3-5 元数据枚举 / E4 主动调用哪些 API 可用。
 输出：extract/e3_all_dart_apis.json + 控制台分类清单
 """
+from __future__ import annotations
 import sys, json, struct
 from pathlib import Path
 

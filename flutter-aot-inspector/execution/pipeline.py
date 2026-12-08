@@ -7,6 +7,7 @@
 - 阶段 04 真正查 Capability Registry + Profile，不硬编码能力判断。
 - 不改 agent、不碰对象内存、不改 faee_host.c。
 """
+from __future__ import annotations
 
 import json
 from pathlib import Path

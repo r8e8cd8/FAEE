@@ -22,6 +22,7 @@ stage 抓到的对象图,按真机地址写回 Unicorn,使 PP getter 返回的�
     py -3.12 unicorn_poc/e26_graph_replay.py analysis/billd/lib/arm64-v8a/libapp.so \
         --snap unicorn_poc/e26_out --out unicorn_poc/e26_out/e26_report.json
 """
+from __future__ import annotations
 import argparse
 import collections
 import datetime

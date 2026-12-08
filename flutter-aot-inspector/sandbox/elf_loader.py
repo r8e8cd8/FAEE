@@ -3,6 +3,7 @@
 与 unicorn_poc/e16_elf_loader.py 同源的最小子集；段间空隙不映射，越界访问会直接
 报 UNMAPPED，不会静默读到 0。
 """
+from __future__ import annotations
 
 import struct
 

@@ -1,4 +1,5 @@
 """四路基线回归：E6 / E8.1 / E9.1 / E11（flag 默认关闭）。"""
+from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import List

@@ -4,6 +4,7 @@
 只验证 ELF/PT_LOAD 映射与内存逐字节一致，不宣称函数执行或业务语义。
 设备离线，LocalSend 没有真机入口绑定，不猜函数入口。
 """
+from __future__ import annotations
 import argparse
 import hashlib
 import json

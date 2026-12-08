@@ -8,6 +8,7 @@ SDK 开源、任意 released 版本均可复算/建表。偏移按 SDK 版本唯
 用法：
     python scripts/dart_snapshot_version.py <libapp.so路径> [--table profiles/dart_thread_offsets.json]
 """
+from __future__ import annotations
 import argparse
 import json
 import re

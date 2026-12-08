@@ -1,4 +1,5 @@
 """统一结构化日志：时间戳 / 级别 / 组件 / 消息 / 结构化字段。"""
+from __future__ import annotations
 
 import json
 import sys

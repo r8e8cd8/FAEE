@@ -15,6 +15,7 @@ E24 的 ddg 是纯整数叶子函数,不依赖 PP/dispatch/对象图。main body
     py -3.12 unicorn_poc/e27_main_body_probe.py analysis/billd/lib/arm64-v8a/libapp.so \
         --snap unicorn_poc/e26_out --out unicorn_poc/e27_out/e27_report.json
 """
+from __future__ import annotations
 import argparse
 import datetime
 import json

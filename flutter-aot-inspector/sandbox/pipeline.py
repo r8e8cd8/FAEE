@@ -4,6 +4,7 @@
 passed 仅当全部 dump 都通过 decode 与重放两组比对。失败绝不输出"看似成功"的结果。
 不改 agent 基线、不碰对象内存、不伪造字段。
 """
+from __future__ import annotations
 
 import hashlib
 import json

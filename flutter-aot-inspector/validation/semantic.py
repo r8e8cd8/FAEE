@@ -2,6 +2,7 @@
 
 不是「指针不同就算通过」——必须逐字段与源码预期对应。
 """
+from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Dict

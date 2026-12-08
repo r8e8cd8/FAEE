@@ -1,3 +1,4 @@
+from __future__ import annotations
 # N6 跨版本复核：在剥离 SO 上重跑已验证的反推链，与 profile 真值逐项比对。
 # 用法: python -I verify_n6.py <剥离libflutter.so> <对应.vm.json>
 import sys, re, json, struct

@@ -2,6 +2,7 @@
 
 只读发现，不判断调用资格（那是 analysis 层的事）。
 """
+from __future__ import annotations
 
 import re
 from dataclasses import dataclass

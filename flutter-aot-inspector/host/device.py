@@ -1,4 +1,5 @@
 """adb 设备封装。只负责连接与命令下发，不知道任何 Dart/VM 概念。"""
+from __future__ import annotations
 
 import re
 import subprocess

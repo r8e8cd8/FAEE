@@ -38,6 +38,7 @@ ddg 的真实语义(由静态反汇编独立得出,并由真机 18 组输入验�
     py -3.12 unicorn_poc/e24_business_e2e.py analysis/billd/lib/arm64-v8a/libapp.so \
         --out unicorn_poc/e24_out
 """
+from __future__ import annotations
 import argparse
 import datetime
 import hashlib

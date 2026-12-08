@@ -12,6 +12,7 @@
   py -3.12 unicorn_poc/crypto_e2e.py
   py -3.12 unicorn_poc/crypto_e2e.py --native-only   # 只做真机侧(设备在线时)
 """
+from __future__ import annotations
 import argparse
 import json
 import os

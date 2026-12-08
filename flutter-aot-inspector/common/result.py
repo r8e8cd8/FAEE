@@ -1,4 +1,5 @@
 """统一结果模型：任何一步失败都能明确「谁失败、依据什么、在哪份日志」。"""
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any, Dict, List

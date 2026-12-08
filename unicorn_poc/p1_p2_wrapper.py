@@ -11,6 +11,7 @@ wrapper 只有 9 条指令，唯一 bl 到 body 0x7bf780。body 803 条指令、
 
 严格边界：这是包装层调用链验证，不是 main body 的业务语义执行。
 """
+from __future__ import annotations
 import argparse
 import hashlib
 import json

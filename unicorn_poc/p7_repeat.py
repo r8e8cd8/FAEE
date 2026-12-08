@@ -5,6 +5,7 @@
 dispatch 表项是验证桩 mov x0,#2; ret，因此只验证参数送达 + 对象查看器，
 不验证业务语义。
 """
+from __future__ import annotations
 import argparse
 import json
 import os

@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 # E12 实验：在 Dart_Initialize 前把 FLAG_interpret_irregexp 置 1
 # 依据: object.cc:27610  if (!FLAG_interpret_irregexp) { CreateSpecializedFunction... }

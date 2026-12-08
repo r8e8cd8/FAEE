@@ -15,6 +15,7 @@
 用法:
     py -3.12 unicorn_poc/e18e_final.py analysis/billd/lib/arm64-v8a/libapp.so --out unicorn_poc/e18e_out
 """
+from __future__ import annotations
 import argparse
 import collections
 import datetime

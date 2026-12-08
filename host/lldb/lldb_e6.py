@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 # LLDB Python 回调：e6 字典补洞后 Dart_Invoke 仍 NSME 的取证
 # 断点:

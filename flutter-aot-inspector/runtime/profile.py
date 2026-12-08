@@ -3,6 +3,7 @@
 关键约束：offsets 每项必须带 applies_to；跨二进制复用而未更新标注必须被拒绝。
 这是把 FLAG_interpret_irregexp 的 0xaf5170 从「硬编码」变成「环境能力描述」的核心。
 """
+from __future__ import annotations
 
 import json
 import os

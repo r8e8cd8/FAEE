@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """合并 E2-0 三步结果，生成最终机器可读报告 extract/e2_symbol_audit.json。"""
+from __future__ import annotations
 import json
 from pathlib import Path
 

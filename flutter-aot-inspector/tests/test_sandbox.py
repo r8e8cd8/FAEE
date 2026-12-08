@@ -3,6 +3,7 @@
 - 不依赖设备的用例随时可跑（fixtures 是 E21 真机 dump 的原始日志）。
 - 需要 unicorn 或本地 libapp.so 的用例在条件不满足时显式 skip，不伪装通过。
 """
+from __future__ import annotations
 
 import json
 import sys

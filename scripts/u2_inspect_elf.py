@@ -3,6 +3,7 @@
 输出 JSON 报告：ELF 头、Program Header LOAD 段、动态符号（导入/导出）、
 重定位计数、DT_NEEDED 依赖。只读，不修改任何文件。
 """
+from __future__ import annotations
 import json
 import sys
 
