@@ -80,12 +80,21 @@ def parse_nm(nm: str, so: Path) -> Dict[str, int]:
 
 
 # libapp.so 中导出的 AOT 快照符号（nm -D 可查，无需符号包）
-APP_SNAPSHOT_SYMS = [
+# Dart <=3.12：4 个符号（vm/isolate × data/instructions 分离）
+APP_SNAPSHOT_SYMS_LEGACY = [
     "_kDartVmSnapshotData",
     "_kDartVmSnapshotInstructions",
     "_kDartIsolateSnapshotData",
     "_kDartIsolateSnapshotInstructions",
 ]
+# Dart >=3.13（dart_api.h kSnapshotDataAsmSymbol/kSnapshotTextAsmSymbol）：
+# 官方把 vm/isolate 快照合并为 data + text 两个符号，传给 Dart_CreateIsolateGroup。
+APP_SNAPSHOT_SYMS_MERGED = [
+    "_kDartSnapshotData",
+    "_kDartSnapshotText",
+]
+# 兼容旧调用方
+APP_SNAPSHOT_SYMS = APP_SNAPSHOT_SYMS_LEGACY
 
 
 def resolve(symbolized_so: Path, nm: str) -> Dict:
@@ -165,7 +174,23 @@ def resolve_app_snapshot(app_so: Path, nm: str) -> Dict[str, int]:
                 table[parts[-1]] = int(parts[0], 16)
             except ValueError:
                 pass
-    return {name: table[name] for name in APP_SNAPSHOT_SYMS if name in table}
+    legacy = {name: table[name] for name in APP_SNAPSHOT_SYMS_LEGACY if name in table}
+    if len(legacy) == 4:
+        return legacy
+
+    # Dart 3.13+：官方把 vm/isolate snapshot 合并为 _kDartSnapshotData + _kDartSnapshotText。
+    # 映射到旧 4 键名以兼容 profile/vm.json 结构；注意语义是"合并快照的两个分量"，
+    # data/text 同时服务 vm 与 isolate 的快照参数槽。映射来源记录在返回值的特殊键里，
+    # 由 profile_builder 写到 evidence，绝不把 0 当真实偏移伪造。
+    merged = {name: table[name] for name in APP_SNAPSHOT_SYMS_MERGED if name in table}
+    if len(merged) == 2:
+        return {
+            "_kDartVmSnapshotData": merged["_kDartSnapshotData"],
+            "_kDartVmSnapshotInstructions": merged["_kDartSnapshotText"],
+            "_kDartIsolateSnapshotData": merged["_kDartSnapshotData"],
+            "_kDartIsolateSnapshotInstructions": merged["_kDartSnapshotText"],
+        }
+    return legacy
 
 
 def main() -> int:

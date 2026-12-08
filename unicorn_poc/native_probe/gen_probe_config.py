@@ -60,13 +60,18 @@ def parse_nm(path):
 
 
 def parse_dyn(path):
-    """解析 llvm-readelf --dyn-syms -W：地址/大小在符号名之前。"""
+    """解析 llvm-readelf --dyn-syms -W：地址/大小在符号名之前。
+
+    Dart 3.13+ 的 libapp.so 导出 _kDartSnapshotData/_kDartSnapshotText 两个合并符号，
+    一并识别，再由 normalize_app_snapshot 映射回 legacy 4 键。
+    """
+    known = set(APP_SYMS) | {"_kDartSnapshotData", "_kDartSnapshotText"}
     out = {}
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             p = line.split()
             for i, tok in enumerate(p):
-                if tok in APP_SYMS and i >= 2:
+                if tok in known and i >= 2:
                     out[tok] = (int(p[1], 16), int(p[2], 16))
     return out
 
@@ -116,6 +121,27 @@ def optional(syms, name, default=0):
     这类差异不应让整个 profile 生成失败；消费方按 0 跳过即可。
     """
     return syms.get(name, default)
+
+
+def normalize_app_snapshot(app):
+    """Dart 3.13+ 把 libapp.so 的 4 个 AOT 快照符号合并为 2 个：
+    _kDartSnapshotData + _kDartSnapshotText（dart_api.h kSnapshot*AsmSymbol）。
+    这里映射回 legacy 4 键，供 vm.json / faee_host.c 结构保持不变。
+    parse_dyn 值为 (vaddr, size)；映射时 data/text 的 size 同理复用。
+    不伪造：只有两个新符号都存在才映射，否则原样返回让 need() 如实报错。
+    """
+    if all(n in app for n in APP_SYMS):
+        return app
+    if "_kDartSnapshotData" in app and "_kDartSnapshotText" in app:
+        out = dict(app)
+        data = app["_kDartSnapshotData"]
+        text = app["_kDartSnapshotText"]
+        out["_kDartVmSnapshotData"] = data
+        out["_kDartVmSnapshotInstructions"] = text
+        out["_kDartIsolateSnapshotData"] = data
+        out["_kDartIsolateSnapshotInstructions"] = text
+        return out
+    return app
 
 
 # Dart_InitializeParams 的 ABI 版本由 dart_api.h 的
@@ -524,7 +550,7 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
             "必须提供 target_libflutter（APK 内原始 libflutter.so）做同构建校验；"
             "不校验就无法保证符号偏移适用于被加载的 SO")
     syms = parse_nm(nm)
-    app = parse_dyn(dyn)
+    app = normalize_app_snapshot(parse_dyn(dyn))
     rw1, rw2 = rw_loads(libflutter)
     init_version, version_source = resolve_params_version(
         dart_version, tag, initialize_params_version, engine_revision)
@@ -586,7 +612,7 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
             "null_": hx(optional(syms, "dart::Object::null_")),
         },
         "support_offsets": {
-            "vm_isolate_": hx(need(syms, "dart::Dart::vm_isolate_")),
+            "vm_isolate_": hx(optional(syms, "dart::Dart::vm_isolate_")),
             "reverse_pc_lookup": hx(rev_pc),
             "emutls_wrapper": hx(need(syms, "__emutls_v._ZN4dart8OSThread18current_vm_thread_E")),
             "emutls_get_address": hx(need(syms, "__emutls_get_address")),
@@ -606,7 +632,7 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
 
 def emit_branch(tag, nm, dyn, libflutter, legacy=False):
     syms = parse_nm(nm)
-    app = parse_dyn(dyn)
+    app = normalize_app_snapshot(parse_dyn(dyn))
     rw1, rw2 = rw_loads(libflutter)
     L = []
     a = L.append
@@ -626,7 +652,7 @@ def emit_branch(tag, nm, dyn, libflutter, legacy=False):
         "FLAG_PRECOMPILED_MODE_ADDR": need(syms, "dart::FLAG_precompiled_mode"),
         "FLAG_INTERPRET_IRREGEXP_ADDR": need(syms, "dart::FLAG_interpret_irregexp"),
         "NULL_SENTINEL": need(syms, "dart::Object::null_"),
-        "VM_ISOLATE_ADDR": need(syms, "dart::Dart::vm_isolate_"),
+        "VM_ISOLATE_ADDR": optional(syms, "dart::Dart::vm_isolate_"),
         "REVERSE_PC_ADDR": next(v for k, v in syms.items()
                                if k.startswith("dart::ReversePc::Lookup(")),
         "EMUTLS_WRAPPER_ADDR": need(

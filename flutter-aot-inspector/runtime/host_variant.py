@@ -89,10 +89,12 @@ def _hex(v: int) -> str:
 REQUIRED_KEYS = (
     ["vm_" + n for n in VM_ORDER]
     + APP_ORDER
-    + ["flags_initialized", "flag_precompiled_mode", "vm_isolate"]
+    + ["flags_initialized", "flag_precompiled_mode"]
 )
 # 可选偏移：缺失时能力降级，不影响 host 主体生成
-OPTIONAL_KEYS = ["flag_interpret_irregexp", "null_sentinel"]
+# vm_isolate：Dart 3.13 移除静态 dart::Dart::vm_isolate_（改为 IsolateGroup 管理），
+# 与 null_sentinel 同类降级；执行侧关卡 A 只调 Dart_Initialize，不依赖该字段。
+OPTIONAL_KEYS = ["flag_interpret_irregexp", "null_sentinel", "vm_isolate"]
 
 
 def _binary_hints(profile) -> List[str]:

@@ -33,12 +33,19 @@ public final class DartVmRuntime implements AutoCloseable {
 
     /** 版本来自 profile 的 initialize_params_version（dart_api.h 宏随 Dart 版本变）。 */
 
-    /** Dart_InitializeParams 结构布局（64 位）：共 0x90 字节。 */
+    /** Dart_InitializeParams 结构布局（64 位）v8/v9/v10：共 0x90 字节，带 vm_snapshot 两字段。 */
     private static final int OFF_VERSION = 0x00;              // int32
     private static final int OFF_VM_SNAPSHOT_DATA = 0x08;     // ptr
     private static final int OFF_VM_SNAPSHOT_INSTR = 0x10;    // ptr
     private static final int OFF_ENTROPY_SOURCE = 0x70;       // fn ptr
     private static final int SIZEOF_PARAMS = 0x90;
+    /** Dart 3.13+ (v11) 结构：vm_snapshot 两字段被移除，其余字段前移 16 字节。
+     *  version=0x00, create_group=0x08, initialize_isolate=0x10, ... entropy=0x60,
+     *  get_service_assets=0x68, start_kernel_isolate=0x70(bool), code_observer=0x78, size=0x80。 */
+    private static final int V11_OFF_ENTROPY_SOURCE = 0x60;
+    private static final int V11_SIZEOF_PARAMS = 0x80;
+    /** 该版本起 params 不再接收 vm_snapshot_data/instructions（Dart 官方 dart_api.h 确认）。 */
+    private static final int PARAMS_V11 = 11;
     private static final int PARAMS_BUF_SIZE = 0x200;
 
     private final FaeeEmulator faee;
@@ -350,17 +357,27 @@ public final class DartVmRuntime implements AutoCloseable {
             faee.backend().mem_write(stub, entropyStub);
             ledger.symbolStub("entropy_source", "mov w0,#1; ret @0x" + Long.toHexString(stub));
 
-            // 清零 params 区；版本按 profile 的 Dart 版本写入（3.6.2=8 / 3.11.5=9）
+            // 清零 params 区；版本按 profile 的 Dart 版本写入（3.6.2=8 / 3.11.5=9 / 3.12=10 / 3.13=11）
             int paramsVersion = offsets.initializeParamsVersion();
-            faee.backend().mem_write(params, new byte[SIZEOF_PARAMS]);
+            boolean v11 = paramsVersion >= PARAMS_V11;
+            int paramsSize = v11 ? V11_SIZEOF_PARAMS : SIZEOF_PARAMS;
+            faee.backend().mem_write(params, new byte[paramsSize]);
             writeLong(params + OFF_VERSION, paramsVersion & 0xffffffffL);
-            writeLong(params + OFF_VM_SNAPSHOT_DATA, appBase() + offsets.snapshot("_kDartVmSnapshotData"));
-            writeLong(params + OFF_VM_SNAPSHOT_INSTR, appBase() + offsets.snapshot("_kDartVmSnapshotInstructions"));
-            writeLong(params + OFF_ENTROPY_SOURCE, stub);
-            step("params @0x%x version=%d vmData=0x%x vmInstr=0x%x entropy=0x%x",
-                    params, paramsVersion,
-                    appBase() + offsets.snapshot("_kDartVmSnapshotData"),
-                    appBase() + offsets.snapshot("_kDartVmSnapshotInstructions"), stub);
+            if (v11) {
+                // Dart 3.13+ (v11)：vm_snapshot_data/instructions 字段已移除，回调字段前移 16 字节。
+                // 只写 version + entropy；create_group 等保持 NULL（关卡 A 只初始化 VM，不建 isolate）。
+                writeLong(params + V11_OFF_ENTROPY_SOURCE, stub);
+                step("params @0x%x version=%d (v11 新布局, 无 snapshot 字段) entropy=0x%x",
+                        params, paramsVersion, stub);
+            } else {
+                writeLong(params + OFF_VM_SNAPSHOT_DATA, appBase() + offsets.snapshot("_kDartVmSnapshotData"));
+                writeLong(params + OFF_VM_SNAPSHOT_INSTR, appBase() + offsets.snapshot("_kDartVmSnapshotInstructions"));
+                writeLong(params + OFF_ENTROPY_SOURCE, stub);
+                step("params @0x%x version=%d vmData=0x%x vmInstr=0x%x entropy=0x%x",
+                        params, paramsVersion,
+                        appBase() + offsets.snapshot("_kDartVmSnapshotData"),
+                        appBase() + offsets.snapshot("_kDartVmSnapshotInstructions"), stub);
+            }
 
             // 调用 Dart_Initialize：x0 = params 指针
             long fn = flutterBase() + offsets.api("Dart_Initialize");
