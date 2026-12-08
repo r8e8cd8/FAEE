@@ -216,10 +216,16 @@ public final class DartVmRuntime implements AutoCloseable {
             long reserve = (lm == null) ? 0 : lm.lastAddr();
             if (reserve == 0) {
                 throw new IllegalStateException(
-                        "heapBase: 8GiB compressed-heap reserve 未发生，lastAddr=0，无法取基址");
+                        "heapBase: compressed-heap reserve 未发生，lastAddr=0，无法取基址");
             }
-            cachedHeapBase = reserve & 0xFFFFFFFF00000000L;
-            heapBaseSource = "8GiB reserve lastAddr=0x" + Long.toHexString(reserve);
+            // 3.12+ guard+heap 布局：真 heap 在 reserve+32GiB，不能再用 reserve 起点当 heapBase，
+            // 否则所有 compressed pointer 解引用都会偏 32GiB（对象头全读成 0）。
+            long heap = (lm != null && lm.lastHeapBase() != 0)
+                    ? lm.lastHeapBase() : reserve;
+            cachedHeapBase = heap & 0xFFFFFFFF00000000L;
+            heapBaseSource = (lm != null && lm.isDart3Layout() ? "72GiB reserve(+32G guard) " : "8GiB reserve ")
+                    + "lastAddr=0x" + Long.toHexString(reserve)
+                    + " heapBase=0x" + Long.toHexString(cachedHeapBase);
             // 若旧 profile 仍带哨兵，做一次只读交叉校验；不一致要报出来，不静默。
             if (offsets.hasSentinel("null_")) {
                 long nullPtr = readU64(flutterBase() + offsets.sentinel("null_"));
@@ -248,9 +254,10 @@ public final class DartVmRuntime implements AutoCloseable {
         long fromSentinel = nullPtr & 0xFFFFFFFF00000000L;
         com.faee.unidbg.emulator.LargeMmapSyscallHandler lm = faee.largeMmapHandler();
         long reserve = (lm == null) ? 0 : lm.lastAddr();
-        long fromReserve = reserve & 0xFFFFFFFF00000000L;
-        step("heapBase 等价性: null_哨兵 0x%x -> 0x%x；reserve 0x%x -> 0x%x",
-                nullPtr, fromSentinel, reserve, fromReserve);
+        long heap = (lm != null && lm.lastHeapBase() != 0) ? lm.lastHeapBase() : reserve;
+        long fromReserve = heap & 0xFFFFFFFF00000000L;
+        step("heapBase 等价性: null_哨兵 0x%x -> 0x%x；reserve 0x%x heap 0x%x -> 0x%x",
+                nullPtr, fromSentinel, reserve, heap, fromReserve);
         return String.format("sentinel=0x%x reserve=0x%x equal=%b nullPtr=0x%x lastAddr=0x%x",
                 fromSentinel, fromReserve,
                 reserve != 0 && fromSentinel == fromReserve, nullPtr, reserve);

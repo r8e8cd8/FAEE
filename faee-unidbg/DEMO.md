@@ -126,7 +126,11 @@ try (FaeeEmulator faee = new FaeeEmulator("com.my.app", true)) {
 1. **函数级受 App 快照限制**：被 tree-shake 掉的函数找不到 Closure，`invokeClosureWithArgs` 会如实失败。
 2. **调试需要入口地址**：entry/inner vaddr 来自静态分析或真机快照，不是给个函数名就自动定位。
 3. **返回值尚未完全对象化**：`raw=[null]` 表示原始对象槽没还原，能拿到的是 `toString` 与参数敏感性。
-4. **3.12+ 仍卡关卡 A**：72GB compressed heap reserve mmap 未适配。
+4. **3.12+/3.13+ 关卡 A 已适配**：Dart 3.12 起 compressed heap reserve 从 8GiB 涨到 72GiB
+   （guard 32G + heap 4G + guard 32G）。框架用"虚拟预留"策略：向 Dart 返回 4GiB 对齐的
+   reserve 基址，后端只实映射 [base+32G, +4G) 的真实 heap 段（guard 区从不 touch）。
+   实测 BiliTune 3.12.2 / olib 3.12.0 关卡 A 真实通过（passed=true blocker=NONE）。
+   注意这仍是补环境，结果不标 clean；函数级调用仍受 App 快照 Closure 限制。
 
 ## 6. one_click.py 的定位（保留，但只是上游）
 

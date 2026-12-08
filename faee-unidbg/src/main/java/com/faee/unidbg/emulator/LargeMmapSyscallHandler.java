@@ -17,9 +17,14 @@ import com.github.unidbg.memory.SvcMemory;
  * size 为 64 位）直接完成映射，并把返回地址写回 x0，然后返回 true 消费该 syscall，
  * 使默认 mmap handler 的 int 截断路径不再执行。
  *
+ * Dart 3.12+ 适配：Reserve 从 8GiB 涨到 72GiB（guard 32G + heap 4G + guard 32G）。
+ * Unicorn 后端单次映射上限约 16-24GiB，物理映射 72GiB 不可能；但 guard 区永远不被 touch，
+ * 只映射 [base+32GiB, +4GiB) 真 heap 段，向 Dart 写回 base 作为 reserve 起点。
+ * 这是"虚拟预留"：Dart 拿到完整 68GiB 逻辑区间，后端只提交真正在用的 4GiB。
+ *
  * 纪律：
  *  - 只在 nr==222(ARM64 mmap) 且 64 位 length >= 4GiB 时拦截；其他 syscall 一律 false 原样转发。
- *  - 前端语义保持一致：addr=0 时由后端选择基址（mem_map 用 Unidbg 的 MMAP 基址策略）。
+ *  - 前端语义保持一致：addr=0 时选 4GiB 对齐的低地址 base（compressed pointer 解码约束）。
  *  - 这属于"补环境"：即使关卡 A 通过，EnvLedger 必须记账，结果不标 clean。
  */
 public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
@@ -34,6 +39,19 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
     /** 超过此长度才拦截（4GiB）。Unidbg int length 表达不了。 */
     private static final long THRESHOLD = 0x1_0000_0000L;
 
+    /**
+     * Dart 3.12+ compressed heap 布局（virtual_memory_compressed.h，3.12.2/3.13.3 一致）：
+     *   kGuardRegionSize=32GiB, kCompressedHeapSize=4GiB, kCompressedHeapAlignment=4GiB
+     *   Reserve(size=32*2+4=68GiB, align=4GiB) → mmap(len=68+4-4K=72GiB-4K=0x11fffff000)
+     *   heap 真正起点 = aligned_base + 32GiB，只有 4GiB；前后 32GiB 是 PROT_NONE guard。
+     * Unicorn 后端单次映射上限约 16-24GiB，物理映射 72GiB 不可能；
+     * 但 guard 区永远不被 touch，只需实映射 [base+32GiB, base+32GiB+4GiB) 这段真 heap。
+     */
+    private static final long DART3_GUARD = 0x8_0000_0000L;  // 32GiB
+    private static final long DART3_HEAP = 0x1_0000_0000L;   // 4GiB
+    /** 判定为大 guard+heap 布局的阈值：>=68GiB（旧版 8GiB 走原路径）。 */
+    private static final long DART3_RESERVE_MIN = 0x11_0000_0000L; // 68GiB
+
     private long intercepted = 0;
     private long munmapIntercepted = 0;
     private long fixedRemapIntercepted = 0;
@@ -46,6 +64,12 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
     private long lastAddr = 0;
     private long lastLength = 0;
     private long lastProt = 0;
+    /** Dart 3.12+ 真 heap 起点 = lastAddr + 32GiB；旧版 = lastAddr（见 dart3Layout）。 */
+    private long lastHeapBase = 0;
+    /** 本次大 mmap 是否采用 Dart 3.12+ guard+heap 虚拟预留布局。 */
+    private boolean dart3Layout = false;
+    /** 实映射的 heap 段长度（旧版=整个 reserve，3.12+=4GiB）。 */
+    private long lastMappedLength = 0;
     private String lastError = null;
     private String lastMunmapError = null;
 
@@ -95,14 +119,25 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
         // 0x80000000/0x200000000 失败，0x100000000(4GB) 成功 —— 选它。
         long base = addr == 0 ? 0x0000_0001_0000_0000L : (addr & ~((long) page - 1));
 
+        // 是否 Dart 3.12+ 的 72GiB guard+heap 布局。
+        dart3Layout = length >= DART3_RESERVE_MIN;
+        // 真正要实映射的区间：3.12+ 是 [base+32GiB, +4GiB)，旧版是 [base, aligned)。
+        long mapAddr = dart3Layout ? base + DART3_GUARD : base;
+        long mapLen = dart3Layout ? DART3_HEAP : aligned;
+
         try {
             // 后端原生 64 位 size；Unidbg 的 int-length mmap2 被完全绕过。
-            backend.mem_map(base, aligned, (int) prot);
+            // 3.12+ 只映射真 heap 4GiB，guard 区是地址占位、Dart 从不 touch，无需后端映射。
+            backend.mem_map(mapAddr, mapLen, (int) prot);
             // 关键修正：Unicorn ARM64 的 X0 寄存器 ID 是 199（UC_ARM64_REG_X0），
             // 0 是 UC_ARM64_REG_INVALID。写 0 不会改 X0，Dart 会继续把 mmap 入参 addr=0
             // 当作返回地址，GenericMapAligned 因此算出 aligned_base=0 并 FATAL。
+            // 写回 base（不是 mapAddr）：Dart GenericMapAligned 拿到 reserve 起点，
+            // 自己加 kGuardRegionSize 得到 heap 起点，与真实映射一致。
             Arm64Regs.writeX(backend, 0, base);
             lastAddr = base;
+            lastHeapBase = mapAddr;
+            lastMappedLength = mapLen;
             lastError = null;
             return true; // 消费：hook 直接 return，不再进 mmap2 截断路径
         } catch (Throwable t) {
@@ -123,15 +158,17 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
      */
     private boolean handleFixedRemap(Emulator<?> emulator, Backend backend,
                                      long addr, long length, long prot, long flags) {
-        if ((flags & MAP_FIXED) == 0 || lastAddr == 0 || length <= 0) {
+        if ((flags & MAP_FIXED) == 0 || lastHeapBase == 0 || length <= 0) {
             return false;
         }
-        if (addr < lastAddr || addr >= lastAddr + lastLength) {
+        // 范围判断用实映射段（3.12+ 是 [base+32GiB, +4GiB)，旧版是整个 reserve）。
+        long mappedEnd = lastHeapBase + lastMappedLength;
+        if (addr < lastHeapBase || addr >= mappedEnd) {
             return false;
         }
         long page = emulator.getPageAlign();
         long aligned = (length + page - 1) & ~((long) page - 1);
-        if (addr + aligned > lastAddr + lastLength) {
+        if (addr + aligned > mappedEnd) {
             return false;
         }
         fixedRemapIntercepted++;
@@ -209,7 +246,8 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
         } catch (Throwable t) {
             // Linux munmap 对未映射区间返回 0（不是错误）；这里未命中我们映射的区属此情况。
             // 仅在地址落在我们建立的 large-mmap 区内时才记为真实失败。
-            boolean inOurRegion = addr >= lastAddr && addr < lastAddr + lastLength;
+            boolean inOurRegion = lastHeapBase != 0
+                    && addr >= lastHeapBase && addr < lastHeapBase + lastMappedLength;
             lastMunmapError = "munmap mem_unmap: " + t.getClass().getSimpleName() + ": " + t.getMessage();
             Arm64Regs.writeX(backend, 0, inOurRegion ? -1L : 0L);
             return true;
@@ -263,6 +301,21 @@ public final class LargeMmapSyscallHandler extends ARM64SyscallHandler {
 
     public long lastLength() {
         return lastLength;
+    }
+
+    /** Dart 3.12+ guard+heap 布局时为 true（reserve 72GiB，真 heap 4GiB 在 +32GiB）。 */
+    public boolean isDart3Layout() {
+        return dart3Layout;
+    }
+
+    /** 真 heap 起点：旧版 = lastAddr，3.12+ = lastAddr + 32GiB。供 compressed pointer 解码。 */
+    public long lastHeapBase() {
+        return lastHeapBase;
+    }
+
+    /** 实映射长度：旧版 = reserve 全长，3.12+ = 4GiB。 */
+    public long lastMappedLength() {
+        return lastMappedLength;
     }
 
     public long lastProt() {
