@@ -101,6 +101,24 @@ public class U11GenericInvokeTest {
                 attempts.append("_newEmpty 抛异常: ").append(t).append('\n');
             }
 
+            // 4) 3.13+ 顶层带参路径：合并快照下堆里没有可扫 Closure，但 Dart_Invoke
+            //    按 library::function 仍能调到真实顶层函数。identityHashCode(Object?)
+            //    需要 1 个参数，走的完全是真实 Dart API。
+            if (off.initializeParamsVersion() >= 11) {
+                try {
+                    DartVmRuntime.InvokeResult a = rt.invokeTopLevelWithArgs("dart:core", "identityHashCode", 3);
+                    DartVmRuntime.InvokeResult b = rt.invokeTopLevelWithArgs("dart:core", "identityHashCode", 7);
+                    attempts.append(String.format("topLevel identityHashCode(3)=%s topLevel identityHashCode(7)=%s%n", a, b));
+                    if (a.error == null && b.error == null && a.toString != null && b.toString != null) {
+                        System.out.printf("[u11-invoke-%s] INVOKE-PASS via topLevel (params v%d, 参数敏感=%s)%n",
+                                NAME, off.initializeParamsVersion(), !a.toString.equals(b.toString));
+                        return;
+                    }
+                } catch (Throwable t) {
+                    attempts.append("topLevel 抛异常: ").append(t).append('\n');
+                }
+            }
+
             System.out.printf("[u11-invoke-%s] 堆扫描诊断:%n", NAME);
             for (String s : rt.steps()) {
                 if (s.contains("Closure") || s.contains("candidates") || s.contains("扫描")) {

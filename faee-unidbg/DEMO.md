@@ -114,8 +114,17 @@ try (FaeeEmulator faee = new FaeeEmulator("com.my.app", true)) {
 
 | API | 用途 | 前提 |
 |---|---|---|
-| `invokeClosureWithArgs(nameSubstr, args...)` | 按名字子串找堆内 Closure，带参调用 | 函数必须在快照里保留为 Closure，未被 tree-shake |
+| `invokeClosureWithArgs(nameSubstr, args...)` | 按名字子串找堆内 Closure，带参调用 | 函数必须在快照里保留为 Closure，未被 tree-shake（≤3.12） |
 | `invokeTopLevel(libraryUrl, functionName)` | 官方 `Dart_Invoke` 路径调顶层函数 | 顶层函数未被 tree-shake，需要库 URL |
+| `invokeTopLevelWithArgs(libraryUrl, functionName, args...)` | 顶层函数带参调用（3.13+ 推荐） | 顶层函数未被 tree-shake；参数支持 Number/String |
+
+**3.13+ 请用顶层带参路径**：Dart 3.13 的合并快照下堆里不再保留可扫描的业务 Closure
+（`invokeClosureWithArgs` 会报"找不到 Closure"），但 `Dart_Invoke` 仍能按
+`library::function` 调到真实顶层函数。例：
+```java
+DartVmRuntime.InvokeResult r = rt.invokeTopLevelWithArgs("dart:core", "identityHashCode", 3);
+// r.toString = "34803"，r.error = null —— 实测 Nexus 3.13.3 / Veto 3.13.2
+```
 
 调试 API：`new FaeeDebugger(backend, breakpointManager, annotator)`，
 支持 `run` / `resume` / `stepInto` / `stepOver` / `runUntil` / `runUntilReturn`，
@@ -134,8 +143,11 @@ try (FaeeEmulator faee = new FaeeEmulator("com.my.app", true)) {
      `_kDartSnapshotData`/`_kDartSnapshotText`；`Dart_InitializeParams` v11 移除 vm_snapshot 字段、
      回调前移 16 字节。框架按 params 版本选布局，profile 层自动映射合并符号。
      实测 Nexus 3.13.3 / Veto Messenger 3.13.2 完整 one_click 通过。
-   注意这仍是补环境，结果不标 clean；函数级调用仍受 App 快照 Closure 限制
-   （3.13 堆扫描可见 ~694 个 Closure candidates，但 App tree-shake 后未必保留目标函数）。
+   - 3.13 函数级已补全：合并快照下堆扫描拿到的是误判 candidate（压缩指针高位巧合命中
+     cid=57），`invokeClosureWithArgs` 不可用；改用 `invokeTopLevelWithArgs` 走
+     `Dart_Invoke(lib, fn, argc, argv)` 真实带参调用。实测 `dart:core::identityHashCode`
+     3→34803 / 7→81207（参数敏感，与 ≤3.12 一致），Nexus 3.13.3 / Veto 3.13.2 均 PASS。
+   注意这仍是补环境，结果不标 clean；无论哪条路径，被 tree-shake 掉的函数都找不到。
 
 ## 6. one_click.py 的定位（保留，但只是上游）
 

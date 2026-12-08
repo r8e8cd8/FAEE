@@ -1086,6 +1086,19 @@ public final class DartVmRuntime implements AutoCloseable {
      * 返回对象的 cid 从 handle 槽的真实 tagged pointer 解码。
      */
     public InvokeResult invokeTopLevel(String libraryUrl, String functionName) {
+        return invokeTopLevelWithArgs(libraryUrl, functionName);
+    }
+
+    /**
+     * 带参数的顶层调用：Dart_LookupLibrary → Dart_NewStringFromCString →
+     * Dart_Invoke(lib, fn, argc, argv) → Dart_ToString。
+     *
+     * 3.13+ 的 AOT 快照改为合并格式，堆里不再保留可扫描的业务 Closure；
+     * 但 Dart_Invoke 仍能按 library::function 找到真实顶层函数并带参调用。
+     * 这是 3.13+ 走顶层路径（而非堆 Closure 扫描）的函数级能力补全。
+     * 参数只支持 Number / String；构造与返回值全部来自真实 Dart API，不伪造。
+     */
+    public InvokeResult invokeTopLevelWithArgs(String libraryUrl, String functionName, Object... args) {
         InvokeResult res = new InvokeResult();
         res.libraryUrl = libraryUrl;
         res.functionName = functionName;
@@ -1123,8 +1136,34 @@ public final class DartVmRuntime implements AutoCloseable {
                     res.error = "NewStringFromCString 返回值不是 String";
                     return res;
                 }
-                step("Dart_Invoke %s::%s lib=0x%x fn=0x%x", libraryUrl, functionName, lib, fn);
-                long result = handleApi("Dart_Invoke", lib, fn, 0, 0L);
+                // 构造参数 handle 数组（与 invokeClosureWithArgs 同语义，真实 Dart API）
+                long argArray = 0;
+                if (args.length > 0) {
+                    argArray = ensureScratch() + 0xD00;
+                    for (int i = 0; i < args.length; i++) {
+                        Object a = args[i];
+                        long h;
+                        if (a instanceof Number) {
+                            h = handleApi("Dart_NewInteger", ((Number) a).longValue());
+                        } else if (a instanceof String) {
+                            h = handleApi("Dart_NewStringFromCString", cstr((String) a));
+                        } else {
+                            res.error = "不支持的参数类型 #" + i + ": "
+                                    + (a == null ? "null" : a.getClass().getName());
+                            return res;
+                        }
+                        if (isError(h)) {
+                            res.error = "构造参数 #" + i + " 失败: " + errorText(h);
+                            return res;
+                        }
+                        writeLong(argArray + 8L * i, h);
+                    }
+                }
+                step("Dart_Invoke %s::%s lib=0x%x fn=0x%x argc=%d",
+                        libraryUrl, functionName, lib, fn, args.length);
+                long result = args.length > 0
+                        ? handleApi("Dart_Invoke", lib, fn, (long) args.length, argArray)
+                        : handleApi("Dart_Invoke", lib, fn, 0, 0L);
                 res.returned = true;
                 res.handle = result;
                 if (isError(result)) {
