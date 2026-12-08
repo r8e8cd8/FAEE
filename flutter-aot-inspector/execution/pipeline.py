@@ -277,7 +277,7 @@ class ExecutionPipeline:
             steps["validate"] = ExecutionResult.skipped(
                 "validate", "未请求语义验证（--validate 未指定）")
         elif prev.ok:
-            entry = args[0].removeprefix("s:") if args and args[0].startswith("s:") else ""
+            entry = args[0][2:] if args and args[0].startswith("s:") else ""
             steps["validate"] = self.stage_validate(prev.data["fields"], entry)
         else:
             steps["validate"] = self._skipped("validate", prev)
