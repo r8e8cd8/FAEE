@@ -41,19 +41,26 @@ mvn -q test -Dtest=U11ArgInvokeTest
 ```bash
 mvn -q compile exec:java \
   -Dexec.mainClass=com.faee.unidbg.FaeeDemo \
-  -Dexec.args="<vm.json> <libflutter.so> <libapp.so> <函数名> [参数...]"
+  -Dexec.args="<vm.json> <libflutter.so> <libapp.so> [库::]函数名 [参数...]"
 ```
 
 示例：
 
 ```bash
+# 不写库前缀默认 dart:core；按 params 版本自动选路径（v11+ 顶层 Dart_Invoke，≤v10 堆 Closure）
 mvn -q compile exec:java \
   -Dexec.mainClass=com.faee.unidbg.FaeeDemo \
   -Dexec.args="profiles/myapp.vm.json libflutter.so libapp.so identityHashCode 3"
+
+# 显式库前缀（顶层函数在其他库时用）
+mvn -q compile exec:java \
+  -Dexec.mainClass=com.faee.unidbg.FaeeDemo \
+  -Dexec.args="profiles/myapp.vm.json libflutter.so libapp.so dart:math::max 3 7"
 ```
 
 参数解析：纯整数按 `Dart_NewInteger` 传，其余按 `Dart_NewStringFromCString` 传。
-输出 `INVOKE-PASS` 才是真成功；找不到 Closure 会原样打印错误并非零退出。
+输出 `INVOKE-PASS` 才是真成功；调用失败会原样打印错误并非零退出。
+3.13+ 样本（如 Veto/Nexus）实测 `identityHashCode 3 -> 34803`、`7 -> 81207`。
 
 ### 3.2 DebugDemo —— 断点 / 单步 / 内存
 
