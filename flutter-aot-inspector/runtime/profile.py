@@ -117,9 +117,21 @@ class ProfileLoader:
 
     def list_profiles(self) -> List[str]:
         # .vm.json 是给 Java 侧 VmOffsets 用的 U11 配置，不是 runtime profile；
-        # 不能让自检把它当成 profile 枚举，否则会因缺 app/offsets 块误报失败。
-        return sorted(p.stem for p in self.profiles_dir.glob("*.json")
-                      if not p.name.endswith(".vm.json"))
+        # dart_thread_offsets.json 等也是配置文件，不是 runtime profile。
+        # 只枚举真正带 profile_id 和 offsets 块的 JSON，避免自检误报。
+        ids: List[str] = []
+        for path in self.profiles_dir.glob("*.json"):
+            if path.name.endswith(".vm.json"):
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                # 损坏的 JSON 不静默吞掉：交给 load() 在自检里报错。
+                ids.append(path.stem)
+                continue
+            if isinstance(data, dict) and "profile_id" in data and isinstance(data.get("offsets"), dict):
+                ids.append(path.stem)
+        return sorted(ids)
 
     def load(self, profile_id: str) -> RuntimeProfile:
         path = self.profiles_dir / f"{profile_id}.json"
