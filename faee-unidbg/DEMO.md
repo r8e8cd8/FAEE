@@ -75,7 +75,24 @@ mvn -q compile exec:java \
 
 ## 4. 写自己的 Java 类
 
-核心就四步，和 unidbg 的 `new AndroidEmulatorBuilder()` → `loadLibrary()` → `findSymbol()` → `call` 对位：
+### 放哪个目录（Maven 标准结构，不用改 pom）
+
+| 目的 | 目录 | `package` 声明 | 怎么跑 |
+|---|---|---|---|
+| 一次性试验 / 示例（unidbg 官方示例就是这种） | `faee-unidbg/src/test/java/com/faee/unidbg/test/` | `com.faee.unidbg.test` | `mvn -q test -Dtest=你的类名` |
+| 长期复用的调用类 / 工具 | `faee-unidbg/src/main/java/com/faee/unidbg/` | `com.faee.unidbg` | 和 `FaeeDemo.java` 并列，`mvn compile exec:java -Dexec.mainClass=...` |
+
+文件命名 = 类名 + `.java`，路径层级必须和 `package` 一致。`pom.xml` 不需要改，Maven 会自动编译这两个目录。
+
+两个现成模板就在这两个位置，照着改最快：
+- `src/test/java/com/faee/unidbg/test/U11ArgInvokeTest.java`（按名传参 + 真机 truth 比对）
+- `src/main/java/com/faee/unidbg/FaeeDemo.java`（带 `main`，命令行传函数名和参数）
+
+注意：不要写到 `releases/FAEE-v0.1.0-test/` 那个解压目录里——那是交付快照，改了不会进源码，下次解压就没了。要长期用就在 `C:\Users\yfh\Desktop\FAEE_P0\faee-unidbg\` 这个仓库里写。
+
+### 核心四步
+
+和 unidbg 的 `new AndroidEmulatorBuilder()` → `loadLibrary()` → `findSymbol()` → `call` 对位：
 
 ```java
 VmOffsets off = VmOffsets.load(Paths.get("myapp.vm.json"));
