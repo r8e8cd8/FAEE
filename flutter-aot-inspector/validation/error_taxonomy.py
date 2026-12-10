@@ -33,6 +33,10 @@ ERROR_CLASSES: Dict[str, Dict[str, str]] = {
         "category": "discovery", "severity": "failed",
         "remediation": "目标 Closure 未在堆中存活（顶层函数未被 tear-off）；换一个堆中存活的目标，或接受此 App 不可调用。",
     },
+    "INSTANCE_METHOD_NEEDS_RECEIVER": {
+        "category": "discovery", "severity": "blocked",
+        "remediation": "快照标识符中存在该名字，但堆中没有可调用 Closure：这是类实例方法，Dart_InvokeClosure 通道需要 receiver 与对象参数；改用地址级 receiver 通道，不伪造对象。",
+    },
     # Signature（阶段 03）
     "SIGNATURE_INCOMPLETE": {
         "category": "signature", "severity": "failed",

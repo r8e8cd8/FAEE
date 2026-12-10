@@ -30,10 +30,29 @@ VM_SYMS = [
     "Dart_InvokeClosure", "Dart_NewList", "Dart_ToString", "Dart_IsList",
     "Dart_ListLength",
 ]
+# 仅写进 .vm.json 的扩展 API：Java 调用层按 hasApi() 使用，C 探针的
+# FAEE_VM_SYMS_ENTRIES 不带这些项，避免改动 faee_host.c 的符号表。
+EXTRA_VM_SYMS = [
+    "Dart_NewStringFromUTF8", "Dart_NewStringFromUTF16",
+    "Dart_GetType", "Dart_ListSetAt", "Dart_ListGetAt",
+    "Dart_NewMap", "Dart_MapGetAt",
+    # 对象图递归展开的类型判定/标量读取：缺则 Java 侧 hasApi() 降级，不伪造。
+    "Dart_IsBoolean", "Dart_IsDouble", "Dart_DoubleValue",
+]
 APP_SYMS = [
     "_kDartVmSnapshotData", "_kDartVmSnapshotInstructions",
     "_kDartIsolateSnapshotData", "_kDartIsolateSnapshotInstructions",
 ]
+# 2020 年老符号包的 C API 名字不完全一致；只在精确名缺失时按候选顺序试，
+# 地址仍来自符号表，不猜偏移。
+API_ALIASES = {
+    "Dart_Initialize": [
+        "_Dart_Initialize",
+        "Dart_Initialize__",
+        "_ZN4dart4Dart12InitializeEPKNS_19Dart_InitializeParamsE",
+        "dart::Dart::Initialize(dart::Dart_InitializeParams const*)",
+    ],
+}
 # Billd 历史探针逐值沿用的取证常量；LocalSend 全部由符号表重算。
 BILLD_LEGACY = {
     "VM_INSTR_SZ": 0x16A20, "ISO_INSTR_SZ": 0x767070,
@@ -109,9 +128,12 @@ def code_bytes(libflutter, vaddr, n=32):
 
 
 def need(syms, name):
-    if name not in syms:
-        raise SystemExit(f"符号缺失: {name}")
-    return syms[name]
+    if name in syms:
+        return syms[name]
+    for alias in API_ALIASES.get(name, []):
+        if alias in syms:
+            return syms[alias]
+    raise SystemExit(f"符号缺失: {name}")
 
 
 def optional(syms, name, default=0):
@@ -561,6 +583,10 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
         return "0x%x" % v
 
     vm_offsets = {n: hx(need(syms, n)) for n in VM_SYMS}
+    # 扩展 API 是能力项，缺就不写；Java 侧 hasApi() 会如实报“需重新 profile-build”。
+    for n in EXTRA_VM_SYMS:
+        if n in syms:
+            vm_offsets[n] = hx(syms[n])
     snapshot = {n: hx(app[n][0]) for n in APP_SYMS}
     fp = code_bytes(libflutter, init_va, 32)
     rev_pc = next(v for k, v in syms.items() if k.startswith("dart::ReversePc::Lookup("))
@@ -630,38 +656,57 @@ def emit_profile_json(tag, profile_id, nm, dyn, libflutter, profile_json,
     return out
 
 
-def emit_branch(tag, nm, dyn, libflutter, legacy=False):
+def emit_branch(tag, nm, dyn, libflutter, target_libflutter=None, legacy=False):
     syms = parse_nm(nm)
     app = normalize_app_snapshot(parse_dyn(dyn))
-    rw1, rw2 = rw_loads(libflutter)
+    target = target_libflutter or libflutter
+    rw1, rw2 = rw_loads(target)
     L = []
     a = L.append
     a(f'/* {tag} — 由 gen_probe_config.py 从符号表生成 */')
     a(f'#define FAEE_PROFILE_NAME "{tag}"')
+
+    # 符号包 libflutter 与 APK 内 target libflutter 可能有整体 vaddr 偏移。
+    # 用 Dart_Initialize 的 32B 机器码在 target 里反查真实 vaddr，求 delta 后统一平移。
+    sym_init = need(syms, "Dart_Initialize")
+    fp = code_bytes(libflutter, sym_init, 32)
+    delta = 0
+    if target != libflutter:
+        td, _segs, tloads = elf_data(target)
+        pos = td.find(fp)
+        if pos >= 0:
+            for va, off, fsz in tloads:
+                if off <= pos < off + fsz:
+                    delta = (va + pos - off) - sym_init
+                    break
+    a(f'/* VM symbol vaddr delta (target - symbols): 0x{delta:x} */')
+
+    def V(v):
+        return int(v) + delta
+
     vm_entries = " \\\n    ".join(
-        '{ "%s", 0x%x },' % (n, need(syms, n)) for n in VM_SYMS)
+        '{ "%s", 0x%x },' % (n, V(need(syms, n))) for n in VM_SYMS)
     a("#define FAEE_VM_SYMS_ENTRIES \\\n    " + vm_entries)
     app_entries = " \\\n    ".join(
         '{ "%s", 0x%x },' % (n, app[n][0]) for n in APP_SYMS)
     a("#define FAEE_APP_SYMS_ENTRIES \\\n    " + app_entries)
-    fp = code_bytes(libflutter, need(syms, "Dart_Initialize"), 32)
     a("#define FAEE_DART_INIT_FIRST32 \\\n    { " +
       ", ".join("0x%02x" % b for b in fp) + " }")
     vals = {
-        "FLAGS_INITIALIZED_ADDR": need(syms, "dart::Flags::initialized_"),
-        "FLAG_PRECOMPILED_MODE_ADDR": need(syms, "dart::FLAG_precompiled_mode"),
-        "FLAG_INTERPRET_IRREGEXP_ADDR": need(syms, "dart::FLAG_interpret_irregexp"),
-        "NULL_SENTINEL": need(syms, "dart::Object::null_"),
-        "VM_ISOLATE_ADDR": optional(syms, "dart::Dart::vm_isolate_"),
-        "REVERSE_PC_ADDR": next(v for k, v in syms.items()
-                               if k.startswith("dart::ReversePc::Lookup(")),
-        "EMUTLS_WRAPPER_ADDR": need(
-            syms, "__emutls_v._ZN4dart8OSThread18current_vm_thread_E"),
-        "EMUTLS_GET_ADDR": need(syms, "__emutls_get_address"),
-        "LSE_FLAG_ADDR": need(syms, "__aarch64_have_lse_atomics"),
-        "DLRT_0": need(syms, "DLRT_GetFfiCallbackMetadata"),
-        "DLRT_1": need(syms, "DLRT_ExitTemporaryIsolate"),
-        "DLRT_2": optional(syms, "DLRT_ExitIsolateGroupBoundIsolate"),
+        "FLAGS_INITIALIZED_ADDR": V(need(syms, "dart::Flags::initialized_")),
+        "FLAG_PRECOMPILED_MODE_ADDR": V(need(syms, "dart::FLAG_precompiled_mode")),
+        "FLAG_INTERPRET_IRREGEXP_ADDR": V(need(syms, "dart::FLAG_interpret_irregexp")),
+        "NULL_SENTINEL": V(need(syms, "dart::Object::null_")),
+        "VM_ISOLATE_ADDR": V(optional(syms, "dart::Dart::vm_isolate_")),
+        "REVERSE_PC_ADDR": V(next(v for k, v in syms.items()
+                                  if k.startswith("dart::ReversePc::Lookup("))),
+        "EMUTLS_WRAPPER_ADDR": V(need(
+            syms, "__emutls_v._ZN4dart8OSThread18current_vm_thread_E")),
+        "EMUTLS_GET_ADDR": V(need(syms, "__emutls_get_address")),
+        "LSE_FLAG_ADDR": V(need(syms, "__aarch64_have_lse_atomics")),
+        "DLRT_0": V(need(syms, "DLRT_GetFfiCallbackMetadata")),
+        "DLRT_1": V(need(syms, "DLRT_ExitTemporaryIsolate")),
+        "DLRT_2": V(optional(syms, "DLRT_ExitIsolateGroupBoundIsolate")),
         "RW1_VADDR": rw1[0], "RW1_LEN": rw1[1],
         "RW2_VADDR": rw2[0], "RW2_LEN": rw2[1],
         "VM_INSTR_SZ": app["_kDartVmSnapshotInstructions"][1],
@@ -679,7 +724,7 @@ def emit_branch(tag, nm, dyn, libflutter, legacy=False):
     return "\n".join(L)
 
 
-def run_target(spec_path):
+def run_target(spec_path, out_header=None):
     """通用 App 接入：读一份 target spec JSON，产出 .vm.json。
 
     任意新 App 只需写一份 spec，无需改本脚本、无需加 CLI 参数、无需重编译 Java。
@@ -732,6 +777,23 @@ def run_target(spec_path):
                           "initialize_params_version": data["initialize_params_version"],
                           "dart_init_first32": data["dart_init_first32"]},
                          ensure_ascii=False))
+    if out_header:
+        legacy = str(data.get("dart_init_first32", "")).lower().startswith("fe4f")
+        # 指纹字节必须取自 APK 内真实 libflutter.so（target_libflutter），
+        # 符号化副本只提供符号地址；两者 ELF 布局可能存在重定位差异。
+        branch = emit_branch(s.get("tag") or s["id"], path_of("nm"),
+                             path_of("dyn"), path_of("libflutter"),
+                             target_libflutter=path_of("target_libflutter"),
+                             legacy=legacy)
+        init_ver = int(data.get("initialize_params_version") or 0)
+        text = ("/* 自动生成，请勿手改；重跑 gen_probe_config.py 更新。 */\n"
+                "#ifndef FAEE_PROBE_CONFIG_H\n#define FAEE_PROBE_CONFIG_H\n\n"
+                + branch + "\n\n"
+                + (f"#define FAEE_INIT_PARAMS_VERSION {init_ver}\n\n" if init_ver else "")
+                + "#endif /* FAEE_PROBE_CONFIG_H */\n")
+        with open(out_header, "w", encoding="utf-8") as f:
+            f.write(text)
+        print("wrote %s" % out_header)
     return data
 
 
@@ -760,7 +822,7 @@ def main():
         specs += sorted(glob.glob(os.path.join(a.targets_dir, "*.target.json")))
     if specs:
         for sp in specs:
-            run_target(sp)
+            run_target(sp, out_header=a.out)
         return
 
     missing = [k for k in ("billd_nm", "billd_dyn", "billd_libflutter",

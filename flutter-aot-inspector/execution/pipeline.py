@@ -52,6 +52,27 @@ class ExecutionPipeline:
     # ------------------------------------------------------------------
     # 阶段 02 Runtime Discovery
     # ------------------------------------------------------------------
+    def _lookup_offline_candidate(self, name_filter: str):
+        """通用兜底：从脱机反编译候选中查找同名标识符（不判断可调用性）。"""
+        if not name_filter:
+            return None
+        path = Path(__file__).resolve().parents[2] / "extract" / "reverse" / "functions_candidates.json"
+        if not path.exists():
+            return None
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        for item in data.get("likely_function_names", []):
+            if name_filter in item.get("name", ""):
+                return item
+        # 脱机清单还会把类名/方法名放进全量标识符；实例方法常只在这里出现
+        for name in data.get("all_snapshot_identifiers", []):
+            if name_filter in name:
+                return {"name": name, "offsets": [], "regions": ["isolate_data"],
+                        "in_isolate_snapshot": True}
+        return None
+
     def stage_discover(self, name_filter: str) -> ExecutionResult:
         """输入: 名字子串；输出: 候选清单 + 选中项；错误: 无匹配。"""
         r = self.scanner.scan(name_filter=name_filter)
@@ -61,6 +82,23 @@ class ExecutionPipeline:
         r.data["matches"] = matches
         if matches:
             r.data["selected"] = matches[0]
+            return r
+
+        offline = self._lookup_offline_candidate(name_filter)
+        from validation.error_taxonomy import classify
+        if offline:
+            offs = ", ".join(hex(int(x)) for x in offline.get("offsets", []))
+            detail = (
+                f"脱机快照标识符中存在 '{offline['name']}'"
+                + (f" @ {offs}" if offs else "")
+                + "，但堆中没有可调用 Closure；该目标需要 receiver/对象参数，"
+                "不属于 Dart_InvokeClosure 顶层闭包通道。"
+            )
+            r.data["offline_candidate"] = offline
+            r.data["classified_blockers"] = [
+                classify("INSTANCE_METHOD_NEEDS_RECEIVER", detail).to_dict()
+            ]
+            r.error(detail)
         else:
             r.error(f"未找到包含 '{name_filter}' 的堆中 Closure（Runtime Discovery 失败）")
         return r
@@ -277,7 +315,7 @@ class ExecutionPipeline:
             steps["validate"] = ExecutionResult.skipped(
                 "validate", "未请求语义验证（--validate 未指定）")
         elif prev.ok:
-            entry = args[0][2:] if args and args[0].startswith("s:") else ""
+            entry = args[0].removeprefix("s:") if args and args[0].startswith("s:") else ""
             steps["validate"] = self.stage_validate(prev.data["fields"], entry)
         else:
             steps["validate"] = self._skipped("validate", prev)

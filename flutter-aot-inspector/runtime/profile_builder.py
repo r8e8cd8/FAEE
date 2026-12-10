@@ -34,6 +34,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 import urllib.request
 import zipfile
@@ -65,6 +66,20 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _detect_android_api() -> int:
+    """优先取当前 adb 设备的 Android API；无设备时回退到占位值 36。"""
+    try:
+        out = subprocess.check_output(
+            ["adb", "shell", "getprop", "ro.build.version.sdk"],
+            stderr=subprocess.DEVNULL, timeout=10, text=True,
+        ).strip()
+        if out.isdigit():
+            return int(out)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    return 36
 
 
 def extract_apk(apk: Path, work_dir: Path) -> Tuple[Path, Path]:
@@ -152,6 +167,7 @@ def build_profile(
     nm: Optional[str] = None,
     ndk: Optional[str] = None,
     engine_revision: Optional[str] = None,
+    android_api: Optional[int] = None,
 ) -> Dict:
     """构建 profile 数据字典；缺必需偏移时抛 ProfileBuildError。"""
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -273,7 +289,7 @@ def build_profile(
             "apk": apk.name,
         },
         "target": {
-            "android_api": 36,
+            "android_api": android_api if android_api is not None else _detect_android_api(),
             "abi": "arm64-v8a",
             "host_lib_dir": f"/data/local/tmp/faee_{profile_id}",
         },
@@ -297,7 +313,42 @@ def build_profile(
             "dart_init_fingerprint_hex": fp.hex(),
         },
         "offsets": offsets,
-        "capabilities": {},  # 新 App 未验证，能力注册表单条查询默认 untested
+        "agent": {
+            "binary": "/data/local/tmp/faee/faee_host",
+            "stages": {
+                "e6": "main() 执行链基线",
+                "e81": "堆 Library 合法 Handle + URL 验证",
+                "e9base": "官方 Dart_Invoke 基准（需 pragma）",
+                "e9closure": "堆中 Closure 扫描",
+                "e9invoke": "真实 Closure 间接调用（位置参数）",
+                "e10sig": "精确签名解析",
+                "e13multi": "同进程多轮交叉执行 + 四字段只读解码",
+            },
+            "env_flags": {
+                "FAEE_IRREGEXP": {
+                    "default": False,
+                    "effect": "置 1 时把 FLAG_interpret_irregexp 设为 1",
+                    "evidence": "E12 / E13",
+                }
+            },
+        },
+        "capabilities": {
+            "main_entry_invoke": "untested",
+            "library_identify": "untested",
+            "closure_scan": "untested",
+            "signature_parse": "untested",
+            "closure_invoke": "untested",
+            "positional_arguments": "untested",
+            "regexp_interpret_config": "untested",
+            "readonly_field_decode": "untested",
+            "business_semantics_validation": "untested",
+            "official_api_invoke": "untested",
+            "named_arguments": "unsupported",
+            "field_lookup_by_name": "unsupported",
+            "getter_receiver": "untested",
+            "cross_app": "untested",
+            "sandbox_dump_decode_replay": "limited",
+        },
         "evidence": {
             "status": "static-identified",
             "source": "profile_builder (engine_probe + symbol_resolver)",
@@ -323,6 +374,8 @@ def main() -> int:
     ap.add_argument("--ndk", help="NDK 根目录（默认读 ANDROID_NDK_HOME / ANDROID_HOME）")
     ap.add_argument("--engine-revision",
                     help="显式 engine commit（40位hex；仍须通过官方 symbols.zip 验证）")
+    ap.add_argument("--android-api", type=int,
+                    help="目标设备 Android API（默认从 adb getprop 读取，读不到回退 36）")
     ap.add_argument("--out", help="输出 profile 路径，默认 profiles/<profile-id>.json")
     args = ap.parse_args()
 
@@ -334,6 +387,7 @@ def main() -> int:
             symbols_zip=Path(args.symbols_zip) if args.symbols_zip else None,
             nm=args.nm, ndk=args.ndk,
             engine_revision=args.engine_revision,
+            android_api=args.android_api,
         )
     except (ProfileBuildError, FileNotFoundError, zipfile.BadZipFile) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
