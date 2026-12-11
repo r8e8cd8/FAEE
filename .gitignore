@@ -81,3 +81,8 @@ unicorn_poc/crypto_blackbox_out/*.log
 unicorn_poc/e20_out/localsend_e18e/*.log
 unicorn_poc/e20_out/billd_e18e_blackbox/*.log
 unicorn_poc/native_probe/faee_probe_billd
+
+# 可再生成的大文件：官方索引、llvm-nm 原始输出、下载页面
+analysis/fdroid-index-v1.json
+analysis/*_autobuild/*_nm.txt
+analysis/new_samples/*.html
