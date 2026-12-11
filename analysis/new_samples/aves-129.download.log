@@ -1,0 +1,4 @@
+[dl] attempt=0 before=0 after=2190228 rc=28 err=curl: (28) Operation timed out after 180006 milliseconds with 2190228 out of 24690575 bytes received
+
+[dl] attempt=1 before=2190228 after=24690575 rc=0 err=
+[result] aves-129: zip_ok=True flutter=1 app=1 size=24690575

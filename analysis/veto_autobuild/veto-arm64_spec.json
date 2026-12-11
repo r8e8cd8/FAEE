@@ -1,0 +1,11 @@
+{
+  "id": "veto-arm64-arm64",
+  "tag": "VetoMessenger-1.0.0-arm64",
+  "nm": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\veto_autobuild\\veto-arm64_nm.txt",
+  "dyn": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\veto_autobuild\\veto-arm64_dyn.txt",
+  "libflutter": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\veto_autobuild\\symbolized\\libflutter.so",
+  "target_libflutter": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\veto_autobuild\\binaries\\lib\\arm64-v8a\\libflutter.so",
+  "runtime_profile": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\flutter-aot-inspector\\profiles\\veto-arm64.json",
+  "vm_json": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\flutter-aot-inspector\\profiles\\veto-arm64.vm.json",
+  "dart_version": "3.13.2"
+}

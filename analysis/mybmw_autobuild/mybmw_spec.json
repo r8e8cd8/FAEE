@@ -1,0 +1,11 @@
+{
+  "id": "mybmw-arm64",
+  "tag": "MyBMW-902861-arm64 Dart 3.9.2",
+  "dart_version": "3.9.2",
+  "nm": "mybmw_nm.txt",
+  "dyn": "mybmw_dyn.txt",
+  "libflutter": "symbolized/libflutter.so",
+  "target_libflutter": "binaries/lib/arm64-v8a/libflutter.so",
+  "runtime_profile": "../../flutter-aot-inspector/profiles/mybmw-arm64.json",
+  "vm_json": "../../flutter-aot-inspector/profiles/mybmw-arm64.vm.json"
+}

@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "veto-arm64",
+  "description": "VetoMessenger v1.0.0 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "VetoMessenger",
+    "package": "app.veto.messenger",
+    "apk": "veto-merged.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_veto-arm64"
+  },
+  "runtime": {
+    "dart_vm": "3.13.2 (stable)",
+    "dart_build_date": "Tue Aug 25 01:01:12 2026 -0700",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\veto_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/a804b261645ef8c13eb3d5c44a5c2fb0340c5539/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "d70bbedc2b157630f90123a32ca894a6fa1816ec10cda9f335bada0692b376ee",
+        "size_bytes": 11747864
+      },
+      "libapp.so": {
+        "sha256": "5311883afe34a54d99abe7e92f88fb14942083b3a258a7fbd94f45990002108c",
+        "size_bytes": 6161288
+      }
+    },
+    "dart_init_fingerprint_hex": "ff4307d1fd7b17a9fc6f18a9fa6719a9f85f1aa9f6571ba9f44f1ca957d03bd5"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0xa7f3b0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0xa81d50",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0xa83900",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0xa83a2c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0xa83b80",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0xa83500",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0xa853e8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0xa85648",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0xa83c94",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0xa917a0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0xa97534",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0xa95c9c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0xa97100",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0xa95f7c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0xa89510",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0xa88138",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0xa89134",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0xa89e8c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0xa889dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0xa891c0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_IsError": {
+      "value": "0xa7abd0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_GetError": {
+      "value": "0xa7b6a0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0xa85954",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_IsString": {
+      "value": "0xa86510",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0xa86134",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0xa86ad8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_GetField": {
+      "value": "0xa927dc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0xa92124",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_NewList": {
+      "value": "0xa8a8e4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_ToString": {
+      "value": "0xa7d2ec",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_IsList": {
+      "value": "0xa86700",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0xa8b090",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x2c0",
+      "kind": "data",
+      "applies_to": "libapp.so@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x230000",
+      "kind": "data",
+      "applies_to": "libapp.so@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x2c0",
+      "kind": "data",
+      "applies_to": "libapp.so@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x230000",
+      "kind": "data",
+      "applies_to": "libapp.so@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "flags_initialized": {
+      "value": "0xb5900c",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xb588e0",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.13.2@VetoMessenger-1.0.0-arm64",
+      "evidence": "auto profile_builder: engine a804b261645e 官方 symbols.zip -> llvm-nm 解析；Dart 3.13.2"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "a804b261645ef8c13eb3d5c44a5c2fb0340c5539",
+    "verification": "verified",
+    "built_at": "2026-12-08T04:22:21.329491+00:00",
+    "degraded": [
+      "flag_interpret_irregexp",
+      "null_sentinel",
+      "vm_isolate"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "netmanager3137-arm64",
+  "tag": "NetManager-0.2.4-arm64",
+  "nm": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\netmanager3137_autobuild\\netmanager3137_nm.txt",
+  "dyn": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\netmanager3137_autobuild\\netmanager3137_dyn.txt",
+  "libflutter": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\netmanager3137_autobuild\\symbolized\\libflutter.so",
+  "target_libflutter": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\netmanager3137_autobuild\\binaries\\lib\\arm64-v8a\\libflutter.so",
+  "runtime_profile": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\flutter-aot-inspector\\profiles\\netmanager3137.json",
+  "vm_json": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\flutter-aot-inspector\\profiles\\netmanager3137.vm.json",
+  "dart_version": "3.13.7"
+}

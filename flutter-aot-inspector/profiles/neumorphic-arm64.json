@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "neumorphic",
+  "description": "NeumorphicCalculator v13 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "NeumorphicCalculator",
+    "package": "com.ragheb.neumorphic_calculator",
+    "apk": "neumorphic_calculator.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_neumorphic"
+  },
+  "runtime": {
+    "dart_vm": "3.8.1 (stable)",
+    "dart_build_date": "Wed May 28 00:47:25 2025 -0700",
+    "engine_revision": "ef0cd000916d64fa0c5d09cc809fa7ad244a5767",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\neumorphic_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/ef0cd000916d64fa0c5d09cc809fa7ad244a5767/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "cbcd613d19791a34dc7886ce0cc3504e787fbcd8bf9bfea8d4c55f3bcba9ede1",
+        "size_bytes": 11277704
+      },
+      "libapp.so": {
+        "sha256": "083ab26e221cb9aaa6109e3bd5dea585270a86b81d6debcf08e37b7b2e218dbc",
+        "size_bytes": 6226848
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9000300b4080040b91f25007121030054f30300aa6207009042d01d91"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0xa0e354",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0xa0fd58",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0xa10a30",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0xa10b5c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0xa10cb0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0xa105c0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0xa125fc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0xa12874",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0xa10ddc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0xa1ed08",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0xa24950",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0xa2303c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0xa244d0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0xa23348",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0xa16a3c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0xa15640",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0xa16634",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0xa17460",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0xa15eb0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0xa166b8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_IsError": {
+      "value": "0xa094f8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_GetError": {
+      "value": "0xa0a094",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0xa12bd8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_IsString": {
+      "value": "0xa13834",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0xa13428",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0xa13e2c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_GetField": {
+      "value": "0xa1fcc8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0xa1f6a8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_NewList": {
+      "value": "0xa17f80",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_ToString": {
+      "value": "0xa0bef8",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_IsList": {
+      "value": "0xa13a3c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0xa18cfc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "data",
+      "applies_to": "libapp.so@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x230000",
+      "kind": "data",
+      "applies_to": "libapp.so@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x42c0",
+      "kind": "data",
+      "applies_to": "libapp.so@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x246880",
+      "kind": "data",
+      "applies_to": "libapp.so@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "flags_initialized": {
+      "value": "0xafa780",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xaf67dc",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xaf8878",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "vm_isolate": {
+      "value": "0xafbe40",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    },
+    "null_sentinel": {
+      "value": "0xaf0588",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.8.1@NeumorphicCalculator-13-arm64",
+      "evidence": "auto profile_builder: engine ef0cd000916d 官方 symbols.zip -> llvm-nm 解析；Dart 3.8.1"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "ef0cd000916d64fa0c5d09cc809fa7ad244a5767",
+    "verification": "verified",
+    "built_at": "2026-12-07T13:07:04.160698+00:00",
+    "degraded": []
+  }
+}

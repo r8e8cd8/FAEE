@@ -1,0 +1,7 @@
+
+Symbol table '.dynsym' contains 4 entries:
+   Num:    Value          Size Type    Bind   Vis       Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT   UND 
+     1: 0000000000230000 3807056 OBJECT GLOBAL DEFAULT    7 _kDartSnapshotText
+     2: 00000000000002c0 2258752 OBJECT GLOBAL DEFAULT    5 _kDartSnapshotData
+     3: 00000000000001c8    32 OBJECT  GLOBAL DEFAULT     1 _kDartSnapshotBuildId

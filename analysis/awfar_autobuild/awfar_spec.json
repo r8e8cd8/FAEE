@@ -1,0 +1,11 @@
+{
+  "id": "awfar-arm64",
+  "tag": "Awfar-1.0.40-arm64 Dart 3.5.0",
+  "dart_version": "3.5.0",
+  "nm": "awfar_nm.txt",
+  "dyn": "awfar_dyn.txt",
+  "libflutter": "symbolized/libflutter.so",
+  "target_libflutter": "binaries/lib/arm64-v8a/libflutter.so",
+  "runtime_profile": "../../flutter-aot-inspector/profiles/awfar-arm64.json",
+  "vm_json": "../../flutter-aot-inspector/profiles/awfar-arm64.vm.json"
+}

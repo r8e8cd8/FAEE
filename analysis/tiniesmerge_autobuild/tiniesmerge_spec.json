@@ -1,0 +1,11 @@
+{
+  "id": "tiniesmerge-arm64",
+  "tag": "TiniesMerge-4.2.0-arm64 Dart 3.3.4",
+  "dart_version": "3.3.4",
+  "nm": "C:/Users/yfh/Desktop/FAEE_P0/analysis/tiniesmerge_autobuild/tiniesmerge_nm.txt",
+  "dyn": "C:/Users/yfh/Desktop/FAEE_P0/analysis/tiniesmerge_autobuild/tiniesmerge_dyn.txt",
+  "libflutter": "symbolized/libflutter.so",
+  "target_libflutter": "binaries/lib/arm64-v8a/libflutter.so",
+  "runtime_profile": "../../flutter-aot-inspector/profiles/tiniesmerge-arm64.json",
+  "vm_json": "../../flutter-aot-inspector/profiles/tiniesmerge-arm64.vm.json"
+}

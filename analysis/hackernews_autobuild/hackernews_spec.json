@@ -1,0 +1,11 @@
+{
+  "id": "hackernews-arm64",
+  "tag": "HackerNews-2.2.9-arm64 Dart 3.10.1",
+  "dart_version": "3.10.1",
+  "nm": "hackernews_nm.txt",
+  "dyn": "hackernews_dyn.txt",
+  "libflutter": "symbolized/libflutter.so",
+  "target_libflutter": "binaries/lib/arm64-v8a/libflutter.so",
+  "runtime_profile": "../../flutter-aot-inspector/profiles/hackernews-arm64.json",
+  "vm_json": "../../flutter-aot-inspector/profiles/hackernews-arm64.vm.json"
+}

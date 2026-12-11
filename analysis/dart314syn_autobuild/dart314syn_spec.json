@@ -1,0 +1,11 @@
+{
+  "id": "dart314syn-arm64",
+  "tag": "Dart314Synthetic-3.14.0-arm64",
+  "nm": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\dart314syn_autobuild\\dart314syn_nm.txt",
+  "dyn": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\dart314syn_autobuild\\dart314syn_dyn.txt",
+  "libflutter": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\dart314syn_autobuild\\symbolized\\libflutter.so",
+  "target_libflutter": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\dart314syn_autobuild\\binaries\\lib\\arm64-v8a\\libflutter.so",
+  "runtime_profile": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\flutter-aot-inspector\\profiles\\dart314syn.json",
+  "vm_json": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\flutter-aot-inspector\\profiles\\dart314syn.vm.json",
+  "dart_version": "3.14.0"
+}

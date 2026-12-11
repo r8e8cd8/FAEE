@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "tiniesmerge-arm64",
+  "initialize_params_version": 8,
+  "initialize_params_version_source": "dart_version_table",
+  "description": "TiniesMerge-4.2.0-arm64 Dart 3.3.4 VM 自初始化偏移。全部字段由 gen_probe_config.py 从官方符号表/ELF 与 faee_probe_config.h 同源推导，供 Unidbg 内重建 Dart VM 使用（U11）。",
+  "source": {
+    "nm": "tiniesmerge_nm.txt",
+    "dyn": "tiniesmerge_dyn.txt",
+    "libflutter": "libflutter.so",
+    "runtime_profile": "tiniesmerge-arm64.json",
+    "target_libflutter": "libflutter.so",
+    "derivation": "llvm-nm -C + llvm-readelf --dyn-syms -W + ELF PT_LOAD"
+  },
+  "sha256_expected": {
+    "libflutter.so": "7761670ca292355e52310d10eaa8f664f430dd93cfe9550934e2a0636ee2372b",
+    "libapp.so": "b4fb1282fa19a1a15e7e8924eb42792c6befcff9ae717d617b37618876025d99"
+  },
+  "vm_api_offsets": {
+    "Dart_Initialize": "0x968c90",
+    "Dart_CreateIsolateGroup": "0x96a498",
+    "Dart_CurrentIsolate": "0x96af98",
+    "Dart_EnterIsolate": "0x96b078",
+    "Dart_ExitIsolate": "0x96b1a4",
+    "Dart_ShutdownIsolate": "0x96aba8",
+    "Dart_EnterScope": "0x96c544",
+    "Dart_ExitScope": "0x96c750",
+    "Dart_IsolateMakeRunnable": "0x96b264",
+    "Dart_Invoke": "0x9778d4",
+    "Dart_LookupLibrary": "0x97cff4",
+    "Dart_RootLibrary": "0x97b8a8",
+    "Dart_LibraryUrl": "0x97cbd8",
+    "Dart_GetClass": "0x97bb58",
+    "Dart_NewStringFromCString": "0x96b5a0",
+    "Dart_NewInteger": "0x96ef5c",
+    "Dart_NewBoolean": "0x96fdc4",
+    "Dart_StringToCString": "0x9706ac",
+    "Dart_IntegerToInt64": "0x96f710",
+    "Dart_BooleanValue": "0x96fe48",
+    "Dart_IsError": "0x9647cc",
+    "Dart_GetError": "0x965108",
+    "Dart_IsNull": "0x96ca48",
+    "Dart_IsString": "0x96d4ac",
+    "Dart_IsInteger": "0x96d168",
+    "Dart_IsLibrary": "0x96d9e0",
+    "Dart_GetField": "0x9787cc",
+    "Dart_InvokeClosure": "0x978210",
+    "Dart_NewList": "0x971104",
+    "Dart_ToString": "0x966c54",
+    "Dart_IsList": "0x96d650",
+    "Dart_ListLength": "0x971dbc"
+  },
+  "snapshot_symbols": {
+    "_kDartVmSnapshotData": "0x200",
+    "_kDartVmSnapshotInstructions": "0x350000",
+    "_kDartIsolateSnapshotData": "0x3f80",
+    "_kDartIsolateSnapshotInstructions": "0x366580"
+  },
+  "flags": {
+    "initialized_": "0xa45780",
+    "precompiled_mode": "0xa43904",
+    "interpret_irregexp": "0xa438f0"
+  },
+  "sentinels": {
+    "null_": "0xa3fd38"
+  },
+  "support_offsets": {
+    "vm_isolate_": "0xa46d48",
+    "reverse_pc_lookup": "0x8c8378",
+    "emutls_wrapper": "0xa40470",
+    "emutls_get_address": "0x438988",
+    "lse_flag": "0x0"
+  },
+  "dlrt_slots": [
+    "0x8d676c",
+    "0x8d6a88",
+    "0x0"
+  ],
+  "instruction_sizes": {
+    "vm_instr_sz": "0x91488",
+    "iso_instr_sz": "0x5172240"
+  },
+  "rw_pt_load": [
+    {
+      "vaddr": "0x9cb8f0",
+      "len": "0x61710"
+    },
+    {
+      "vaddr": "0xa3cfc0",
+      "len": "0xf4e8"
+    }
+  ],
+  "dart_init_first32": "fe4fbfa9800200b4080040b91f210071a1020054f30600b073d21d9128008052"
+}

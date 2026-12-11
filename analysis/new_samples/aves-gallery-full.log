@@ -1,0 +1,7 @@
+[info] aves-gallery cdn=https://download.apk.now/apks/aves-gallery-github-version/16202/aves-gallery-github-version-1-13-11-android-apk-download.apk via=https://apk.now/download/log/5690
+[dl] attempt=0 before=2859008 after=4132544 rc=28 err=curl: (28) Operation timed out after 180013 milliseconds with 1273536 out of 49079115 bytes received
+
+[dl] attempt=1 before=4132544 after=4423680 rc=28 err=curl: (28) Operation timed out after 180008 milliseconds with 291136 out of 47805579 bytes received
+
+[dl] attempt=2 before=4423680 after=51938123 rc=0 err=
+[result] aves-gallery: zip_ok=True flutter=1 app=1 size=51938123

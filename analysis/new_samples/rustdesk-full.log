@@ -1,0 +1,3 @@
+[info] rustdesk cdn=https://download.apk.now/apks/rustdesk-remote-desktop-github-version/2062/rustdesk-remote-desktop-github-version-1-4-4-android-apk-download.apk via=https://apk.now/download/log/11233
+[dl] attempt=0 before=0 after=26551428 rc=0 err=
+[result] rustdesk: zip_ok=True flutter=1 app=1 size=26551428

@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "imagesorter-oneclick",
+  "description": "ImageSorter v3.7.2 android-arm64 AOT 环境档案。全部偏移由 profile_builder 自动解析（engine_probe + symbol_resolver），非人工逆向。动态能力尚未验证。",
+  "app": {
+    "name": "ImageSorter",
+    "package": "",
+    "apk": "imagesorter_oneclick.apk"
+  },
+  "target": {
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_lib_dir": "/data/local/tmp/faee_imagesorter-oneclick"
+  },
+  "runtime": {
+    "dart_vm": "3.7.2 (stable)",
+    "dart_build_date": "Tue Mar 11 04:27:50 2025 -0700",
+    "engine_revision": "cf56914b326edb0ccb123ffdc60f00060bd513fa",
+    "engine_symbol_source": "C:\\Users\\yfh\\Desktop\\FAEE_P0\\analysis\\imagesorter_oneclick_autobuild\\symbolized\\libflutter.so",
+    "symbol_package_url": "https://storage.googleapis.com/flutter_infra_release/flutter/cf56914b326edb0ccb123ffdc60f00060bd513fa/android-arm64-release/symbols.zip",
+    "precompiled": true,
+    "binaries": {
+      "libflutter.so": {
+        "sha256": "ccc767447963a34555c726c26cab467031370fbe6c2300b86c5c2921b6b0ec4b",
+        "size_bytes": 11057968
+      },
+      "libapp.so": {
+        "sha256": "8a13a33a90a5b44bf31d0f530fb4056b8e1dadddd3f2e3fdc63cfd11a4406918",
+        "size_bytes": 3670944
+      }
+    },
+    "dart_init_fingerprint_hex": "fe4fbfa9000300b4080040b91f21007121030054f30300aa420700b042502f91"
+  },
+  "offsets": {
+    "vm_Dart_Initialize": {
+      "value": "0x9db384",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_CreateIsolateGroup": {
+      "value": "0x9dcee4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_CurrentIsolate": {
+      "value": "0x9ddbe0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_EnterIsolate": {
+      "value": "0x9ddd0c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ExitIsolate": {
+      "value": "0x9dde78",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ShutdownIsolate": {
+      "value": "0x9dd74c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_EnterScope": {
+      "value": "0x9df8bc",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ExitScope": {
+      "value": "0x9dfb64",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsolateMakeRunnable": {
+      "value": "0x9ddfa0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_Invoke": {
+      "value": "0x9ec670",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_LookupLibrary": {
+      "value": "0x9f25c4",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_RootLibrary": {
+      "value": "0x9f0be0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_LibraryUrl": {
+      "value": "0x9f211c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_GetClass": {
+      "value": "0x9f0f1c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_NewStringFromCString": {
+      "value": "0x9e409c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_NewInteger": {
+      "value": "0x9e2bd0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_NewBoolean": {
+      "value": "0x9e3c6c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_StringToCString": {
+      "value": "0x9e4b18",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IntegerToInt64": {
+      "value": "0x9e3498",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_BooleanValue": {
+      "value": "0x9e3cf0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsError": {
+      "value": "0x9d60ec",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_GetError": {
+      "value": "0x9d6d98",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsNull": {
+      "value": "0x9dfef0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsString": {
+      "value": "0x9e0c2c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsInteger": {
+      "value": "0x9e07c0",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsLibrary": {
+      "value": "0x9e1284",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_GetField": {
+      "value": "0x9ed680",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_InvokeClosure": {
+      "value": "0x9ed038",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_NewList": {
+      "value": "0x9e5688",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ToString": {
+      "value": "0x9d8d40",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_IsList": {
+      "value": "0x9e0e64",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_Dart_ListLength": {
+      "value": "0x9e648c",
+      "kind": "func",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "_kDartVmSnapshotData": {
+      "value": "0x340",
+      "kind": "data",
+      "applies_to": "libapp.so@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "_kDartVmSnapshotInstructions": {
+      "value": "0x150000",
+      "kind": "data",
+      "applies_to": "libapp.so@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "_kDartIsolateSnapshotData": {
+      "value": "0x4280",
+      "kind": "data",
+      "applies_to": "libapp.so@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "_kDartIsolateSnapshotInstructions": {
+      "value": "0x166a40",
+      "kind": "data",
+      "applies_to": "libapp.so@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "flags_initialized": {
+      "value": "0xac4be0",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "flag_precompiled_mode": {
+      "value": "0xac0c54",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "flag_interpret_irregexp": {
+      "value": "0xac2cf0",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "vm_isolate": {
+      "value": "0xac6240",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    },
+    "null_sentinel": {
+      "value": "0xabacd0",
+      "kind": "data",
+      "applies_to": "libflutter.so@3.7.2@ImageSorter-3.7.2-arm64",
+      "evidence": "auto profile_builder: engine cf56914b326e 官方 symbols.zip -> llvm-nm 解析；Dart 3.7.2"
+    }
+  },
+  "capabilities": {},
+  "evidence": {
+    "status": "static-identified",
+    "source": "profile_builder (engine_probe + symbol_resolver)",
+    "engine_revision": "cf56914b326edb0ccb123ffdc60f00060bd513fa",
+    "verification": "verified",
+    "built_at": "2026-12-08T01:29:16.266991+00:00",
+    "degraded": []
+  }
+}
