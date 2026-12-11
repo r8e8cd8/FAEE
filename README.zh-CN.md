@@ -82,3 +82,11 @@ Maven 标准结构，不用改 `pom.xml`。一次性试验放 `faee-unidbg/src/t
 - `docs/` — 验证与边界文档
 
 文章《一次 unidbg 的 Dart 运行研究记录》对应的实现即 `faee-unidbg/`。
+
+## 许可与致谢
+
+FAEE 采用 [MIT 许可证](LICENSE)。
+
+`faee-unidbg` 通过 Maven 依赖 [unidbg](https://github.com/zhkl0228/unidbg) 0.9.9 并调用其公开 API，本仓库未复制或修改 unidbg 源码。unidbg 采用 **Apache License 2.0**，详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+
+FAEE 是独立项目，与 unidbg 官方无关联，也未获其背书。包名 `com.faee.unidbg` 及对 unidbg API 的引用仅用于说明该依赖关系，不代表官方身份。

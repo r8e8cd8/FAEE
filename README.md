@@ -82,3 +82,11 @@ For debugging use `new FaeeDebugger(backend, breakpointManager, annotator)`, sup
 - `docs/` — verification and boundary documents
 
 The article "一次 unidbg 的 Dart 运行研究记录" corresponds to `faee-unidbg/`.
+
+## License and acknowledgements
+
+FAEE is released under the [MIT License](LICENSE).
+
+`faee-unidbg` depends on [unidbg](https://github.com/zhkl0228/unidbg) `0.9.9` via Maven and calls its public API; no unidbg source is copied or modified in this repository. unidbg is licensed under the **Apache License 2.0**; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+FAEE is an independent project and is not affiliated with or endorsed by the unidbg project. The package name `com.faee.unidbg` and API references are descriptive of that dependency, not a claim of official status.
