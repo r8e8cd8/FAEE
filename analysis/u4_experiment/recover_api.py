@@ -1,13 +1,16 @@
 from __future__ import annotations
+
+from pathlib import Path as _Path
+_ROOT = _Path(__file__).resolve().parents[2]
 # 遮蔽实验：从剥离版 libflutter.so 反推 Dart C API 包装函数入口。
 # 只用导出表(几乎没有)、字符串、机器码；真值仅用于最后的比对验证。
 import sys, re, json, struct
-sys.path.insert(0, r'C:/Users/yfh/Desktop/FAEE_P0/analysis/u4_experiment')
+sys.path.insert(0, str(_ROOT / "analysis/u4_experiment"))
 from elfmap import ELF
 import xref as X
 
-SO = r'C:/Users/yfh/Desktop/FAEE_P0/analysis/ebaymotors/lib/arm64-v8a/libflutter.so'
-PROF = r'C:/Users/yfh/Desktop/FAEE_P0/flutter-aot-inspector/profiles/ebay-arm64.vm.json'
+SO = str(_ROOT / "analysis/ebaymotors/lib/arm64-v8a/libflutter.so")
+PROF = str(_ROOT / "flutter-aot-inspector/profiles/ebay-arm64.vm.json")
 
 RET = 0xD65F03C0
 

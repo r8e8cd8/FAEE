@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+from pathlib import Path as _Path
+_ROOT = _Path(__file__).resolve().parents[2]
 # -*- coding: utf-8 -*-
 # LLDB Python 回调：e6 字典补洞后 Dart_Invoke 仍 NSME 的取证
 # 断点:
@@ -11,8 +14,8 @@ import lldb
 OFF_LINV = 0x93f458
 OFF_LKUP = 0x9362b0
 
-SYM_SO   = "C:/Users/yfh/Desktop/FAEE_P0/host/ref/libflutter_symbols.so"
-BIAS_TXT = "C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt"
+SYM_SO   = str(_ROOT / "host/ref/libflutter_symbols.so")
+BIAS_TXT = str(_ROOT / "host/lldb/lld_bias.txt")
 
 _g_bias = None
 _g_cnt = {"linv": 0, "lkup": 0}
@@ -152,8 +155,6 @@ def on_lkup(frame, bp_loc, internal_dict):
     return False
 
 
-
-
 OFF_HASHCMP = 0x936498   # LookupEntry 内: 两次 String::Hash 之后, cmp x23(entry_name hash), x0(name hash)
 
 
@@ -178,8 +179,6 @@ def on_hashcmp(frame, bp_loc, internal_dict):
         _g_cnt["hc"], en_s, h_entry, nm_s, h_name,
         "MATCH" if h_entry == h_name else "HASH-MISMATCH"))
     return False
-
-
 
 
 OFF_AV = 0x93f758   # Library::Invoke 内: AreValidArguments 返回点, w0=结果, x26=function wrapper

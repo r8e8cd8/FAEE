@@ -8,7 +8,7 @@ process handle SIGTRAP -p false -s true -n true
 process handle SIGSEGV -p true -s true -n true
 target create /data/local/tmp/faee/faee_host
 process launch -s -- /data/local/tmp/faee e4
-command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e4.py
+command script import host/lldb/lldb_e4.py
 continue
 script lldb_e4.attach_after_dlopen()
 continue

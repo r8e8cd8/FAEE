@@ -5,7 +5,7 @@
   "passed": 18,
   "total": 18,
   "input": {
-    "libapp": "C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so",
+    "libapp": "analysis/billd/lib/arm64-v8a/libapp.so",
     "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846"
   },
   "target": {

@@ -8,6 +8,9 @@
 新函数入口不能靠静态形态猜测（E17 已证伪过一次）。
 """
 from __future__ import annotations
+
+from pathlib import Path as _Path
+_ROOT = _Path(__file__).resolve().parents[1]
 import argparse
 import hashlib
 import json
@@ -126,10 +129,10 @@ def e10sig_signature(log_path, name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--so", default=r"C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so")
-    ap.add_argument("--e10sig", default=r"C:/Users/yfh/Desktop/FAEE_P0/analysis/billd_e10sig.log")
-    ap.add_argument("--profile", default=r"C:/Users/yfh/Desktop/FAEE_P0/flutter-aot-inspector/profiles/billd-arm64.json")
-    ap.add_argument("--out", default=r"C:/Users/yfh/Desktop/FAEE_P0/flutter-aot-inspector/target_function.json")
+    ap.add_argument("--so", default=str(_ROOT / "analysis/billd/lib/arm64-v8a/libapp.so"))
+    ap.add_argument("--e10sig", default=str(_ROOT / "analysis/billd_e10sig.log"))
+    ap.add_argument("--profile", default=str(_ROOT / "flutter-aot-inspector/profiles/billd-arm64.json"))
+    ap.add_argument("--out", default=str(_ROOT / "flutter-aot-inspector/target_function.json"))
     args = ap.parse_args()
     an = Analyzer(args.so)
     profile = json.load(open(args.profile, encoding="utf-8")) if os.path.exists(args.profile) else {}

@@ -1,4 +1,4 @@
-(lldb) command source -s 0 'C:/Users/yfh/Desktop/FAEE_P0/host/lldb/run_e4_lld.lldb'
+(lldb) command source -s 0 'host/lldb/run_e4_lld.lldb'
 Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e4_lld.lldb'.
 (lldb) # Run C：FAEE_LLD 协作模式 —— host 停 SIGTRAP 后挂符号+断点，跑到崩溃取现场
 (lldb) # 用法: lldb -b --source run_e4_lld.lldb
@@ -27,7 +27,7 @@ SIGSEGV      true     true     true
 Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
 (lldb) process launch -s -- /data/local/tmp/faee e4
 Process 7611 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\E86EA5B0\faee_host' (aarch64)
-(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e4.py
+(lldb) command script import host/lldb/lldb_e4.py
 [LLDB] lldb_e4.py loaded (callbacks: cig/ei/goa/lookup + install/inspect_crash)
 (lldb) continue
 [FAEE] stage=e4 dir=/data/local/tmp/faee
@@ -44,7 +44,7 @@ libc.so`tgkill:
     0x7ff3703150 <+16>: b.hi   0x7ff3702bf0              ; __set_errno_internal
     0x7ff3703154 <+20>: ret
 (lldb) script lldb_e4.attach_after_dlopen()
-successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt (host)
+successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to host/lldb/lld_bias.txt (host)
 [LLDB][ATTACH] bias(flutter) = 0x7d46286000
 [LLDB][ATTACH] symbols module loaded: OK
 [LLDB][ATTACH] BP cig        load=0x7d46ca3e38 (file+0xa1de38) locations=1

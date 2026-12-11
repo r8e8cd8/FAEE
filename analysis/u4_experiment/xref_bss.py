@@ -1,11 +1,14 @@
 from __future__ import annotations
+
+from pathlib import Path as _Path
+_ROOT = _Path(__file__).resolve().parents[2]
 # 扫描 adrp+add / adrp+ldr / adr 对 RW 数据地址的引用,评估可识别性
 import sys, re, struct
-sys.path.insert(0, r'C:/Users/yfh/Desktop/FAEE_P0/analysis/u4_experiment')
+sys.path.insert(0, str(_ROOT / "analysis/u4_experiment"))
 from elfmap import ELF
 import xref as X
 
-SO = r'C:/Users/yfh/Desktop/FAEE_P0/analysis/ebaymotors/lib/arm64-v8a/libflutter.so'
+SO = str(_ROOT / "analysis/ebaymotors/lib/arm64-v8a/libflutter.so")
 
 TARGETS = {
     0xa86fd8: 'flags.initialized_',

@@ -1,8 +1,11 @@
 from __future__ import annotations
+
+from pathlib import Path as _Path
+_ROOT = _Path(__file__).resolve().parents[2]
 # N6 跨版本复核：在剥离 SO 上重跑已验证的反推链，与 profile 真值逐项比对。
 # 用法: python -I verify_n6.py <剥离libflutter.so> <对应.vm.json>
 import sys, re, json, struct
-sys.path.insert(0, r'C:/Users/yfh/Desktop/FAEE_P0/analysis/u4_experiment')
+sys.path.insert(0, str(_ROOT / "analysis/u4_experiment"))
 from elfmap import ELF
 import xref as X
 

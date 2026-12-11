@@ -76,7 +76,7 @@ libc.so`abort:
     0x7ff6a909c0 <+160>: mov    w0, #0x6                  ; =6 
     0x7ff6a909c4 <+164>: bl     0x7ff6b0d610              ; symbol stub for: signal
     0x7ff6a909c8 <+168>: mov    w0, #0xac                 ; =172
-(lldb) target symbols add -s libflutter.so C:/Users/yfh/Desktop/FAEE_P0/host/ref/libflutter_symbols.so
+(lldb) target symbols add -s libflutter.so host/ref/libflutter_symbols.so
 symbol file 'C:\Users\yfh\Desktop\FAEE_P0\host\ref\libflutter_symbols.so' has been added to 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\0D216F3F-630E-1105-257F-8A3F74E22C9B-43C22A51\libflutter.so'
 (lldb) thread backtrace all
 * thread #1, name = 'faee_host', stop reason = signal SIGABRT

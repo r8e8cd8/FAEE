@@ -13,11 +13,14 @@ shifted profile 只平移了 API 代码段（+0x5418），
   3. 检查 profile 里的 flags vaddr 是否落在两个 SO 的 RW 段内
 """
 from __future__ import annotations
+
+from pathlib import Path as _Path
+_ROOT = _Path(__file__).resolve().parents[2]
 import struct, json
 
-PROFILE = "C:/Users/yfh/Desktop/FAEE_P0/flutter-aot-inspector/profiles/idlefish-arm64.vm.json"
-SYM_SO = "C:/Users/yfh/Desktop/FAEE_P0/analysis/idlefish_autobuild/symbolized/libflutter.so"
-STR_SO = "C:/Users/yfh/Desktop/FAEE_P0/analysis/idlefish/lib/arm64-v8a/libflutter.so"
+PROFILE = str(_ROOT / "flutter-aot-inspector/profiles/idlefish-arm64.vm.json")
+SYM_SO = str(_ROOT / "analysis/idlefish_autobuild/symbolized/libflutter.so")
+STR_SO = str(_ROOT / "analysis/idlefish/lib/arm64-v8a/libflutter.so")
 ERRSTR = b"VM Flags not initialized"
 
 

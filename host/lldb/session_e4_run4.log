@@ -1,4 +1,4 @@
-(lldb) command source -s 0 'C:/Users/yfh/Desktop/FAEE_P0/host/lldb/run_e4.lldb'
+(lldb) command source -s 0 'host/lldb/run_e4.lldb'
 Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e4.lldb'.
 (lldb) # Run B：e4 崩溃会话 —— 捕获反序列化轨迹 + SIGSEGV 现场
 (lldb) # 用法: lldb -b --source run_e4.lldb
@@ -30,7 +30,7 @@ linker64`__dl_rtld_db_dlactivity:
     0x7ff7e980c4:      udf    #0x0
     0x7ff7e980c8:      udf    #0x0
     0x7ff7e980cc:      udf    #0x0
-(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e4.py
+(lldb) command script import host/lldb/lldb_e4.py
 [LLDB] lldb_e4.py loaded (callbacks: cig/ei/goa/lookup + install/inspect_crash)
 (lldb) script lldb_e4.install()
 [LLDB][INSTALL] FAIL: δ�ҵ� libflutter.so ģ�飨�Ѽ��� 6 ��ģ�飩

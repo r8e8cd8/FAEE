@@ -1,4 +1,4 @@
-(lldb) command source -s 0 'C:/Users/yfh/Desktop/FAEE_P0/host/lldb/run_e6_lld.lldb'
+(lldb) command source -s 0 'host/lldb/run_e6_lld.lldb'
 Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e6_lld.lldb'.
 (lldb) # Run：e6 字典补洞 Invoke 取证（Library::Invoke / LookupEntry 断点）
 (lldb) # 用法: lldb -b --source run_e6_lld.lldb
@@ -23,7 +23,7 @@ SIGTRAP      false    true     true
 Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
 (lldb) process launch -s -- /data/local/tmp/faee e6
 Process 24048 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\7EDBB4FF\faee_host' (aarch64)
-(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e6.py
+(lldb) command script import host/lldb/lldb_e6.py
 [LLDB] lldb_e6.py loaded (callbacks: linv/lkup)
 (lldb) continue
 [FAEE] stage=e6 dir=/data/local/tmp/faee
@@ -40,7 +40,7 @@ libc.so`tgkill:
     0x7ff6adf150 <+16>: b.hi   0x7ff6adebf0              ; __set_errno_internal
     0x7ff6adf154 <+20>: ret
 (lldb) script lldb_e6.attach_after_dlopen()
-successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt (host)
+successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to host/lldb/lld_bias.txt (host)
 [LLDB][ATTACH] bias(flutter) = 0x7d5886e000
 [LLDB][ATTACH] BP linv  load=0x7d591ad458 (file+0x93f458)
 [LLDB][ATTACH] BP lkup  load=0x7d591a42b0 (file+0x9362b0)

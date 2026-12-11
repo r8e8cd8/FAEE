@@ -54,4 +54,4 @@ E18e —— hash 家族结构解码 + 差分验证(收官轮)
 注意:seed 与 v1 在差分上可互换(combine 首步对称),日志按 SDK 签名取 seed=末位参数。
 未验证:Dart 名字绑定;0x6be3d0/0x79e914 需要真实 tagged 对象(Heap 依赖)。
 
-报告: C:/Users/yfh/Desktop/FAEE_P0/unicorn_poc/e18e_out/ebay_e18e\e18e_report.json
+报告: unicorn_poc/e18e_out/ebay_e18e\e18e_report.json

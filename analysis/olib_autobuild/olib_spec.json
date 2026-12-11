@@ -2,10 +2,10 @@
   "id": "olib-arm64",
   "tag": "OLIB-arm64 Dart 3.12.0",
   "dart_version": "3.12.0",
-  "nm": "C:/Users/yfh/Desktop/FAEE_P0/analysis/olib_autobuild/olib_nm.txt",
-  "dyn": "C:/Users/yfh/Desktop/FAEE_P0/analysis/olib_autobuild/olib_dyn.txt",
-  "libflutter": "C:/Users/yfh/Desktop/FAEE_P0/analysis/olib_autobuild/symbolized/libflutter.so",
-  "target_libflutter": "C:/Users/yfh/Desktop/FAEE_P0/analysis/olib_autobuild/binaries/lib/arm64-v8a/libflutter.so",
-  "runtime_profile": "C:/Users/yfh/Desktop/FAEE_P0/flutter-aot-inspector/profiles/olib-arm64.json",
-  "vm_json": "C:/Users/yfh/Desktop/FAEE_P0/flutter-aot-inspector/profiles/olib-arm64.vm.json"
+  "nm": "olib_nm.txt",
+  "dyn": "olib_dyn.txt",
+  "libflutter": "symbolized/libflutter.so",
+  "target_libflutter": "binaries/lib/arm64-v8a/libflutter.so",
+  "runtime_profile": "../../flutter-aot-inspector/profiles/olib-arm64.json",
+  "vm_json": "../../flutter-aot-inspector/profiles/olib-arm64.vm.json"
 }

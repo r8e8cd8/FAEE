@@ -1,5 +1,5 @@
 E23 —— 真实业务函数端到端执行 + 断点调试
-输入: C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
+输入: analysis/billd/lib/arm64-v8a/libapp.so (sha256 6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846)
 目标: identityHashCode 0x23e0d8 (真机确认入口)
 对象: FAEE-E21-object -> 重定位 0x22010000 (tagged 0x22010001), cid=94
 dispatch: idx=0x598a -> 0xa92e84 (真实函数 mov x0,#2; ret)

@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+from pathlib import Path as _Path
+_ROOT = _Path(__file__).resolve().parents[2]
 # -*- coding: utf-8 -*-
 # LLDB Python 回调脚本：E4 根因定位
 # 断点（file/bias 相对偏移，libflutter.so，Dart 3.11.5 / LocalSend v1.19.0）：
@@ -265,8 +268,8 @@ def on_postlookup(frame, bp_loc, internal_dict):
     return False
 
 
-SYM_SO   = "C:/Users/yfh/Desktop/FAEE_P0/host/ref/libflutter_symbols.so"
-BIAS_TXT = "C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt"
+SYM_SO   = str(_ROOT / "host/ref/libflutter_symbols.so")
+BIAS_TXT = str(_ROOT / "host/lldb/lld_bias.txt")
 
 
 def attach_after_dlopen(debugger=None, args=None, result=None, internal_dict=None):

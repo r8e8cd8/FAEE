@@ -24,7 +24,7 @@ NAME         PASS     STOP     NOTIFY
 SIGTRAP      false    true     true   
 (lldb) target create /data/local/tmp/faee/faee_host
 Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
-(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e12_flag.py
+(lldb) command script import host/lldb/lldb_e12_flag.py
 (lldb) process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
 Process 9429 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\A2984F40\faee_host' (aarch64)
 (lldb) continue

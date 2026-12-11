@@ -24,7 +24,7 @@ NAME         PASS     STOP     NOTIFY
 SIGTRAP      false    true     true   
 (lldb) target create /data/local/tmp/faee/faee_host
 Current executable set to '\data\local\tmp\faee\faee_host' (aarch64).
-(lldb) command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e12_flag.py
+(lldb) command script import host/lldb/lldb_e12_flag.py
 (lldb) process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
 Process 9740 launched: 'C:\Users\yfh\.lldb\module_cache\remote-android\.cache\A2984F40\faee_host' (aarch64)
 (lldb) continue
@@ -42,7 +42,7 @@ libc.so`tgkill:
     0x7ff599e150 <+16>: b.hi   0x7ff599dbf0              ; __set_errno_internal
     0x7ff599e154 <+20>: ret
 (lldb) script lldb_e12_flag.patch_irregexp()
-successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt (host)
+successfully get-file from /data/local/tmp/faee/lld_bias.txt (remote) to host/lldb/lld_bias.txt (host)
 [E12-FLAG] FLAG_interpret_irregexp @ 0x7d61d3d170: 0 -> 1
 (lldb) continue
 [FAEE] Dart_Initialize 鎸囩汗鏍￠獙閫氳繃

@@ -10,7 +10,7 @@ process handle SIGTRAP -p false -s false -n false
 target create /data/local/tmp/faee/faee_host
 process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
 continue
-target symbols add -s libflutter.so C:/Users/yfh/Desktop/FAEE_P0/host/ref/libflutter_symbols.so
+target symbols add -s libflutter.so host/ref/libflutter_symbols.so
 thread backtrace all
 register read
 detach

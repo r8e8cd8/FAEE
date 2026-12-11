@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+from pathlib import Path as _Path
+_ROOT = _Path(__file__).resolve().parents[2]
 # -*- coding: utf-8 -*-
 # E12 实验：在 Dart_Initialize 前把 FLAG_interpret_irregexp 置 1
 # 依据: object.cc:27610  if (!FLAG_interpret_irregexp) { CreateSpecializedFunction... }
@@ -7,7 +10,7 @@ from __future__ import annotations
 
 import lldb
 
-BIAS_TXT = "C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lld_bias.txt"
+BIAS_TXT = str(_ROOT / "host/lldb/lld_bias.txt")
 FLAG_OFF = 0xaf5170
 
 

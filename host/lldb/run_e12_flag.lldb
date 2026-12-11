@@ -7,7 +7,7 @@ settings set target.env-vars FAEE_LLD=1
 process handle SIGABRT -p false -s true -n true
 process handle SIGTRAP -p false -s true -n true
 target create /data/local/tmp/faee/faee_host
-command script import C:/Users/yfh/Desktop/FAEE_P0/host/lldb/lldb_e12_flag.py
+command script import host/lldb/lldb_e12_flag.py
 process launch -s -- /data/local/tmp/faee e9invoke _parseEntry "s:feat: add dark mode"
 continue
 script lldb_e12_flag.patch_irregexp()

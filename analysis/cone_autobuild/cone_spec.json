@@ -2,9 +2,9 @@
   "id": "cone-arm64",
   "tag": "Cone-arm64 (Dart version stripped)",
   "engine_revision": "5aff3119480996ca014ec0f8d26d74db617b5852",
-  "nm": "C:/Users/yfh/Desktop/FAEE_P0/analysis/cone_autobuild/cone_nm.txt",
-  "dyn": "C:/Users/yfh/Desktop/FAEE_P0/analysis/cone_autobuild/cone_dyn.txt",
-  "libflutter": "C:/Users/yfh/Desktop/FAEE_P0/analysis/cone_autobuild/symbolized/libflutter.so",
-  "target_libflutter": "C:/Users/yfh/Desktop/FAEE_P0/analysis/cone_autobuild/binaries/lib/arm64-v8a/libflutter.so",
-  "vm_json": "C:/Users/yfh/Desktop/FAEE_P0/flutter-aot-inspector/profiles/cone-arm64.vm.json"
+  "nm": "cone_nm.txt",
+  "dyn": "cone_dyn.txt",
+  "libflutter": "symbolized/libflutter.so",
+  "target_libflutter": "binaries/lib/arm64-v8a/libflutter.so",
+  "vm_json": "../../flutter-aot-inspector/profiles/cone-arm64.vm.json"
 }

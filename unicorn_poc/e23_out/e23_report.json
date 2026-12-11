@@ -3,9 +3,9 @@
   "time": "2026-12-03T21:00:42",
   "verdict": "PASS",
   "input": {
-    "libapp": "C:/Users/yfh/Desktop/FAEE_P0/analysis/billd/lib/arm64-v8a/libapp.so",
+    "libapp": "analysis/billd/lib/arm64-v8a/libapp.so",
     "sha256": "6bed9441a6d6324189a587051ec10f1039509f0ab4526c99e991a3a92c8ce846",
-    "e21_source": "C:/Users/yfh/Desktop/FAEE_P0/unicorn_poc/e21_out/e21_report.json",
+    "e21_source": "unicorn_poc/e21_out/e21_report.json",
     "object_truth": "FAEE-E21-object",
     "object_reloc": "0x22010000",
     "tagged": "0x22010001",

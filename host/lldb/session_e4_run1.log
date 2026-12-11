@@ -1,4 +1,4 @@
-(lldb) command source -s 0 'C:/Users/yfh/Desktop/FAEE_P0/host/lldb/run_e4.lldb'
+(lldb) command source -s 0 'host/lldb/run_e4.lldb'
 Executing commands in 'C:\Users\yfh\Desktop\FAEE_P0\host\lldb\run_e4.lldb'.
 (lldb) # Run B：e4 崩溃会话 —— 捕获反序列化轨迹 + SIGSEGV 现场
 (lldb) # 用法: lldb -b --source run_e4.lldb
