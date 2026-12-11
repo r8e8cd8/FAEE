@@ -1,4 +1,4 @@
-![FAEE — Flutter AOT 独立执行与动态调试框架](flutter-aot-inspector/docs/assets/logo.svg)
+![FAEE — Flutter AOT offline execution & debugging](flutter-aot-inspector/docs/assets/logo.svg)
 
 > **Language / 语言**: English | [简体中文](README.zh-CN.md)
 
@@ -8,16 +8,16 @@
 
 # FAEE
 
-Flutter / Dart AOT 独立执行与动态调试框架。借鉴 unidbg 的用法：在 Unicorn 里加载 `libflutter.so` + `libapp.so`，初始化 Dart VM，按名字调用 AOT 函数并传参，像调试 Native SO 一样下断点、看寄存器和内存。**不需要启动 App、不需要真机、不需要 dump 或现场录制。**
+A standalone Flutter / Dart AOT execution and debugging framework. Following the unidbg style: load `libflutter.so` + `libapp.so` in Unicorn, initialize the Dart VM, call AOT functions by name with arguments, and set breakpoints / inspect registers and memory like debugging a native SO. **No app launch, no device, no dump or recorded snapshot required.**
 
-## 能做什么
+## What you can do
 
-- **脱机起 VM**：输入只要 `vm.json` + 两个 SO，纯 Unicorn 执行，无设备依赖
-- **按名带参调函数**：`identityHashCode 3 → 34803`、`7 → 81207`，参数敏感、结果可与真机对照
-- **断点 / 单步 / 寄存器 / 内存**：把 Dart AOT 函数连同现场摆到调试器面前
-- **版本覆盖**：VM 初始化跑通 Dart 3.5–3.14；3.12 的 72GB 堆、3.13 的 v11 结构与合并快照均已适配
+- **Offline VM startup**: input is only `vm.json` + the two SOs; pure Unicorn execution, no device dependency
+- **Call functions by name with arguments**: `identityHashCode 3 → 34803`, `7 → 81207`; arguments pass through and results are checkable against a real device
+- **Breakpoints / stepping / registers / memory**: bring a Dart AOT function and its state to the debugger
+- **Version coverage**: VM startup verified on Dart 3.5–3.14; the 72GB heap of 3.12 and the v11 layout + merged snapshots of 3.13 are handled
 
-## 快速开始
+## Quick start
 
 ```bash
 cd faee-unidbg
@@ -27,17 +27,17 @@ mvn -q compile exec:java \
   -Dexec.args="<vm.json> <libflutter.so> <libapp.so> identityHashCode 3"
 ```
 
-输出 `INVOKE-PASS` 才是真成功；调用失败会原样打印错误并非零退出。不写库前缀默认 `dart:core`；其他库用 `library::function`，例如 `dart:math::max 3 7`。按 params 版本自动选路径：v11+ 走顶层带参 `Dart_Invoke`，≤v10 走堆 Closure。
+`INVOKE-PASS` is the only success signal; failures print the error and exit non-zero. Without a library prefix `dart:core` is assumed; use `library::function` otherwise, e.g. `dart:math::max 3 7`. The path is chosen by params version: v11+ uses top-level `Dart_Invoke` with arguments, ≤v10 uses the heap Closure.
 
-`vm.json` 和两个 SO 由上游工具从 APK 自动生成（纯静态，不连设备）：
+`vm.json` and the two SOs are generated from an APK by the upstream tool (static, no device):
 
 ```bash
 python scripts/one_click.py <app.apk> --profile-id <id> --app-name <name> --app-version <ver>
 ```
 
-## 写自己的 Java 类
+## Write your own Java class
 
-和 unidbg 的 `new AndroidEmulatorBuilder()` → `loadLibrary()` → `findSymbol()` → `call` 对位：
+Mirrors unidbg's `new AndroidEmulatorBuilder()` → `loadLibrary()` → `findSymbol()` → `call`:
 
 ```java
 VmOffsets off = VmOffsets.load(Paths.get("myapp.vm.json"));
@@ -46,39 +46,39 @@ try (FaeeEmulator faee = new FaeeEmulator("com.my.app", true)) {
             Paths.get("libflutter.so"), Paths.get("libapp.so"), true, false);
     rt.verifyBinaries();
     rt.loadLibraries();
-    if (!rt.verifyInitFingerprint()) throw new IllegalStateException("SO 与 profile 不匹配");
+    if (!rt.verifyInitFingerprint()) throw new IllegalStateException("SO/profile mismatch");
     rt.patchFlags();
-    if (!rt.callDartInitialize(2_000_000).passed) throw new IllegalStateException("关卡 A 未过");
+    if (!rt.callDartInitialize(2_000_000).passed) throw new IllegalStateException("gate A failed");
 
     DartVmRuntime.InvokeResult r = rt.invokeTopLevelWithArgs("dart:core", "identityHashCode", 3);
     System.out.println(r);  // 34803
 }
 ```
 
-Maven 标准结构，不用改 `pom.xml`。一次性试验放 `faee-unidbg/src/test/java/com/faee/unidbg/test/`（跑 `mvn -q test -Dtest=类名`），长期复用的类放 `faee-unidbg/src/main/java/com/faee/unidbg/`（和 `FaeeDemo.java` 并列）。现成模板：`U11ArgInvokeTest.java`、`FaeeDemo.java`。
+Standard Maven layout, no `pom.xml` change needed. Put throwaway experiments in `faee-unidbg/src/test/java/com/faee/unidbg/test/` (run `mvn -q test -Dtest=ClassName`), reusable classes in `faee-unidbg/src/main/java/com/faee/unidbg/` (next to `FaeeDemo.java`). Ready-made templates: `U11ArgInvokeTest.java`, `FaeeDemo.java`.
 
-两种调用 API：
+Two invocation APIs:
 
-| API | 用途 | 前提 |
+| API | Use | Requires |
 |---|---|---|
-| `invokeClosureWithArgs(nameSubstr, args...)` | 按名字子串找堆内 Closure，带参调用 | 函数未被 tree-shake（≤3.12） |
-| `invokeTopLevelWithArgs(libraryUrl, name, args...)` | 官方 `Dart_Invoke` 顶层带参（3.13+ 推荐） | 顶层函数未被 tree-shake；参数支持 Number/String |
+| `invokeClosureWithArgs(nameSubstr, args...)` | find a heap Closure by name substring, call with arguments | function kept as a Closure, not tree-shaken (≤3.12) |
+| `invokeTopLevelWithArgs(libraryUrl, name, args...)` | official `Dart_Invoke` top-level call with arguments (recommended for 3.13+) | top-level function not tree-shaken; Number/String arguments |
 
-调试用 `new FaeeDebugger(backend, breakpointManager, annotator)`，支持 `run` / `resume` / `stepInto` / `stepOver` / `runUntil`，断点命中后可 `formatRegisters()` 和 `MemoryViewer.hexdump()`。完整示例见 [`faee-unidbg/DEMO.md`](faee-unidbg/DEMO.md)。
+For debugging use `new FaeeDebugger(backend, breakpointManager, annotator)`, supporting `run` / `resume` / `stepInto` / `stepOver` / `runUntil`; on a breakpoint hit use `formatRegisters()` and `MemoryViewer.hexdump()`. Full example: [`faee-unidbg/DEMO.md`](faee-unidbg/DEMO.md).
 
-## 能力边界
+## Limits
 
-1. **函数级受快照限制**：被 tree-shake 掉的函数找不到 Closure，调用会如实失败。
-2. **调试需要入口地址**：entry/inner vaddr 来自静态分析或真机快照，不是给个函数名就自动定位。
-3. **返回值尚未完全对象化**：`raw=[null]` 表示原始对象槽没还原，能拿到的是 `toString` 与参数敏感性。
-4. **换版本要重 profile**：Dart 版本一变，符号偏移、结构体、堆布局都变，需重新 `profile-build`（自动、无需真机）。
-5. **不覆盖 JIT / 复杂现场**：含 JIT 的长函数、复杂对象现场仍需适配或真机采集。
+1. **Functions are limited by the snapshot**: tree-shaken functions have no Closure and the call fails honestly.
+2. **Debugging needs entry addresses**: entry/inner vaddrs come from static analysis or a device snapshot; a function name alone is not enough.
+3. **Return values are not fully objectified**: `raw=[null]` means the raw object slot is not restored; `toString` and argument sensitivity are available.
+4. **New version means new profile**: Dart version changes shift symbol offsets, struct layouts and heap layout; re-run `profile-build` (automatic, no device).
+5. **No JIT / complex state**: long functions containing JIT code and complex object state still need adaptation or device capture.
 
-## 仓库结构
+## Repository layout
 
-- `faee-unidbg/` — 本文主体：脱机执行与调试 Maven 工程，用法见 [`DEMO.md`](faee-unidbg/DEMO.md)
-- `scripts/one_click.py` — APK → profile → vm.json 上游准备
-- `flutter-aot-inspector/` — 另一条线：真机 adb 的对象发现 / 语义验证 CLI，见[其 README](flutter-aot-inspector/README.md)
-- `docs/` — 验证与边界文档
+- `faee-unidbg/` — main implementation: offline execution and debugging Maven project, see [`DEMO.md`](faee-unidbg/DEMO.md)
+- `scripts/one_click.py` — APK → profile → vm.json preparation
+- `flutter-aot-inspector/` — separate track: real-device adb CLI for object discovery and semantic validation, see [its README](flutter-aot-inspector/README.md)
+- `docs/` — verification and boundary documents
 
-文章《一次 unidbg 的 Dart 运行研究记录》对应的实现即 `faee-unidbg/`。
+The article "一次 unidbg 的 Dart 运行研究记录" corresponds to `faee-unidbg/`.
