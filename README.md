@@ -11,6 +11,8 @@
 
 # flutter-aot-inspector
 
+> **Looking for the unidbg offline execution/debug framework?** See [`faee-unidbg/`](faee-unidbg/) — load two SOs in Unicorn, initialize Dart VM, invoke AOT functions by name with arguments, set breakpoints, no device required. Usage in [`faee-unidbg/DEMO.md`](faee-unidbg/DEMO.md). This README describes the other track: the real-device adb CLI for object discovery and semantic validation.
+
 On a real Android device, perform **object discovery, signature analysis, and business-semantic validation** on Flutter / Dart AOT apps — no app modification, no fabricated results, and every conclusion traceable to experimental evidence.
 
 ## What you can do
